@@ -1,6 +1,6 @@
 # Emmaworks — Business Requirements (BRD)
 
-> What Emmaworks must do and the business rules it follows. Architecture, cost and delivery plan: see the documents table in [README.md](../README.md).
+> What Emmaworks must do and the business rules it follows.
 
 Emmaworks is a small **HRMS** for **one company with fewer than 100 employees in Vietnam**. It replaces the spreadsheets and chat messages that small companies use to keep employee information, track working hours and handle leave requests.
 
@@ -31,17 +31,17 @@ Emmaworks does only these jobs, and does them simply.
 
 | Role | Who | What they do |
 | --- | --- | --- |
-| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (shifts, public holidays, leave types); can view everything but does not edit HR data |
-| **HR** | HR staff (1–3 people) | Manages employee records and departments, reviews attendance, approves requests, exports monthly reports |
+| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (public holidays, leave types). System administrator, not an employee |
+| **HR** | HR staff (1–3 people) | Manages employee records, departments and shifts, reviews attendance, approves requests, exports monthly reports |
 | **Employee** | Every staff member | Views own profile and documents, checks in and out, views own timesheet, requests leave, overtime and corrections |
 
 Rules:
 
-- Each user has exactly **one role**, stored in the Emmaworks database. Changing a role or deactivating a user takes effect on the next request.
+- Each user has exactly **one role**. Changing a role or deactivating a user takes effect within **1 hour**, when the user's login token is renewed.
 - Every **HR** and **Employee** account is linked to exactly one employee record. An HR person is also an employee: they check in, request leave and have a balance.
-- **Admin accounts have no employee record.** They do not check in or request leave. A person who is both an owner and a working employee uses two accounts.
+- **Admin accounts have no employee record.** They do not check in, have no attendance, do not request leave and do not see attendance or leave. A person who is both an owner and a working employee uses two accounts.
 - Login is by **email and password** only (no Google/Microsoft SSO, no mandatory MFA).
-- **Nobody approves their own request.** A request from an HR user is approved by another active HR user. If there is none, an Admin approves it. This applies to leave, overtime, attendance corrections and profile changes.
+- **Only HR approves requests.** A request from an HR user is approved by another active HR user. When they are the only active HR user, they approve it themselves and the audit log marks it as self-approved. This applies to leave, overtime, attendance corrections and profile changes.
 
 ## 4. Modules
 
@@ -50,7 +50,7 @@ Rules:
 | **Employees** | Employee information is spread over several spreadsheets and is often out of date | It is the base of the system: attendance and leave records must belong to an employee |
 | **Attendance** | Attendance is tracked by hand and checked only at the end of the month | The monthly timesheet is what the accountant uses to pay salaries |
 | **Leave** | Leave requests come through chat or email, and nobody knows the real remaining balance | Approved leave changes the timesheet: a day on leave is not an absence |
-| **Administration** | — (supports the other three) | Roles need accounts; Attendance needs shifts to mark late arrivals; Leave needs public holidays and leave types to count days; sensitive HR data needs an audit log |
+| **Administration** | — (supports the other three) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays and leave types to count days; sensitive HR data needs an audit log |
 
 ### 4.1 Employees
 - Employee profile: personal info, contact, department, position, shift, start date, contract type (probation / official / …), status (active / resigned), last working day.
@@ -74,7 +74,7 @@ Rules:
 
 ### 4.4 Administration
 - User accounts: invite by email, assign role (Admin / HR / Employee), deactivate.
-- Company settings: shifts, public holidays and make-up working days, leave types, carry-over rules.
+- Company settings: public holidays and make-up working days, leave types, carry-over rules.
 - Audit log: who changed what and when.
 
 ### 4.5 Permissions
@@ -82,29 +82,29 @@ Rules:
 | Feature | Admin | HR | Employee |
 | --- | :---: | :---: | :---: |
 | Manage user accounts and roles | ✓ | – | – |
-| Company settings (shifts, holidays, leave types) | ✓ | – | – |
+| Company settings (holidays, leave types) | ✓ | – | – |
+| Manage shifts and assign them to employees | – | ✓ | – |
 | View audit log | ✓ | – | – |
 | Create / edit employee profiles, departments, documents | – | ✓ | – |
-| View all employees | ✓ | ✓ | – |
+| View all employees | ✓ (name and email only) | ✓ | – |
 | View own profile and documents | – | ✓ | ✓ |
 | Request profile change | – | ✓ | ✓ |
 | Check in / check out | – | ✓ | ✓ |
 | Request attendance correction, register OT | – | ✓ | ✓ |
-| View all attendance and leave | ✓ (read only) | ✓ | – |
+| View all attendance and leave | – | ✓ | – |
 | Correct attendance | – | ✓ | – |
 | Request leave | – | ✓ | ✓ |
-| Approve / reject requests (leave, OT, corrections, profile changes) | ✓¹ | ✓² | – |
-| View leave calendar | ✓ | ✓ | ✓ (name and dates only) |
+| Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | – |
+| View leave calendar | – | ✓ | ✓ (name and dates only) |
 | Export monthly reports | – | ✓ | – |
 
-¹ Only requests from HR users, and only when no other active HR user exists.
-² Never their own requests.
+¹ Their own requests only when they are the only active HR user.
 
 ## 5. Business rules
 
 ### 5.1 Working calendar
 - The work week is **Monday to Friday**. Saturday and Sunday are rest days.
-- **Shifts:** Admin defines shifts (name, start time, end time). HR assigns **one fixed shift** to each employee. A shift change takes effect from a given date; earlier days keep the old shift.
+- **Shifts:** HR defines shifts (name, start time, end time) and assigns **one fixed shift** to each employee. A shift change takes effect from a given date; earlier days keep the old shift.
 - **Public holidays:** Admin enters them by hand each year, including Lunar New Year and compensatory days off. Admin can also mark a weekend date as a **make-up working day**.
 - A **working day** for an employee is a Monday to Friday that is not a public holiday, plus any make-up working day.
 - Assumption: shifts do not cross midnight.
@@ -131,22 +131,22 @@ Rules:
 - **Carry-over:** on 1 January, up to **5 days** of unused annual leave move to the new year and **expire on 30 June**. Carried-over days are used first. Admin can change both values.
 - **Cancellation:** the employee can cancel a pending request at any time. They can cancel an approved request **before its start date**, and the days are refunded. After the start date, only HR can cancel.
 - **Sick leave:** an attachment (medical certificate) is allowed but not required.
-- **Leave calendar:** every employee sees names and dates; HR and Admin also see the leave type.
+- **Leave calendar:** every employee sees names and dates; HR also sees the leave type.
 
 ### 5.5 Notifications (email)
 - Invitation to a new user.
-- Leave request submitted → the approvers (HR, or Admin when required by rule 3). Decision → the requester.
+- Leave request submitted → the HR users who can approve it. Decision → the requester.
 - Daily reminder for a missing check-out.
 
 ### 5.6 Employee data and privacy
-- **Sensitive fields:** national ID (CCCD) number and bank account are **encrypted at column level**. Only HR and the employee can see them in full; Admin sees them masked. Salary is not stored.
-- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated automatically** at the end of that day.
+- **Sensitive fields:** national ID (CCCD) number and bank account are **encrypted at column level**. Only HR and the employee can see them. The audit log records changes to these fields with masked values (only the last 4 digits visible). Salary is not stored.
+- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated at once**, when HR saves the status.
 - **Retention:** data of a resigned employee is kept for **5 years** after the last working day, then deleted by a scheduled job.
 - **Audit log** entries are kept for **2 years**.
 
 ### 5.7 Reports and import
 - **Monthly Excel export** (format designed by us), one row per employee: working days, days worked, late arrivals, absences, incomplete days, leave days by type (paid / unpaid), OT hours by group.
-- **Go-live import** from one Excel template defined by us: departments, positions, employees, opening leave balances.
+- **Go-live import** from one Excel template defined by us: departments, positions, employees, opening leave balances. The development team runs it once with a script; there is no import screen.
 
 ## 6. Compliance (before go-live)
 
