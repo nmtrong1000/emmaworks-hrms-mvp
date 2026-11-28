@@ -142,6 +142,7 @@ flowchart TB
     WEB -- "Login" --> AUTH
     WEB -- "JSON / HTTPS + JWT" --> GW
     GW -- "JWT authorizer" --> AUTH
+    API -- "Manage users, groups<br/>(AWS SDK)" --> AUTH
     GW -- "Invoke" --> API
     WEB -- "Upload / download<br/>with pre-signed URL" --> FILES
     API -- "SQL over TLS" --> DB
@@ -160,7 +161,7 @@ flowchart TB
 | Scheduled Jobs | AWS Lambda (Node.js), triggered by EventBridge Scheduler | Yearly leave reset, daily reminder emails |
 | Database | Supabase (managed PostgreSQL), Singapore region | Employees, attendance, leave, users, audit log |
 | File Storage | Amazon S3 | Uploaded documents, Excel exports |
-| Identity | Amazon Cognito | Login, password reset, role groups (Admin, HR, Employee) |
+| Identity | Amazon Cognito | Login, password reset, user accounts, role groups (Admin, HR, Employee) |
 
 How the pieces connect:
 
@@ -169,6 +170,7 @@ How the pieces connect:
 - **Connection pooling.** Lambda connects through Supabase's Supavisor pooler in transaction mode (port 6543), so many short-lived Lambda instances share a small number of database connections. Database migrations use the direct connection (port 5432).
 - **Secrets.** The database connection string is kept in AWS Systems Manager Parameter Store (SecureString) and read when the function starts.
 - **Files go straight to S3.** The browser uploads and downloads documents with pre-signed URLs, so large files never pass through API Gateway or Lambda.
+- **User accounts live in Cognito.** Admin manages them in the Web App; the API creates, updates and deactivates them in Cognito. Invitation emails are sent by the Mail Service through SES, not by Cognito.
 - **Only the database is used from Supabase.** Login stays on Cognito and files stay on S3.
 
 ### 4.3 C3 — Component: API Function
@@ -190,13 +192,14 @@ flowchart TB
         ADMM["<b>Admin Module</b><br/>Users, roles, settings,<br/>holidays, leave types"]:::component
         REPM["<b>Reports Module</b><br/>Excel export"]:::component
         AUDIT["<b>Audit Log</b><br/>Records every change"]:::component
-        MAILM["<b>Mail Service</b><br/>Email templates"]:::component
+        MAILM["<b>Mail Service</b><br/>Email templates,<br/>invitations"]:::component
         FILESVC["<b>File Service</b><br/>Pre-signed URLs"]:::component
     end
 
     DB[("<b>Supabase PostgreSQL</b><br/>via Supavisor")]:::db
     S3[("<b>S3</b>")]:::db
     SES["<b>Amazon SES</b>"]:::container
+    COG["<b>Amazon Cognito</b>"]:::container
 
     GW --> HANDLER --> GUARD
     GUARD --> EMPM & ATTM & LEAVEM & ADMM & REPM
@@ -208,6 +211,7 @@ flowchart TB
     EMPM & ATTM & LEAVEM & ADMM & AUDIT --> DB
     FILESVC --> S3
     MAILM --> SES
+    ADMM -- "users, groups" --> COG
 ```
 
 ## 5. Tech stack

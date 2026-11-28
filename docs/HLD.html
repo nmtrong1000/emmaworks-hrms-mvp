@@ -171,6 +171,11 @@
           pre-signed URLs, so large files never pass through API Gateway or Lambda.
         </li>
         <li>
+          <strong>User accounts live in Cognito.</strong> Admin manages them in the Web App; the API
+          creates, updates and deactivates them in Cognito. Invitation emails are sent by the Mail
+          Service through SES, not by Cognito.
+        </li>
+        <li>
           <strong>Only the database is used from Supabase.</strong> Login stays on Cognito and files
           stay on S3.
         </li>
@@ -244,7 +249,7 @@
       <svg
         viewBox="0 0 1380 760"
         role="img"
-        aria-label="Users open the Web App. The Web App logs in with Cognito, calls API Gateway with JSON over HTTPS and a JWT, and uploads and downloads files in S3 with pre-signed URLs. API Gateway checks the JWT with Cognito and invokes the API Function. The API Function uses the Database over TLS, reads and writes files in S3, reads the database secret from Parameter Store and sends email through SES. EventBridge Scheduler triggers Scheduled Jobs daily and yearly; the jobs use the Database, Parameter Store and SES."
+        aria-label="Users open the Web App. The Web App logs in with Cognito, calls API Gateway with JSON over HTTPS and a JWT, and uploads and downloads files in S3 with pre-signed URLs. API Gateway checks the JWT with Cognito and invokes the API Function. The API Function creates users and sets their groups in Cognito, uses the Database over TLS, reads and writes files in S3, reads the database secret from Parameter Store and sends email through SES. EventBridge Scheduler triggers Scheduled Jobs daily and yearly; the jobs use the Database, Parameter Store and SES."
       >
         <rect class="bd" x="190" y="30" width="960" height="710" rx="12" />
         <text class="bl" x="208" y="54">Emmaworks HRMS</text>
@@ -264,8 +269,8 @@
         <rect class="b" x="470" y="80" width="170" height="96" rx="8" />
         <text class="t" x="484" y="106">Amazon Cognito</text>
         <text class="k" x="484" y="124">[Identity]</text>
-        <text class="s" x="484" y="144">Login, roles as</text>
-        <text class="s" x="484" y="162">groups</text>
+        <text class="s" x="484" y="144">Login, user accounts,</text>
+        <text class="s" x="484" y="162">role groups</text>
 
         <!-- row 1 -->
         <rect class="b acc" x="215" y="260" width="170" height="96" rx="8" />
@@ -331,6 +336,10 @@
         <line class="e" x1="555" y1="258" x2="555" y2="178" />
         <text class="l" x="563" y="222">JWT authorizer</text>
 
+        <line class="e" x1="740" y1="258" x2="642" y2="150" />
+        <text class="l" x="704" y="196">Manage users, groups</text>
+        <text class="l" x="704" y="212">[AWS SDK]</text>
+
         <line class="e" x1="640" y1="308" x2="708" y2="308" />
         <text class="l" x="674" y="298" text-anchor="middle">Invoke</text>
 
@@ -374,8 +383,13 @@
         <tbody>
           <tr>
             <td>Web App</td>
-            <td>Angular, hosted on S3 + CloudFront</td>
+            <td>Angular SPA, hosted on S3 + CloudFront</td>
             <td>All screens; menu and routes depend on role (Admin, HR, Employee)</td>
+          </tr>
+          <tr>
+            <td>Amazon Cognito</td>
+            <td>Amazon Cognito</td>
+            <td>Login, password reset, user accounts, role groups (Admin, HR, Employee)</td>
           </tr>
           <tr>
             <td>API Gateway</td>
@@ -388,47 +402,251 @@
             <td>All business logic, RESTful API</td>
           </tr>
           <tr>
-            <td>Scheduled Jobs</td>
-            <td>AWS Lambda (Node.js), triggered by EventBridge Scheduler</td>
-            <td>Yearly leave reset, daily reminder emails</td>
-          </tr>
-          <tr>
-            <td>Database</td>
-            <td>Supabase (managed PostgreSQL), Singapore region</td>
-            <td>Employees, attendance, leave, users, audit log</td>
-          </tr>
-          <tr>
             <td>File Storage</td>
             <td>Amazon S3</td>
             <td>Uploaded documents, Excel exports</td>
           </tr>
           <tr>
-            <td>Identity</td>
-            <td>Amazon Cognito</td>
-            <td>Login, password reset, role groups (Admin, HR, Employee)</td>
+            <td>Database</td>
+            <td>Supabase (managed PostgreSQL), Singapore region, Supavisor pooler</td>
+            <td>Employees, attendance, leave, users, audit log</td>
           </tr>
           <tr>
-            <td>Secrets</td>
+            <td>Parameter Store</td>
             <td>AWS Systems Manager Parameter Store (SecureString)</td>
             <td>Database connection string, read when the function starts</td>
           </tr>
           <tr>
-            <td>Monitoring</td>
-            <td>Amazon CloudWatch</td>
-            <td>
-              Logs and alarms of every AWS container (not drawn: it would add an arrow from each
-              one); the database is watched in the Supabase dashboard
-            </td>
+            <td>Scheduler</td>
+            <td>Amazon EventBridge Scheduler</td>
+            <td>Runs Scheduled Jobs on cron rules: daily and yearly</td>
+          </tr>
+          <tr>
+            <td>Scheduled Jobs</td>
+            <td>AWS Lambda (Node.js)</td>
+            <td>Yearly leave reset, daily missing check-out reminder</td>
+          </tr>
+          <tr>
+            <td>Amazon SES</td>
+            <td>External email service</td>
+            <td>Invitations, leave notifications, reminder emails</td>
           </tr>
         </tbody>
       </table>
+      <p>
+        Not drawn: Amazon CloudWatch, which keeps the logs and alarms of every AWS container (it
+        would add an arrow from each one). The database is watched in the Supabase dashboard.
+      </p>
+
+      <!-- ============================ C3 Web App ============================ -->
+      <h2>C3 · Components — Web App</h2>
+      <svg
+        viewBox="0 0 1480 780"
+        role="img"
+        aria-label="The user's browser loads the Web App files from S3 through CloudFront. Inside the Web App: the user opens the App Shell; the Router and role guards read the role from the Auth Service and open only the features the role allows: Employees, Attendance, Leave and Administration. Auth Service logs in with Cognito. Features call the API Client; its requests pass through the HTTP Interceptor, which adds the JWT from the Auth Service and sends them to API Gateway. Employees and Attendance use File Transfer, which gets a pre-signed URL through the API Client and uploads or downloads the file directly in S3."
+      >
+        <rect class="bd" x="230" y="30" width="1010" height="570" rx="12" />
+        <text class="bl" x="248" y="54">Web App [Angular SPA · S3 + CloudFront]</text>
+
+        <!-- row 1 -->
+        <rect class="b" x="20" y="80" width="170" height="96" rx="8" />
+        <text class="t" x="34" y="106">User</text>
+        <text class="k" x="34" y="124">[Admin, HR, Employee]</text>
+        <text class="s" x="34" y="144">Opens the app</text>
+        <text class="s" x="34" y="162">in the browser</text>
+
+        <rect class="b acc" x="280" y="80" width="200" height="96" rx="8" />
+        <text class="t" x="294" y="106">App Shell</text>
+        <text class="k" x="294" y="124">[Angular Material]</text>
+        <text class="s" x="294" y="144">Layout, menu</text>
+        <text class="s" x="294" y="162">by role</text>
+
+        <rect class="b" x="520" y="80" width="200" height="96" rx="8" />
+        <text class="t" x="534" y="106">Router</text>
+        <text class="k" x="534" y="124">[Angular Router]</text>
+        <text class="s" x="534" y="144">Routes, role guards</text>
+
+        <rect class="b" x="1000" y="80" width="200" height="96" rx="8" />
+        <text class="t" x="1014" y="106">Auth Service</text>
+        <text class="k" x="1014" y="124">[Angular service]</text>
+        <text class="s" x="1014" y="144">Login, password reset;</text>
+        <text class="s" x="1014" y="162">holds the JWT and role</text>
+
+        <rect class="x" x="1290" y="80" width="170" height="96" rx="8" />
+        <text class="t" x="1304" y="106">Amazon Cognito</text>
+        <text class="k" x="1304" y="124">[Container]</text>
+        <text class="s" x="1304" y="144">Login, user accounts,</text>
+        <text class="s" x="1304" y="162">role groups</text>
+
+        <rect class="x" x="20" y="260" width="170" height="96" rx="8" />
+        <text class="t" x="34" y="286">Static Hosting</text>
+        <text class="k" x="34" y="304">[S3 + CloudFront]</text>
+        <text class="s" x="34" y="324">index.html, JS and</text>
+        <text class="s" x="34" y="342">CSS bundles</text>
+
+        <line class="e" x1="105" y1="176" x2="105" y2="258" />
+        <text class="l" x="113" y="214">loads the app</text>
+        <text class="l" x="113" y="230">[HTTPS]</text>
+
+        <line class="e" x1="190" y1="128" x2="278" y2="128" />
+        <line class="e" x1="480" y1="128" x2="518" y2="128" />
+        <line class="e" x1="720" y1="128" x2="998" y2="128" />
+        <text class="l" x="859" y="118" text-anchor="middle">reads role</text>
+        <line class="e" x1="1200" y1="128" x2="1288" y2="128" />
+        <text class="l" x="1246" y="148">Login</text>
+
+        <line class="e" x1="620" y1="176" x2="620" y2="228" />
+        <text class="l" x="628" y="208">routes allowed by role</text>
+
+        <!-- features -->
+        <rect class="bd" x="260" y="230" width="720" height="170" rx="10" />
+        <text class="bl" x="278" y="252">Features [Angular · Reactive Forms]</text>
+
+        <rect class="b" x="280" y="266" width="155" height="110" rx="8" />
+        <text class="t" x="294" y="292">Employees</text>
+        <text class="k" x="294" y="310">[Feature]</text>
+        <text class="s" x="294" y="330">Profiles, positions,</text>
+        <text class="s" x="294" y="346">departments, docs</text>
+
+        <rect class="b" x="455" y="266" width="155" height="110" rx="8" />
+        <text class="t" x="469" y="292">Attendance</text>
+        <text class="k" x="469" y="310">[Feature]</text>
+        <text class="s" x="469" y="330">Check-in/out, daily</text>
+        <text class="s" x="469" y="346">list, corrections,</text>
+        <text class="s" x="469" y="362">timesheet, export</text>
+
+        <rect class="b" x="630" y="266" width="155" height="110" rx="8" />
+        <text class="t" x="644" y="292">Leave</text>
+        <text class="k" x="644" y="310">[Feature]</text>
+        <text class="s" x="644" y="330">Requests, approval,</text>
+        <text class="s" x="644" y="346">balance, calendar</text>
+
+        <rect class="b" x="805" y="266" width="155" height="110" rx="8" />
+        <text class="t" x="819" y="292">Administration</text>
+        <text class="k" x="819" y="310">[Feature]</text>
+        <text class="s" x="819" y="330">Users, settings,</text>
+        <text class="s" x="819" y="346">audit log</text>
+
+        <!-- row 3 -->
+        <rect class="b" x="280" y="470" width="200" height="96" rx="8" />
+        <text class="t" x="294" y="496">File Transfer</text>
+        <text class="k" x="294" y="514">[Angular service]</text>
+        <text class="s" x="294" y="534">Upload / download</text>
+        <text class="s" x="294" y="552">with pre-signed URL</text>
+
+        <rect class="b" x="620" y="470" width="200" height="96" rx="8" />
+        <text class="t" x="634" y="496">API Client</text>
+        <text class="k" x="634" y="514">[HttpClient · RxJS]</text>
+        <text class="s" x="634" y="534">Calls the</text>
+        <text class="s" x="634" y="552">RESTful API</text>
+
+        <rect class="b" x="1000" y="470" width="200" height="96" rx="8" />
+        <text class="t" x="1014" y="496">HTTP Interceptor</text>
+        <text class="k" x="1014" y="514">[Angular]</text>
+        <text class="s" x="1014" y="534">Adds the JWT to</text>
+        <text class="s" x="1014" y="552">every API request</text>
+
+        <line class="e" x1="380" y1="400" x2="380" y2="468" />
+        <text class="l" x="388" y="438">Employees, Attendance</text>
+        <line class="e" x1="720" y1="400" x2="720" y2="468" />
+        <text class="l" x="728" y="438">every feature</text>
+
+        <line class="e" x1="480" y1="518" x2="618" y2="518" />
+        <text class="l" x="549" y="508" text-anchor="middle">gets pre-signed URL</text>
+        <line class="e" x1="820" y1="518" x2="998" y2="518" />
+        <text class="l" x="909" y="508" text-anchor="middle">API requests</text>
+        <line class="e" x1="1100" y1="468" x2="1100" y2="178" />
+        <text class="l" x="1108" y="330">gets JWT</text>
+
+        <!-- outside -->
+        <rect class="x" x="280" y="650" width="200" height="96" rx="8" />
+        <text class="t" x="294" y="676">File Storage</text>
+        <text class="k" x="294" y="694">[Amazon S3]</text>
+
+        <rect class="x" x="1000" y="650" width="200" height="96" rx="8" />
+        <text class="t" x="1014" y="676">API Gateway</text>
+        <text class="k" x="1014" y="694">[Container]</text>
+
+        <line class="e" x1="380" y1="566" x2="380" y2="648" />
+        <text class="l" x="388" y="612">Upload / download [HTTPS]</text>
+        <line class="e" x1="1100" y1="566" x2="1100" y2="648" />
+        <text class="l" x="1108" y="612">JSON / HTTPS + JWT</text>
+      </svg>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Technology</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>App Shell</td>
+            <td>Angular, Angular Material</td>
+            <td>Layout and menu; shows only the screens allowed for the user's role</td>
+          </tr>
+          <tr>
+            <td>Router</td>
+            <td>Angular Router with role guards</td>
+            <td>Routes to the features; guards block routes the role may not open</td>
+          </tr>
+          <tr>
+            <td>Auth Service</td>
+            <td>Angular service</td>
+            <td>Login and password reset with Cognito; keeps the JWT and the role it carries</td>
+          </tr>
+          <tr>
+            <td>Employees</td>
+            <td>Angular, Reactive Forms</td>
+            <td>Employee profiles, departments, positions, documents; own profile and change requests</td>
+          </tr>
+          <tr>
+            <td>Attendance</td>
+            <td>Angular, Reactive Forms</td>
+            <td>Check in / check out, daily list and corrections, monthly timesheet, Excel export</td>
+          </tr>
+          <tr>
+            <td>Leave</td>
+            <td>Angular, Reactive Forms</td>
+            <td>Leave requests, approval, balance, leave calendar</td>
+          </tr>
+          <tr>
+            <td>Administration</td>
+            <td>Angular, Reactive Forms</td>
+            <td>User accounts and roles, company settings (working hours, public holidays, leave types), audit log</td>
+          </tr>
+          <tr>
+            <td>API Client</td>
+            <td>Angular HttpClient, RxJS</td>
+            <td>Calls the RESTful API with JSON over HTTPS</td>
+          </tr>
+          <tr>
+            <td>HTTP Interceptor</td>
+            <td>Angular HTTP interceptor</td>
+            <td>Adds the JWT to every API request</td>
+          </tr>
+          <tr>
+            <td>File Transfer</td>
+            <td>Angular service</td>
+            <td>Gets a pre-signed URL from the API, then uploads or downloads the file directly with S3</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The app's files are served from S3 through CloudFront; after they load, everything in the
+        box runs in the user's browser. Role guards and the role-based menu only decide which screens a user sees. Permissions are
+        enforced by the API's Role Guard. Files go straight between the browser and S3; only the
+        request for a pre-signed URL goes through the API.
+      </p>
 
       <!-- ============================ C3 ============================ -->
       <h2>C3 · Components — API Function</h2>
       <svg
-        viewBox="0 0 1250 780"
+        viewBox="0 0 1480 780"
         role="img"
-        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Employees, Attendance, Reports, Leave and Admin modules. Reports uses Attendance and Leave; Leave uses Admin for working days and holidays. Employees and Reports use the File Service; Employees, Attendance, Leave and Admin use the Audit Log and the database; Leave and Admin use the Mail Service. Audit Log writes to the database, File Service to S3, Mail Service to SES."
+        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Employees, Attendance, Reports, Leave and Admin modules. Reports uses Attendance and Leave; Leave uses Admin for working days and holidays. Admin creates users and sets their groups in Amazon Cognito. Employees and Reports use the File Service; Employees, Attendance, Leave and Admin use the Audit Log and the database; Leave and Admin use the Mail Service. Audit Log writes to the database, File Service to S3, Mail Service to SES."
       >
         <rect class="bd" x="230" y="30" width="1000" height="584" rx="12" />
         <text class="bl" x="248" y="54">API Function [AWS Lambda, Node.js / NestJS]</text>
@@ -510,7 +728,8 @@
         <rect class="b" x="1024" y="484" width="170" height="96" rx="8" />
         <text class="t" x="1038" y="510">Mail Service</text>
         <text class="k" x="1038" y="528">[Component]</text>
-        <text class="s" x="1038" y="548">Email templates</text>
+        <text class="s" x="1038" y="548">Invitations, leave</text>
+        <text class="s" x="1038" y="566">notifications</text>
 
         <line class="e" x1="365" y1="400" x2="365" y2="482" />
         <text class="l" x="373" y="446">Employees, Reports</text>
@@ -542,9 +761,79 @@
         <text class="t" x="1038" y="690">Amazon SES</text>
         <text class="k" x="1038" y="708">[External]</text>
 
+        <rect class="x" x="1295" y="273" width="170" height="96" rx="8" />
+        <text class="t" x="1309" y="299">Amazon Cognito</text>
+        <text class="k" x="1309" y="317">[Container]</text>
+        <text class="s" x="1309" y="337">Users, role groups</text>
+
         <line class="e" x1="365" y1="580" x2="365" y2="662" />
         <line class="e" x1="1109" y1="580" x2="1109" y2="662" />
+        <line class="e" x1="1194" y1="321" x2="1293" y2="321" />
+        <text class="l" x="1240" y="340">users,</text>
+        <text class="l" x="1240" y="354">groups</text>
       </svg>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Technology</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Lambda Handler</td>
+            <td>NestJS Lambda adapter</td>
+            <td>Turns API Gateway events into NestJS requests</td>
+          </tr>
+          <tr>
+            <td>Role Guard</td>
+            <td>NestJS guard</td>
+            <td>Reads the role from the token claims; rejects requests the role is not allowed to make</td>
+          </tr>
+          <tr>
+            <td>Employees</td>
+            <td>NestJS module, Prisma</td>
+            <td>Profiles, departments, positions, documents</td>
+          </tr>
+          <tr>
+            <td>Attendance</td>
+            <td>NestJS module, Prisma</td>
+            <td>Check-in / check-out, corrections, monthly timesheet</td>
+          </tr>
+          <tr>
+            <td>Leave</td>
+            <td>NestJS module, Prisma</td>
+            <td>Requests, approval, balances, calendar; counts days with working days and holidays from the Admin module</td>
+          </tr>
+          <tr>
+            <td>Admin</td>
+            <td>NestJS module, Prisma</td>
+            <td>Users, roles, settings, holidays, leave types; creates, updates and deactivates user accounts in Cognito</td>
+          </tr>
+          <tr>
+            <td>Reports</td>
+            <td>NestJS module</td>
+            <td>Monthly Excel export built from Attendance and Leave data, stored in S3 and then downloaded</td>
+          </tr>
+          <tr>
+            <td>Audit Log</td>
+            <td>NestJS, Prisma</td>
+            <td>Records every change: who changed what and when</td>
+          </tr>
+          <tr>
+            <td>Mail Service</td>
+            <td>NestJS, Amazon SES</td>
+            <td>Email templates for invitations and leave notifications; sends through SES</td>
+          </tr>
+          <tr>
+            <td>File Service</td>
+            <td>NestJS, Amazon S3</td>
+            <td>Creates pre-signed URLs for uploads and downloads</td>
+          </tr>
+        </tbody>
+      </table>
       <p>
         Arrows that leave the Modules box come from the modules named on the arrow, not from every
         module. Reports does not touch the database directly; it reads through Attendance and
