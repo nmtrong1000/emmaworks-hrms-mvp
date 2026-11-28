@@ -19,12 +19,9 @@
 
 - DON'T hard-code text in a template or component.
 - DON'T fetch data the user's role may not see and hide it in the UI.
-- DON'T call `HttpClient` from a feature.
 - DON'T add the JWT to a request by hand.
 - DON'T send file contents to the API.
 - DON'T format dates with the browser's time zone.
-- DON'T import code from one feature folder into another feature folder.
-- DON'T import `features/` or `core/` from `shared/`.
 - DON'T store personal data in `localStorage` or `sessionStorage`.
 - DON'T check roles inside a component.
 
@@ -33,35 +30,23 @@
 ### Best practices
 
 - [ ] `strict` mode stays on.
-- [ ] Exported functions declare their parameter and return types.
-- [ ] Values of unknown type are typed `unknown` and narrowed before use.
 - [ ] An object whose shape depends on a `kind` or `status` field is a discriminated union on that field.
 - [ ] Data that must not change is `readonly`.
-- [ ] Possibly missing values are handled with `?.` and `??`.
-- [ ] Type-only imports use `import type`.
 - [ ] A fixed set of values (roles, statuses) is defined once as a union type or `as const` object.
 - [ ] An existing type is imported, not written again.
 
 ### Anti-patterns
 
-- DON'T use `any`.
-- DON'T use the non-null assertion `!` to silence the compiler.
 - DON'T use `as` to force a type without a check.
-- DON'T use `@ts-ignore` or `@ts-expect-error` without a comment explaining why.
 - DON'T redefine a type in another file.
 
 ## Angular
 
 ### Best practices
 
-- [ ] Components are standalone.
-- [ ] Components use `ChangeDetectionStrategy.OnPush`.
 - [ ] Component state is held in signals.
 - [ ] Values derived from other signals use `computed()`.
-- [ ] Template bindings read signals or `computed()` values.
 - [ ] Inputs and outputs use `input()` and `output()`.
-- [ ] Dependencies are injected with `inject()`.
-- [ ] Templates use the built-in control flow (`@if`, `@for`, `@switch`).
 - [ ] Every `@for` tracks items by a stable id.
 - [ ] The DOM changes only through template bindings.
 - [ ] Components in `pages/` load data.
@@ -69,7 +54,6 @@
 
 ### Anti-patterns
 
-- DON'T call component methods in template bindings.
 - DON'T change the DOM through `document` or `ElementRef.nativeElement`.
 - DON'T fetch data in a component in `components/`.
 - DON'T create new `NgModule`s.
@@ -101,7 +85,6 @@
 
 ### Anti-patterns
 
-- DON'T call `subscribe` inside another `subscribe`.
 - DON'T use a `Subject` to hold component state.
 
 ## Reactive Forms
@@ -118,7 +101,6 @@
 
 ### Anti-patterns
 
-- DON'T use template-driven forms (`ngModel`) for new forms.
 - DON'T use `form.value` when disabled controls are needed.
 
 ## Angular Material
@@ -134,8 +116,6 @@
 
 ### Anti-patterns
 
-- DON'T override Material styles with `::ng-deep`.
-- DON'T write color values in component styles.
 - DON'T use a placeholder as the field label.
 
 ## Testing
@@ -150,7 +130,5 @@
 
 ### Anti-patterns
 
-- DON'T write snapshot tests of whole pages.
 - DON'T read component fields in component tests.
 - DON'T write tests that depend on the current date or the machine's time zone.
-- DON'T use fixed waits (`waitForTimeout`, `setTimeout`) in Playwright tests.

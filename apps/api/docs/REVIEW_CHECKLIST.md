@@ -15,7 +15,7 @@
 - [ ] Files reach S3 through pre-signed URLs from the File Service.
 - [ ] Every response sends `Cache-Control: no-store`.
 - [ ] A scheduled job gives the same result when it runs twice.
-- [ ] A module uses another module only where the HLD C3 shows an arrow (Leave → Admin, Reports → Attendance and Leave).
+- [ ] A module uses another module only where the HLD C3 shows an arrow (Employees → Administration, Leave → Administration, Attendance → Administration, Reports → Attendance and Leave).
 - [ ] A module uses another module through that module's service.
 
 ### Anti-patterns
@@ -24,8 +24,6 @@
 - DON'T use the UTC date as the attendance day.
 - DON'T log names, emails, phone numbers, ID numbers or document contents.
 - DON'T log secrets or tokens.
-- DON'T put secrets in code or in committed files.
-- DON'T call SES or S3 directly from a module.
 - DON'T put file contents in a request or response body.
 - DON'T query another module's data directly.
 
@@ -34,21 +32,14 @@
 ### Best practices
 
 - [ ] `strict` mode stays on.
-- [ ] Exported functions declare their parameter and return types.
-- [ ] Values of unknown type are typed `unknown` and narrowed before use.
 - [ ] An object whose shape depends on a `kind` or `status` field is a discriminated union on that field.
 - [ ] Data that must not change is `readonly`.
-- [ ] Possibly missing values are handled with `?.` and `??`.
-- [ ] Type-only imports use `import type`.
 - [ ] A fixed set of values (roles, statuses) is defined once as a union type or `as const` object.
 - [ ] An existing type is imported, not written again.
 
 ### Anti-patterns
 
-- DON'T use `any`.
-- DON'T use the non-null assertion `!` to silence the compiler.
 - DON'T use `as` to force a type without a check.
-- DON'T use `@ts-ignore` or `@ts-expect-error` without a comment explaining why.
 - DON'T redefine a type in another file.
 
 ## Node.js
@@ -56,15 +47,10 @@
 ### Best practices
 
 - [ ] Asynchronous code uses `async`/`await`.
-- [ ] Every promise is awaited or returned.
 - [ ] Independent asynchronous calls run together with `Promise.all`.
-- [ ] Unexpected errors are thrown as `Error` objects.
 
 ### Anti-patterns
 
-- DON'T throw strings.
-- DON'T use synchronous calls such as `readFileSync` or `pbkdf2Sync` while handling a request.
-- DON'T call `process.exit()` in application code.
 - DON'T write a `catch` block that ignores the error.
 
 ## NestJS
@@ -86,8 +72,6 @@
 
 - DON'T put business logic in a controller.
 - DON'T return Prisma models directly.
-- DON'T create circular dependencies between modules.
-- DON'T use `forwardRef()`.
 - DON'T create a provider with `new`.
 
 ## Prisma
@@ -109,7 +93,6 @@
 - DON'T run a query inside a loop (N+1).
 - DON'T return every row from a list query.
 - DON'T run `prisma db push` against staging or production.
-- DON'T pass user input to `$queryRawUnsafe`.
 - DON'T `include` whole relations when a few fields are enough.
 
 ## AWS Lambda
@@ -118,7 +101,6 @@
 
 - [ ] The Nest app and AWS SDK clients are created outside the handler and reused.
 - [ ] Configuration and secrets are read once when the Lambda instance starts.
-- [ ] Only the AWS SDK v3 clients in use are imported.
 - [ ] A large library used by one route, such as the Excel writer, is loaded with `import()` where it is used.
 - [ ] Logs are structured JSON with the request id.
 
