@@ -8,7 +8,7 @@ date: 2026-11-28
 
 ## Context
 
-The API has five modules (Employees, Attendance, Leave, Admin, Reports) that call each other: Leave needs working days and holidays from Admin, Reports reads Attendance and Leave, and every write goes to the audit log. Traffic is low, and the team is small.
+The API has five modules (Employees, Attendance, Leave, Administration, Reports) that call each other: Leave needs working days and holidays from Administration, Reports reads Attendance and Leave, and every write goes to the audit log. Traffic is low, and the team is small.
 
 ## Decision
 

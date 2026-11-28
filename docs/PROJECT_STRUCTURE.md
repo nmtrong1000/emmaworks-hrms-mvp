@@ -23,9 +23,9 @@ emmaworks-hrms/
 │       └── src/
 │           ├── main.ts                     # runs locally as a normal server
 │           ├── lambda.ts                   # Lambda Handler
-│           ├── jobs/                       # Scheduled Jobs Lambda: yearly leave reset, missing check-out reminder
+│           ├── jobs/                       # Scheduled Jobs Lambda: leave grant, reminders, data clean-up
 │           ├── modules/
-│           │   └── <module-name>/          # employees, attendance, leave, admin, reports
+│           │   └── <module-name>/          # employees, attendance, leave, administration, reports
 │           │       ├── <module-name>.module.ts
 │           │       ├── <module-name>.controller.ts   # routes, roles allowed per route
 │           │       ├── <module-name>.service.ts      # business logic, queries through Prisma
