@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emmaworks HRMS — High-level design</title>
+    <style>
+      :root {
+        --bg: #faf7f2;
+        --lane: #efe9df;
+        --panel: #ffffff;
+        --line: #c3b7a5;
+        --ink: #241f1a;
+        --ink-soft: #6a5e50;
+        --accent: #b4441f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #15120f;
+          --lane: #211c17;
+          --panel: #2b251e;
+          --line: #574b3e;
+          --ink: #f1e8dc;
+          --ink-soft: #b5a695;
+          --accent: #f08a5a;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 36px 24px 64px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          ui-sans-serif,
+          -apple-system,
+          'Segoe UI',
+          'Noto Sans',
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 48px 0 12px;
+      }
+      p,
+      li {
+        line-height: 1.6;
+      }
+      ul {
+        padding-left: 1.3em;
+      }
+      code {
+        font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+        font-size: 0.9em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        line-height: 1.5;
+      }
+      th {
+        color: var(--ink-soft);
+        font-weight: 650;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        color: var(--ink-soft);
+      }
+      rect.b {
+        fill: var(--panel);
+        stroke: var(--line);
+        stroke-width: 1.2;
+      }
+      rect.x {
+        fill: var(--lane);
+        stroke: var(--line);
+        stroke-width: 1.2;
+      }
+      rect.acc {
+        stroke: var(--accent);
+        stroke-width: 2;
+      }
+      rect.bd {
+        fill: none;
+        stroke: var(--line);
+        stroke-width: 1.4;
+        stroke-dasharray: 7 5;
+      }
+      text.t {
+        font-size: 15px;
+        font-weight: 650;
+        fill: var(--ink);
+      }
+      text.k {
+        font-size: 11px;
+        fill: var(--ink-soft);
+      }
+      text.s {
+        font-size: 12px;
+        fill: var(--ink);
+      }
+      text.l {
+        font-size: 11.5px;
+        fill: var(--ink-soft);
+      }
+      text.bl {
+        font-size: 12.5px;
+        font-weight: 650;
+        fill: var(--ink-soft);
+      }
+      line.e,
+      path.e {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        marker-end: url(#ah);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Emmaworks HRMS — high-level design</h1>
+
+      <h2>Overview</h2>
+      <p>
+        Emmaworks is a small HRMS for companies with <strong>fewer than 100 employees</strong>:
+        three roles (<strong>Admin</strong>, <strong>HR</strong>, <strong>Employee</strong>) and
+        four modules (<strong>Employees</strong>, <strong>Attendance</strong>,
+        <strong>Leave</strong>, <strong>Administration</strong>). It runs
+        <strong>serverless</strong>: the API runs on AWS Lambda behind Amazon API Gateway, and the
+        database is managed PostgreSQL on <strong>Supabase</strong>, the only fixed cost.
+      </p>
+      <ul>
+        <li>
+          <strong>One Lambda for the whole API.</strong> The NestJS app is wrapped with a Lambda
+          adapter, so the code is the same as a normal NestJS server and runs locally as one.
+        </li>
+        <li>
+          <strong>No VPC.</strong> Supabase is reached over the internet with TLS, so the Lambda
+          functions run outside a VPC and call S3 and SES directly. No NAT Gateway, no VPC
+          endpoints.
+        </li>
+        <li>
+          <strong>Connection pooling.</strong> Lambda connects through Supabase's Supavisor pooler in
+          transaction mode (port 6543). Database migrations use the direct connection (port 5432).
+        </li>
+        <li>
+          <strong>Secrets.</strong> The database connection string is kept in AWS Systems Manager
+          Parameter Store (SecureString) and read when the function starts.
+        </li>
+        <li>
+          <strong>Files go straight to S3.</strong> The browser uploads and downloads documents with
+          pre-signed URLs, so large files never pass through API Gateway or Lambda.
+        </li>
+        <li>
+          <strong>Only the database is used from Supabase.</strong> Login stays on Cognito and files
+          stay on S3.
+        </li>
+      </ul>
+
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <defs>
+          <marker
+            id="ah"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- ============================ C1 ============================ -->
+      <h2>C1 · System context</h2>
+      <svg
+        viewBox="0 0 1000 420"
+        role="img"
+        aria-label="Admin manages accounts, roles and company settings; HR manages employees, attendance, approves leave and exports reports; Employee checks in and out, requests leave and views own data. Emmaworks sends emails through the Email Service."
+      >
+        <rect class="b" x="30" y="42" width="190" height="72" rx="8" />
+        <text class="t" x="44" y="72">Admin</text>
+        <text class="k" x="44" y="92">[Person]</text>
+
+        <rect class="b" x="30" y="174" width="190" height="72" rx="8" />
+        <text class="t" x="44" y="204">HR</text>
+        <text class="k" x="44" y="224">[Person]</text>
+
+        <rect class="b" x="30" y="306" width="190" height="72" rx="8" />
+        <text class="t" x="44" y="336">Employee</text>
+        <text class="k" x="44" y="356">[Person]</text>
+
+        <rect class="b acc" x="470" y="30" width="230" height="360" rx="8" />
+        <text class="t" x="484" y="186">Emmaworks HRMS</text>
+        <text class="k" x="484" y="204">[Software system]</text>
+        <text class="s" x="484" y="224">Employees, Attendance,</text>
+        <text class="s" x="484" y="242">Leave, Administration</text>
+
+        <rect class="x" x="790" y="162" width="190" height="96" rx="8" />
+        <text class="t" x="804" y="188">Email Service</text>
+        <text class="k" x="804" y="206">[External system]</text>
+        <text class="s" x="804" y="226">Invitations and leave</text>
+        <text class="s" x="804" y="244">notifications</text>
+
+        <line class="e" x1="220" y1="78" x2="468" y2="78" />
+        <text class="l" x="344" y="54" text-anchor="middle">Manages accounts, roles</text>
+        <text class="l" x="344" y="69" text-anchor="middle">and company settings</text>
+
+        <line class="e" x1="220" y1="210" x2="468" y2="210" />
+        <text class="l" x="344" y="186" text-anchor="middle">Manages employees, attendance,</text>
+        <text class="l" x="344" y="201" text-anchor="middle">approves leave, exports reports</text>
+
+        <line class="e" x1="220" y1="342" x2="468" y2="342" />
+        <text class="l" x="344" y="318" text-anchor="middle">Checks in/out, requests leave,</text>
+        <text class="l" x="344" y="333" text-anchor="middle">views own data</text>
+
+        <line class="e" x1="700" y1="210" x2="788" y2="210" />
+        <text class="l" x="744" y="200" text-anchor="middle">Sends emails</text>
+      </svg>
+
+      <!-- ============================ C2 ============================ -->
+      <h2>C2 · Containers</h2>
+      <svg
+        viewBox="0 0 1380 760"
+        role="img"
+        aria-label="Users open the Web App. The Web App logs in with Cognito, calls API Gateway with JSON over HTTPS and a JWT, and uploads and downloads files in S3 with pre-signed URLs. API Gateway checks the JWT with Cognito and invokes the API Function. The API Function uses the Database over TLS, reads and writes files in S3, reads the database secret from Parameter Store and sends email through SES. EventBridge Scheduler triggers Scheduled Jobs daily and yearly; the jobs use the Database, Parameter Store and SES."
+      >
+        <rect class="bd" x="190" y="30" width="960" height="710" rx="12" />
+        <text class="bl" x="208" y="54">Emmaworks HRMS</text>
+
+        <!-- outside -->
+        <rect class="b" x="20" y="260" width="145" height="96" rx="8" />
+        <text class="t" x="34" y="286">Users</text>
+        <text class="k" x="34" y="304">[Person]</text>
+        <text class="s" x="34" y="324">Admin, HR,</text>
+        <text class="s" x="34" y="342">Employee</text>
+
+        <rect class="x" x="1190" y="440" width="170" height="96" rx="8" />
+        <text class="t" x="1204" y="466">Amazon SES</text>
+        <text class="k" x="1204" y="484">[External: email]</text>
+
+        <!-- row 0 -->
+        <rect class="b" x="470" y="80" width="170" height="96" rx="8" />
+        <text class="t" x="484" y="106">Amazon Cognito</text>
+        <text class="k" x="484" y="124">[Identity]</text>
+        <text class="s" x="484" y="144">Login, roles as</text>
+        <text class="s" x="484" y="162">groups</text>
+
+        <!-- row 1 -->
+        <rect class="b acc" x="215" y="260" width="170" height="96" rx="8" />
+        <text class="t" x="229" y="286">Web App</text>
+        <text class="k" x="229" y="304">[Angular SPA]</text>
+        <text class="s" x="229" y="324">S3 + CloudFront,</text>
+        <text class="s" x="229" y="342">screens by role</text>
+
+        <rect class="b" x="470" y="260" width="170" height="96" rx="8" />
+        <text class="t" x="484" y="286">API Gateway</text>
+        <text class="k" x="484" y="304">[HTTP API]</text>
+        <text class="s" x="484" y="324">Routes requests,</text>
+        <text class="s" x="484" y="342">verifies JWT</text>
+
+        <rect class="b acc" x="710" y="260" width="170" height="96" rx="8" />
+        <text class="t" x="724" y="286">API Function</text>
+        <text class="k" x="724" y="304">[Lambda · Node.js / NestJS]</text>
+        <text class="s" x="724" y="324">RESTful API, all</text>
+        <text class="s" x="724" y="342">business logic</text>
+
+        <!-- row 2 -->
+        <rect class="b" x="470" y="440" width="170" height="96" rx="8" />
+        <text class="t" x="484" y="466">File Storage</text>
+        <text class="k" x="484" y="484">[Amazon S3]</text>
+        <text class="s" x="484" y="504">Employee documents,</text>
+        <text class="s" x="484" y="522">exports</text>
+
+        <rect class="b" x="710" y="440" width="170" height="96" rx="8" />
+        <text class="t" x="724" y="466">Database</text>
+        <text class="k" x="724" y="484">[Supabase PostgreSQL]</text>
+        <text class="s" x="724" y="504">All HR data, via</text>
+        <text class="s" x="724" y="522">Supavisor pooler</text>
+
+        <rect class="b" x="950" y="440" width="170" height="96" rx="8" />
+        <text class="t" x="964" y="466">Parameter Store</text>
+        <text class="k" x="964" y="484">[AWS Systems Manager]</text>
+        <text class="s" x="964" y="504">DB connection string,</text>
+        <text class="s" x="964" y="522">SecureString</text>
+
+        <!-- row 3 -->
+        <rect class="b" x="455" y="620" width="170" height="96" rx="8" />
+        <text class="t" x="469" y="646">Scheduler</text>
+        <text class="k" x="469" y="664">[EventBridge Scheduler]</text>
+        <text class="s" x="469" y="684">Cron</text>
+
+        <rect class="b" x="710" y="620" width="170" height="96" rx="8" />
+        <text class="t" x="724" y="646">Scheduled Jobs</text>
+        <text class="k" x="724" y="664">[AWS Lambda]</text>
+        <text class="s" x="724" y="684">Yearly leave reset,</text>
+        <text class="s" x="724" y="702">check-out reminder</text>
+
+        <!-- edges -->
+        <line class="e" x1="165" y1="308" x2="213" y2="308" />
+        <text class="l" x="189" y="298" text-anchor="middle">HTTPS</text>
+
+        <line class="e" x1="365" y1="258" x2="468" y2="150" />
+        <text class="l" x="402" y="200" text-anchor="end">Login</text>
+
+        <line class="e" x1="385" y1="308" x2="468" y2="308" />
+        <text class="l" x="426" y="298" text-anchor="middle">JSON / HTTPS</text>
+        <text class="l" x="426" y="326" text-anchor="middle">+ JWT</text>
+
+        <line class="e" x1="555" y1="258" x2="555" y2="178" />
+        <text class="l" x="563" y="222">JWT authorizer</text>
+
+        <line class="e" x1="640" y1="308" x2="708" y2="308" />
+        <text class="l" x="674" y="298" text-anchor="middle">Invoke</text>
+
+        <line class="e" x1="335" y1="356" x2="468" y2="476" />
+        <text class="l" x="375" y="404" text-anchor="end">Upload / download</text>
+        <text class="l" x="385" y="420" text-anchor="end">with pre-signed URL</text>
+
+        <line class="e" x1="730" y1="356" x2="642" y2="476" />
+        <text class="l" x="683" y="404" text-anchor="end">Read / write files</text>
+
+        <line class="e" x1="795" y1="356" x2="795" y2="438" />
+        <text class="l" x="803" y="400">SQL over TLS</text>
+
+        <line class="e" x1="860" y1="356" x2="1000" y2="438" />
+        <text class="l" x="920" y="384">Read secret</text>
+
+        <line class="e" x1="880" y1="300" x2="1200" y2="438" />
+        <text class="l" x="1160" y="400">Send email</text>
+
+        <line class="e" x1="625" y1="668" x2="708" y2="668" />
+        <text class="l" x="666" y="658" text-anchor="middle">Daily / yearly</text>
+
+        <line class="e" x1="795" y1="618" x2="795" y2="538" />
+        <text class="l" x="803" y="584">SQL over TLS</text>
+
+        <line class="e" x1="860" y1="620" x2="1000" y2="538" />
+        <text class="l" x="888" y="612">Read secret</text>
+
+        <line class="e" x1="880" y1="640" x2="1200" y2="538" />
+        <text class="l" x="1160" y="580">Send email</text>
+      </svg>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Container</th>
+            <th>Technology</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Web App</td>
+            <td>Angular, hosted on S3 + CloudFront</td>
+            <td>All screens; menu and routes depend on role (Admin, HR, Employee)</td>
+          </tr>
+          <tr>
+            <td>API Gateway</td>
+            <td>Amazon API Gateway (HTTP API) with Cognito JWT authorizer</td>
+            <td>Single entry point for the API; rejects requests without a valid token</td>
+          </tr>
+          <tr>
+            <td>API Function</td>
+            <td>AWS Lambda, Node.js, NestJS, TypeScript</td>
+            <td>All business logic, RESTful API</td>
+          </tr>
+          <tr>
+            <td>Scheduled Jobs</td>
+            <td>AWS Lambda (Node.js), triggered by EventBridge Scheduler</td>
+            <td>Yearly leave reset, daily reminder emails</td>
+          </tr>
+          <tr>
+            <td>Database</td>
+            <td>Supabase (managed PostgreSQL), Singapore region</td>
+            <td>Employees, attendance, leave, users, audit log</td>
+          </tr>
+          <tr>
+            <td>File Storage</td>
+            <td>Amazon S3</td>
+            <td>Uploaded documents, Excel exports</td>
+          </tr>
+          <tr>
+            <td>Identity</td>
+            <td>Amazon Cognito</td>
+            <td>Login, password reset, role groups (Admin, HR, Employee)</td>
+          </tr>
+          <tr>
+            <td>Secrets</td>
+            <td>AWS Systems Manager Parameter Store (SecureString)</td>
+            <td>Database connection string, read when the function starts</td>
+          </tr>
+          <tr>
+            <td>Monitoring</td>
+            <td>Amazon CloudWatch</td>
+            <td>
+              Logs and alarms of every AWS container (not drawn: it would add an arrow from each
+              one); the database is watched in the Supabase dashboard
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ============================ C3 ============================ -->
+      <h2>C3 · Components — API Function</h2>
+      <svg
+        viewBox="0 0 1250 780"
+        role="img"
+        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Employees, Attendance, Reports, Leave and Admin modules. Reports uses Attendance and Leave; Leave uses Admin for working days and holidays. Employees and Reports use the File Service; Employees, Attendance, Leave and Admin use the Audit Log and the database; Leave and Admin use the Mail Service. Audit Log writes to the database, File Service to S3, Mail Service to SES."
+      >
+        <rect class="bd" x="230" y="30" width="1000" height="584" rx="12" />
+        <text class="bl" x="248" y="54">API Function [AWS Lambda, Node.js / NestJS]</text>
+
+        <!-- row 1 -->
+        <rect class="x" x="20" y="80" width="170" height="96" rx="8" />
+        <text class="t" x="34" y="106">API Gateway</text>
+        <text class="k" x="34" y="124">[Container]</text>
+        <text class="s" x="34" y="144">JWT already</text>
+        <text class="s" x="34" y="162">verified</text>
+
+        <rect class="b acc" x="280" y="80" width="200" height="96" rx="8" />
+        <text class="t" x="294" y="106">Lambda Handler</text>
+        <text class="k" x="294" y="124">[Component]</text>
+        <text class="s" x="294" y="144">Turns API Gateway</text>
+        <text class="s" x="294" y="162">events into NestJS requests</text>
+
+        <rect class="b" x="540" y="80" width="200" height="96" rx="8" />
+        <text class="t" x="554" y="106">Role Guard</text>
+        <text class="k" x="554" y="124">[Component]</text>
+        <text class="s" x="554" y="144">Reads role from</text>
+        <text class="s" x="554" y="162">token claims</text>
+
+        <line class="e" x1="190" y1="128" x2="278" y2="128" />
+        <line class="e" x1="480" y1="128" x2="538" y2="128" />
+        <line class="e" x1="640" y1="176" x2="640" y2="228" />
+
+        <!-- modules -->
+        <rect class="bd" x="260" y="230" width="954" height="170" rx="10" />
+        <text class="bl" x="278" y="252">Modules [NestJS]</text>
+
+        <rect class="b" x="280" y="266" width="154" height="110" rx="8" />
+        <text class="t" x="294" y="292">Employees</text>
+        <text class="k" x="294" y="310">[Module]</text>
+        <text class="s" x="294" y="330">Profiles, departments,</text>
+        <text class="s" x="294" y="346">positions, documents</text>
+
+        <rect class="b" x="470" y="266" width="154" height="110" rx="8" />
+        <text class="t" x="484" y="292">Attendance</text>
+        <text class="k" x="484" y="310">[Module]</text>
+        <text class="s" x="484" y="330">Check-in/out,</text>
+        <text class="s" x="484" y="346">corrections,</text>
+        <text class="s" x="484" y="362">monthly timesheet</text>
+
+        <rect class="b" x="660" y="266" width="154" height="110" rx="8" />
+        <text class="t" x="674" y="292">Reports</text>
+        <text class="k" x="674" y="310">[Module]</text>
+        <text class="s" x="674" y="330">Excel export</text>
+
+        <rect class="b" x="850" y="266" width="154" height="110" rx="8" />
+        <text class="t" x="864" y="292">Leave</text>
+        <text class="k" x="864" y="310">[Module]</text>
+        <text class="s" x="864" y="330">Requests, approval,</text>
+        <text class="s" x="864" y="346">balances, calendar</text>
+
+        <rect class="b" x="1040" y="266" width="154" height="110" rx="8" />
+        <text class="t" x="1054" y="292">Admin</text>
+        <text class="k" x="1054" y="310">[Module]</text>
+        <text class="s" x="1054" y="330">Users, roles,</text>
+        <text class="s" x="1054" y="346">settings, holidays,</text>
+        <text class="s" x="1054" y="362">leave types</text>
+
+        <line class="e" x1="660" y1="321" x2="626" y2="321" />
+        <line class="e" x1="814" y1="321" x2="848" y2="321" />
+        <line class="e" x1="1004" y1="321" x2="1038" y2="321" />
+        <text class="l" x="1022" y="260" text-anchor="middle">working days, holidays</text>
+
+        <!-- shared components -->
+        <rect class="b" x="280" y="484" width="170" height="96" rx="8" />
+        <text class="t" x="294" y="510">File Service</text>
+        <text class="k" x="294" y="528">[Component]</text>
+        <text class="s" x="294" y="548">Pre-signed URLs</text>
+
+        <rect class="b" x="560" y="484" width="170" height="96" rx="8" />
+        <text class="t" x="574" y="510">Audit Log</text>
+        <text class="k" x="574" y="528">[Component]</text>
+        <text class="s" x="574" y="548">Records every change</text>
+
+        <rect class="b" x="1024" y="484" width="170" height="96" rx="8" />
+        <text class="t" x="1038" y="510">Mail Service</text>
+        <text class="k" x="1038" y="528">[Component]</text>
+        <text class="s" x="1038" y="548">Email templates</text>
+
+        <line class="e" x1="365" y1="400" x2="365" y2="482" />
+        <text class="l" x="373" y="446">Employees, Reports</text>
+
+        <line class="e" x1="645" y1="400" x2="645" y2="482" />
+        <text class="l" x="653" y="438">Employees, Attendance,</text>
+        <text class="l" x="653" y="454">Leave, Admin</text>
+
+        <line class="e" x1="857" y1="400" x2="857" y2="662" />
+        <text class="l" x="865" y="438">Employees, Attendance,</text>
+        <text class="l" x="865" y="454">Leave, Admin</text>
+
+        <line class="e" x1="1109" y1="400" x2="1109" y2="482" />
+        <text class="l" x="1117" y="446">Leave, Admin</text>
+
+        <line class="e" x1="700" y1="580" x2="800" y2="662" />
+
+        <!-- outside -->
+        <rect class="x" x="280" y="664" width="170" height="96" rx="8" />
+        <text class="t" x="294" y="690">Amazon S3</text>
+        <text class="k" x="294" y="708">[Container]</text>
+
+        <rect class="x" x="772" y="664" width="170" height="96" rx="8" />
+        <text class="t" x="786" y="690">Database</text>
+        <text class="k" x="786" y="708">[Supabase PostgreSQL]</text>
+        <text class="s" x="786" y="728">via Supavisor</text>
+
+        <rect class="x" x="1024" y="664" width="170" height="96" rx="8" />
+        <text class="t" x="1038" y="690">Amazon SES</text>
+        <text class="k" x="1038" y="708">[External]</text>
+
+        <line class="e" x1="365" y1="580" x2="365" y2="662" />
+        <line class="e" x1="1109" y1="580" x2="1109" y2="662" />
+      </svg>
+      <p>
+        Arrows that leave the Modules box come from the modules named on the arrow, not from every
+        module. Reports does not touch the database directly; it reads through Attendance and
+        Leave.
+      </p>
+
+      <!-- ============================ Trade-offs ============================ -->
+      <h2>Trade-offs</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Area</th>
+            <th>What we gain</th>
+            <th>What it costs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Serverless</td>
+            <td>
+              No server running all day; pay per request. Ten times more requests would add only
+              about 2–3 USD / month.
+            </td>
+            <td>
+              Cold start: after a quiet period the first request can take 1–2 s while Lambda starts
+              NestJS. The bundle is kept small with esbuild.
+            </td>
+          </tr>
+          <tr>
+            <td>Database outside AWS</td>
+            <td>No VPC, no NAT Gateway, no VPC endpoints.</td>
+            <td>
+              Reached over the internet; protected by TLS and a strong password in Parameter Store.
+              No IP allow-listing, because Lambda has no fixed IP address.
+            </td>
+          </tr>
+          <tr>
+            <td>Third-party data processor</td>
+            <td>Managed PostgreSQL; only the database is used from Supabase.</td>
+            <td>Employee data is stored at Supabase; its data processing agreement must be accepted before go-live.</td>
+          </tr>
+          <tr>
+            <td>Cost</td>
+            <td>About 31 USD / month in production; the Supabase spend cap keeps the bill at the plan price.</td>
+            <td>About 80% of the bill is the flat Supabase Pro plan, paid even with no usage.</td>
+          </tr>
+          <tr>
+            <td>Backups</td>
+            <td>The Pro plan keeps daily backups for 7 days.</td>
+            <td>Point-in-time recovery is a paid add-on and is not included.</td>
+          </tr>
+          <tr>
+            <td>Request limits</td>
+            <td>
+              Files go straight to S3, and the monthly Excel export is built once and downloaded from
+              S3.
+            </td>
+            <td>API Gateway times out after 30 s and Lambda accepts up to 6 MB per request.</td>
+          </tr>
+          <tr>
+            <td>Staging on Supabase Free</td>
+            <td>Staging costs about 0.40 USD / month.</td>
+            <td>The Free project pauses after 7 days without activity and must be resumed from the dashboard.</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>
