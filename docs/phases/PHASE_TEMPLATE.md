@@ -14,6 +14,8 @@ How to use this template
 
 # Phase <n>: <Name>
 
+This phase runs by [docs/WORKFLOW.md](../WORKFLOW.md).
+
 <!--
 Goal: one or two sentences on what users can do when the phase is done. No technology, no file names.
 Example: Employees request leave and see their real balance; HR approves or rejects requests in one place.
