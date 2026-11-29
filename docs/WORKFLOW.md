@@ -1,6 +1,6 @@
 # Phase workflow
 
-This workflow applies to every phase listed in [REQUIREMENT.md](../REQUIREMENT.md), section "Plan". Each phase's scope and tasks are in `docs/phases/`. After IMPLEMENTATION come three loops in sequence, each with its own RESOLVE FEEDBACK step and a maximum number of rounds: TESTING (2 rounds), REVIEW done by the agent itself (2 rounds), HUMAN REVIEW (2 rounds).
+This workflow applies to every phase. Each phase's scope, tasks and acceptance criteria are in `docs/phases/`. After IMPLEMENTATION come three loops in sequence, each with its own RESOLVE FEEDBACK step and a maximum number of rounds: TESTING (2 rounds), REVIEW done by the agent itself (2 rounds), HUMAN REVIEW (2 rounds).
 
 ## Diagram
 
@@ -47,7 +47,7 @@ flowchart TD
 
 ### PLANNING
 
-- **Work:** create a new branch from `main`; read the phase's deliverables in `REQUIREMENT.md`, the BRD rules and NFRs they touch, and the phase file in `docs/phases/` if it exists; identify scope, tasks with IDs and open questions. Ask the open questions in at most 2 rounds; a question still open after round 2 takes its recommended answer, recorded under Decisions.
+- **Work:** create a new branch from `main`; read the phase's deliverables, the BRD rules and NFRs they touch, and the phase file in `docs/phases/` if it exists; identify scope, tasks with IDs and open questions. Ask the open questions in at most 2 rounds; a question still open after round 2 takes its recommended answer, recorded under Decisions.
 - **Output:** the phase execution plan, saved as the phase file in `docs/phases/`.
 - **Next:** the user approves the plan.
 
