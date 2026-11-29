@@ -5,7 +5,7 @@
 ### Best practices
 
 - [ ] New files are in the folder that `docs/PROJECT_STRUCTURE.md` gives them.
-- [ ] Names, texts and API use follow `docs/conventions/`.
+- [ ] Names, texts and API use follow `docs/conventions/`; screens follow `apps/web/docs/DESIGN.md`.
 - [ ] Every route that only some roles may open has a role guard.
 - [ ] The menu shows only the items the user's role allows.
 - [ ] Features call the API only through the API Client in `core/` and never see the response envelope.
@@ -55,6 +55,7 @@
 - [ ] Guards are functional guards.
 - [ ] Route parameters reach components as inputs, with `withComponentInputBinding()`.
 - [ ] A wildcard route handles unknown paths.
+- [ ] Every route has a translated `title`.
 - [ ] Links in templates use `routerLink`.
 - [ ] Navigation in code uses `router.navigate()` with command arrays.
 
@@ -85,6 +86,7 @@
 - [ ] Colors, typography and density come from the theme.
 - [ ] Every form field has a `mat-label`.
 - [ ] Icon-only buttons have a translated `aria-label`.
+- [ ] Every action works with the keyboard, and focus is always visible.
 - [ ] Tables of employees, attendance or leave requests use `mat-paginator` with paging done by the API.
 - [ ] Dialogs return their result through `afterClosed()`.
 
