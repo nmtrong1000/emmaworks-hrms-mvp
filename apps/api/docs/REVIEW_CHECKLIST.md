@@ -63,7 +63,9 @@
 - [ ] Route parameters are parsed with a pipe such as `ParseUUIDPipe`.
 - [ ] The global `ValidationPipe` uses `whitelist` and `forbidNonWhitelisted`.
 - [ ] Every route returns a response DTO.
+- [ ] A list route's service returns `{ items, total }`.
 - [ ] Request and response DTOs have OpenAPI decorators.
+- [ ] Responses are documented with `@ApiOkEnvelope`, `@ApiCreatedEnvelope` or `@ApiPagedEnvelope`, and errors with the `ErrorResponse` schema.
 - [ ] Expected client errors are thrown as Nest HTTP exceptions such as `NotFoundException` or `ForbiddenException`.
 - [ ] Dependencies are injected through the constructor.
 - [ ] A module exports only the providers other modules use.
@@ -72,6 +74,8 @@
 
 - DON'T put business logic in a controller.
 - DON'T return Prisma models directly.
+- DON'T build the `{ data, meta }` or `{ error, meta }` envelope in a controller or service.
+- DON'T wrap a request body in an envelope.
 - DON'T create a provider with `new`.
 
 ## Prisma
@@ -101,6 +105,8 @@
 
 - [ ] The Nest app and AWS SDK clients are created outside the handler and reused.
 - [ ] Configuration and secrets are read once when the Lambda instance starts.
+- [ ] Only the config service in `common/` reads `process.env`.
+- [ ] A new setting is added to `.env.example` in the same pull request.
 - [ ] A large library used by one route, such as the Excel writer, is loaded with `import()` where it is used.
 - [ ] Logs are structured JSON with the request id.
 
