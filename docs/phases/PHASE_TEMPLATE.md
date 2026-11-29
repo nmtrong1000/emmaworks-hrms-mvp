@@ -5,7 +5,7 @@ status: planned
 
 <!--
 How to use this template
-- Copy it to docs/phases/P<n>_<NAME>.md. <NAME> is the phase name from REQUIREMENT.md, section "Plan", in UPPER_SNAKE_CASE: P4_LEAVE.md.
+- Copy it to docs/phases/P<n>_<NAME>.md. <NAME> names the one feature the phase builds, in UPPER_SNAKE_CASE, without "AND": P7_LEAVE_REQUESTS.md.
 - Keep every section, in this order, with these headings. A section with nothing in it says "None."
 - Follow the rules in each comment, then delete the comment.
 - status: planned (PLANNING) → in-progress (plan approved) → done (running on staging) or stopped (stopped at HUMAN REVIEW).
@@ -25,8 +25,8 @@ Example: Employees request leave and see their real balance; HR approves or reje
 
 <!--
 Filled at PLANNING.
-- **In:** the deliverables of this phase from REQUIREMENT.md, comma-separated.
-- **Out:** related work that belongs to another phase, each with the phase in brackets: "leave calendar (phase 5)".
+- **In:** what this phase builds, in the BRD's words, comma-separated.
+- **Out:** related work that belongs to another phase, each with the phase in brackets: "leave calendar (phase 8)".
 -->
 
 **In:**
@@ -36,17 +36,21 @@ Filled at PLANNING.
 ## Tasks
 
 <!--
-Filled at PLANNING. One row per task, ordered so a task comes after the tasks it depends on.
+Filled at PLANNING. One list, ordered so a task comes after the tasks it depends on. Each task is two lines:
+- [ ] **T-<phase>.<nn>** `<app>` <task>
+  - Rule: <rule> · Depends on: <task IDs or —>
+- Checkbox: [ ] not done, [x] done.
 - ID: T-<phase>.<two digits>, e.g. T-4.01. Never renumber or reuse an ID.
 - App: web, api, infra, ci or docs.
-- Task: one line, starts with a verb or names the thing built. One task is one piece of work that can be tested on its own.
+- Task: one line that starts with a verb. One task is one piece of work that can be tested on its own. No description: details are in the rule and the acceptance criteria.
 - Rule: the requirement it implements: BRD <section>, NFR-<nn> or ADR <nnnn>; several separated by commas. "—" only for setup work.
-- Depends on: task IDs, or "—".
-- Status: [ ] not done, [x] done, "moved to phase <n>" when the user moves it at HUMAN REVIEW.
+- A task the user moves at HUMAN REVIEW keeps its line and ends the second line with " · Moved to phase <n>".
+Example:
+- [ ] **T-7.01** `api` Add leave types and their Admin routes
+  - Rule: BRD 4.3, 5.4 · Depends on: —
+- [ ] **T-7.02** `web` Build the leave types screen for Admin
+  - Rule: BRD 4.3 · Depends on: T-7.01
 -->
-
-| ID | App | Task | Rule | Depends on | Status |
-| --- | --- | --- | --- | --- | --- |
 
 ## Acceptance criteria
 
