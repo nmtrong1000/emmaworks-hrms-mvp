@@ -71,5 +71,8 @@ lerna-debug.log*
 .DS_Store
 Thumbs.db
 
+# Python
+__pycache__/
+
 # Claude Code local settings
 .claude/settings.local.json
