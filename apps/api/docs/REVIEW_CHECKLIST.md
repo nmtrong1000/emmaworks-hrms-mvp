@@ -126,6 +126,7 @@
 - [ ] New routes have a Supertest test.
 - [ ] Route tests cover every role, allowed and forbidden.
 - [ ] Date logic is tested around midnight, month end and year end.
+- [ ] Rules with a limit have boundary tests.
 - [ ] Tests run against the local PostgreSQL from Docker Compose.
 - [ ] Each test creates its own data.
 
