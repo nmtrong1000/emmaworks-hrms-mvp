@@ -5,8 +5,13 @@ emmaworks-hrms/
 ├── apps/
 │   ├── web/                                # Angular SPA (Web App container)
 │   │   ├── docs/                           # docs that concern only the web app
-│   │   └── src/app/
+│   │   ├── e2e/                            # Playwright tests, one file per user flow
+│   │   └── src/
+│   │     ├── assets/i18n/<language>/       # translation files, one per module
+│   │     ├── environments/                 # build-time settings per environment
+│   │     └── app/
 │   │       ├── core/                       # Auth Service, API Client, HTTP Interceptor, File Transfer
+│   │       │   └── api/schema.d.ts         # generated from apps/api/openapi.json, do not edit
 │   │       ├── shell/                      # App Shell: layout, menu by role
 │   │       ├── features/
 │   │       │   └── <module-name>/          # employees, attendance, leave, administration
@@ -19,7 +24,9 @@ emmaworks-hrms/
 │   │
 │   └── api/                                # NestJS (API Function and Scheduled Jobs containers)
 │       ├── docs/                           # docs that concern only the API and jobs
-│       ├── prisma/                         # Prisma schema and migrations
+│       ├── prisma/                         # Prisma schema, migrations and seed
+│       ├── openapi.json                    # generated OpenAPI document, source of the web app's types
+│       ├── .env.example                    # every local setting, copied to .env
 │       └── src/
 │           ├── main.ts                     # runs locally as a normal server
 │           ├── lambda.ts                   # Lambda Handler
@@ -29,14 +36,16 @@ emmaworks-hrms/
 │           │       ├── <module-name>.module.ts
 │           │       ├── <module-name>.controller.ts   # routes, roles allowed per route
 │           │       ├── <module-name>.service.ts      # business logic, queries through Prisma
+│           │       ├── <module-name>.errors.ts       # business error codes of the module
 │           │       └── dto/                # request and response shapes, validation
-│           └── common/                     # Role Guard, Audit Log, Mail Service, File Service
+│           └── common/                     # Role Guard, Audit Log, Mail Service, File Service, config, logger, exception filter
 │
 ├── infra/                                  # AWS CDK app (TypeScript)
 │   ├── cdk.json                            # tells the CDK CLI which entry point to run
 │   ├── bin/                                # entry point: creates one stack per environment
 │   └── lib/                                # stacks and constructs: the AWS resources of the HLD C2 containers
 ├── docs/                                   # project-wide docs: requirements, architecture, anything that spans more than one app
+│   ├── conventions/                        # rules every app follows, one file per topic
 │   └── decisions/                          # architecture decision records, one file per decision
 ├── .github/workflows/                      # CI/CD
 ├── docker-compose.yml                      # PostgreSQL for local development
