@@ -47,8 +47,8 @@ flowchart TD
 
 ### PLANNING
 
-- **Work:** create a new branch from `main`; read the phase's deliverables, the BRD rules and NFRs they touch, and the phase file in `docs/phases/` if it exists; identify scope, tasks with IDs and open questions. Ask the open questions in at most 2 rounds; a question still open after round 2 takes its recommended answer, recorded under Decisions.
-- **Output:** the phase execution plan, saved as the phase file in `docs/phases/`.
+- **Work:** create a new branch from `main`; read the phase file in `docs/phases/` and the BRD rules and NFRs its scope touches; identify tasks with IDs, acceptance criteria and open questions. Ask the open questions in at most 2 rounds; a question still open after round 2 takes its recommended answer, recorded under Decisions.
+- **Output:** the phase execution plan, filled in the phase file in `docs/phases/`.
 - **Next:** the user approves the plan.
 
 ### DESIGN
