@@ -1,15 +1,15 @@
 # Non-functional Requirements
 
-Area follows the quality characteristics of ISO/IEC 25010. Sources: `REQUIREMENT.md` (REQ), `docs/BRD.md` (BRD), `docs/HLD.html` (HLD). New: not in the sources yet.
+Area follows the quality characteristics of ISO/IEC 25010. Sources: `README.md` (README), `docs/BRD.md` (BRD), `docs/HLD.html` (HLD). New: not in the sources yet.
 
 | ID | Area | Requirement | Target | Applies to | Source |
 |---|---|---|---|---|---|
-| NFR-01 | Performance efficiency | The system handles the load of one company | ≤ 100 employees, ~110,000 API requests / month, < 10 GB of documents, < 2,000 emails / month | Both | BRD 2, REQ 2 |
+| NFR-01 | Performance efficiency | The system handles the load of one company | ≤ 100 employees, ~110,000 API requests / month, < 10 GB of documents, < 2,000 emails / month | Both | BRD 2, README 2 |
 | NFR-02 | Performance efficiency | The first request after a quiet period answers in acceptable time | ≤ 2 s | API | HLD |
 | NFR-03 | Performance efficiency | Other API requests answer quickly | p95 ≤ 500 ms | API | New |
 | NFR-04 | Performance efficiency | The web app loads quickly on a phone | First load ≤ 3 s on 4G | Web | New |
-| NFR-05 | Reliability | The production database stays available when nobody uses it | No pause after inactivity | API | REQ 2 |
-| NFR-06 | Reliability | Data loss after a database failure is limited | RPO ≤ 24 h | API | REQ 2 |
+| NFR-05 | Reliability | The production database stays available when nobody uses it | No pause after inactivity | API | README 2 |
+| NFR-06 | Reliability | Data loss after a database failure is limited | RPO ≤ 24 h | API | README 2 |
 | NFR-07 | Reliability | Service is restored quickly after a database failure | RTO ≤ 1 working day | API | New |
 | NFR-08 | Security | Only logged-in users reach the API | Every API route requires a valid token | API | HLD |
 | NFR-09 | Security | A role change or deactivation applies quickly | Effective within 1 hour | API | BRD 3 |
@@ -28,6 +28,6 @@ Area follows the quality characteristics of ISO/IEC 25010. Sources: `REQUIREMENT
 | NFR-22 | Interaction capability | The UI is available in Vietnamese and English | User can switch; Vietnamese is the default | Web | BRD 2 |
 | NFR-23 | Interaction capability | Emails use the recipient's language | The recipient's chosen language; Vietnamese if none is set | API | New |
 | NFR-24 | Flexibility | The web app works on current browsers and phones | Last 2 versions of Chrome, Edge, Safari (including iOS) and Firefox; usable from a 360 px wide screen | Web | New |
-| NFR-25 | Maintainability | Production problems are visible | Errors are logged and raise an alarm | API | REQ 1, 2 |
+| NFR-25 | Maintainability | Production problems are visible | Errors are logged and raise an alarm | API | README 1, 2 |
 | NFR-26 | Constraint | Personal data is processed as Vietnamese law requires | Decree 13/2023 and the Personal Data Protection Law 2026 | Both | BRD 2 |
-| NFR-27 | Constraint | Production cost stays at the estimate | ≈ 31 USD / month | Both | REQ 2 |
+| NFR-27 | Constraint | Production cost stays at the estimate | ≈ 31 USD / month | Both | README 2 |

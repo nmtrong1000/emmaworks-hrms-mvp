@@ -6,7 +6,7 @@ HR management for one company in Vietnam with fewer than 100 employees: employee
 
 | Need | Read |
 | --- | --- |
-| Tech stack, cost, phases and their deliverables | [REQUIREMENT.md](REQUIREMENT.md) |
+| Tech stack and cost | [README.md](README.md) |
 | Business rules, roles, permissions | [docs/BRD.md](docs/BRD.md) |
 | Non-functional targets | [docs/NFR.md](docs/NFR.md) |
 | Architecture: containers and components | [docs/HLD.html](docs/HLD.html) |

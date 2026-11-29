@@ -6,7 +6,7 @@ Emmaworks is a small **HRMS (Human Resource Management System)** for companies w
 
 ---
 
-Business requirements (problem, scope, roles, modules, permissions and business rules) are in [docs/BRD.md](docs/BRD.md). The architecture (C1–C3 diagrams, containers, components and trade-offs) is in [docs/HLD.html](docs/HLD.html). This document covers the tech stack, cost and plan.
+Business requirements (problem, scope, roles, modules, permissions and business rules) are in [docs/BRD.md](docs/BRD.md). The architecture (C1–C3 diagrams, containers, components and trade-offs) is in [docs/HLD.html](docs/HLD.html). This document covers the tech stack and cost.
 
 ## 1. Tech stack
 
@@ -89,16 +89,3 @@ Not included: domain name (~12 USD / year), GitHub (free plan, GitHub Actions wi
 - There is no support when something goes wrong.
 
 These figures are estimates from published AWS and Supabase list prices and should be confirmed before launch. An AWS Budgets alert at 15 USD / month (AWS part only; Supabase is billed separately at a fixed price) warns early if real cost goes above the estimate.
-
-## 3. Plan
-
-The phases are done in this order; each one ends with a working release on staging.
-
-| Phase | Deliverables |
-| --- | --- |
-| 1. Setup | CI/CD, AWS environments with CDK (API Gateway, Lambda, Cognito, S3), Supabase projects on the Free plan, Prisma schema and migrations, Cognito login, Admin: users and roles |
-| 2. Employees | Profiles, departments, positions, documents with S3 upload, profile change requests, encrypted national ID and bank account |
-| 3. Attendance | Shifts, check-in/out, daily list, correction requests, overtime, monthly timesheet |
-| 4. Leave | Leave types, requests, approval, balance, emails |
-| 5. Settings and reports | Company settings, holidays, audit log, Excel export, leave calendar, scheduled jobs |
-| 6. Go-live | Upgrade production to Supabase Pro and test a backup restore; load test of cold starts and connections; bug fixes; data import from the Excel template, run once with a script; release |
