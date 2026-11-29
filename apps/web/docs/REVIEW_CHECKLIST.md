@@ -5,23 +5,18 @@
 ### Best practices
 
 - [ ] New files are in the folder that `docs/PROJECT_STRUCTURE.md` gives them.
-- [ ] Every text shown to users has a Vietnamese and an English translation.
-- [ ] Vietnamese is the default language.
-- [ ] Dates and times are shown in Asia/Ho_Chi_Minh.
+- [ ] Names, texts and API use follow `docs/conventions/`.
 - [ ] Every route that only some roles may open has a role guard.
 - [ ] The menu shows only the items the user's role allows.
-- [ ] API calls go through the API Client in `core/`.
-- [ ] The HTTP Interceptor adds the JWT to every API request.
+- [ ] Features call the API only through the API Client in `core/` and never see the response envelope.
 - [ ] Files are uploaded and downloaded directly with S3 through a pre-signed URL.
 - [ ] Reference data (departments, positions, leave types, holidays) is fetched once per session by a service and reused by every page.
+- [ ] A button that sends a request is disabled until the request finishes.
 
 ### Anti-patterns
 
-- DON'T hard-code text in a template or component.
 - DON'T fetch data the user's role may not see and hide it in the UI.
 - DON'T add the JWT to a request by hand.
-- DON'T send file contents to the API.
-- DON'T format dates with the browser's time zone.
 - DON'T store personal data in `localStorage` or `sessionStorage`.
 - DON'T check roles inside a component.
 
@@ -29,7 +24,6 @@
 
 ### Best practices
 
-- [ ] `strict` mode stays on.
 - [ ] An object whose shape depends on a `kind` or `status` field is a discriminated union on that field.
 - [ ] Data that must not change is `readonly`.
 - [ ] A fixed set of values (roles, statuses) is defined once as a union type or `as const` object.
@@ -38,7 +32,6 @@
 ### Anti-patterns
 
 - DON'T use `as` to force a type without a check.
-- DON'T redefine a type in another file.
 
 ## Angular
 
@@ -46,17 +39,12 @@
 
 - [ ] Component state is held in signals.
 - [ ] Values derived from other signals use `computed()`.
-- [ ] Inputs and outputs use `input()` and `output()`.
 - [ ] Every `@for` tracks items by a stable id.
-- [ ] The DOM changes only through template bindings.
 - [ ] Components in `pages/` load data.
 - [ ] Components in `components/` receive data through inputs.
 
 ### Anti-patterns
 
-- DON'T change the DOM through `document` or `ElementRef.nativeElement`.
-- DON'T fetch data in a component in `components/`.
-- DON'T create new `NgModule`s.
 - DON'T use `effect()` to copy one signal into another.
 
 ## Angular Router
@@ -70,10 +58,6 @@
 - [ ] Links in templates use `routerLink`.
 - [ ] Navigation in code uses `router.navigate()` with command arrays.
 
-### Anti-patterns
-
-- DON'T build navigation paths by string concatenation.
-
 ## RxJS
 
 ### Best practices
@@ -83,25 +67,15 @@
 - [ ] Requests where only the latest result matters, such as search, use `switchMap`.
 - [ ] Every HTTP stream handles errors with `catchError` or an error callback.
 
-### Anti-patterns
-
-- DON'T use a `Subject` to hold component state.
-
 ## Reactive Forms
 
 ### Best practices
 
-- [ ] Forms are typed.
 - [ ] Controls that must not be null use `NonNullableFormBuilder`.
 - [ ] Client validation rules match the API's DTO validation rules.
 - [ ] Each field shows its error after it is touched.
-- [ ] A form cannot be submitted again while it is saving.
 - [ ] Custom validators are pure functions.
 - [ ] Values that include disabled controls are read with `getRawValue()`.
-
-### Anti-patterns
-
-- DON'T use `form.value` when disabled controls are needed.
 
 ## Angular Material
 
@@ -113,10 +87,6 @@
 - [ ] Icon-only buttons have a translated `aria-label`.
 - [ ] Tables of employees, attendance or leave requests use `mat-paginator` with paging done by the API.
 - [ ] Dialogs return their result through `afterClosed()`.
-
-### Anti-patterns
-
-- DON'T use a placeholder as the field label.
 
 ## Testing
 
