@@ -41,12 +41,14 @@ emmaworks-hrms/
 │           └── common/                     # Role Guard, Audit Log, Mail Service, File Service, config, logger, exception filter
 │
 ├── infra/                                  # AWS CDK app (TypeScript)
+│   ├── docs/                               # docs that concern only the infrastructure
 │   ├── cdk.json                            # tells the CDK CLI which entry point to run
 │   ├── bin/                                # entry point: creates one stack per environment
 │   └── lib/                                # stacks and constructs: the AWS resources of the HLD C2 containers
 ├── docs/                                   # project-wide docs: requirements, architecture, anything that spans more than one app
 │   ├── conventions/                        # rules every app follows, one file per topic
-│   └── decisions/                          # architecture decision records, one file per decision
+│   ├── decisions/                          # architecture decision records, one file per decision
+│   └── phases/                             # one file per phase: scope, tasks, verification
 ├── .github/workflows/                      # CI/CD
 ├── docker-compose.yml                      # PostgreSQL for local development
 ├── pnpm-workspace.yaml
