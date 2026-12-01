@@ -1,0 +1,14 @@
+{
+  "common": {
+    "appName": "Emmaworks"
+  },
+  "enums": {
+    "HealthStatus": {
+      "UP": "Hoạt động",
+      "DOWN": "Không kết nối được"
+    }
+  },
+  "errors": {
+    "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  }
+}

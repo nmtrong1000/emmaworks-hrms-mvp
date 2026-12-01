@@ -1,0 +1,15 @@
+{
+  "dashboard": {
+    "page": {
+      "title": "Home",
+      "greeting": "Hello"
+    },
+    "status": {
+      "title": "System status",
+      "api": "API",
+      "database": "Database",
+      "databaseTime": "Database time",
+      "checking": "Checking…"
+    }
+  }
+}
