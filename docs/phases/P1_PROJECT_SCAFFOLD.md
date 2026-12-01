@@ -68,6 +68,7 @@ None.
 - Staging is deployed by hand by the user, not by CI as [WORKFLOW.md](../WORKFLOW.md), [README.md](../../README.md) and [ADR 0009](../decisions/0009_AWS_CDK.md) describe; CI only checks changes. This applies to phase 1 only; deploying from CI comes in a later phase. Reason: the user wants to receive the code with CI passing and deploy it themselves (Open question 1). Accepted by the user at PLANNING.
 - No Prisma model and no first migration, although the phase scope listed them; the first table comes with the phase that needs it. Reason: Open question 7, round 2. Accepted by the user at PLANNING.
 - The web app's certificate is in the stack `Emmaworks-Staging-Certificate` in `us-east-1`, not in `ap-southeast-1` as the infra review checklist asks for every stack: CloudFront only uses certificates from `us-east-1`. The stack holds the certificate only. Accepted by the user at HUMAN REVIEW round 1.
+- Staging is deployed from the branch `feat/project-scaffold` before the pull request is merged, not after the merge as [WORKFLOW.md](../WORKFLOW.md) orders COMMIT and DEPLOY STAGING. The pull request is merged once the smoke checks pass. Accepted by the user at HUMAN REVIEW round 1.
 
 ## Verification
 
