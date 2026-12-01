@@ -1,0 +1,13 @@
+// The data model. Phase 1 has no models: the database is reached only by the health check.
+// Naming and schema rules: docs/conventions/NAMING.md and docs/conventions/DATABASE.md.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  runtime      = "nodejs"
+}
+
+datasource db {
+  provider = "postgresql"
+}

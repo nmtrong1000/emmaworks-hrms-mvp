@@ -1,0 +1,76 @@
+import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm';
+
+export const APP_ENVIRONMENTS = ['local', 'staging', 'production'] as const;
+export type AppEnvironment = (typeof APP_ENVIRONMENTS)[number];
+
+export const LOG_LEVELS = ['error', 'warn', 'info', 'debug'] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
+export interface AppConfig {
+  readonly environment: AppEnvironment;
+  readonly port: number;
+  readonly webOrigin: string | null;
+  readonly logLevel: LogLevel;
+  readonly databaseUrl: string;
+  readonly databasePoolMax: number;
+}
+
+/** Injection token of the AppConfig provider. */
+export const APP_CONFIG = Symbol('APP_CONFIG');
+
+type Environment = Readonly<Record<string, string | undefined>>;
+
+function required(env: Environment, name: string): string {
+  const value = env[name];
+  if (value === undefined || value === '') {
+    throw new Error(`Missing setting ${name}`);
+  }
+  return value;
+}
+
+function oneOf<T extends string>(values: readonly T[], value: string, name: string): T {
+  const match = values.find((item) => item === value);
+  if (match === undefined) {
+    throw new Error(`Setting ${name} must be one of ${values.join(', ')}`);
+  }
+  return match;
+}
+
+function positiveInteger(value: string, name: string): number {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new Error(`Setting ${name} must be a positive integer`);
+  }
+  return parsed;
+}
+
+async function readSecureParameter(name: string): Promise<string> {
+  const ssm = new SSMClient({});
+  const result = await ssm.send(new GetParameterCommand({ Name: name, WithDecryption: true }));
+  const value = result.Parameter?.Value;
+  if (value === undefined || value === '') {
+    throw new Error(`Parameter ${name} is empty`);
+  }
+  return value;
+}
+
+/**
+ * Reads every setting once, when the app starts. The only place that reads process.env.
+ * On Lambda the database URL comes from Parameter Store (DB_URL_PARAM); locally from DB_URL.
+ */
+export async function loadAppConfig(env: Environment = process.env): Promise<AppConfig> {
+  const databaseUrlParam = env['DB_URL_PARAM'];
+  const databaseUrl =
+    databaseUrlParam !== undefined && databaseUrlParam !== ''
+      ? await readSecureParameter(databaseUrlParam)
+      : required(env, 'DB_URL');
+
+  return {
+    environment: oneOf(APP_ENVIRONMENTS, required(env, 'APP_ENV'), 'APP_ENV'),
+    port: positiveInteger(env['APP_PORT'] ?? '3000', 'APP_PORT'),
+    webOrigin: env['APP_WEB_ORIGIN'] ?? null,
+    logLevel: oneOf(LOG_LEVELS, env['APP_LOG_LEVEL'] ?? 'info', 'APP_LOG_LEVEL'),
+    databaseUrl,
+    databasePoolMax: positiveInteger(env['DB_POOL_MAX'] ?? '5', 'DB_POOL_MAX'),
+  };
+}
