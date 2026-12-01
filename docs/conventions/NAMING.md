@@ -27,7 +27,7 @@ Error codes are named in [API_DESIGN.md](API_DESIGN.md), translation keys in [I1
 
 - An Angular service is named after its role, so it does not clash with a model: `LeaveRequestsStore`, not `LeaveRequest`.
 
-- Module folders use the module names from the BRD: `employees`, `attendance`, `leave`, `administration`, `reports`.
+- Module folders use the module names from the BRD: `employees`, `attendance`, `leave`, `administration`, `reports`. The web app also has `dashboard`, the page opened at `/`.
 
 ## Code
 

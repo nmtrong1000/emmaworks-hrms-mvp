@@ -12,6 +12,8 @@ HR management for one company in Vietnam with fewer than 100 employees: employee
 | Architecture: containers and components | [docs/HLD.html](docs/HLD.html) |
 | Why a technology or design was chosen | [docs/decisions/](docs/decisions/) |
 | Which folder a file goes in | [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
+| Run, test and build on a developer machine | [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) |
+| Deploy the app | [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md) |
 | Names, API design, database, logging, i18n, git | [docs/conventions/](docs/conventions/) |
 | How the web app looks | [apps/web/docs/DESIGN.md](apps/web/docs/DESIGN.md) |
 | What a review checks | [web](apps/web/docs/REVIEW_CHECKLIST.md), [api](apps/api/docs/REVIEW_CHECKLIST.md), [infra](infra/docs/REVIEW_CHECKLIST.md) review checklists |

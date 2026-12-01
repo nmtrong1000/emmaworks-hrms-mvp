@@ -11,7 +11,7 @@ Area follows the quality characteristics of ISO/IEC 25010. Sources: `README.md` 
 | NFR-05 | Reliability | The production database stays available when nobody uses it | No pause after inactivity | API | README 2 |
 | NFR-06 | Reliability | Data loss after a database failure is limited | RPO ≤ 24 h | API | README 2 |
 | NFR-07 | Reliability | Service is restored quickly after a database failure | RTO ≤ 1 working day | API | New |
-| NFR-08 | Security | Only logged-in users reach the API | Every API route requires a valid token | API | HLD |
+| NFR-08 | Security | Only logged-in users reach the API | Every API route requires a valid token, except `GET /health` | API | HLD |
 | NFR-09 | Security | A role change or deactivation applies quickly | Effective within 1 hour | API | BRD 3 |
 | NFR-10 | Security | All traffic is encrypted in transit | HTTPS for browser and API; TLS to the database | Both | HLD |
 | NFR-11 | Security | National ID numbers and bank accounts are encrypted at rest | Column-level encryption | API | BRD 5.6 |
