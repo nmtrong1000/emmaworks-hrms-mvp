@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+docs/
+**/*.md
+apps/api/openapi.json
+apps/api/src/generated/
+apps/web/src/app/core/api/schema.d.ts
+**/dist/
+**/coverage/
+**/cdk.out/
+**/.angular/
+**/playwright-report/
+**/test-results/

@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: emmaworks
+      POSTGRES_PASSWORD: emmaworks
+      POSTGRES_DB: emmaworks
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U emmaworks']
+      interval: 2s
+      timeout: 5s
+      retries: 15

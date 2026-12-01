@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - infra
+
+allowBuilds:
+  '@parcel/watcher': false
+  '@scarf/scarf': false
+  '@prisma/engines': true
+  esbuild: true
+  lmdb: false
+  msgpackr-extract: false
+  prisma: true
