@@ -74,17 +74,18 @@ jobs:
       - name: API tests
         run: pnpm --filter @emmaworks/api run test:api
 
-      - name: Install Playwright browser
-        run: pnpm --filter @emmaworks/web exec playwright install --with-deps chromium
-
-      - name: End-to-end tests
-        run: pnpm --filter @emmaworks/web run e2e
-
+      # Before the end-to-end tests: they start the API with `nest start`, which empties apps/api/dist.
       - name: Synthesize the staging stack
         working-directory: infra
         env:
           CDK_DEFAULT_ACCOUNT: '000000000000'
         run: pnpm exec cdk synth --quiet
+
+      - name: Install Playwright browser
+        run: pnpm --filter @emmaworks/web exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm --filter @emmaworks/web run e2e
 
       - name: Keep the Playwright report
         if: failure()
