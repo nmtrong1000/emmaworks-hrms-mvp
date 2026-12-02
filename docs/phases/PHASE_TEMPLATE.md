@@ -75,7 +75,17 @@ A criterion changed after approval is listed under Deviations.
 
 <!--
 Filled at PLANNING. A numbered list. Each item: the gap or conflict found in the requirements, the question, and the recommended answer.
-Format: 1. <gap>. <question>? Recommended: <answer>.
+Keep each question short and ask about one thing only. Split questions that need independent answers.
+Use one of these formats:
+Q<n>. <question> (pick one)
+- ( ) <option>
+- ( ) Other:
+
+Q<n>. <question> (pick any)
+- [ ] <option>
+- [ ] Other:
+
+Use radio options for mutually exclusive answers and checkboxes when multiple answers can apply. Include a recommended option when the requirements support one, marked `(Recommended)`.
 The questions are asked in at most 2 rounds. When the user answers, move the item to Decisions and delete it here. A question still open after round 2 takes its recommended answer and moves to Decisions with "(recommended answer, not confirmed)".
 -->
 

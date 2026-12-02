@@ -1,0 +1,33 @@
+<h1 class="greeting">{{ 'dashboard.page.greeting' | translate }}</h1>
+
+<mat-card appearance="outlined" class="status">
+  <mat-card-header>
+    <mat-card-title>{{ 'dashboard.status.title' | translate }}</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <dl>
+      <dt>{{ 'dashboard.status.api' | translate }}</dt>
+      <dd>
+        {{
+          (apiStatus() ? 'enums.HealthStatus.' + apiStatus() : 'dashboard.status.checking')
+            | translate
+        }}
+      </dd>
+
+      <dt>{{ 'dashboard.status.database' | translate }}</dt>
+      <dd>
+        {{
+          (databaseStatus()
+            ? 'enums.HealthStatus.' + databaseStatus()
+            : 'dashboard.status.checking'
+          ) | translate
+        }}
+      </dd>
+
+      @if (databaseTime(); as time) {
+        <dt>{{ 'dashboard.status.databaseTime' | translate }}</dt>
+        <dd>{{ time | date: 'dd/MM/yyyy HH:mm:ss' : '+0700' }}</dd>
+      }
+    </dl>
+  </mat-card-content>
+</mat-card>

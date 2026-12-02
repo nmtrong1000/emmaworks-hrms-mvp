@@ -14,7 +14,7 @@ emmaworks-hrms/
 │   │       │   └── api/schema.d.ts         # generated from apps/api/openapi.json, do not edit
 │   │       ├── shell/                      # App Shell: layout, menu by role
 │   │       ├── features/
-│   │       │   └── <module-name>/          # employees, attendance, leave, administration
+│   │       │   └── <module-name>/          # dashboard, employees, attendance, leave, administration
 │   │       │       ├── <module-name>.routes.ts   # routes and role guards of the module
 │   │       │       ├── pages/              # screens opened by a route
 │   │       │       ├── components/         # UI parts used by the pages

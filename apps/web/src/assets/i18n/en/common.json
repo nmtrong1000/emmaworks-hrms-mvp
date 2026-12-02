@@ -1,0 +1,14 @@
+{
+  "common": {
+    "appName": "Emmaworks"
+  },
+  "enums": {
+    "HealthStatus": {
+      "UP": "Up",
+      "DOWN": "Unreachable"
+    }
+  },
+  "errors": {
+    "UNKNOWN": "Something went wrong. Please try again."
+  }
+}

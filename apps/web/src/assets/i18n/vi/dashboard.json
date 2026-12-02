@@ -1,0 +1,15 @@
+{
+  "dashboard": {
+    "page": {
+      "title": "Trang chủ",
+      "greeting": "Hello"
+    },
+    "status": {
+      "title": "Trạng thái hệ thống",
+      "api": "API",
+      "database": "Cơ sở dữ liệu",
+      "databaseTime": "Giờ cơ sở dữ liệu",
+      "checking": "Đang kiểm tra…"
+    }
+  }
+}
