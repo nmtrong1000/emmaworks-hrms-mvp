@@ -1,6 +1,6 @@
 ---
 phase: 1
-status: in-progress
+status: done
 ---
 
 # Phase 1: Project scaffold
@@ -72,4 +72,19 @@ None.
 
 ## Verification
 
-None.
+Staging deployed on 2026-12-02 from `feat/project-scaffold` by hand, following [docs/DEPLOY_RUNBOOK.md](../DEPLOY_RUNBOOK.md) (see Deviations).
+
+- Web: `https://hrms-staging.emmaworks.store`
+- API: `https://api.hrms-staging.emmaworks.store`
+
+| Check | Result |
+| --- | --- |
+| AC-1.01: the home page shows "Hello" | Pass. Seen by the user in the browser. `/` and a deep link such as `/some/route` answer `200` with the app's `index.html`; `assets/i18n/vi/dashboard.json` has the greeting "Hello". |
+| AC-1.02: the home page shows the API and the database as reachable, with the database time | Pass. Seen by the user: API **Hoạt động**, database **Hoạt động** and the database time. `GET /health` answers `200` with `"status":"UP"`, `"database":{"status":"UP"}` and `serverTime`. The deployed dashboard chunk calls `https://api.hrms-staging.emmaworks.store` and has no `localhost`. |
+| CORS from the web origin | Pass. The preflight answers `204` with `access-control-allow-origin: https://hrms-staging.emmaworks.store`. |
+
+Findings:
+
+- The first deploy showed gaps in the runbook: missing IAM permissions and CLI sign-in, the expected `cdk diff` failure before the certificate stack exists, the order of the DNS steps, and passwords typed into the shell. Fixed in the runbook (commit `127ef53`).
+- The database first answered **Không kết nối được** because of a wrong password in Parameter Store. Fixed by resetting it as in runbook section D; no code change.
+- Nothing on staging shows which commit is deployed. Not planned; raise at the next PLANNING if wanted.
