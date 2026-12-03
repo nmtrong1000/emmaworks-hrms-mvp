@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../database/prisma.service';
-import { JsonLogger } from '../logging/json-logger';
+import { PrismaService } from '@api/common/database/prisma.service';
+import { JsonLogger } from '@api/common/logging/json-logger';
 import { DatabaseHealthDto, HealthDto, HealthStatus } from './health.dto';
 
 @Injectable()
@@ -23,7 +23,7 @@ export class HealthService {
       }
       return { status: HealthStatus.UP, serverTime: now.toISOString() };
     } catch (error) {
-      this.logger.logEntry('error', {
+      this.logger.writeLogEntry('error', {
         module: 'health',
         event: 'health.database_unreachable',
         message: 'The database health check failed',

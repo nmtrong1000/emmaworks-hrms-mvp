@@ -4,6 +4,7 @@ import angular from 'angular-eslint';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import boundaries from './eslint.boundaries.mjs';
 
 export default tseslint.config(
   {
@@ -30,6 +31,18 @@ export default tseslint.config(
       '@typescript-eslint/no-extraneous-class': 'off',
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       'no-console': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.\\./',
+              message:
+                'Import from a parent folder with the app alias (docs/conventions/NAMING.md).',
+            },
+          ],
+        },
+      ],
     },
   },
   {
@@ -67,5 +80,6 @@ export default tseslint.config(
     extends: [eslint.configs.recommended],
     languageOptions: { globals: globals.node },
   },
+  boundaries,
   prettier,
 );

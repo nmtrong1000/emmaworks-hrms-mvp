@@ -1,6 +1,6 @@
 import { LoggerService } from '@nestjs/common';
-import { LogLevel } from '../config/app-config';
-import { currentRequestId } from './request-context';
+import { LogLevel } from '@api/common/config/app-config';
+import { getCurrentRequestId } from './request-context';
 
 const LEVEL_ORDER: Readonly<Record<LogLevel, number>> = { error: 0, warn: 1, info: 2, debug: 3 };
 
@@ -44,14 +44,14 @@ export class JsonLogger implements LoggerService {
     private readonly write: (line: string) => void = (line) => process.stdout.write(`${line}\n`),
   ) {}
 
-  logEntry(level: LogLevel, entry: LogEntry): void {
+  writeLogEntry(level: LogLevel, entry: LogEntry): void {
     if (LEVEL_ORDER[level] > LEVEL_ORDER[this.minimumLevel]) {
       return;
     }
     const line = {
       level,
       time: new Date().toISOString(),
-      requestId: currentRequestId(),
+      requestId: getCurrentRequestId(),
       module: entry.module,
       ...(entry.event === undefined ? {} : { event: entry.event }),
       message: entry.message,
@@ -63,7 +63,7 @@ export class JsonLogger implements LoggerService {
 
   error(message: unknown, ...optional: unknown[]): void {
     const stack = optional.find((item): item is string => typeof item === 'string');
-    this.logEntry('error', {
+    this.writeLogEntry('error', {
       module: 'nest',
       event: 'nest.error',
       message: String(message),
@@ -72,18 +72,18 @@ export class JsonLogger implements LoggerService {
   }
 
   warn(message: unknown): void {
-    this.logEntry('warn', { module: 'nest', event: 'nest.warning', message: String(message) });
+    this.writeLogEntry('warn', { module: 'nest', event: 'nest.warning', message: String(message) });
   }
 
   log(message: unknown): void {
-    this.logEntry('debug', { module: 'nest', message: String(message) });
+    this.writeLogEntry('debug', { module: 'nest', message: String(message) });
   }
 
   debug(message: unknown): void {
-    this.logEntry('debug', { module: 'nest', message: String(message) });
+    this.writeLogEntry('debug', { module: 'nest', message: String(message) });
   }
 
   verbose(message: unknown): void {
-    this.logEntry('debug', { module: 'nest', message: String(message) });
+    this.writeLogEntry('debug', { module: 'nest', message: String(message) });
   }
 }

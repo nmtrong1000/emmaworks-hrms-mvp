@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
-import { LanguageSwitch } from '../../../shared/components/language-switch';
+import { LanguageSwitch } from '@app/shared/components/language-switch';
 
 /** Frame of the login pages: brand, language switch and a card with the page's form. */
 @Component({

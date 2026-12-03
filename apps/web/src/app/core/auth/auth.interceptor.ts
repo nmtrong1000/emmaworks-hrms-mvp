@@ -2,7 +2,7 @@ import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http'
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, from, switchMap, throwError } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { environment } from '@env/environment';
 import { AuthService } from './auth.service';
 
 /**
@@ -15,7 +15,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   }
   const auth = inject(AuthService);
   const router = inject(Router);
-  return from(auth.accessToken()).pipe(
+  return from(auth.getAccessToken()).pipe(
     switchMap((token) =>
       next(
         token === null

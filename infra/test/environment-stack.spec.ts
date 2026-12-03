@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { App, RemovalPolicy } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
-import { CertificateStack } from '../lib/certificate-stack';
-import { EnvironmentStack, tagStack } from '../lib/environment-stack';
-import { EnvironmentSettings, STAGING } from '../lib/config';
+import { CertificateStack } from '@infra/lib/certificate-stack';
+import { EnvironmentStack, tagStack } from '@infra/lib/environment-stack';
+import { EnvironmentSettings, STAGING } from '@infra/lib/config';
 
 const PRODUCTION_LIKE: EnvironmentSettings = {
   ...STAGING,

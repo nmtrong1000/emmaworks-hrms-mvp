@@ -12,7 +12,10 @@
     "incremental": true,
     "tsBuildInfoFile": "./dist/.tsbuildinfo",
     "isolatedModules": true,
-    "rootDir": "."
+    "rootDir": ".",
+    "paths": {
+      "@api/*": ["./src/*"]
+    }
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "prisma.config.ts"]
 }

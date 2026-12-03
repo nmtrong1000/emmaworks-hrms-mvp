@@ -1,7 +1,7 @@
 import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../../generated/prisma/client';
-import { APP_CONFIG, type AppConfig } from '../config/app-config';
+import { PrismaClient } from '@api/generated/prisma/client';
+import { APP_CONFIG, type AppConfig } from '@api/common/config/app-config';
 
 /** The one Prisma client of the app. It connects on the first query. */
 @Injectable()

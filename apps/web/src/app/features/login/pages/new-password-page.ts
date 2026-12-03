@@ -5,13 +5,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { toAuthError, type AuthErrorCode } from '../../../core/auth/auth-error';
-import { AuthService } from '../../../core/auth/auth.service';
-import { IdleSignOut } from '../../../core/auth/idle-sign-out';
-import { required } from '../../../shared/validators';
-import { LoginCard } from '../components/login-card';
-import { passwordRules, passwordsMatch } from '../models/password-rules';
-import { safeReturnUrl } from '../models/return-url';
+import { toAuthError, type AuthErrorCode } from '@app/core/auth/auth-error';
+import { AuthService } from '@app/core/auth/auth.service';
+import { IdleSignOut } from '@app/core/auth/idle-sign-out';
+import { required } from '@app/shared/validators';
+import { LoginCard } from '@app/features/login/components/login-card';
+import { passwordRules, passwordsMatch } from '@app/features/login/models/password-rules';
+import { getSafeReturnUrl } from '@app/features/login/models/return-url';
 
 /** First login with a temporary password: the user sets their own password (AC-2.02). */
 @Component({
@@ -55,7 +55,7 @@ export class NewPasswordPage {
     try {
       await this.auth.setNewPassword(this.form.getRawValue().password);
       this.idle.start();
-      await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()), { replaceUrl: true });
+      await this.router.navigateByUrl(getSafeReturnUrl(this.returnUrl()), { replaceUrl: true });
     } catch (error: unknown) {
       this.error.set(toAuthError(error).code);
     } finally {

@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { APP_CONFIG, AppConfig } from '../config/app-config';
+import { APP_CONFIG, AppConfig } from '@api/common/config/app-config';
 import { JsonLogger } from './json-logger';
 
 @Global()

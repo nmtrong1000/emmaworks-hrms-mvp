@@ -1,6 +1,6 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Observable, map } from 'rxjs';
-import { currentRequestId } from '../logging/request-context';
+import { getCurrentRequestId } from '@api/common/logging/request-context';
 import { SuccessResponse } from './response-envelope';
 
 /** Wraps every successful response body in { data, meta }. A route with no body stays empty. */
@@ -14,7 +14,7 @@ export class EnvelopeInterceptor<T> implements NestInterceptor<T, SuccessRespons
       .handle()
       .pipe(
         map((data) =>
-          data === undefined ? undefined : { data, meta: { requestId: currentRequestId() } },
+          data === undefined ? undefined : { data, meta: { requestId: getCurrentRequestId() } },
         ),
       );
   }

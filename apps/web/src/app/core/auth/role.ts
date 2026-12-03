@@ -1,4 +1,4 @@
-import type { components } from '../api/schema';
+import type { components } from '@app/core/api/schema';
 
 /** The three roles of BRD 3, as the API names them. */
 export type Role = components['schemas']['Role'];
@@ -11,7 +11,7 @@ const ROLE_BY_GROUP: Readonly<Record<string, Role>> = {
 };
 
 /** The role a user's Cognito groups give, or null unless they give exactly one role. */
-export function roleFromGroups(groups: readonly unknown[]): Role | null {
+export function getRoleFromGroups(groups: readonly unknown[]): Role | null {
   const roles = new Set(
     groups.flatMap((group) => (typeof group === 'string' ? (ROLE_BY_GROUP[group] ?? []) : [])),
   );

@@ -26,6 +26,6 @@ export const STAGING: EnvironmentSettings = {
 };
 
 /** Parameter Store name for a setting of an environment: /emmaworks/<environment>/<name>. */
-export function parameterName(environment: EnvironmentName, name: string): string {
+export function getParameterName(environment: EnvironmentName, name: string): string {
   return `/emmaworks/${environment}/${name}`;
 }

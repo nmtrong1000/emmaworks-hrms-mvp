@@ -15,8 +15,6 @@
 - [ ] Files reach S3 through pre-signed URLs from the File Service.
 - [ ] Every response sends `Cache-Control: no-store`.
 - [ ] A scheduled job gives the same result when it runs twice.
-- [ ] A module uses another module only where the HLD C3 shows an arrow (Employees → Administration, Leave → Administration, Attendance → Administration, Reports → Attendance and Leave).
-- [ ] A module uses another module through that module's service.
 
 ### Anti-patterns
 
@@ -34,6 +32,7 @@
 - [ ] `strict` mode stays on.
 - [ ] An object whose shape depends on a `kind` or `status` field is a discriminated union on that field.
 - [ ] Data that must not change is `readonly`.
+- [ ] Function and method names start with a verb, except the cases `docs/conventions/NAMING.md` lists.
 - [ ] A fixed set of values (roles, statuses) is defined once as a union type or `as const` object.
 - [ ] An existing type is imported, not written again.
 

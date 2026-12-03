@@ -12,17 +12,17 @@ describe('passwordRules', () => {
 });
 
 describe('passwordsMatch', () => {
-  const group = (password: string, confirmPassword: string) =>
+  const createGroup = (password: string, confirmPassword: string) =>
     new FormGroup({
       password: new FormControl(password),
       confirmPassword: new FormControl(confirmPassword),
     });
 
   it('accepts two equal passwords', () => {
-    expect(passwordsMatch(group('Abc12345', 'Abc12345'))).toBeNull();
+    expect(passwordsMatch(createGroup('Abc12345', 'Abc12345'))).toBeNull();
   });
 
   it('refuses two different passwords', () => {
-    expect(passwordsMatch(group('Abc12345', 'Abc12346'))).toEqual({ passwordMismatch: true });
+    expect(passwordsMatch(createGroup('Abc12345', 'Abc12346'))).toEqual({ passwordMismatch: true });
   });
 });

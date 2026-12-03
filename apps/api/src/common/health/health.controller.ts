@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Public } from '../auth/roles.decorator';
-import { ApiOkEnvelope } from '../openapi/api-envelope.decorators';
+import { Public } from '@api/common/auth/roles.decorator';
+import { ApiOkEnvelope } from '@api/common/openapi/api-envelope.decorators';
 import { HealthDto } from './health.dto';
 import { HealthService } from './health.service';
 

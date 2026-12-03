@@ -23,7 +23,7 @@ export const APP_CONFIG = Symbol('APP_CONFIG');
 
 type Environment = Readonly<Record<string, string | undefined>>;
 
-function required(env: Environment, name: string): string {
+function readRequired(env: Environment, name: string): string {
   const value = env[name];
   if (value === undefined || value === '') {
     throw new Error(`Missing setting ${name}`);
@@ -31,7 +31,7 @@ function required(env: Environment, name: string): string {
   return value;
 }
 
-function oneOf<T extends string>(values: readonly T[], value: string, name: string): T {
+function parseOneOf<T extends string>(values: readonly T[], value: string, name: string): T {
   const match = values.find((item) => item === value);
   if (match === undefined) {
     throw new Error(`Setting ${name} must be one of ${values.join(', ')}`);
@@ -39,7 +39,7 @@ function oneOf<T extends string>(values: readonly T[], value: string, name: stri
   return match;
 }
 
-function positiveInteger(value: string, name: string): number {
+function parsePositiveInteger(value: string, name: string): number {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 1) {
     throw new Error(`Setting ${name} must be a positive integer`);
@@ -66,16 +66,16 @@ export async function loadAppConfig(env: Environment = process.env): Promise<App
   const databaseUrl =
     databaseUrlParam !== undefined && databaseUrlParam !== ''
       ? await readSecureParameter(databaseUrlParam)
-      : required(env, 'DB_URL');
+      : readRequired(env, 'DB_URL');
 
   return {
-    environment: oneOf(APP_ENVIRONMENTS, required(env, 'APP_ENV'), 'APP_ENV'),
-    port: positiveInteger(env['APP_PORT'] ?? '3000', 'APP_PORT'),
+    environment: parseOneOf(APP_ENVIRONMENTS, readRequired(env, 'APP_ENV'), 'APP_ENV'),
+    port: parsePositiveInteger(env['APP_PORT'] ?? '3000', 'APP_PORT'),
     webOrigin: env['APP_WEB_ORIGIN'] ?? null,
-    logLevel: oneOf(LOG_LEVELS, env['APP_LOG_LEVEL'] ?? 'info', 'APP_LOG_LEVEL'),
+    logLevel: parseOneOf(LOG_LEVELS, env['APP_LOG_LEVEL'] ?? 'info', 'APP_LOG_LEVEL'),
     databaseUrl,
-    databasePoolMax: positiveInteger(env['DB_POOL_MAX'] ?? '5', 'DB_POOL_MAX'),
-    cognitoUserPoolId: required(env, 'COGNITO_USER_POOL_ID'),
-    cognitoClientId: required(env, 'COGNITO_CLIENT_ID'),
+    databasePoolMax: parsePositiveInteger(env['DB_POOL_MAX'] ?? '5', 'DB_POOL_MAX'),
+    cognitoUserPoolId: readRequired(env, 'COGNITO_USER_POOL_ID'),
+    cognitoClientId: readRequired(env, 'COGNITO_CLIENT_ID'),
   };
 }

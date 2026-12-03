@@ -4,8 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, map, of } from 'rxjs';
-import { ApiClient } from '../../../core/api/api-client';
-import { Health, HealthStatus } from '../../../core/api/health-status';
+import { ApiClient } from '@app/core/api/api-client';
+import { Health, HealthStatus } from '@app/core/api/health-status';
 
 type HealthState =
   | { readonly kind: 'loading' }

@@ -7,7 +7,7 @@ describe('JsonLogger', () => {
     const logger = new JsonLogger('info', (line) => lines.push(line));
 
     requestContext.run({ requestId: 'req-1' }, () => {
-      logger.logEntry('info', {
+      logger.writeLogEntry('info', {
         module: 'leave',
         event: 'leave_request.approved',
         message: 'Leave request approved',
@@ -31,8 +31,8 @@ describe('JsonLogger', () => {
     const lines: string[] = [];
     const logger = new JsonLogger('warn', (line) => lines.push(line));
 
-    logger.logEntry('info', { module: 'app', message: 'ignored' });
-    logger.logEntry('warn', { module: 'app', message: 'kept' });
+    logger.writeLogEntry('info', { module: 'app', message: 'ignored' });
+    logger.writeLogEntry('warn', { module: 'app', message: 'kept' });
 
     expect(lines).toHaveLength(1);
   });
@@ -41,7 +41,7 @@ describe('JsonLogger', () => {
     const lines: string[] = [];
     const logger = new JsonLogger('error', (line) => lines.push(line));
 
-    logger.logEntry('error', {
+    logger.writeLogEntry('error', {
       module: 'app',
       message: 'failed',
       error: new Error('x'.repeat(5000)),

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { environment } from '../../../environments/environment';
+import { environment } from '@env/environment';
 
 type AmplifyAuth = typeof import('aws-amplify/auth');
 
@@ -62,7 +62,7 @@ export class CognitoClient {
   }
 
   /** The current tokens, renewed first when the access token has expired; null when logged out. */
-  async session(): Promise<Session | null> {
+  async fetchSession(): Promise<Session | null> {
     const auth = await this.load();
     const { tokens } = await auth.fetchAuthSession();
     if (tokens?.idToken === undefined) {

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { CURRENT_USER_KEY, AuthenticatedRequest } from './current-user';
-import { Role, roleFromGroups } from './role';
+import { Role, getRoleFromGroups } from './role';
 import { PUBLIC_KEY, ROLES_KEY } from './roles.decorator';
 import { TokenVerifier } from './token-verifier';
 
@@ -39,7 +39,7 @@ export class RoleGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired token');
     });
 
-    const role = roleFromGroups(verified.groups);
+    const role = getRoleFromGroups(verified.groups);
     const allowed = this.reflector.getAllAndOverride<Role[] | undefined>(ROLES_KEY, targets) ?? [];
     if (role === null || !allowed.includes(role)) {
       throw new ForbiddenException('The role may not call this route');

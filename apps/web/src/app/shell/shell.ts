@@ -18,10 +18,10 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
-import { AuthService } from '../core/auth/auth.service';
-import { IdleSignOut } from '../core/auth/idle-sign-out';
-import { LanguageSwitch } from '../shared/components/language-switch';
-import { type MenuItem, menuFor } from './menu';
+import { AuthService } from '@app/core/auth/auth.service';
+import { IdleSignOut } from '@app/core/auth/idle-sign-out';
+import { LanguageSwitch } from '@app/shared/components/language-switch';
+import { type MenuItem, buildMenu } from './menu';
 
 /** DESIGN.md Layout: the side menu stays open from this width; below it, it is a drawer. */
 const WIDE_LAYOUT = '(min-width: 900px)';
@@ -70,7 +70,7 @@ export class Shell implements OnInit, OnDestroy {
     if (role === undefined) {
       return [];
     }
-    const items = menuFor(role);
+    const items = buildMenu(role);
     return (['own', 'manage', 'admin'] as const)
       .map((id) => ({ id, items: items.filter((item) => item.group === id) }))
       .filter((group) => group.items.length > 0);

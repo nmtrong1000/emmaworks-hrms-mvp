@@ -8,7 +8,7 @@ import { AuthService } from './auth.service';
 
 function setUp(token: string | null) {
   const auth = {
-    accessToken: jest.fn().mockResolvedValue(token),
+    getAccessToken: jest.fn().mockResolvedValue(token),
     signOut: jest.fn().mockResolvedValue(undefined),
   };
   TestBed.configureTestingModule({

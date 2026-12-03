@@ -1,7 +1,7 @@
 import { createSign, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
-import { createApp } from '../../src/create-app';
-import { TokenVerifier } from '../../src/common/auth/token-verifier';
+import { createApp } from '@api/create-app';
+import { TokenVerifier } from '@api/common/auth/token-verifier';
 
 const USER_POOL_ID = 'ap-southeast-1_TestPool1';
 const CLIENT_ID = 'test-web-client';
@@ -12,7 +12,7 @@ const KEY_ID = 'test-key';
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const otherKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
 
-function base64Url(value: object): string {
+function encodeBase64Url(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url');
 }
 
@@ -30,8 +30,8 @@ export interface TokenOptions {
 /** A Cognito-shaped access token signed with the test key. */
 export function signToken(options: TokenOptions = {}): string {
   const now = Math.floor(Date.now() / 1000);
-  const header = base64Url({ alg: 'RS256', kid: KEY_ID, typ: 'JWT' });
-  const payload = base64Url({
+  const header = encodeBase64Url({ alg: 'RS256', kid: KEY_ID, typ: 'JWT' });
+  const payload = encodeBase64Url({
     sub: options.sub ?? randomUUID(),
     'cognito:groups': options.groups ?? ['Employee'],
     iss: ISSUER,
