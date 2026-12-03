@@ -1,6 +1,6 @@
 ---
 phase: 2
-status: in-progress
+status: done
 ---
 
 # Phase 2: User login
@@ -77,7 +77,21 @@ None.
 ## Deviations
 
 - Staging was deployed by hand from the `feat/user-login` branch during HUMAN REVIEW, before the merge, so login could be checked against the real user pool; the test users were created in the Cognito console. Reason: without a user pool, login could only be checked against the faked Cognito. Accepted by the user at HUMAN REVIEW round 1.
+- At DEPLOY STAGING the staging Supabase project was found in Mumbai (`ap-south-1`) instead of Singapore, as runbook A3 asks. A new project was created in Singapore, the Parameter Store connection string was replaced and the Mumbai project was deleted. Reason: a region cannot be changed after a project is created, and the project held no data yet.
+- Staging was deployed by the user from `main` with runbook C2, not by CI. Reason: the pipeline has no deploy job yet.
 
 ## Verification
 
-None.
+Staging, 2026-12-03, `main` at `242fa06`: https://hrms-staging.emmaworks.store, API https://api.hrms-staging.emmaworks.store.
+
+| Check | Result |
+| --- | --- |
+| E1 `GET /health` | Pass: `200`, `"status":"UP"`, database `UP` on the Singapore project |
+| E2 `GET /me` without a token | Pass: `401` |
+| E3 login page opens and a seeded user logs in to the home page | Pass |
+| AC-2.01, AC-2.07 login and menu by role with the real user pool | Pass: checked by hand by the user with the Admin, HR and Employee users |
+| AC-2.01 to AC-2.08 | Pass in the end-to-end tests against the faked Cognito (24 tests); not each checked by hand on staging |
+
+Findings:
+
+- Without a token, `/me` answers API Gateway's `{"message":"Unauthorized"}`, not the API's error envelope with `UNAUTHENTICATED`: the gateway authorizer rejects the request before it reaches the API. The web app reacts to the `401` status, so users are not affected. No follow-up unless the user asks for one.
