@@ -1,6 +1,55 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/me": {
+      "get": {
+        "operationId": "MeController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the logged-in user's id and role",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -63,52 +112,33 @@
       }
     },
     "schemas": {
-      "HealthStatus": {
+      "Role": {
         "type": "string",
         "enum": [
-          "UP",
-          "DOWN"
+          "ADMIN",
+          "HR",
+          "EMPLOYEE"
         ]
       },
-      "DatabaseHealthDto": {
+      "MeDto": {
         "type": "object",
         "properties": {
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HealthStatus"
-              }
-            ]
-          },
-          "serverTime": {
+          "id": {
             "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "Current time read from the database; null when the database is down."
-          }
-        },
-        "required": [
-          "status",
-          "serverTime"
-        ]
-      },
-      "HealthDto": {
-        "type": "object",
-        "properties": {
-          "status": {
+            "format": "uuid",
+            "description": "Cognito user id."
+          },
+          "role": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/HealthStatus"
+                "$ref": "#/components/schemas/Role"
               }
             ]
-          },
-          "database": {
-            "$ref": "#/components/schemas/DatabaseHealthDto"
           }
         },
         "required": [
-          "status",
-          "database"
+          "id",
+          "role"
         ]
       },
       "PaginationDto": {
@@ -199,6 +229,54 @@
         "required": [
           "error",
           "meta"
+        ]
+      },
+      "HealthStatus": {
+        "type": "string",
+        "enum": [
+          "UP",
+          "DOWN"
+        ]
+      },
+      "DatabaseHealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HealthStatus"
+              }
+            ]
+          },
+          "serverTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Current time read from the database; null when the database is down."
+          }
+        },
+        "required": [
+          "status",
+          "serverTime"
+        ]
+      },
+      "HealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HealthStatus"
+              }
+            ]
+          },
+          "database": {
+            "$ref": "#/components/schemas/DatabaseHealthDto"
+          }
+        },
+        "required": [
+          "status",
+          "database"
         ]
       }
     }

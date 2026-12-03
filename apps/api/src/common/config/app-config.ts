@@ -13,6 +13,9 @@ export interface AppConfig {
   readonly logLevel: LogLevel;
   readonly databaseUrl: string;
   readonly databasePoolMax: number;
+  /** User pool and web app client whose access tokens the API accepts (ADR 0012). */
+  readonly cognitoUserPoolId: string;
+  readonly cognitoClientId: string;
 }
 
 /** Injection token of the AppConfig provider. */
@@ -72,5 +75,7 @@ export async function loadAppConfig(env: Environment = process.env): Promise<App
     logLevel: oneOf(LOG_LEVELS, env['APP_LOG_LEVEL'] ?? 'info', 'APP_LOG_LEVEL'),
     databaseUrl,
     databasePoolMax: positiveInteger(env['DB_POOL_MAX'] ?? '5', 'DB_POOL_MAX'),
+    cognitoUserPoolId: required(env, 'COGNITO_USER_POOL_ID'),
+    cognitoClientId: required(env, 'COGNITO_CLIENT_ID'),
   };
 }

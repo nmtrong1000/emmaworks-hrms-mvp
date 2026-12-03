@@ -1,5 +1,6 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { AuthModule } from './common/auth/auth.module';
 import { ConfigModule } from './common/config/config.module';
 import { DatabaseModule } from './common/database/database.module';
 import { HealthModule } from './common/health/health.module';
@@ -11,7 +12,7 @@ import { LoggingModule } from './common/logging/logging.module';
 import { requestIdMiddleware } from './common/logging/request-id.middleware';
 
 @Module({
-  imports: [ConfigModule, LoggingModule, DatabaseModule, HealthModule],
+  imports: [ConfigModule, LoggingModule, DatabaseModule, AuthModule, HealthModule],
   providers: [
     { provide: APP_PIPE, useFactory: createValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: EnvelopeInterceptor },

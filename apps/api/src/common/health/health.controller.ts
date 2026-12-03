@@ -1,11 +1,13 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Public } from '../auth/roles.decorator';
 import { ApiOkEnvelope } from '../openapi/api-envelope.decorators';
 import { HealthDto } from './health.dto';
 import { HealthService } from './health.service';
 
 /** The only route reachable without a token (NFR-08). */
 @ApiTags('health')
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly healthService: HealthService) {}

@@ -1,0 +1,65 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { createTestApp, signToken } from './support/test-app';
+
+// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
+describe('GET /me', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    app = await createTestApp();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it.each([
+    ['Admin', 'ADMIN'],
+    ['HR', 'HR'],
+    ['Employee', 'EMPLOYEE'],
+  ])('AC-2.04 answers a logged-in %s with their id and role', async (group, role) => {
+    const sub = '8f0d6b1e-2c3a-4b5d-9e7f-1a2b3c4d5e6f';
+    const response = await request(app.getHttpServer())
+      .get('/me')
+      .set('Authorization', `Bearer ${signToken({ sub, groups: [group] })}`)
+      .expect(200);
+
+    expect(response.body).toEqual({
+      data: { id: sub, role },
+      meta: { requestId: expect.any(String) },
+    });
+  });
+
+  it.each([
+    ['no token', undefined],
+    ['an expired token', `Bearer ${signToken({ expiresIn: -60 })}`],
+    ['a token signed with another key', `Bearer ${signToken({ wrongKey: true })}`],
+    ['an ID token', `Bearer ${signToken({ tokenUse: 'id' })}`],
+    ['a token of another app client', `Bearer ${signToken({ clientId: 'other-client' })}`],
+    ['a malformed header', 'Token abc'],
+  ])('AC-2.04 refuses %s as UNAUTHENTICATED', async (_case, authorization) => {
+    const call = request(app.getHttpServer()).get('/me');
+    const response = await (
+      authorization === undefined ? call : call.set('Authorization', authorization)
+    ).expect(401);
+
+    expect(response.body).toEqual({
+      error: { code: 'UNAUTHENTICATED', message: expect.any(String), details: [] },
+      meta: { requestId: expect.any(String) },
+    });
+  });
+
+  it.each([
+    ['no group', []],
+    ['two roles', ['HR', 'Employee']],
+    ['an unknown group', ['Manager']],
+  ])('refuses a user with %s as FORBIDDEN', async (_case, groups) => {
+    const response = await request(app.getHttpServer())
+      .get('/me')
+      .set('Authorization', `Bearer ${signToken({ groups })}`)
+      .expect(403);
+
+    expect(response.body).toMatchObject({ error: { code: 'FORBIDDEN' } });
+  });
+});
