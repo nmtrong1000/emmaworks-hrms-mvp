@@ -24,7 +24,16 @@ pnpm --filter @emmaworks/api start   # API on http://localhost:3000, Swagger UI 
 pnpm --filter @emmaworks/web start   # web app on http://localhost:4200
 ```
 
-The web app reads the API URL from `apps/web/src/environments/environment.ts`.
+The web app reads the API URL and the user pool from `apps/web/src/environments/environment.ts`.
+
+## Log in
+
+There is no local user pool: the web app logs in to the **staging** user pool, and the API accepts its tokens.
+
+1. In `apps/api/.env`, set `COGNITO_USER_POOL_ID` and `COGNITO_CLIENT_ID` to the stack outputs `UserPoolId` and `UserPoolClientId` of staging ([DEPLOY_RUNBOOK.md B5](DEPLOY_RUNBOOK.md#b5-get-the-outputs)). `environment.ts` already holds the same two values.
+2. Log in at http://localhost:4200 with a staging user. A user is created with [DEPLOY_RUNBOOK.md H](DEPLOY_RUNBOOK.md#h-create-a-user).
+
+Automated tests need no user pool: API tests sign their own tokens (`apps/api/test/support/test-app.ts`) and end-to-end tests fake Cognito (`apps/web/e2e/support/fake-cognito.ts`).
 
 ## Check
 
