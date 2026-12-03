@@ -24,7 +24,8 @@ Use an Amazon Cognito user pool in Singapore for login. The web app gets JWTs fr
 
 - Free at this size: the Lite tier covers up to 10,000 monthly active users.
 - Unauthenticated requests are rejected at API Gateway, so they cost nothing in Lambda and need no code.
-- The password policy (at least 8 characters with upper case, lower case and a number) and invitation emails with a temporary password are Cognito settings, defined in CDK.
+- The password policy (at least 8 characters with upper case, lower case and a number) is a Cognito setting, defined in CDK.
+- Invitation emails are sent by the Mail Service through Amazon SES, as in HLD C1, not by Cognito: the API creates the user in Cognito with a temporary password it generates and with Cognito's own invitation email turned off. The email can then use the company's domain and the recipient's language (NFR-23), and SES is set up anyway for the other emails.
 - A deactivated user can keep using a valid token for up to 1 hour. This is the accepted limit from the BRD.
 - Cognito user profiles are personal data stored in Singapore (ADR 0005).
 - Changing provider later is costly: Cognito does not export password hashes, so every user would have to set a new password.
