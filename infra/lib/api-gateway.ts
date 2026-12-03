@@ -6,7 +6,9 @@ import {
   HttpApi,
   HttpMethod,
 } from 'aws-cdk-lib/aws-apigatewayv2';
+import { HttpUserPoolAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
+import { IUserPool, IUserPoolClient } from 'aws-cdk-lib/aws-cognito';
 import { IFunction } from 'aws-cdk-lib/aws-lambda';
 import { Construct } from 'constructs';
 
@@ -16,6 +18,9 @@ export interface ApiGatewayProps {
   readonly domainName: string;
   /** Origin of the web app, allowed by CORS: https://<web domain>. */
   readonly webOrigin: string;
+  /** User pool and web app client whose access tokens the API accepts. */
+  readonly userPool: IUserPool;
+  readonly userPoolClient: IUserPoolClient;
 }
 
 /** NFR-17: 50 requests / s steady, 100 burst. */
@@ -63,12 +68,22 @@ export class ApiGateway extends Construct {
       throttlingBurstLimit: API_THROTTLE.burstLimit,
     };
 
-    // Phase 1: the health route is the only route, and the only one without a token (NFR-08).
-    // Routes added with login (phase 2) use the Cognito JWT authorizer.
+    const integration = new HttpLambdaIntegration('ApiFunction', props.handler);
+    // The health route is the only one without a token (NFR-08).
     this.httpApi.addRoutes({
       path: '/health',
       methods: [HttpMethod.GET],
-      integration: new HttpLambdaIntegration('ApiFunction', props.handler),
+      integration,
+    });
+    // Every other route needs a valid access token of the web app client (ADR 0006); the API
+    // routes them itself, so a new route needs no change here.
+    this.httpApi.addRoutes({
+      path: '/{proxy+}',
+      methods: [HttpMethod.ANY],
+      integration,
+      authorizer: new HttpUserPoolAuthorizer('Cognito', props.userPool, {
+        userPoolClients: [props.userPoolClient],
+      }),
     });
   }
 }

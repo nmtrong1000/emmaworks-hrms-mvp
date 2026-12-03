@@ -86,6 +86,10 @@ describe('EnvironmentStack', () => {
     const production = synthesize(PRODUCTION_LIKE).main;
     production.hasResource('AWS::S3::Bucket', { DeletionPolicy: 'Retain' });
     production.hasResource('AWS::Logs::LogGroup', { DeletionPolicy: 'Retain' });
+    production.hasResource('AWS::Cognito::UserPool', {
+      DeletionPolicy: 'Retain',
+      Properties: Match.objectLike({ DeletionProtection: 'ACTIVE' }),
+    });
   });
 
   it('runs the API outside a VPC, with memory, timeout and 30-day log retention', () => {
@@ -110,11 +114,62 @@ describe('EnvironmentStack', () => {
     });
   });
 
-  it('exposes only the health route, which needs no token in phase 1', () => {
-    staging.resourceCountIs('AWS::ApiGatewayV2::Route', 1);
+  it('needs a Cognito token on every API route except the health route', () => {
+    staging.resourceCountIs('AWS::ApiGatewayV2::Route', 2);
     staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
       RouteKey: 'GET /health',
       AuthorizationType: 'NONE',
+    });
+    staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
+      RouteKey: 'ANY /{proxy+}',
+      AuthorizationType: 'JWT',
+    });
+    staging.hasResourceProperties('AWS::ApiGatewayV2::Authorizer', {
+      AuthorizerType: 'JWT',
+      IdentitySource: ['$request.header.Authorization'],
+    });
+  });
+
+  it('lets only Admin create accounts, with the password rules and 1-hour tokens', () => {
+    staging.hasResourceProperties('AWS::Cognito::UserPool', {
+      AdminCreateUserConfig: Match.objectLike({ AllowAdminCreateUserOnly: true }),
+      UsernameAttributes: ['email'],
+      Policies: {
+        PasswordPolicy: Match.objectLike({
+          MinimumLength: 8,
+          RequireUppercase: true,
+          RequireLowercase: true,
+          RequireNumbers: true,
+          RequireSymbols: false,
+        }),
+      },
+      AccountRecoverySetting: {
+        RecoveryMechanisms: [{ Name: 'verified_email', Priority: 1 }],
+      },
+    });
+    staging.hasResourceProperties('AWS::Cognito::UserPoolClient', {
+      GenerateSecret: false,
+      PreventUserExistenceErrors: 'ENABLED',
+      AccessTokenValidity: 60,
+      IdTokenValidity: 60,
+    });
+  });
+
+  it('has exactly the Admin, HR and Employee groups', () => {
+    staging.resourceCountIs('AWS::Cognito::UserPoolGroup', 3);
+    for (const groupName of ['Admin', 'HR', 'Employee']) {
+      staging.hasResourceProperties('AWS::Cognito::UserPoolGroup', { GroupName: groupName });
+    }
+  });
+
+  it('gives the API the user pool it verifies tokens against', () => {
+    staging.hasResourceProperties('AWS::Lambda::Function', {
+      Environment: {
+        Variables: Match.objectLike({
+          COGNITO_USER_POOL_ID: Match.objectLike({ Ref: Match.anyValue() }),
+          COGNITO_CLIENT_ID: Match.objectLike({ Ref: Match.anyValue() }),
+        }),
+      },
     });
   });
 
