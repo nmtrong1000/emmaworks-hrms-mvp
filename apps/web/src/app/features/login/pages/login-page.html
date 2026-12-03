@@ -1,0 +1,37 @@
+<app-login-card heading="login.page.title">
+  @if (reason() === 'idle') {
+    <p class="notice" role="status">{{ 'login.page.idleSignedOut' | translate }}</p>
+  } @else if (reason() === 'reset') {
+    <p class="notice" role="status">{{ 'login.page.passwordChanged' | translate }}</p>
+  }
+  @if (error(); as code) {
+    <p class="error" role="alert">{{ 'login.errors.' + code | translate }}</p>
+  }
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field>
+      <mat-label>{{ 'login.fields.email' | translate }}</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="username" />
+      @if (form.controls.email.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      } @else if (form.controls.email.hasError('email')) {
+        <mat-error>{{ 'validation.email' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'login.fields.password' | translate }}</mat-label>
+      <input matInput type="password" formControlName="password" autocomplete="current-password" />
+      @if (form.controls.password.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <button mat-flat-button type="submit" [disabled]="busy()">
+      {{ 'login.page.submit' | translate }}
+    </button>
+    <a mat-button routerLink="/login/forgot-password">{{
+      'login.page.forgotPassword' | translate
+    }}</a>
+  </form>
+</app-login-card>

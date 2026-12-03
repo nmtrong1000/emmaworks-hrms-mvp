@@ -1,14 +1,34 @@
 {
   "common": {
-    "appName": "Emmaworks"
+    "appName": "Emmaworks",
+    "language": {
+      "label": "Language",
+      "short": {
+        "vi": "VI",
+        "en": "EN"
+      },
+      "name": {
+        "vi": "Tiếng Việt",
+        "en": "English"
+      }
+    }
   },
   "enums": {
     "HealthStatus": {
       "UP": "Up",
       "DOWN": "Unreachable"
+    },
+    "Role": {
+      "ADMIN": "Admin",
+      "HR": "HR",
+      "EMPLOYEE": "Employee"
     }
   },
   "errors": {
     "UNKNOWN": "Something went wrong. Please try again."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email."
   }
 }

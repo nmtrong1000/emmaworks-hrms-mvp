@@ -1,9 +1,78 @@
 <mat-toolbar class="top-bar">
+  @if (!isWide()) {
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="'shell.topBar.openMenu' | translate"
+      (click)="drawer.toggle()"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
   <a class="brand" routerLink="/">
     <span class="logo" aria-hidden="true">E</span>
-    <span>{{ 'common.appName' | translate }}</span>
+    <span class="brand-name">{{ 'common.appName' | translate }}</span>
   </a>
+  <span class="spacer"></span>
+  <app-language-switch />
+  @if (user(); as user) {
+    <button
+      mat-icon-button
+      type="button"
+      [matMenuTriggerFor]="userMenu"
+      [attr.aria-label]="'shell.topBar.userMenu' | translate"
+    >
+      <mat-icon>account_circle</mat-icon>
+    </button>
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="user-summary">
+        <span class="user-email">{{ user.email }}</span>
+        <span class="role-chip">{{ 'enums.Role.' + user.role | translate }}</span>
+      </div>
+      <mat-divider />
+      <button mat-menu-item type="button" (click)="logOut()">
+        <mat-icon>logout</mat-icon>
+        <span>{{ 'shell.topBar.logOut' | translate }}</span>
+      </button>
+    </mat-menu>
+  }
 </mat-toolbar>
-<main class="content">
-  <router-outlet />
-</main>
+
+<mat-sidenav-container class="body">
+  <mat-sidenav
+    #drawer
+    class="side-menu"
+    [mode]="isWide() ? 'side' : 'over'"
+    [opened]="isWide()"
+    [attr.aria-label]="'shell.menu.label' | translate"
+  >
+    <nav>
+      @for (group of menuGroups(); track group.id) {
+        @if (group.id !== 'own') {
+          <h2 class="group-title">{{ 'shell.menu.groups.' + group.id | translate }}</h2>
+        }
+        <mat-nav-list>
+          @for (item of group.items; track item.path) {
+            <a
+              mat-list-item
+              [routerLink]="'/' + item.path"
+              routerLinkActive
+              #active="routerLinkActive"
+              [routerLinkActiveOptions]="{ exact: item.path === '' }"
+              [activated]="active.isActive"
+              (click)="isWide() || drawer.close()"
+            >
+              <mat-icon matListItemIcon [class.filled]="active.isActive">{{ item.icon }}</mat-icon>
+              <span matListItemTitle>{{ item.label | translate }}</span>
+            </a>
+          }
+        </mat-nav-list>
+      }
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

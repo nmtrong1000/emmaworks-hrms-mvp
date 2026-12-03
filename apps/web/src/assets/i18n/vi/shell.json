@@ -1,1 +1,33 @@
-{ "shell": {} }
+{
+  "shell": {
+    "topBar": {
+      "openMenu": "Mở menu",
+      "userMenu": "Tài khoản của tôi",
+      "logOut": "Đăng xuất"
+    },
+    "menu": {
+      "label": "Menu chính",
+      "groups": {
+        "manage": "Quản lý",
+        "admin": "Hệ thống"
+      },
+      "home": "Trang chủ",
+      "attendance": "Chấm công",
+      "leave": "Nghỉ phép",
+      "leaveCalendar": "Lịch nghỉ",
+      "profile": "Hồ sơ của tôi",
+      "employees": "Nhân viên",
+      "shifts": "Ca làm việc",
+      "teamAttendance": "Chấm công nhân viên",
+      "approvals": "Duyệt đơn",
+      "reports": "Báo cáo",
+      "accounts": "Tài khoản",
+      "settings": "Cài đặt công ty",
+      "auditLog": "Nhật ký"
+    },
+    "underConstruction": {
+      "title": "Đang xây dựng",
+      "body": "Màn hình này sẽ có trong bản cập nhật sau."
+    }
+  }
+}

@@ -31,6 +31,9 @@ export default defineConfig({
         APP_LOG_LEVEL: 'warn',
         DB_URL:
           process.env['DB_URL'] ?? 'postgresql://emmaworks:emmaworks@localhost:5432/emmaworks',
+        // Not a real user pool: the web app's Cognito calls are faked (e2e/support/fake-cognito.ts).
+        COGNITO_USER_POOL_ID: 'ap-southeast-1_Fake',
+        COGNITO_CLIENT_ID: 'fake-web-client',
       },
     },
     {

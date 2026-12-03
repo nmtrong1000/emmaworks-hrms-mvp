@@ -1,14 +1,94 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type OnDestroy,
+  type OnInit,
+  computed,
+  inject,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
+import { AuthService } from '../core/auth/auth.service';
+import { IdleSignOut } from '../core/auth/idle-sign-out';
+import { LanguageSwitch } from '../shared/components/language-switch';
+import { type MenuItem, menuFor } from './menu';
 
-/** Layout of every page. The menu by role comes with login (phase 2). */
+/** DESIGN.md Layout: the side menu stays open from this width; below it, it is a drawer. */
+const WIDE_LAYOUT = '(min-width: 900px)';
+
+interface MenuGroup {
+  readonly id: MenuItem['group'];
+  readonly items: readonly MenuItem[];
+}
+
+/** HLD C3 "App Shell": layout of every page after login, with the menu of the user's role. */
 @Component({
   selector: 'app-shell',
-  imports: [MatToolbarModule, RouterLink, RouterOutlet, TranslatePipe],
+  imports: [
+    LanguageSwitch,
+    MatButtonModule,
+    MatDividerModule,
+    MatIconModule,
+    MatListModule,
+    MatMenuModule,
+    MatSidenavModule,
+    MatToolbarModule,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    TranslatePipe,
+  ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Shell {}
+export class Shell implements OnInit, OnDestroy {
+  private readonly auth = inject(AuthService);
+  private readonly idle = inject(IdleSignOut);
+  private readonly router = inject(Router);
+
+  protected readonly user = this.auth.user;
+  protected readonly isWide = toSignal(
+    inject(BreakpointObserver)
+      .observe(WIDE_LAYOUT)
+      .pipe(map((state) => state.matches)),
+    { initialValue: true },
+  );
+
+  protected readonly menuGroups = computed((): readonly MenuGroup[] => {
+    const role = this.user()?.role;
+    if (role === undefined) {
+      return [];
+    }
+    const items = menuFor(role);
+    return (['own', 'manage', 'admin'] as const)
+      .map((id) => ({ id, items: items.filter((item) => item.group === id) }))
+      .filter((group) => group.items.length > 0);
+  });
+
+  ngOnInit(): void {
+    void this.idle.resume();
+  }
+
+  /** Leaving the app, for any reason (logout, a rejected token), ends the idle watch. */
+  ngOnDestroy(): void {
+    this.idle.stop();
+  }
+
+  protected async logOut(): Promise<void> {
+    this.idle.stop();
+    await this.auth.signOut();
+    // Replace the history entry, so Back does not return to the app (AC-2.05).
+    await this.router.navigate(['/login'], { replaceUrl: true });
+  }
+}

@@ -14,6 +14,7 @@ describe('ModuleTranslationLoader', () => {
 
     http.expectOne('/assets/i18n/en/common.json').flush({ common: { appName: 'Emmaworks' } });
     http.expectOne('/assets/i18n/en/shell.json').flush({ shell: {} });
+    http.expectOne('/assets/i18n/en/login.json').flush({ login: {} });
     http.expectOne('/assets/i18n/en/dashboard.json').flush({
       dashboard: { page: { greeting: 'Hello' } },
     });
@@ -21,6 +22,7 @@ describe('ModuleTranslationLoader', () => {
     await expect(result).resolves.toEqual({
       common: { appName: 'Emmaworks' },
       shell: {},
+      login: {},
       dashboard: { page: { greeting: 'Hello' } },
     });
   });

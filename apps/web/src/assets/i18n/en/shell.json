@@ -1,1 +1,33 @@
-{ "shell": {} }
+{
+  "shell": {
+    "topBar": {
+      "openMenu": "Open menu",
+      "userMenu": "My account",
+      "logOut": "Log out"
+    },
+    "menu": {
+      "label": "Main menu",
+      "groups": {
+        "manage": "Manage",
+        "admin": "System"
+      },
+      "home": "Home",
+      "attendance": "Attendance",
+      "leave": "Leave",
+      "leaveCalendar": "Leave calendar",
+      "profile": "My profile",
+      "employees": "Employees",
+      "shifts": "Shifts",
+      "teamAttendance": "Team attendance",
+      "approvals": "Approvals",
+      "reports": "Reports",
+      "accounts": "Accounts",
+      "settings": "Company settings",
+      "auditLog": "Audit log"
+    },
+    "underConstruction": {
+      "title": "Under construction",
+      "body": "This screen comes in a later update."
+    }
+  }
+}

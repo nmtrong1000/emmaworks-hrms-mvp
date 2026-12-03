@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -7,9 +7,13 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
-import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
+import { TranslateLoader, TranslateParser, provideTranslateService } from '@ngx-translate/core';
+import { MatIconRegistry } from '@angular/material/icon';
 import { routes } from './app.routes';
+import { authInterceptor } from './core/auth/auth.interceptor';
+import { AuthService } from './core/auth/auth.service';
+import { LanguageService } from './core/i18n/language';
+import { SingleBraceParser } from './core/i18n/single-brace-parser';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title-strategy';
 import { DEFAULT_LANGUAGE, ModuleTranslationLoader } from './core/i18n/translation-loader';
 
@@ -17,14 +21,19 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
     provideRouter(routes, withComponentInputBinding()),
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     provideTranslateService({
       loader: { provide: TranslateLoader, useClass: ModuleTranslationLoader },
+      parser: { provide: TranslateParser, useClass: SingleBraceParser },
       fallbackLang: DEFAULT_LANGUAGE,
       lang: DEFAULT_LANGUAGE,
     }),
-    provideAppInitializer(() => firstValueFrom(inject(TranslateService).use(DEFAULT_LANGUAGE))),
+    provideAppInitializer(() => {
+      // DESIGN.md: Material Symbols Rounded.
+      inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-rounded');
+      return Promise.all([inject(LanguageService).restore(), inject(AuthService).restore()]);
+    }),
   ],
 };

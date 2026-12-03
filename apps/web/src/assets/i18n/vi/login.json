@@ -1,0 +1,45 @@
+{
+  "login": {
+    "page": {
+      "title": "Đăng nhập",
+      "submit": "Đăng nhập",
+      "forgotPassword": "Quên mật khẩu?",
+      "idleSignedOut": "Bạn đã được đăng xuất sau 30 phút không hoạt động. Vui lòng đăng nhập lại.",
+      "passwordChanged": "Đã đổi mật khẩu. Vui lòng đăng nhập bằng mật khẩu mới."
+    },
+    "newPassword": {
+      "title": "Đặt mật khẩu mới",
+      "intro": "Bạn đang dùng mật khẩu tạm. Hãy đặt mật khẩu của riêng bạn để tiếp tục.",
+      "submit": "Lưu mật khẩu"
+    },
+    "forgotPassword": {
+      "title": "Quên mật khẩu",
+      "emailIntro": "Nhập email tài khoản. Chúng tôi sẽ gửi mã để đặt lại mật khẩu.",
+      "sendCode": "Gửi mã",
+      "backToLogin": "Quay lại đăng nhập",
+      "codeIntro": "Nếu {email} có tài khoản, mã 6 số đã được gửi tới email này.",
+      "submit": "Đặt lại mật khẩu"
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Mật khẩu",
+      "newPassword": "Mật khẩu mới",
+      "confirmPassword": "Nhập lại mật khẩu mới",
+      "passwordRules": "Ít nhất 8 ký tự, có chữ hoa, chữ thường và số.",
+      "passwordMismatch": "Hai mật khẩu không khớp.",
+      "code": "Mã xác nhận",
+      "codeFormat": "Mã gồm 6 chữ số."
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "Email hoặc mật khẩu không đúng.",
+      "PASSWORD_RESET_REQUIRED": "Mật khẩu cần được đặt lại. Hãy dùng Quên mật khẩu.",
+      "INVALID_PASSWORD": "Mật khẩu chưa đúng quy định: ít nhất 8 ký tự, có chữ hoa, chữ thường và số.",
+      "INVALID_CODE": "Mã xác nhận không đúng.",
+      "EXPIRED_CODE": "Mã xác nhận đã hết hạn. Hãy gửi lại mã.",
+      "TOO_MANY_ATTEMPTS": "Thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.",
+      "NO_ROLE": "Tài khoản chưa được cấp vai trò. Hãy liên hệ quản trị viên.",
+      "NETWORK_ERROR": "Không kết nối được. Kiểm tra mạng rồi thử lại.",
+      "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    }
+  }
+}
