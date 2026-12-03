@@ -10,7 +10,7 @@ import { AuthService } from '@app/core/auth/auth.service';
 import { IdleSignOut } from '@app/core/auth/idle-sign-out';
 import { email, required } from '@app/shared/validators';
 import { LoginCard } from '@app/features/login/components/login-card';
-import { safeReturnUrl } from '@app/features/login/models/return-url';
+import { getSafeReturnUrl } from '@app/features/login/models/return-url';
 
 /** Login with email and password (AC-2.01). */
 @Component({
@@ -62,7 +62,7 @@ export class LoginPage {
         return;
       }
       this.idle.start();
-      await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()), { replaceUrl: true });
+      await this.router.navigateByUrl(getSafeReturnUrl(this.returnUrl()), { replaceUrl: true });
     } catch (error: unknown) {
       this.error.set(toAuthError(error).code);
       this.form.controls.password.reset();

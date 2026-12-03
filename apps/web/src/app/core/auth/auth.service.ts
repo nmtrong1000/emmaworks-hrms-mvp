@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AuthError, AuthErrorCode, toAuthError } from './auth-error';
 import { CognitoClient, type Session, type SignInStep } from './cognito-client';
-import { type Role, roleFromGroups } from './role';
+import { type Role, getRoleFromGroups } from './role';
 
 /** The logged-in user, from the ID token. */
 export interface AuthUser {
@@ -16,7 +16,7 @@ function toUser(session: Session | null): AuthUser | null {
   if (session === null || typeof session.idToken.email !== 'string') {
     return null;
   }
-  const role = roleFromGroups(session.idToken.groups);
+  const role = getRoleFromGroups(session.idToken.groups);
   return role === null ? null : { email: session.idToken.email, role };
 }
 
@@ -38,7 +38,7 @@ export class AuthService {
   /** Runs once when the app starts: picks up a session kept in the cookies. */
   async restore(): Promise<void> {
     // A session that cannot be renewed (refresh token expired or revoked) means logged out.
-    const session = await this.cognito.session().catch(() => null);
+    const session = await this.cognito.fetchSession().catch(() => null);
     const user = toUser(session);
     if (session !== null && user === null) {
       // Tokens without exactly one role are of no use; clear them so a new login can start.
@@ -73,8 +73,8 @@ export class AuthService {
    * menu and the guards here at the same time as the API (NFR-09). A user left without exactly
    * one role is logged out.
    */
-  async accessToken(): Promise<string | null> {
-    const session = await this.cognito.session().catch(() => null);
+  async getAccessToken(): Promise<string | null> {
+    const session = await this.cognito.fetchSession().catch(() => null);
     if (session === null) {
       return null;
     }
@@ -113,7 +113,7 @@ export class AuthService {
       await this.signOut();
       throw new AuthError(AuthErrorCode.UNKNOWN);
     }
-    const user = toUser(await this.cognito.session().catch(() => null));
+    const user = toUser(await this.cognito.fetchSession().catch(() => null));
     if (user === null) {
       // BRD 3: every user has exactly one role. Without one, the account cannot be used.
       await this.signOut();

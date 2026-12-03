@@ -45,7 +45,7 @@ async function render(): Promise<Rendered> {
   };
 }
 
-function rowValue(element: HTMLElement, label: string): string | undefined {
+function getRowValue(element: HTMLElement, label: string): string | undefined {
   const term = Array.from(element.querySelectorAll('dt')).find(
     (item) => item.textContent.trim() === label,
   );
@@ -57,7 +57,7 @@ describe('DashboardPage', () => {
     const { element, http } = await render();
 
     expect(element.querySelector('h1')?.textContent).toContain('Hello');
-    expect(rowValue(element, 'API')).toBe('Checking…');
+    expect(getRowValue(element, 'API')).toBe('Checking…');
     http.expectOne('http://localhost:3000/health');
   });
 
@@ -70,10 +70,10 @@ describe('DashboardPage', () => {
     });
     await fixture.whenStable();
 
-    expect(rowValue(element, 'API')).toBe('Up');
-    expect(rowValue(element, 'Database')).toBe('Up');
+    expect(getRowValue(element, 'API')).toBe('Up');
+    expect(getRowValue(element, 'Database')).toBe('Up');
     // 17:30 UTC on 31 December is 00:30 on 1 January in Vietnam.
-    expect(rowValue(element, 'Database time')).toBe('01/01/2027 00:30:05');
+    expect(getRowValue(element, 'Database time')).toBe('01/01/2027 00:30:05');
   });
 
   it('shows the database as unreachable when the health route says so', async () => {
@@ -85,9 +85,9 @@ describe('DashboardPage', () => {
     });
     await fixture.whenStable();
 
-    expect(rowValue(element, 'API')).toBe('Up');
-    expect(rowValue(element, 'Database')).toBe('Unreachable');
-    expect(rowValue(element, 'Database time')).toBeUndefined();
+    expect(getRowValue(element, 'API')).toBe('Up');
+    expect(getRowValue(element, 'Database')).toBe('Unreachable');
+    expect(getRowValue(element, 'Database time')).toBeUndefined();
   });
 
   it('shows the API and the database as unreachable when the API does not answer', async () => {
@@ -98,7 +98,7 @@ describe('DashboardPage', () => {
       .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
     await fixture.whenStable();
 
-    expect(rowValue(element, 'API')).toBe('Unreachable');
-    expect(rowValue(element, 'Database')).toBe('Unreachable');
+    expect(getRowValue(element, 'API')).toBe('Unreachable');
+    expect(getRowValue(element, 'Database')).toBe('Unreachable');
   });
 });

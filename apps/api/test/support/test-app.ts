@@ -12,7 +12,7 @@ const KEY_ID = 'test-key';
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const otherKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
 
-function base64Url(value: object): string {
+function encodeBase64Url(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url');
 }
 
@@ -30,8 +30,8 @@ export interface TokenOptions {
 /** A Cognito-shaped access token signed with the test key. */
 export function signToken(options: TokenOptions = {}): string {
   const now = Math.floor(Date.now() / 1000);
-  const header = base64Url({ alg: 'RS256', kid: KEY_ID, typ: 'JWT' });
-  const payload = base64Url({
+  const header = encodeBase64Url({ alg: 'RS256', kid: KEY_ID, typ: 'JWT' });
+  const payload = encodeBase64Url({
     sub: options.sub ?? randomUUID(),
     'cognito:groups': options.groups ?? ['Employee'],
     iss: ISSUER,

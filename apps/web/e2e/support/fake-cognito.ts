@@ -17,28 +17,28 @@ export const RESET_CODE = '123456';
 const CLIENT_ID = 'fake-web-client';
 const ISSUER = 'https://cognito-idp.ap-southeast-1.amazonaws.com/ap-southeast-1_Fake';
 
-function base64Url(value: object): string {
+function encodeBase64Url(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url');
 }
 
 /** A token Amplify can read; it never checks the signature. */
-function token(claims: Record<string, unknown>): string {
+function createToken(claims: Record<string, unknown>): string {
   const now = Math.floor(Date.now() / 1000);
   const payload = { iss: ISSUER, iat: now, auth_time: now, exp: now + 3600, ...claims };
-  return `${base64Url({ alg: 'RS256', kid: 'fake' })}.${base64Url(payload)}.signature`;
+  return `${encodeBase64Url({ alg: 'RS256', kid: 'fake' })}.${encodeBase64Url(payload)}.signature`;
 }
 
-function tokens(user: FakeUser, sub: string) {
+function createTokens(user: FakeUser, sub: string) {
   return {
     AuthenticationResult: {
-      AccessToken: token({
+      AccessToken: createToken({
         sub,
         token_use: 'access',
         client_id: CLIENT_ID,
         username: sub,
         'cognito:groups': user.groups,
       }),
-      IdToken: token({
+      IdToken: createToken({
         sub,
         token_use: 'id',
         aud: CLIENT_ID,
@@ -67,13 +67,13 @@ function reply(route: Route, body: object, errorType?: string): Promise<void> {
   });
 }
 
-function fields(value: unknown): Readonly<Record<string, unknown>> {
+function readFields(value: unknown): Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null
     ? Object.fromEntries(Object.entries(value))
     : {};
 }
 
-function text(value: unknown): string {
+function readText(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
@@ -110,9 +110,9 @@ export class FakeCognito {
     }
     const operation = (request.headers()['x-amz-target'] ?? '').split('.').pop() ?? '';
     this.calls.push(operation);
-    const body = fields(request.postDataJSON());
-    const parameters = fields(body['AuthParameters'] ?? body['ChallengeResponses']);
-    const email = text(parameters['USERNAME'] ?? body['Username']).toLowerCase();
+    const body = readFields(request.postDataJSON());
+    const parameters = readFields(body['AuthParameters'] ?? body['ChallengeResponses']);
+    const email = readText(parameters['USERNAME'] ?? body['Username']).toLowerCase();
     const user = this.users.get(email);
 
     switch (operation) {
@@ -145,7 +145,7 @@ export class FakeCognito {
             },
           });
         }
-        return reply(route, tokens(user, this.subs.get(email) ?? randomUUID()));
+        return reply(route, createTokens(user, this.subs.get(email) ?? randomUUID()));
       case 'ForgotPassword':
         return reply(route, {
           CodeDeliveryDetails: {

@@ -4,7 +4,7 @@ import { Architecture, Code, Function, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
-import { EnvironmentSettings, parameterName } from './config';
+import { EnvironmentSettings, getParameterName } from './config';
 
 export interface ApiFunctionProps {
   readonly settings: EnvironmentSettings;
@@ -25,7 +25,7 @@ export class ApiFunction extends Construct {
 
     // The connection string is a SecureString created by hand before the first deploy;
     // the stack only knows its name (NFR-14).
-    const databaseUrlParam = parameterName(props.settings.name, 'database-url');
+    const databaseUrlParam = getParameterName(props.settings.name, 'database-url');
 
     this.logGroup = new LogGroup(this, 'Logs', {
       retention: RetentionDays.ONE_MONTH,

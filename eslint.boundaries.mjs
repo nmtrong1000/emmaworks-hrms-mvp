@@ -3,12 +3,12 @@
 import boundaries from 'eslint-plugin-boundaries';
 
 /** A folder element; its path starts at the repo root. */
-function element(type, pattern, options = {}) {
+function defineElement(type, pattern, options = {}) {
   return { type, pattern, partialMatch: false, ...options };
 }
 
 /** A group of single files outside the folder elements, such as an app's entry point. */
-function fileGroup(category, pattern) {
+function defineFileGroup(category, pattern) {
   return { category, pattern };
 }
 
@@ -25,37 +25,37 @@ function allow(from, to) {
 
 const fileGroups = [
   // Tool settings outside the apps' source code.
-  fileGroup('tooling', 'eslint.{config,boundaries}.mjs'),
-  fileGroup('tooling', '{apps/*,infra}/jest.config.js'),
-  fileGroup('tooling', 'apps/web/{playwright.config,setup-jest}.ts'),
-  fileGroup('tooling', 'apps/api/prisma.config.ts'),
+  defineFileGroup('tooling', 'eslint.{config,boundaries}.mjs'),
+  defineFileGroup('tooling', '{apps/*,infra}/jest.config.js'),
+  defineFileGroup('tooling', 'apps/web/{playwright.config,setup-jest}.ts'),
+  defineFileGroup('tooling', 'apps/api/prisma.config.ts'),
   // Entry points and root files of each app.
-  fileGroup('web-app', 'apps/web/src/{main,app/app*}.ts'),
-  fileGroup('api-app', 'apps/api/src/*.ts'),
+  defineFileGroup('web-app', 'apps/web/src/{main,app/app*}.ts'),
+  defineFileGroup('api-app', 'apps/api/src/*.ts'),
 ];
 
 const elements = [
-  element('tooling-scripts', 'apps/api/scripts'),
+  defineElement('tooling-scripts', 'apps/api/scripts'),
 
   // Web app.
-  element('web-environments', 'apps/web/src/environments'),
-  element('web-core', 'apps/web/src/app/core'),
-  element('web-shared', 'apps/web/src/app/shared'),
-  element('web-shell', 'apps/web/src/app/shell'),
-  element('web-feature', 'apps/web/src/app/features/*', { capture: ['name'] }),
-  element('web-e2e', 'apps/web/e2e'),
+  defineElement('web-environments', 'apps/web/src/environments'),
+  defineElement('web-core', 'apps/web/src/app/core'),
+  defineElement('web-shared', 'apps/web/src/app/shared'),
+  defineElement('web-shell', 'apps/web/src/app/shell'),
+  defineElement('web-feature', 'apps/web/src/app/features/*', { capture: ['name'] }),
+  defineElement('web-e2e', 'apps/web/e2e'),
 
   // API.
-  element('api-generated', 'apps/api/src/generated'),
-  element('api-common', 'apps/api/src/common'),
-  element('api-module', 'apps/api/src/modules/*', { capture: ['name'] }),
-  element('api-jobs', 'apps/api/src/jobs'),
-  element('api-test', 'apps/api/test'),
+  defineElement('api-generated', 'apps/api/src/generated'),
+  defineElement('api-common', 'apps/api/src/common'),
+  defineElement('api-module', 'apps/api/src/modules/*', { capture: ['name'] }),
+  defineElement('api-jobs', 'apps/api/src/jobs'),
+  defineElement('api-test', 'apps/api/test'),
 
   // Infrastructure.
-  element('infra-bin', 'infra/bin'),
-  element('infra-lib', 'infra/lib'),
-  element('infra-test', 'infra/test'),
+  defineElement('infra-bin', 'infra/bin'),
+  defineElement('infra-lib', 'infra/lib'),
+  defineElement('infra-test', 'infra/test'),
 ];
 
 /** Each module and the modules it may use, from the arrows of HLD C3. */

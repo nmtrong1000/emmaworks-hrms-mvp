@@ -15,7 +15,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   }
   const auth = inject(AuthService);
   const router = inject(Router);
-  return from(auth.accessToken()).pipe(
+  return from(auth.getAccessToken()).pipe(
     switchMap((token) =>
       next(
         token === null

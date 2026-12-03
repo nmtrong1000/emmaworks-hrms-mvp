@@ -23,7 +23,7 @@ export class HealthService {
       }
       return { status: HealthStatus.UP, serverTime: now.toISOString() };
     } catch (error) {
-      this.logger.logEntry('error', {
+      this.logger.writeLogEntry('error', {
         module: 'health',
         event: 'health.database_unreachable',
         message: 'The database health check failed',

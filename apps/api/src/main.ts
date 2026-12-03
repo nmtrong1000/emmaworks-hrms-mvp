@@ -13,7 +13,7 @@ async function bootstrap(): Promise<void> {
   }
   SwaggerModule.setup('docs', app, buildOpenApiDocument(app));
   await app.listen(config.port);
-  app.get(JsonLogger).logEntry('info', {
+  app.get(JsonLogger).writeLogEntry('info', {
     module: 'app',
     event: 'app.started',
     message: 'API listening',

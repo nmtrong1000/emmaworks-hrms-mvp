@@ -24,7 +24,7 @@ export class IdleSignOut implements OnDestroy {
     const now = Date.now();
     if (now - this.lastWrite >= WRITE_EVERY_MS) {
       this.lastWrite = now;
-      this.storage()?.setItem(LAST_ACTIVITY_KEY, String(now));
+      this.getStorage()?.setItem(LAST_ACTIVITY_KEY, String(now));
     }
   };
 
@@ -77,18 +77,18 @@ export class IdleSignOut implements OnDestroy {
   }
 
   private isIdle(): boolean {
-    const last = Number(this.storage()?.getItem(LAST_ACTIVITY_KEY) ?? NaN);
+    const last = Number(this.getStorage()?.getItem(LAST_ACTIVITY_KEY) ?? NaN);
     return Number.isFinite(last) && Date.now() - last >= IDLE_LIMIT_MS;
   }
 
   private async end(): Promise<void> {
     this.stop();
-    this.storage()?.removeItem(LAST_ACTIVITY_KEY);
+    this.getStorage()?.removeItem(LAST_ACTIVITY_KEY);
     await this.auth.signOut();
     await this.router.navigate(['/login'], { queryParams: { reason: 'idle' } });
   }
 
-  private storage(): Storage | null {
+  private getStorage(): Storage | null {
     return this.document.defaultView?.localStorage ?? null;
   }
 }

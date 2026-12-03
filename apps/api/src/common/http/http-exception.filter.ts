@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
 import { JsonLogger } from '@api/common/logging/json-logger';
-import { currentRequestId } from '@api/common/logging/request-context';
+import { getCurrentRequestId } from '@api/common/logging/request-context';
 import { CommonErrorCode } from './error-code';
 import { ErrorResponseDto, ValidationErrorDetailDto } from './response-envelope';
 import { RequestValidationException } from './validation';
@@ -34,7 +34,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const { status, code, message, details } = this.describe(exception);
 
     if (status >= 500) {
-      this.logger.logEntry('error', {
+      this.logger.writeLogEntry('error', {
         module: 'http',
         event: 'request.failed',
         message: 'Unexpected error while handling a request',
@@ -44,7 +44,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     const body: ErrorResponseDto = {
       error: { code, message, details: [...details] },
-      meta: { requestId: currentRequestId() },
+      meta: { requestId: getCurrentRequestId() },
     };
     response.status(status).json(body);
   }

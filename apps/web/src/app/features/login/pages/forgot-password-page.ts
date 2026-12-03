@@ -58,7 +58,7 @@ export class ForgotPasswordPage {
       return;
     }
     await this.run(async () => {
-      await this.auth.requestPasswordReset(this.emailAddress());
+      await this.auth.requestPasswordReset(this.getEmailAddress());
       this.step.set('code');
     });
   }
@@ -70,12 +70,12 @@ export class ForgotPasswordPage {
     }
     const { code, password } = this.resetForm.getRawValue();
     await this.run(async () => {
-      await this.auth.confirmPasswordReset(this.emailAddress(), code, password);
+      await this.auth.confirmPasswordReset(this.getEmailAddress(), code, password);
       await this.router.navigate(['/login'], { queryParams: { reason: 'reset' } });
     });
   }
 
-  protected emailAddress(): string {
+  protected getEmailAddress(): string {
     return this.emailForm.getRawValue().email.trim();
   }
 

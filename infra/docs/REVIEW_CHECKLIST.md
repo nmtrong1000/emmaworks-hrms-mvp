@@ -6,6 +6,7 @@
 
 - [ ] New files are in the folder that `docs/PROJECT_STRUCTURE.md` gives them.
 - [ ] Stack, construct and resource names and tags follow `docs/conventions/NAMING.md`.
+- [ ] Function and method names start with a verb, except the cases `docs/conventions/NAMING.md` lists.
 - [ ] Every resource belongs to a container in the HLD C2; a resource the HLD does not show comes with an HLD update.
 - [ ] Staging and production are built from the same stack class; they differ only in the settings passed to it.
 - [ ] Every stack is deployed to `ap-southeast-1`.

@@ -44,6 +44,12 @@ Error codes are named in [API_DESIGN.md](API_DESIGN.md), translation keys in [I1
 - Interfaces have no `I` prefix.
 - DTO classes end with `Dto`: `CreateLeaveRequestDto` (request body), `LeaveRequestDto` (response), `ListLeaveRequestsQueryDto` (list query).
 - A function that reads is named after what it returns (`findById`, `listByEmployee`); one that changes data is named after the action (`approve`, `cancel`).
+- Function and method names start with a verb: `getRoleFromGroups`, `buildMenu`, not `roleFromGroups`, `menuFor`. These keep the name their framework or role gives them:
+  - mappers named `to<Thing>`: `toUser`, `toApiError`;
+  - guards, interceptors and middleware named `<purpose>Guard`, `<purpose>Interceptor`, `<purpose>Middleware`: `authGuard`, `requestIdMiddleware`;
+  - decorators, in PascalCase: `@Roles`, `@Public`;
+  - form validators, named after the rule they check: `required`, `passwordRules`;
+  - names an interface or runtime requires: lifecycle hooks (`ngOnInit`, `onModuleDestroy`), interface methods (`canActivate`, `intercept`, the `LoggerService` methods), the Lambda `handler`.
 - Business things use the BRD's words: *leave request*, *attendance correction*, *overtime*, *month close*.
 - Words are written in full. Allowed abbreviations: `id`, `dto`, `url`, `api`, `db`, `hr`, `ot`. They are written as words: `employeeId`, `apiClient`, not `employeeID`, `APIClient`.
 

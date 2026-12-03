@@ -33,7 +33,7 @@ function hasData(body: unknown): body is { data: unknown } {
   return typeof body === 'object' && body !== null && 'data' in body;
 }
 
-function errorCode(body: unknown): string | null {
+function getErrorCode(body: unknown): string | null {
   if (typeof body !== 'object' || body === null || !('error' in body)) {
     return null;
   }
@@ -45,7 +45,7 @@ function errorCode(body: unknown): string | null {
 }
 
 function toApiError(response: HttpErrorResponse): ApiError {
-  const code = errorCode(response.error) ?? STATUS_CODES[response.status] ?? 'UNKNOWN';
+  const code = getErrorCode(response.error) ?? STATUS_CODES[response.status] ?? 'UNKNOWN';
   return new ApiError(code, response.status);
 }
 

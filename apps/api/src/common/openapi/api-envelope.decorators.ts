@@ -12,7 +12,7 @@ import {
   ResponseMetaDto,
 } from '@api/common/http/response-envelope';
 
-function envelopeSchema(model: Type, isList: boolean) {
+function buildEnvelopeSchema(model: Type, isList: boolean) {
   return {
     type: 'object',
     required: ['data', 'meta'],
@@ -34,7 +34,7 @@ const errorResponse = ApiDefaultResponse({
 export function ApiOkEnvelope(model: Type): MethodDecorator {
   return applyDecorators(
     ApiExtraModels(model, ResponseMetaDto, PaginationDto, ErrorResponseDto),
-    ApiOkResponse({ schema: envelopeSchema(model, false) }),
+    ApiOkResponse({ schema: buildEnvelopeSchema(model, false) }),
     errorResponse,
   );
 }
@@ -43,7 +43,7 @@ export function ApiOkEnvelope(model: Type): MethodDecorator {
 export function ApiCreatedEnvelope(model: Type): MethodDecorator {
   return applyDecorators(
     ApiExtraModels(model, ResponseMetaDto, PaginationDto, ErrorResponseDto),
-    ApiCreatedResponse({ schema: envelopeSchema(model, false) }),
+    ApiCreatedResponse({ schema: buildEnvelopeSchema(model, false) }),
     errorResponse,
   );
 }
@@ -52,7 +52,7 @@ export function ApiCreatedEnvelope(model: Type): MethodDecorator {
 export function ApiPagedEnvelope(model: Type): MethodDecorator {
   return applyDecorators(
     ApiExtraModels(model, ResponseMetaDto, PaginationDto, ErrorResponseDto),
-    ApiOkResponse({ schema: envelopeSchema(model, true) }),
+    ApiOkResponse({ schema: buildEnvelopeSchema(model, true) }),
     errorResponse,
   );
 }

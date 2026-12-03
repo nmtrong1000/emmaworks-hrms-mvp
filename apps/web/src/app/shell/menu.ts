@@ -94,6 +94,6 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   },
 ];
 
-export function menuFor(role: Role): readonly MenuItem[] {
+export function buildMenu(role: Role): readonly MenuItem[] {
   return MENU_ITEMS.filter((item) => item.roles.includes(role));
 }

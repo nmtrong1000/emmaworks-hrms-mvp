@@ -3,7 +3,7 @@ import { getCurrentInvoke } from '@codegenie/serverless-express';
 import { NextFunction, Request, Response } from 'express';
 import { requestContext } from './request-context';
 
-function apiGatewayRequestId(): string | null {
+function getApiGatewayRequestId(): string | null {
   const event: unknown = getCurrentInvoke().event;
   if (typeof event !== 'object' || event === null || !('requestContext' in event)) {
     return null;
@@ -21,6 +21,6 @@ export function requestIdMiddleware(
   _response: Response,
   next: NextFunction,
 ): void {
-  const requestId = apiGatewayRequestId() ?? randomUUID();
+  const requestId = getApiGatewayRequestId() ?? randomUUID();
   requestContext.run({ requestId }, next);
 }
