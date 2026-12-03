@@ -5,12 +5,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { toAuthError, type AuthErrorCode } from '../../../core/auth/auth-error';
-import { AuthService } from '../../../core/auth/auth.service';
-import { IdleSignOut } from '../../../core/auth/idle-sign-out';
-import { email, required } from '../../../shared/validators';
-import { LoginCard } from '../components/login-card';
-import { safeReturnUrl } from '../models/return-url';
+import { toAuthError, type AuthErrorCode } from '@app/core/auth/auth-error';
+import { AuthService } from '@app/core/auth/auth.service';
+import { IdleSignOut } from '@app/core/auth/idle-sign-out';
+import { email, required } from '@app/shared/validators';
+import { LoginCard } from '@app/features/login/components/login-card';
+import { safeReturnUrl } from '@app/features/login/models/return-url';
 
 /** Login with email and password (AC-2.01). */
 @Component({

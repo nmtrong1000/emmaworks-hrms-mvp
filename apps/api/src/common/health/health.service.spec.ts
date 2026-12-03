@@ -1,5 +1,5 @@
-import { PrismaService } from '../database/prisma.service';
-import { JsonLogger } from '../logging/json-logger';
+import { PrismaService } from '@api/common/database/prisma.service';
+import { JsonLogger } from '@api/common/logging/json-logger';
 import { HealthService } from './health.service';
 
 function createService(queryRaw: jest.Mock): { service: HealthService; lines: string[] } {

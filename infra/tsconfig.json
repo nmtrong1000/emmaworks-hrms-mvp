@@ -5,7 +5,10 @@
     "moduleResolution": "nodenext",
     "types": ["node", "jest"],
     "noEmit": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "paths": {
+      "@infra/*": ["./*"]
+    }
   },
   "include": ["bin/**/*.ts", "lib/**/*.ts", "test/**/*.ts"]
 }

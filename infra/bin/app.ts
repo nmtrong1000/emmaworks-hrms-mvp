@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import { App } from 'aws-cdk-lib';
-import { CertificateStack } from '../lib/certificate-stack';
-import { EnvironmentStack, tagStack } from '../lib/environment-stack';
-import { STAGING } from '../lib/config';
+import { CertificateStack } from '@infra/lib/certificate-stack';
+import { EnvironmentStack, tagStack } from '@infra/lib/environment-stack';
+import { STAGING } from '@infra/lib/config';
 
 const REGION = 'ap-southeast-1';
 /** CloudFront only uses certificates from us-east-1. */

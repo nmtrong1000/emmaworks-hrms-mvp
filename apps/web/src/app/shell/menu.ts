@@ -1,4 +1,4 @@
-import type { Role } from '../core/auth/role';
+import type { Role } from '@app/core/auth/role';
 
 /** One item of the side menu. */
 export interface MenuItem {

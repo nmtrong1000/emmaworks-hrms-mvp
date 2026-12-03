@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiOkEnvelope } from '../openapi/api-envelope.decorators';
+import { ApiOkEnvelope } from '@api/common/openapi/api-envelope.decorators';
 import { type CurrentUser, LoggedInUser } from './current-user';
 import { MeDto } from './me.dto';
 import { Role } from './role';

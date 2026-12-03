@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard, newPasswordGuard } from '../../core/auth/auth.guards';
+import { guestGuard, newPasswordGuard } from '@app/core/auth/auth.guards';
 
 export const LOGIN_ROUTES: Routes = [
   {

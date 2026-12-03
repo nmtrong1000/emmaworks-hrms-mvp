@@ -3,8 +3,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
-import { LanguageService } from '../../core/i18n/language';
-import { LANGUAGES } from '../../core/i18n/translation-loader';
+import { LanguageService } from '@app/core/i18n/language';
+import { LANGUAGES } from '@app/core/i18n/translation-loader';
 
 /** Language menu of the top bar and the login pages (NFR-22). */
 @Component({

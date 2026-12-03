@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
-import { JsonLogger } from '../logging/json-logger';
-import { currentRequestId } from '../logging/request-context';
+import { JsonLogger } from '@api/common/logging/json-logger';
+import { currentRequestId } from '@api/common/logging/request-context';
 import { CommonErrorCode } from './error-code';
 import { ErrorResponseDto, ValidationErrorDetailDto } from './response-envelope';
 import { RequestValidationException } from './validation';

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
-import { APP_CONFIG, type AppConfig } from '../config/app-config';
+import { APP_CONFIG, type AppConfig } from '@api/common/config/app-config';
 
 /** The parts of a verified access token the API uses. */
 export interface VerifiedToken {

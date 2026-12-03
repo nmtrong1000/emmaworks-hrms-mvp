@@ -47,6 +47,19 @@ Error codes are named in [API_DESIGN.md](API_DESIGN.md), translation keys in [I1
 - Business things use the BRD's words: *leave request*, *attendance correction*, *overtime*, *month close*.
 - Words are written in full. Allowed abbreviations: `id`, `dto`, `url`, `api`, `db`, `hr`, `ot`. They are written as words: `employeeId`, `apiClient`, not `employeeID`, `APIClient`.
 
+## Imports
+
+A file in the same folder or below is imported with `./`. Anything else is imported with the app's alias, never with `../`; lint enforces this.
+
+| App | Alias | Points to | Example |
+| --- | --- | --- | --- |
+| web | `@app/*` | `apps/web/src/app/*` | `@app/core/auth/auth.service` |
+| web | `@env/*` | `apps/web/src/environments/*` | `@env/environment` |
+| api | `@api/*` | `apps/api/src/*` | `@api/common/config/app-config` |
+| infra | `@infra/*` | `infra/*` | `@infra/lib/config` |
+
+Which folder may import which is set in [eslint.boundaries.mjs](../../eslint.boundaries.mjs).
+
 ## Database
 
 | Kind | Style | Example |

@@ -6,7 +6,11 @@ import {
   ApiOkResponse,
   getSchemaPath,
 } from '@nestjs/swagger';
-import { ErrorResponseDto, PaginationDto, ResponseMetaDto } from '../http/response-envelope';
+import {
+  ErrorResponseDto,
+  PaginationDto,
+  ResponseMetaDto,
+} from '@api/common/http/response-envelope';
 
 function envelopeSchema(model: Type, isList: boolean) {
   return {

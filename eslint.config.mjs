@@ -31,6 +31,18 @@ export default tseslint.config(
       '@typescript-eslint/no-extraneous-class': 'off',
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       'no-console': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.\\./',
+              message:
+                'Import from a parent folder with the app alias (docs/conventions/NAMING.md).',
+            },
+          ],
+        },
+      ],
     },
   },
   {

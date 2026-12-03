@@ -1,4 +1,4 @@
-import type { components } from '../api/schema';
+import type { components } from '@app/core/api/schema';
 
 /** The three roles of BRD 3, as the API names them. */
 export type Role = components['schemas']['Role'];

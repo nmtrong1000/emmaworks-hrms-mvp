@@ -1,5 +1,5 @@
 import { LoggerService } from '@nestjs/common';
-import { LogLevel } from '../config/app-config';
+import { LogLevel } from '@api/common/config/app-config';
 import { currentRequestId } from './request-context';
 
 const LEVEL_ORDER: Readonly<Record<LogLevel, number>> = { error: 0, warn: 1, info: 2, debug: 3 };

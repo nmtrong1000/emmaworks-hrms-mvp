@@ -5,11 +5,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { toAuthError, type AuthErrorCode } from '../../../core/auth/auth-error';
-import { AuthService } from '../../../core/auth/auth.service';
-import { email, required } from '../../../shared/validators';
-import { LoginCard } from '../components/login-card';
-import { passwordRules, passwordsMatch, resetCode } from '../models/password-rules';
+import { toAuthError, type AuthErrorCode } from '@app/core/auth/auth-error';
+import { AuthService } from '@app/core/auth/auth.service';
+import { email, required } from '@app/shared/validators';
+import { LoginCard } from '@app/features/login/components/login-card';
+import {
+  passwordRules,
+  passwordsMatch,
+  resetCode,
+} from '@app/features/login/models/password-rules';
 
 /** Forgotten password: a code by email, then a new password (AC-2.03). */
 @Component({

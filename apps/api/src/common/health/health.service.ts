@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../database/prisma.service';
-import { JsonLogger } from '../logging/json-logger';
+import { PrismaService } from '@api/common/database/prisma.service';
+import { JsonLogger } from '@api/common/logging/json-logger';
 import { DatabaseHealthDto, HealthDto, HealthStatus } from './health.dto';
 
 @Injectable()

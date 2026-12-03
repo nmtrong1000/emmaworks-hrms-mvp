@@ -1,7 +1,7 @@
 import { createSign, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
-import { createApp } from '../../src/create-app';
-import { TokenVerifier } from '../../src/common/auth/token-verifier';
+import { createApp } from '@api/create-app';
+import { TokenVerifier } from '@api/common/auth/token-verifier';
 
 const USER_POOL_ID = 'ap-southeast-1_TestPool1';
 const CLIENT_ID = 'test-web-client';

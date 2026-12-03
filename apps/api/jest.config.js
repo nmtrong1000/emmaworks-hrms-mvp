@@ -5,6 +5,10 @@ module.exports = {
   roots: ['<rootDir>/src'],
   testRegex: '\\.spec\\.ts$',
   transform: { '^.+\\.ts$': 'ts-jest' },
-  // Imports written for Node's module resolution end in .js (the generated Prisma client); map them to the .ts source.
-  moduleNameMapper: { '^(\\.{1,2}/.*)\\.js$': '$1' },
+  moduleNameMapper: {
+    // The @api/ alias of tsconfig.json.
+    '^@api/(.*)$': '<rootDir>/src/$1',
+    // Imports written for Node's module resolution end in .js (the generated Prisma client); map them to the .ts source.
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+  },
 };
