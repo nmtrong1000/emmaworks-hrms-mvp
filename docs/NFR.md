@@ -25,6 +25,7 @@ Area follows the quality characteristics of ISO/IEC 25010. Sources: `README.md` 
 | NFR-19 | Security | Audit log entries are kept for a fixed period | 2 years | API | BRD 5.6 |
 | NFR-20 | Security | Resigned employees' data is not kept longer than needed | Deleted 5 years after the last working day | API | BRD 5.6 |
 | NFR-21 | Security | Logs do not keep data forever | Log retention 30 days | API | New |
+| NFR-28 | Security | A login does not last forever | Access and ID tokens valid 1 hour; refresh token valid 30 days, then the user logs in again | Both | New |
 | NFR-22 | Interaction capability | The UI is available in Vietnamese and English | User can switch; Vietnamese is the default | Web | BRD 2 |
 | NFR-23 | Interaction capability | Emails use the recipient's language | The recipient's chosen language; Vietnamese if none is set | API | New |
 | NFR-24 | Flexibility | The web app works on current browsers and phones | Last 2 versions of Chrome, Edge, Safari (including iOS) and Firefox; usable from a 360 px wide screen | Web | New |
