@@ -166,6 +166,8 @@ test('AC-2.08 the app opens in Vietnamese; English stays after logging out and i
   await page.goto('/login');
   await expect(page.getByRole('button', { name: 'Đăng nhập' })).toBeVisible();
   await logIn(page, USERS.employee);
+  // The login page has a language button too: wait for the app's top bar before using it.
+  await expect(page.getByRole('button', { name: 'Tài khoản của tôi' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Ngôn ngữ' }).click();
   await page.getByRole('menuitem', { name: 'English' }).click();
