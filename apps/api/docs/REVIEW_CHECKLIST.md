@@ -15,8 +15,6 @@
 - [ ] Files reach S3 through pre-signed URLs from the File Service.
 - [ ] Every response sends `Cache-Control: no-store`.
 - [ ] A scheduled job gives the same result when it runs twice.
-- [ ] A module uses another module only where the HLD C3 shows an arrow (Employees → Administration, Leave → Administration, Attendance → Administration, Reports → Attendance and Leave).
-- [ ] A module uses another module through that module's service.
 
 ### Anti-patterns
 
