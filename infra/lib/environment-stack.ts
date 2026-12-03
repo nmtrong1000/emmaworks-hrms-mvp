@@ -3,6 +3,7 @@ import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { Construct } from 'constructs';
 import { ApiFunction } from './api-function';
 import { ApiGateway } from './api-gateway';
+import { Auth } from './auth';
 import { EnvironmentSettings } from './config';
 import { WebApp } from './web-app';
 
@@ -24,19 +25,27 @@ export class EnvironmentStack extends Stack {
     const { settings } = props;
     const webApp = new WebApp(this, 'WebApp', { settings, certificate: props.webCertificate });
     webApp.deploy(props.webBuildPath);
+    const auth = new Auth(this, 'Auth', { settings });
     const apiFunction = new ApiFunction(this, 'ApiFunction', {
       settings,
       bundlePath: props.apiBundlePath,
+      userPool: auth.userPool,
+      userPoolClient: auth.webClient,
     });
     const apiGateway = new ApiGateway(this, 'ApiGateway', {
       handler: apiFunction.function,
       domainName: settings.apiDomainName,
       webOrigin: `https://${settings.webDomainName}`,
+      userPool: auth.userPool,
+      userPoolClient: auth.webClient,
     });
 
     // CNAME targets to add in GoDaddy (docs/DEPLOY_RUNBOOK.md).
     new CfnOutput(this, 'WebDnsTarget', { value: webApp.distribution.distributionDomainName });
     new CfnOutput(this, 'ApiDnsTarget', { value: apiGateway.domainName.regionalDomainName });
+    // Copied into apps/web/src/environments/environment.<name>.ts (docs/DEPLOY_RUNBOOK.md).
+    new CfnOutput(this, 'UserPoolId', { value: auth.userPool.userPoolId });
+    new CfnOutput(this, 'UserPoolClientId', { value: auth.webClient.userPoolClientId });
   }
 }
 

@@ -1,8 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { FakeCognito, USERS, logIn } from './support/fake-cognito';
+
+test.beforeEach(async ({ page }) => {
+  await new FakeCognito([USERS.hr]).install(page);
+  await page.goto('/login');
+  await logIn(page, USERS.hr);
+  await expect(page).toHaveURL('/');
+});
 
 test('the dashboard says Hello and shows the API and the database as up', async ({ page }) => {
-  await page.goto('/');
-
   await expect(page).toHaveTitle('Trang chủ · Emmaworks');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello');
   await expect(page.getByRole('definition').nth(0)).toHaveText('Hoạt động');

@@ -1,14 +1,34 @@
 {
   "common": {
-    "appName": "Emmaworks"
+    "appName": "Emmaworks",
+    "language": {
+      "label": "Ngôn ngữ",
+      "short": {
+        "vi": "VI",
+        "en": "EN"
+      },
+      "name": {
+        "vi": "Tiếng Việt",
+        "en": "English"
+      }
+    }
   },
   "enums": {
     "HealthStatus": {
       "UP": "Hoạt động",
       "DOWN": "Không kết nối được"
+    },
+    "Role": {
+      "ADMIN": "Quản trị",
+      "HR": "Nhân sự",
+      "EMPLOYEE": "Nhân viên"
     }
   },
   "errors": {
     "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
+  },
+  "validation": {
+    "required": "Vui lòng nhập thông tin này.",
+    "email": "Email không hợp lệ."
   }
 }

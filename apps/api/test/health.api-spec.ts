@@ -1,14 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { createApp } from '../src/create-app';
+import { createTestApp } from './support/test-app';
 
 // Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('GET /health', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    app = await createApp();
-    await app.init();
+    app = await createTestApp();
   });
 
   afterAll(async () => {

@@ -1,0 +1,45 @@
+{
+  "login": {
+    "page": {
+      "title": "Log in",
+      "submit": "Log in",
+      "forgotPassword": "Forgot password?",
+      "idleSignedOut": "You were logged out after 30 minutes without activity. Please log in again.",
+      "passwordChanged": "Your password was changed. Log in with the new password."
+    },
+    "newPassword": {
+      "title": "Set a new password",
+      "intro": "You are using a temporary password. Set your own password to continue.",
+      "submit": "Save password"
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "emailIntro": "Enter your account email. We will send a code to reset your password.",
+      "sendCode": "Send code",
+      "backToLogin": "Back to login",
+      "codeIntro": "If {email} has an account, a 6-digit code was sent to it.",
+      "submit": "Reset password"
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat the new password",
+      "passwordRules": "At least 8 characters, with upper case, lower case and a number.",
+      "passwordMismatch": "The passwords do not match.",
+      "code": "Code",
+      "codeFormat": "The code has 6 digits."
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "The email or password is wrong.",
+      "PASSWORD_RESET_REQUIRED": "Your password must be reset. Use Forgot password.",
+      "INVALID_PASSWORD": "The password does not meet the rules: at least 8 characters, with upper case, lower case and a number.",
+      "INVALID_CODE": "The code is wrong.",
+      "EXPIRED_CODE": "The code has expired. Send a new one.",
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes and try again.",
+      "NO_ROLE": "Your account has no role yet. Contact your administrator.",
+      "NETWORK_ERROR": "No connection. Check your network and try again.",
+      "UNKNOWN": "Something went wrong. Please try again."
+    }
+  }
+}

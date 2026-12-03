@@ -8,6 +8,7 @@ How to deploy Emmaworks to staging from a developer machine. CI checks every cha
 | --- | --- | --- |
 | Web app (Angular build) | S3 + CloudFront | `https://hrms-staging.emmaworks.store` |
 | API (NestJS) | API Gateway + Lambda, `ap-southeast-1` | `https://api.hrms-staging.emmaworks.store` |
+| Login | Cognito user pool, `ap-southeast-1` | Used by the web app |
 | Database | Supabase project `emmaworks-staging`, Singapore | Reached by the API only |
 
 AWS resources are in two CDK stacks:
@@ -37,7 +38,7 @@ Do these once per AWS account, in order.
 
 In the AWS console → **IAM** → **Policies** → **Create policy** → **JSON**, paste the policy below with `<account-id>` replaced, and name it `EmmaworksDeploy`. Then **IAM** → **Users** → **Create user**, without console access, and attach `EmmaworksDeploy` to it.
 
-The policy allows exactly the commands in this runbook: bootstrap CDK, deploy through the CDK roles, write the connection string, read the certificate records and stack outputs, read the API logs, and restart the API function. The resources themselves are created by CloudFormation through the CDK roles, not by this user.
+The policy allows exactly the commands in this runbook: bootstrap CDK, deploy through the CDK roles, write the connection string, read the certificate records and stack outputs, read the API logs, restart the API function, and create users. User pool IDs are made by AWS when the pool is created, so `CreateUsers` covers every user pool of the account in `ap-southeast-1`. The resources themselves are created by CloudFormation through the CDK roles, not by this user.
 
 ```json
 {
@@ -119,6 +120,17 @@ The policy allows exactly the commands in this runbook: bootstrap CDK, deploy th
       "Effect": "Allow",
       "Action": ["lambda:GetFunctionConfiguration", "lambda:UpdateFunctionConfiguration"],
       "Resource": "arn:aws:lambda:ap-southeast-1:<account-id>:function:Emmaworks-Staging-*"
+    },
+    {
+      "Sid": "CreateUsers",
+      "Effect": "Allow",
+      "Action": [
+        "cognito-idp:AdminCreateUser",
+        "cognito-idp:AdminAddUserToGroup",
+        "cognito-idp:AdminListGroupsForUser",
+        "cognito-idp:AdminGetUser"
+      ],
+      "Resource": "arn:aws:cognito-idp:ap-southeast-1:<account-id>:userpool/*"
     }
   ]
 }
@@ -191,7 +203,9 @@ flowchart TD
   B3 --> B4[B4. Validate the API certificate]
   B4 --> B5[B5. Get the outputs]
   B5 --> B6[B6. Point the subdomains]
-  B6 --> B7[B7. Smoke check]
+  B6 --> B7[B7. Put the user pool in the web app]
+  B7 --> B8[B8. Create the first users]
+  B8 --> B9[B9. Smoke check]
 ```
 
 ### B1. Build
@@ -276,10 +290,12 @@ pnpm exec cdk deploy --all --profile <profile name>
 
 ### B5. Get the outputs
 
-When the deploy finishes it prints two outputs:
+When the deploy finishes it prints four outputs:
 
 ```
 Emmaworks-Staging.ApiDnsTarget = d-abc123.execute-api.ap-southeast-1.amazonaws.com
+Emmaworks-Staging.UserPoolClientId = 4h5j6k7l8m9n0p1q2r3s4t5u6v
+Emmaworks-Staging.UserPoolId = ap-southeast-1_AbCdEf123
 Emmaworks-Staging.WebDnsTarget = d1234abcd.cloudfront.net
 ```
 
@@ -310,7 +326,21 @@ aws cloudformation describe-stacks --profile <profile name> --region ap-southeas
 
 Keep all four records: ACM renews the certificates on its own while the validation records exist. The two address values change only if a stack is destroyed and created again.
 
-### B7. Smoke check
+### B7. Put the user pool in the web app
+
+The web app is built before the user pool exists, so this deploy's web app cannot log in yet.
+
+1. Copy `UserPoolId` and `UserPoolClientId` from B5 into `cognito` of both `apps/web/src/environments/environment.staging.ts` and `apps/web/src/environments/environment.ts` (local development uses the staging pool).
+2. Commit the change through a pull request ([GIT.md](conventions/GIT.md)).
+3. Build and deploy again, as in [C2](#c2-deploy).
+
+The IDs stay the same on later deploys; they change only if the user pool is created again.
+
+### B8. Create the first users
+
+Create one Admin and one HR user with [H. Create a user](#h-create-a-user).
+
+### B9. Smoke check
 
 Run [E. Smoke check](#e-smoke-check).
 
@@ -341,7 +371,7 @@ pnpm exec cdk diff --profile <profile name>
 pnpm exec cdk deploy --all --profile <profile name>
 ```
 
-Read the `cdk diff` output first. No DNS work is needed.
+Read the `cdk diff` output first. No DNS work is needed. If the deploy prints a `UserPoolId` or `UserPoolClientId` that differs from `apps/web/src/environments/environment.staging.ts` (the first deploy that adds the user pool, or a pool created again), do [B7](#b7-put-the-user-pool-in-the-web-app) and [B8](#b8-create-the-first-users).
 
 ### C3. Smoke check
 
@@ -385,7 +415,8 @@ Run [E. Smoke check](#e-smoke-check).
 ## E. Smoke check
 
 1. `curl https://api.hrms-staging.emmaworks.store/health` answers `200` with `"status":"UP"` and `"database":{"status":"UP",…}`.
-2. `https://hrms-staging.emmaworks.store` shows **Hello**, and under **Trạng thái hệ thống**: API **Hoạt động**, database **Hoạt động** and the database time.
+2. `curl -i https://api.hrms-staging.emmaworks.store/me` answers `401`: the API needs a token.
+3. `https://hrms-staging.emmaworks.store` opens the login page. Log in with a user from B8: the home page shows **Hello**, and under **Trạng thái hệ thống**: API **Hoạt động**, database **Hoạt động** and the database time.
 
 ## F. Read the API logs
 
@@ -408,7 +439,33 @@ cd infra
 pnpm exec cdk destroy --all --profile <profile name>
 ```
 
-This deletes the web bucket, the logs and both certificates. Then delete the four records in GoDaddy. The Parameter Store parameter and the Supabase project stay until deleted by hand.
+This deletes the web bucket, the logs, the user pool with its users, and both certificates. Then delete the four records in GoDaddy. The Parameter Store parameter and the Supabase project stay until deleted by hand.
+
+## H. Create a user
+
+Until inviting users is built (phase 3), users are created here. Cognito emails the user a temporary password, valid 7 days; on the first login the web app asks for a new one.
+
+```sh
+POOL_ID="$(aws cloudformation describe-stacks --profile <profile name> --region ap-southeast-1 \
+  --stack-name Emmaworks-Staging --query "Stacks[0].Outputs[?OutputKey=='UserPoolId'].OutputValue" --output text)"
+
+aws cognito-idp admin-create-user --profile <profile name> --region ap-southeast-1 \
+  --user-pool-id "$POOL_ID" --username <email> \
+  --user-attributes Name=email,Value=<email> Name=email_verified,Value=true \
+  --desired-delivery-mediums EMAIL
+
+aws cognito-idp admin-add-user-to-group --profile <profile name> --region ap-southeast-1 \
+  --user-pool-id "$POOL_ID" --username <email> --group-name <Admin, HR or Employee>
+```
+
+The same can be done in the AWS console: **Cognito** → the user pool → **Users** → **Create user** (mark the email as verified), then **Groups** → the group → **Add user to group**. Do not create groups by hand: the stack creates `Admin`, `HR` and `Employee`.
+
+Give each user exactly one group (BRD 3). Check it:
+
+```sh
+aws cognito-idp admin-list-groups-for-user --profile <profile name> --region ap-southeast-1 \
+  --user-pool-id "$POOL_ID" --username <email> --query 'Groups[].GroupName' --output text
+```
 
 ## Common errors
 
@@ -427,3 +484,7 @@ This deletes the web bucket, the logs and both certificates. Then delete the fou
 | E | API **Không kết nối được** | `apiUrl` in `apps/web/src/environments/environment.staging.ts` must be `https://api.hrms-staging.emmaworks.store`. Rebuild and deploy again. |
 | E | Database **Không kết nối được** | A Free Supabase project pauses after 7 days without activity: restore it in the Supabase dashboard. Otherwise [read the API logs](#f-read-the-api-logs). `password authentication failed` or `Tenant or user not found` means a wrong connection string: do [D](#d-change-the-database-connection-string). A TLS or certificate error means the string lacks `?sslmode=require&uselibpqcompat=true`. |
 | E | API answers `5xx` | [Read the API logs](#f-read-the-api-logs). |
+| E | Login says **Đã có lỗi xảy ra** for every user | The web app has the placeholder user pool. Do [B7](#b7-put-the-user-pool-in-the-web-app). |
+| E | Login says **Tài khoản chưa được cấp vai trò** | The user is in no group, or in more than one. Fix it with `admin-add-user-to-group` ([H](#h-create-a-user)). |
+| H | The temporary password expired (more than 7 days) | Send a new one: `admin-create-user` as in H with `--message-action RESEND`, without `--user-attributes`. |
+| H | The temporary password email does not arrive | Cognito's own email sends at most 50 emails a day and may land in spam. Check spam, or wait a day. |

@@ -8,6 +8,7 @@ import { RequestValidationException } from './validation';
 
 const CODE_BY_STATUS: Readonly<Partial<Record<number, CommonErrorCode>>> = {
   [HttpStatus.BAD_REQUEST]: CommonErrorCode.VALIDATION_FAILED,
+  [HttpStatus.UNAUTHORIZED]: CommonErrorCode.UNAUTHENTICATED,
   [HttpStatus.FORBIDDEN]: CommonErrorCode.FORBIDDEN,
   [HttpStatus.NOT_FOUND]: CommonErrorCode.NOT_FOUND,
   [HttpStatus.CONFLICT]: CommonErrorCode.CONFLICT,

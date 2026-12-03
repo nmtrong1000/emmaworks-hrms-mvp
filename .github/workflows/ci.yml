@@ -37,6 +37,9 @@ jobs:
       APP_LOG_LEVEL: warn
       DB_URL: postgresql://emmaworks:emmaworks@localhost:5432/emmaworks
       DB_DIRECT_URL: postgresql://emmaworks:emmaworks@localhost:5432/emmaworks
+      # Not a real user pool: tests sign their own tokens (ADR 0012).
+      COGNITO_USER_POOL_ID: ap-southeast-1_TestPool1
+      COGNITO_CLIENT_ID: test-web-client
     steps:
       - uses: actions/checkout@v5
 

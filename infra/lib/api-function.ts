@@ -1,4 +1,5 @@
 import { Duration } from 'aws-cdk-lib';
+import { IUserPool, IUserPoolClient } from 'aws-cdk-lib/aws-cognito';
 import { Architecture, Code, Function, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
@@ -9,6 +10,9 @@ export interface ApiFunctionProps {
   readonly settings: EnvironmentSettings;
   /** Folder holding the bundled API: apps/api/dist/lambda-bundle. */
   readonly bundlePath: string;
+  /** User pool and web app client whose access tokens the API verifies (ADR 0012). */
+  readonly userPool: IUserPool;
+  readonly userPoolClient: IUserPoolClient;
 }
 
 /** HLD C2 "API Function": the NestJS API on Lambda, outside any VPC (ADR 0004). */
@@ -41,6 +45,8 @@ export class ApiFunction extends Construct {
         APP_LOG_LEVEL: props.settings.apiLogLevel,
         DB_URL_PARAM: databaseUrlParam,
         DB_POOL_MAX: '1',
+        COGNITO_USER_POOL_ID: props.userPool.userPoolId,
+        COGNITO_CLIENT_ID: props.userPoolClient.userPoolClientId,
         NODE_OPTIONS: '--enable-source-maps',
       },
     });

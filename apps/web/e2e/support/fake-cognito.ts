@@ -1,0 +1,187 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import type { Page, Route } from '@playwright/test';
+
+/**
+ * Stands in for Cognito in end-to-end tests (phase 2 decision: no real user pool in CI).
+ * It answers the calls Amplify makes but does not check passwords: SRP cannot be faked
+ * without the password, so each user says how a login ends.
+ */
+export interface FakeUser {
+  readonly email: string;
+  readonly groups: readonly string[];
+  /** `wrongPassword`: every login fails as a wrong email or password. */
+  readonly login?: 'ok' | 'newPasswordRequired' | 'wrongPassword';
+}
+
+export const RESET_CODE = '123456';
+const CLIENT_ID = 'fake-web-client';
+const ISSUER = 'https://cognito-idp.ap-southeast-1.amazonaws.com/ap-southeast-1_Fake';
+
+function base64Url(value: object): string {
+  return Buffer.from(JSON.stringify(value)).toString('base64url');
+}
+
+/** A token Amplify can read; it never checks the signature. */
+function token(claims: Record<string, unknown>): string {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = { iss: ISSUER, iat: now, auth_time: now, exp: now + 3600, ...claims };
+  return `${base64Url({ alg: 'RS256', kid: 'fake' })}.${base64Url(payload)}.signature`;
+}
+
+function tokens(user: FakeUser, sub: string) {
+  return {
+    AuthenticationResult: {
+      AccessToken: token({
+        sub,
+        token_use: 'access',
+        client_id: CLIENT_ID,
+        username: sub,
+        'cognito:groups': user.groups,
+      }),
+      IdToken: token({
+        sub,
+        token_use: 'id',
+        aud: CLIENT_ID,
+        email: user.email,
+        'cognito:groups': user.groups,
+      }),
+      RefreshToken: randomUUID(),
+      ExpiresIn: 3600,
+      TokenType: 'Bearer',
+    },
+  };
+}
+
+function reply(route: Route, body: object, errorType?: string): Promise<void> {
+  return route.fulfill({
+    status: errorType === undefined ? 200 : 400,
+    contentType: 'application/x-amz-json-1.1',
+    headers: {
+      'access-control-allow-origin': '*',
+      'access-control-expose-headers': 'x-amzn-errortype, x-amzn-requestid',
+      ...(errorType === undefined ? {} : { 'x-amzn-errortype': `${errorType}:` }),
+    },
+    body: JSON.stringify(
+      errorType === undefined ? body : { __type: errorType, message: errorType },
+    ),
+  });
+}
+
+function fields(value: unknown): Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null
+    ? Object.fromEntries(Object.entries(value))
+    : {};
+}
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+export class FakeCognito {
+  /** Calls Amplify made, by operation name. */
+  readonly calls: string[] = [];
+  private readonly users = new Map<string, FakeUser>();
+  private readonly subs = new Map<string, string>();
+
+  constructor(users: readonly FakeUser[]) {
+    for (const user of users) {
+      this.users.set(user.email, user);
+      this.subs.set(user.email, randomUUID());
+    }
+  }
+
+  async install(page: Page): Promise<void> {
+    await page.route('https://cognito-idp.ap-southeast-1.amazonaws.com/**', (route) =>
+      this.handle(route),
+    );
+  }
+
+  private async handle(route: Route): Promise<void> {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') {
+      return route.fulfill({
+        status: 200,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-headers': '*',
+          'access-control-allow-methods': 'POST',
+        },
+      });
+    }
+    const operation = (request.headers()['x-amz-target'] ?? '').split('.').pop() ?? '';
+    this.calls.push(operation);
+    const body = fields(request.postDataJSON());
+    const parameters = fields(body['AuthParameters'] ?? body['ChallengeResponses']);
+    const email = text(parameters['USERNAME'] ?? body['Username']).toLowerCase();
+    const user = this.users.get(email);
+
+    switch (operation) {
+      case 'InitiateAuth':
+        if (body['AuthFlow'] === 'REFRESH_TOKEN_AUTH') {
+          return reply(route, {}, 'NotAuthorizedException');
+        }
+        return reply(route, {
+          ChallengeName: 'PASSWORD_VERIFIER',
+          ChallengeParameters: {
+            SALT: randomBytes(16).toString('hex'),
+            SRP_B: `${randomBytes(255).toString('hex')}01`,
+            SECRET_BLOCK: randomBytes(64).toString('base64'),
+            USERNAME: email,
+            USER_ID_FOR_SRP: email,
+          },
+        });
+      case 'RespondToAuthChallenge':
+        if (user === undefined || user.login === 'wrongPassword') {
+          return reply(route, {}, 'NotAuthorizedException');
+        }
+        if (body['ChallengeName'] === 'PASSWORD_VERIFIER' && user.login === 'newPasswordRequired') {
+          return reply(route, {
+            ChallengeName: 'NEW_PASSWORD_REQUIRED',
+            Session: randomUUID(),
+            ChallengeParameters: {
+              USER_ID_FOR_SRP: email,
+              userAttributes: JSON.stringify({ email }),
+              requiredAttributes: '[]',
+            },
+          });
+        }
+        return reply(route, tokens(user, this.subs.get(email) ?? randomUUID()));
+      case 'ForgotPassword':
+        return reply(route, {
+          CodeDeliveryDetails: {
+            Destination: 'e***@e***',
+            DeliveryMedium: 'EMAIL',
+            AttributeName: 'email',
+          },
+        });
+      case 'ConfirmForgotPassword':
+        return body['ConfirmationCode'] === RESET_CODE
+          ? reply(route, {})
+          : reply(route, {}, 'CodeMismatchException');
+      case 'RevokeToken':
+      case 'GlobalSignOut':
+        return reply(route, {});
+      default:
+        return reply(route, {}, 'InvalidParameterException');
+    }
+  }
+}
+
+export const USERS = {
+  admin: { email: 'admin@emmaworks.store', groups: ['Admin'] },
+  hr: { email: 'hr@emmaworks.store', groups: ['HR'] },
+  employee: { email: 'employee@emmaworks.store', groups: ['Employee'] },
+  newcomer: {
+    email: 'newcomer@emmaworks.store',
+    groups: ['Employee'],
+    login: 'newPasswordRequired',
+  },
+  wrongPassword: { email: 'wrong@emmaworks.store', groups: ['HR'], login: 'wrongPassword' },
+} as const satisfies Record<string, FakeUser>;
+
+/** Fakes Cognito for the page and logs in as `user` from the login page. */
+export async function logIn(page: Page, user: FakeUser, password = 'Abc12345'): Promise<void> {
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel(/^(Mật khẩu|Password)$/).fill(password);
+  await page.getByRole('button', { name: /^(Đăng nhập|Log in)$/ }).click();
+}

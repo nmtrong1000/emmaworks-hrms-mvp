@@ -83,6 +83,7 @@ Every list route is paged and takes these query parameters:
 | Status | `code` | When |
 | --- | --- | --- |
 | `400` | `VALIDATION_FAILED` | The request breaks a DTO rule; `details` lists the fields |
+| `401` | `UNAUTHENTICATED` | The token is missing, invalid or expired |
 | `403` | `FORBIDDEN` | The role may not call this route |
 | `404` | `NOT_FOUND` | The item does not exist, or belongs to another employee and the caller is an Employee |
 | `409` | `CONFLICT` | The item changed, or a unique value is taken |
