@@ -123,6 +123,15 @@ describe('EnvironmentStack', () => {
     staging.hasResourceProperties('AWS::Logs::LogGroup', { RetentionInDays: 30 });
   });
 
+  it('leaves the CORS preflight to API Gateway: no route takes OPTIONS, so it needs no token', () => {
+    const routeKeys = Object.values(staging.findResources('AWS::ApiGatewayV2::Route')).map(
+      (route) => (route as { Properties: { RouteKey: string } }).Properties.RouteKey,
+    );
+    expect(routeKeys.filter((key) => key.startsWith('ANY ') || key.startsWith('OPTIONS '))).toEqual(
+      [],
+    );
+  });
+
   it('limits the API to 50 requests per second with bursts of 100', () => {
     staging.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
       DefaultRouteSettings: { ThrottlingRateLimit: 50, ThrottlingBurstLimit: 100 },
@@ -130,15 +139,17 @@ describe('EnvironmentStack', () => {
   });
 
   it('needs a Cognito token on every API route except the health route', () => {
-    staging.resourceCountIs('AWS::ApiGatewayV2::Route', 2);
+    staging.resourceCountIs('AWS::ApiGatewayV2::Route', 5);
     staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
       RouteKey: 'GET /health',
       AuthorizationType: 'NONE',
     });
-    staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
-      RouteKey: 'ANY /{proxy+}',
-      AuthorizationType: 'JWT',
-    });
+    for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
+      staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
+        RouteKey: `${method} /{proxy+}`,
+        AuthorizationType: 'JWT',
+      });
+    }
     staging.hasResourceProperties('AWS::ApiGatewayV2::Authorizer', {
       AuthorizerType: 'JWT',
       IdentitySource: ['$request.header.Authorization'],
