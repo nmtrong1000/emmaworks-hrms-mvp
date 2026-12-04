@@ -77,6 +77,9 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      - name: Apply migrations to the test database
+        run: pnpm --filter @emmaworks/api exec prisma migrate deploy
+
       - name: API tests
         run: pnpm --filter @emmaworks/api run test:api
 
