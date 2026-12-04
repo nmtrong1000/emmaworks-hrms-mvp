@@ -181,6 +181,14 @@ describe('EnvironmentStack', () => {
     });
   });
 
+  it('rotates the refresh token on every refresh, on the Essentials plan (ADR 0015)', () => {
+    staging.hasResourceProperties('AWS::Cognito::UserPool', { UserPoolTier: 'ESSENTIALS' });
+    staging.hasResourceProperties('AWS::Cognito::UserPoolClient', {
+      RefreshTokenRotation: { Feature: 'ENABLED', RetryGracePeriodSeconds: 10 },
+      ExplicitAuthFlows: ['ALLOW_USER_SRP_AUTH'],
+    });
+  });
+
   it('has exactly the Admin, HR and Employee groups', () => {
     staging.resourceCountIs('AWS::Cognito::UserPoolGroup', 3);
     for (const groupName of ['Admin', 'HR', 'Employee']) {
@@ -242,6 +250,30 @@ describe('EnvironmentStack', () => {
     staging.hasResourceProperties('AWS::ApiGatewayV2::Api', {
       CorsConfiguration: Match.objectLike({
         AllowOrigins: ['https://hrms-staging.emmaworks.store'],
+        MaxAge: 900,
+      }),
+    });
+  });
+
+  it('sends security headers with the web app; scripts only from its own files', () => {
+    staging.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
+      ResponseHeadersPolicyConfig: Match.objectLike({
+        SecurityHeadersConfig: Match.objectLike({
+          ContentSecurityPolicy: {
+            ContentSecurityPolicy: Match.stringLikeRegexp(
+              "script-src 'self';.*connect-src 'self' https://api\\.hrms-staging\\.emmaworks\\.store https://cognito-idp\\.ap-southeast-1\\.amazonaws\\.com;.*frame-ancestors 'none'",
+            ),
+            Override: true,
+          },
+          StrictTransportSecurity: Match.objectLike({ AccessControlMaxAgeSec: 31536000 }),
+          FrameOptions: { FrameOption: 'DENY', Override: true },
+          ContentTypeOptions: { Override: true },
+        }),
+      }),
+    });
+    staging.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({
+        DefaultCacheBehavior: Match.objectLike({ ResponseHeadersPolicyId: Match.anyValue() }),
       }),
     });
   });

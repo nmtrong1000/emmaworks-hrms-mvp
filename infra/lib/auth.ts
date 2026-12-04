@@ -25,7 +25,8 @@ export class Auth extends Construct {
     super(scope, id);
 
     this.userPool = new UserPool(this, 'UserPool', {
-      featurePlan: FeaturePlan.LITE,
+      // Essentials for refresh token rotation, which Lite lacks (ADR 0015).
+      featurePlan: FeaturePlan.ESSENTIALS,
       // Accounts are created by Admin only (BRD 4.4).
       selfSignUpEnabled: false,
       signInAliases: { email: true },
@@ -63,6 +64,9 @@ export class Auth extends Construct {
       idTokenValidity: Duration.hours(1),
       refreshTokenValidity: Duration.days(30),
       enableTokenRevocation: true,
+      // Each refresh gives a new refresh token; the old one works 10 more seconds, for a retry
+      // after a lost answer (ADR 0015).
+      refreshTokenRotationGracePeriod: Duration.seconds(10),
     });
 
     for (const role of ROLE_GROUPS) {

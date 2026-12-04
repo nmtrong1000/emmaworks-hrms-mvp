@@ -49,7 +49,7 @@ Business requirements (problem, scope, roles, modules, permissions and business 
 | EventBridge Scheduler | A few runs per day (within free tier) | 0 |
 | Amazon S3 | Angular build + documents + exports, < 10 GB | 1 |
 | Amazon CloudFront | < 1 TB transfer, < 10M requests (always-free tier) | 0 |
-| Amazon Cognito | < 100 monthly active users (free up to 10,000 on Lite tier) | 0 |
+| Amazon Cognito | < 100 monthly active users (free up to 10,000 on the Essentials plan) | 0 |
 | Amazon SES | < 2,000 emails | 1 |
 | Systems Manager Parameter Store | Standard parameters | 0 |
 | Amazon CloudWatch | ~1 GB logs, 10 alarms | 2 |

@@ -1,3 +1,4 @@
+import { Duration } from 'aws-cdk-lib';
 import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
 import {
   CfnStage,
@@ -56,6 +57,8 @@ export class ApiGateway extends Construct {
           CorsHttpMethod.DELETE,
         ],
         allowHeaders: ['Authorization', 'Content-Type'],
+        // Browsers reuse a preflight answer for 15 minutes instead of asking before every call.
+        maxAge: Duration.minutes(15),
       },
     });
 
