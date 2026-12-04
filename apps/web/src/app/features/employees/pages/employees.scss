@@ -9,19 +9,19 @@
   text-decoration: none;
 }
 
-.unit-name {
+.row-name {
   font: var(--mat-sys-title-small);
 }
 
-.unit-card {
+.row-card {
   align-items: center;
 }
 
-.unit-text {
+.row-text {
   display: grid;
 }
 
-.unit-actions {
+.row-actions {
   display: flex;
   flex: none;
 }

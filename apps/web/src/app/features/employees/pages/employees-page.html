@@ -25,7 +25,7 @@
       (ngModelChange)="setFilter({ departmentId: $event })"
     >
       <mat-option value="">{{ 'employees.list.all' | translate }}</mat-option>
-      @for (department of organization.departments(); track department.id) {
+      @for (department of departments.items(); track department.id) {
         <mat-option [value]="department.id">{{ department.name }}</mat-option>
       }
     </mat-select>

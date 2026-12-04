@@ -18,7 +18,7 @@ test('AC-3.01 HR adds a department and cannot delete one that employees belong t
   page,
   isMobile,
 }) => {
-  api.addUnit('departments', 'Kỹ thuật', 3);
+  api.addDepartment('Kỹ thuật', 3);
   await page.goto('/departments');
 
   await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
@@ -34,8 +34,8 @@ test('AC-3.01 HR adds a department and cannot delete one that employees belong t
 });
 
 test('AC-3.02 HR creates an employee profile and edits it later', async ({ page }) => {
-  api.addUnit('departments', 'Kỹ thuật');
-  api.addUnit('positions', 'Lập trình viên');
+  api.addDepartment('Kỹ thuật');
+  api.addPosition('Lập trình viên');
   await page.goto('/employees');
 
   await page.getByRole('link', { name: 'Thêm nhân viên' }).click();
@@ -97,7 +97,7 @@ test('AC-3.07 HR sets an employee to resigned with a last working day', async ({
 });
 
 test('AC-3.01 HR renames a position on its own page', async ({ page, isMobile }) => {
-  api.addUnit('positions', 'Lập trình viên', 2);
+  api.addPosition('Lập trình viên', 2);
   await page.goto('/positions');
 
   await getRecord(page, isMobile, 'Lập trình viên')

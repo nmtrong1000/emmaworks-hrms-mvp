@@ -52,30 +52,35 @@
       "confirm": "Xác nhận nghỉ việc",
       "done": "Đã cập nhật nghỉ việc và khoá tài khoản."
     },
-    "organization": {
+    "departments": {
+      "title": "Phòng ban",
+      "add": "Thêm phòng ban",
+      "rename": "Đổi tên phòng ban",
+      "delete": "Xoá phòng ban",
+      "empty": "Chưa có phòng ban nào",
+      "emptyAll": "Thêm phòng ban đầu tiên bằng nút Thêm phòng ban.",
       "name": "Tên",
       "employeeCount": "{count} nhân viên",
+      "employeeCountHeader": "Số nhân viên",
+      "search": "Tìm theo tên",
       "saved": "Đã lưu.",
       "deleted": "Đã xoá.",
-      "deleteConfirm": "Xoá \"{name}\"?",
-      "departments": {
-        "title": "Phòng ban",
-        "add": "Thêm phòng ban",
-        "rename": "Đổi tên phòng ban",
-        "delete": "Xoá phòng ban",
-        "empty": "Chưa có phòng ban nào",
-        "emptyAll": "Thêm phòng ban đầu tiên bằng nút Thêm phòng ban."
-      },
-      "positions": {
-        "title": "Chức vụ",
-        "add": "Thêm chức vụ",
-        "rename": "Đổi tên chức vụ",
-        "delete": "Xoá chức vụ",
-        "empty": "Chưa có chức vụ nào",
-        "emptyAll": "Thêm chức vụ đầu tiên bằng nút Thêm chức vụ."
-      },
+      "deleteConfirm": "Xoá \"{name}\"?"
+    },
+    "positions": {
+      "title": "Chức vụ",
+      "add": "Thêm chức vụ",
+      "rename": "Đổi tên chức vụ",
+      "delete": "Xoá chức vụ",
+      "empty": "Chưa có chức vụ nào",
+      "emptyAll": "Thêm chức vụ đầu tiên bằng nút Thêm chức vụ.",
+      "name": "Tên",
+      "employeeCount": "{count} nhân viên",
       "employeeCountHeader": "Số nhân viên",
-      "search": "Tìm theo tên"
+      "search": "Tìm theo tên",
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "deleteConfirm": "Xoá \"{name}\"?"
     }
   }
 }

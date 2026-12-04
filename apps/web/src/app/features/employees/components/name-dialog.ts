@@ -10,6 +10,8 @@ import { required } from '@app/shared/validators';
 export interface NameDialogData {
   /** Translation key of the title. */
   readonly title: string;
+  /** Translation key of the name field. */
+  readonly label: string;
   readonly name: string;
 }
 
@@ -29,7 +31,7 @@ export interface NameDialogData {
       <h2 mat-dialog-title>{{ data.title | translate }}</h2>
       <mat-dialog-content>
         <mat-form-field class="field" appearance="outline">
-          <mat-label>{{ 'employees.organization.name' | translate }}</mat-label>
+          <mat-label>{{ data.label | translate }}</mat-label>
           <input matInput formControlName="name" maxlength="100" cdkFocusInitial />
           @if (form.controls.name.hasError('required')) {
             <mat-error>{{ 'validation.required' | translate }}</mat-error>

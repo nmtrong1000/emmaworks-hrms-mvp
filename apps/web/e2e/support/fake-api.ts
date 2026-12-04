@@ -4,7 +4,8 @@ import type { components } from '@app/core/api/schema';
 
 type Schemas = components['schemas'];
 type Employee = Schemas['EmployeeDto'];
-type Unit = Schemas['OrganizationUnitDto'];
+type Department = Schemas['DepartmentDto'];
+type Position = Schemas['PositionDto'];
 type Account = Schemas['UserAccountDto'];
 type AuditEntry = Schemas['AuditLogEntryDto'];
 
@@ -16,8 +17,8 @@ const API = 'http://localhost:3000';
  * screen must show. The health check still reaches the real API.
  */
 export class FakeApi {
-  readonly departments: Unit[] = [];
-  readonly positions: Unit[] = [];
+  readonly departments: Department[] = [];
+  readonly positions: Position[] = [];
   readonly employees: Employee[] = [];
   readonly accounts: Account[] = [];
   readonly auditLog: AuditEntry[] = [];
@@ -26,17 +27,23 @@ export class FakeApi {
   /** Employee id of the logged-in HR user, for "own profile". */
   ownEmployeeId: string | null = null;
 
-  addUnit(kind: 'departments' | 'positions', name: string, employeeCount = 0): Unit {
-    const unit = { id: randomUUID(), name, employeeCount };
-    this[kind].push(unit);
-    return unit;
+  addDepartment(name: string, employeeCount = 0): Department {
+    const department = { id: randomUUID(), name, employeeCount };
+    this.departments.push(department);
+    return department;
+  }
+
+  addPosition(name: string, employeeCount = 0): Position {
+    const position = { id: randomUUID(), name, employeeCount };
+    this.positions.push(position);
+    return position;
   }
 
   addEmployee(
     fields: Partial<Employee> & Pick<Employee, 'code' | 'fullName' | 'workEmail'>,
   ): Employee {
-    const department = this.departments[0] ?? this.addUnit('departments', 'Kỹ thuật');
-    const position = this.positions[0] ?? this.addUnit('positions', 'Lập trình viên');
+    const department = this.departments[0] ?? this.addDepartment('Kỹ thuật');
+    const position = this.positions[0] ?? this.addPosition('Lập trình viên');
     const employee: Employee = {
       id: randomUUID(),
       dateOfBirth: null,
@@ -105,8 +112,9 @@ export class FakeApi {
 
     switch (resource) {
       case 'departments':
+        return this.handleDepartments(route, method, id, body);
       case 'positions':
-        return this.handleUnits(route, resource, method, id, body);
+        return this.handlePositions(route, method, id, body);
       case 'employees':
         return this.handleEmployees(route, method, url, id, action, body);
       case 'user-accounts':
@@ -118,40 +126,65 @@ export class FakeApi {
     }
   }
 
-  private handleUnits(
+  private handleDepartments(
     route: Route,
-    kind: 'departments' | 'positions',
     method: string,
     id: string | undefined,
     body: Record<string, unknown>,
   ): Promise<void> {
-    const units = this[kind];
     if (method === 'GET') {
-      return page(route, units);
+      return page(route, this.departments);
     }
     if (method === 'POST') {
       const name = String(body['name']);
-      if (units.some((unit) => unit.name === name)) {
+      if (this.departments.some((item) => item.name === name)) {
         return fail(route, 409, 'CONFLICT');
       }
-      return ok(route, this.addUnit(kind, name), 201);
+      return ok(route, this.addDepartment(name), 201);
     }
-    const unit = units.find((item) => item.id === id);
-    if (unit === undefined) {
+    const department = this.departments.find((item) => item.id === id);
+    if (department === undefined) {
       return fail(route, 404, 'NOT_FOUND');
     }
     if (method === 'PATCH') {
-      unit.name = String(body['name']);
-      return ok(route, unit);
+      department.name = String(body['name']);
+      return ok(route, department);
     }
-    if (unit.employeeCount > 0) {
-      return fail(
-        route,
-        422,
-        kind === 'departments' ? 'EMPLOYEES_DEPARTMENT_IN_USE' : 'EMPLOYEES_POSITION_IN_USE',
-      );
+    if (department.employeeCount > 0) {
+      return fail(route, 422, 'EMPLOYEES_DEPARTMENT_IN_USE');
     }
-    units.splice(units.indexOf(unit), 1);
+    this.departments.splice(this.departments.indexOf(department), 1);
+    return route.fulfill({ status: 204, headers: CORS });
+  }
+
+  private handlePositions(
+    route: Route,
+    method: string,
+    id: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (method === 'GET') {
+      return page(route, this.positions);
+    }
+    if (method === 'POST') {
+      const name = String(body['name']);
+      if (this.positions.some((item) => item.name === name)) {
+        return fail(route, 409, 'CONFLICT');
+      }
+      return ok(route, this.addPosition(name), 201);
+    }
+    const position = this.positions.find((item) => item.id === id);
+    if (position === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (method === 'PATCH') {
+      position.name = String(body['name']);
+      return ok(route, position);
+    }
+    if (position.employeeCount > 0) {
+      return fail(route, 422, 'EMPLOYEES_POSITION_IN_USE');
+    }
+    this.positions.splice(this.positions.indexOf(position), 1);
     return route.fulfill({ status: 204, headers: CORS });
   }
 

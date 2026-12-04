@@ -1,0 +1,124 @@
+<div class="page-head">
+  <h1>{{ 'employees.departments.title' | translate }}</h1>
+  <button mat-flat-button type="button" [disabled]="busy()" (click)="add()">
+    <mat-icon>add</mat-icon>
+    {{ 'employees.departments.add' | translate }}
+  </button>
+</div>
+
+<div class="toolbar compact-fields">
+  <mat-form-field class="grow" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [placeholder]="'employees.departments.search' | translate"
+      [attr.aria-label]="'employees.departments.search' | translate"
+      [ngModel]="filter().q"
+      (ngModelChange)="setSearch($event)"
+    />
+  </mat-form-field>
+</div>
+
+<ng-template #actions let-department>
+  <button
+    mat-icon-button
+    type="button"
+    [disabled]="busy()"
+    [attr.aria-label]="('common.actions.rename' | translate) + ' ' + department.name"
+    (click)="rename(department)"
+  >
+    <mat-icon>edit</mat-icon>
+  </button>
+  <button
+    mat-icon-button
+    type="button"
+    [disabled]="busy()"
+    [attr.aria-label]="('common.actions.delete' | translate) + ' ' + department.name"
+    (click)="remove(department)"
+  >
+    <mat-icon>delete</mat-icon>
+  </button>
+</ng-template>
+
+@let current = state();
+@if (current.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+} @else {
+  @let items = current.kind === 'loaded' ? current.items : [];
+  <div class="table-card" [class.first-load]="current.kind === 'loading'">
+    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    <div class="table-scroll">
+      <table mat-table [dataSource]="items">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>{{ 'employees.departments.name' | translate }}</th>
+          <td mat-cell *matCellDef="let department" class="row-name">{{ department.name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="employeeCount">
+          <th mat-header-cell *matHeaderCellDef class="number">
+            {{ 'employees.departments.employeeCountHeader' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let department" class="number">
+            {{ department.employeeCount }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions-cell">
+            <span class="visually-hidden">{{ 'common.actions.label' | translate }}</span>
+          </th>
+          <td mat-cell *matCellDef="let department" class="actions-cell">
+            <ng-container *ngTemplateOutlet="actions; context: { $implicit: department }" />
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let department; columns: columns"></tr>
+      </table>
+    </div>
+
+    <ul class="card-list">
+      @for (department of items; track department.id) {
+        <li>
+          <div class="card-top row-card">
+            <span class="row-text">
+              <span class="row-name">{{ department.name }}</span>
+              <span class="muted">{{
+                'employees.departments.employeeCount'
+                  | translate: { count: department.employeeCount }
+              }}</span>
+            </span>
+            <span class="row-actions">
+              <ng-container *ngTemplateOutlet="actions; context: { $implicit: department }" />
+            </span>
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (current.kind === 'loaded' && items.length === 0) {
+      <app-empty-state
+        icon="account_tree"
+        [title]="'employees.departments.empty' | translate"
+        [message]="
+          (isFiltered() ? 'employees.list.emptyFiltered' : 'employees.departments.emptyAll')
+            | translate
+        "
+      >
+        @if (isFiltered()) {
+          <button mat-stroked-button type="button" (click)="clearSearch()">
+            {{ 'employees.list.clearFilters' | translate }}
+          </button>
+        }
+      </app-empty-state>
+    }
+
+    <mat-paginator
+      [length]="current.kind === 'loaded' ? current.total : 0"
+      [pageIndex]="filter().page - 1"
+      [pageSize]="filter().pageSize"
+      [pageSizeOptions]="[20, 50, 100]"
+      (page)="setPage($event)"
+    />
+  </div>
+}

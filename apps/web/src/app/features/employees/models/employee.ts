@@ -9,7 +9,6 @@ export type EmployeeStatus = Schemas['EmployeeStatus'];
 export type ContractType = Schemas['ContractType'];
 export type Gender = Schemas['Gender'];
 export type AccountStatus = Schemas['AccountStatus'];
-export type OrganizationUnit = Schemas['OrganizationUnitDto'];
 export type SaveEmployee = Schemas['CreateEmployeeDto'];
 
 export const CONTRACT_TYPES: readonly ContractType[] = [

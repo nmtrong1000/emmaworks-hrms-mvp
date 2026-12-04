@@ -17,7 +17,7 @@ import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/li
 import { EmptyState } from '@app/shared/components/empty-state';
 import { Person } from '@app/shared/components/person';
 import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
-import { OrganizationStore } from '@app/features/employees/services/organization-store';
+import { DepartmentsStore } from '@app/features/employees/services/departments-store';
 import {
   ACCOUNT_STATUS_TONE,
   type AccountStatus,
@@ -73,7 +73,7 @@ export class EmployeesPage {
   protected readonly statuses = EMPLOYEE_STATUSES;
   protected readonly columns = ['person', 'department', 'position', 'status', 'account'];
 
-  protected readonly organization = inject(OrganizationStore);
+  protected readonly departments = inject(DepartmentsStore);
   protected readonly filter = signal<ListFilter>({ ...DEFAULT_FILTER });
   protected readonly isFiltered = computed(() => {
     const { q, departmentId, status } = this.filter();
@@ -111,7 +111,7 @@ export class EmployeesPage {
 
   constructor() {
     // Without departments the filter offers only "All"; the list itself still loads.
-    this.organization
+    this.departments
       .load()
       .pipe(takeUntilDestroyed())
       .subscribe({ error: () => undefined });

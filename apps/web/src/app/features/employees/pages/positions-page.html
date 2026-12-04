@@ -1,8 +1,8 @@
 <div class="page-head">
-  <h1>{{ 'employees.organization.' + kind() + '.title' | translate }}</h1>
+  <h1>{{ 'employees.positions.title' | translate }}</h1>
   <button mat-flat-button type="button" [disabled]="busy()" (click)="add()">
     <mat-icon>add</mat-icon>
-    {{ 'employees.organization.' + kind() + '.add' | translate }}
+    {{ 'employees.positions.add' | translate }}
   </button>
 </div>
 
@@ -12,21 +12,21 @@
     <input
       matInput
       type="search"
-      [placeholder]="'employees.organization.search' | translate"
-      [attr.aria-label]="'employees.organization.search' | translate"
+      [placeholder]="'employees.positions.search' | translate"
+      [attr.aria-label]="'employees.positions.search' | translate"
       [ngModel]="filter().q"
       (ngModelChange)="setSearch($event)"
     />
   </mat-form-field>
 </div>
 
-<ng-template #actions let-unit>
+<ng-template #actions let-position>
   <button
     mat-icon-button
     type="button"
     [disabled]="busy()"
-    [attr.aria-label]="('common.actions.rename' | translate) + ' ' + unit.name"
-    (click)="rename(unit)"
+    [attr.aria-label]="('common.actions.rename' | translate) + ' ' + position.name"
+    (click)="rename(position)"
   >
     <mat-icon>edit</mat-icon>
   </button>
@@ -34,8 +34,8 @@
     mat-icon-button
     type="button"
     [disabled]="busy()"
-    [attr.aria-label]="('common.actions.delete' | translate) + ' ' + unit.name"
-    (click)="remove(unit)"
+    [attr.aria-label]="('common.actions.delete' | translate) + ' ' + position.name"
+    (click)="remove(position)"
   >
     <mat-icon>delete</mat-icon>
   </button>
@@ -53,40 +53,40 @@
     <div class="table-scroll">
       <table mat-table [dataSource]="items">
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef>{{ 'employees.organization.name' | translate }}</th>
-          <td mat-cell *matCellDef="let unit" class="unit-name">{{ unit.name }}</td>
+          <th mat-header-cell *matHeaderCellDef>{{ 'employees.positions.name' | translate }}</th>
+          <td mat-cell *matCellDef="let position" class="row-name">{{ position.name }}</td>
         </ng-container>
         <ng-container matColumnDef="employeeCount">
           <th mat-header-cell *matHeaderCellDef class="number">
-            {{ 'employees.organization.employeeCountHeader' | translate }}
+            {{ 'employees.positions.employeeCountHeader' | translate }}
           </th>
-          <td mat-cell *matCellDef="let unit" class="number">{{ unit.employeeCount }}</td>
+          <td mat-cell *matCellDef="let position" class="number">{{ position.employeeCount }}</td>
         </ng-container>
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef class="actions-cell">
             <span class="visually-hidden">{{ 'common.actions.label' | translate }}</span>
           </th>
-          <td mat-cell *matCellDef="let unit" class="actions-cell">
-            <ng-container *ngTemplateOutlet="actions; context: { $implicit: unit }" />
+          <td mat-cell *matCellDef="let position" class="actions-cell">
+            <ng-container *ngTemplateOutlet="actions; context: { $implicit: position }" />
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let unit; columns: columns"></tr>
+        <tr mat-row *matRowDef="let position; columns: columns"></tr>
       </table>
     </div>
 
     <ul class="card-list">
-      @for (unit of items; track unit.id) {
+      @for (position of items; track position.id) {
         <li>
-          <div class="card-top unit-card">
-            <span class="unit-text">
-              <span class="unit-name">{{ unit.name }}</span>
+          <div class="card-top row-card">
+            <span class="row-text">
+              <span class="row-name">{{ position.name }}</span>
               <span class="muted">{{
-                'employees.organization.employeeCount' | translate: { count: unit.employeeCount }
+                'employees.positions.employeeCount' | translate: { count: position.employeeCount }
               }}</span>
             </span>
-            <span class="unit-actions">
-              <ng-container *ngTemplateOutlet="actions; context: { $implicit: unit }" />
+            <span class="row-actions">
+              <ng-container *ngTemplateOutlet="actions; context: { $implicit: position }" />
             </span>
           </div>
         </li>
@@ -96,12 +96,10 @@
     @if (current.kind === 'loaded' && items.length === 0) {
       <app-empty-state
         icon="account_tree"
-        [title]="'employees.organization.' + kind() + '.empty' | translate"
+        [title]="'employees.positions.empty' | translate"
         [message]="
-          (isFiltered()
-            ? 'employees.list.emptyFiltered'
-            : 'employees.organization.' + kind() + '.emptyAll'
-          ) | translate
+          (isFiltered() ? 'employees.list.emptyFiltered' : 'employees.positions.emptyAll')
+            | translate
         "
       >
         @if (isFiltered()) {

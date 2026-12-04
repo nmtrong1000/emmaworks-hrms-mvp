@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard, roleMatch } from '@app/core/auth/auth.guards';
-import type { UnitKind } from './pages/organization-units-page';
 
 /** `/employees`: HR's profiles; Admin's list of names and work emails (BRD 4.5). */
 export const EMPLOYEES_ROUTES: Routes = [
@@ -35,19 +34,24 @@ export const EMPLOYEES_ROUTES: Routes = [
   },
 ];
 
-/** `/departments` and `/positions`: the same list page for each, for HR (BRD 4.1). */
-function buildUnitRoutes(kind: UnitKind): Routes {
-  return [
-    {
-      path: '',
-      title: `shell.menu.${kind}`,
-      canActivate: [roleGuard],
-      data: { ...allowRoles('HR'), kind },
-      loadComponent: () =>
-        import('./pages/organization-units-page').then((m) => m.OrganizationUnitsPage),
-    },
-  ];
-}
+/** `/departments`: HR's list of departments (BRD 4.1). */
+export const DEPARTMENTS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.departments',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/departments-page').then((m) => m.DepartmentsPage),
+  },
+];
 
-export const DEPARTMENTS_ROUTES: Routes = buildUnitRoutes('departments');
-export const POSITIONS_ROUTES: Routes = buildUnitRoutes('positions');
+/** `/positions`: HR's list of positions (BRD 4.1). */
+export const POSITIONS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.positions',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/positions-page').then((m) => m.PositionsPage),
+  },
+];

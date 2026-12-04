@@ -6,7 +6,6 @@ import {
   Injector,
   computed,
   inject,
-  input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -28,13 +27,10 @@ import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
 import { EmptyState } from '@app/shared/components/empty-state';
 import { NameDialog, type NameDialogData } from '@app/features/employees/components/name-dialog';
-import type { OrganizationUnit } from '@app/features/employees/models/employee';
-import { OrganizationStore } from '@app/features/employees/services/organization-store';
+import type { Department } from '@app/features/employees/models/department';
+import { DepartmentsStore } from '@app/features/employees/services/departments-store';
 
-/** Which list the page shows; set by the route (employees.routes.ts). */
-export type UnitKind = 'departments' | 'positions';
-
-interface UnitFilter {
+interface ListFilter {
   readonly q: string;
   readonly page: number;
   readonly pageSize: number;
@@ -42,9 +38,9 @@ interface UnitFilter {
   readonly version: number;
 }
 
-/** HR adds, renames and deletes departments or positions (AC-3.01). */
+/** HR adds, renames and deletes departments (AC-3.01). */
 @Component({
-  selector: 'app-organization-units-page',
+  selector: 'app-departments-page',
   imports: [
     EmptyState,
     FormsModule,
@@ -58,44 +54,40 @@ interface UnitFilter {
     NgTemplateOutlet,
     TranslatePipe,
   ],
-  templateUrl: './organization-units-page.html',
+  templateUrl: './departments-page.html',
   styleUrl: './employees.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class OrganizationUnitsPage {
+export class DepartmentsPage {
   private readonly api = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly store = inject(OrganizationStore);
-
-  /** Route data. */
-  readonly kind = input.required<UnitKind>();
+  private readonly store = inject(DepartmentsStore);
 
   protected readonly columns = ['name', 'employeeCount', 'actions'];
   protected readonly busy = signal(false);
-  protected readonly filter = signal<UnitFilter>({ q: '', page: 1, pageSize: 20, version: 0 });
+  protected readonly filter = signal<ListFilter>({ q: '', page: 1, pageSize: 20, version: 0 });
   protected readonly isFiltered = computed(() => this.filter().q.trim() !== '');
 
   protected readonly state = toSignal(
-    toObservable(computed(() => ({ kind: this.kind(), filter: this.filter() }))).pipe(
+    toObservable(this.filter).pipe(
       debounceTime(250),
-      switchMap(({ kind, filter: current }) => {
-        const query = {
-          page: current.page,
-          pageSize: current.pageSize,
-          q: current.q.trim() === '' ? undefined : current.q.trim(),
-        };
-        return loadList<OrganizationUnit>(
-          kind === 'departments'
-            ? this.api.getPage('/departments', { query })
-            : this.api.getPage('/positions', { query }),
-        );
-      }),
-      keepRowsWhileLoading<OrganizationUnit>(),
+      switchMap((current) =>
+        loadList<Department>(
+          this.api.getPage('/departments', {
+            query: {
+              page: current.page,
+              pageSize: current.pageSize,
+              q: current.q.trim() === '' ? undefined : current.q.trim(),
+            },
+          }),
+        ),
+      ),
+      keepRowsWhileLoading<Department>(),
     ),
-    { initialValue: { kind: 'loading' } satisfies ListState<OrganizationUnit> },
+    { initialValue: { kind: 'loading' } satisfies ListState<Department> },
   );
 
   protected setSearch(q: string): void {
@@ -115,34 +107,39 @@ export class OrganizationUnitsPage {
   }
 
   protected add(): void {
-    this.askName(`employees.organization.${this.kind()}.add`, '')
+    this.askName('employees.departments.add', '')
       .pipe(
-        switchMap((name) => this.saveUnit(null, name)),
+        switchMap((name) => {
+          this.busy.set(true);
+          return this.api.post('/departments', { name });
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.organization.saved'));
+      .subscribe(this.handle('employees.departments.saved'));
   }
 
-  protected rename(unit: OrganizationUnit): void {
-    this.askName(`employees.organization.${this.kind()}.rename`, unit.name)
+  protected rename(department: Department): void {
+    this.askName('employees.departments.rename', department.name)
       .pipe(
-        switchMap((name) => this.saveUnit(unit.id, name)),
+        switchMap((name) => {
+          this.busy.set(true);
+          return this.api.patch('/departments/{id}', { name }, { path: { id: department.id } });
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.organization.saved'));
+      .subscribe(this.handle('employees.departments.saved'));
   }
 
-  protected remove(unit: OrganizationUnit): void {
-    const kind = this.kind();
+  protected remove(department: Department): void {
     this.dialog
       .open<ConfirmDialog, ConfirmDialogData, boolean>(
         ConfirmDialog,
         createDialogConfig(
           {
-            title: `employees.organization.${kind}.delete`,
-            message: 'employees.organization.deleteConfirm',
+            title: 'employees.departments.delete',
+            message: 'employees.departments.deleteConfirm',
             confirm: 'common.actions.delete',
-            parameters: { name: unit.name },
+            parameters: { name: department.name },
           },
           this.injector,
         ),
@@ -152,35 +149,21 @@ export class OrganizationUnitsPage {
         filter((confirmed) => confirmed === true),
         switchMap(() => {
           this.busy.set(true);
-          return kind === 'departments'
-            ? this.api.delete('/departments/{id}', { path: { id: unit.id } })
-            : this.api.delete('/positions/{id}', { path: { id: unit.id } });
+          return this.api.delete('/departments/{id}', { path: { id: department.id } });
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.organization.deleted'));
+      .subscribe(this.handle('employees.departments.deleted'));
   }
 
   private askName(title: string, name: string): Observable<string> {
     return this.dialog
       .open<NameDialog, NameDialogData, string>(
         NameDialog,
-        createDialogConfig({ title, name }, this.injector),
+        createDialogConfig({ title, label: 'employees.departments.name', name }, this.injector),
       )
       .afterClosed()
       .pipe(filter((value): value is string => value !== undefined));
-  }
-
-  private saveUnit(id: string | null, name: string): Observable<unknown> {
-    this.busy.set(true);
-    if (this.kind() === 'departments') {
-      return id === null
-        ? this.api.post('/departments', { name })
-        : this.api.patch('/departments/{id}', { name }, { path: { id } });
-    }
-    return id === null
-      ? this.api.post('/positions', { name })
-      : this.api.patch('/positions/{id}', { name }, { path: { id } });
   }
 
   private handle(successKey: string) {
@@ -188,7 +171,7 @@ export class OrganizationUnitsPage {
       next: () => {
         this.busy.set(false);
         this.notifier.show(successKey);
-        // The form's department and position lists come from the store.
+        // The employee form and the employee filter take their department list from the store.
         this.store.invalidate();
         this.filter.update((current) => ({ ...current, version: current.version + 1 }));
       },

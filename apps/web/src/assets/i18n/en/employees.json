@@ -52,30 +52,35 @@
       "confirm": "Confirm resignation",
       "done": "Resignation saved and account deactivated."
     },
-    "organization": {
+    "departments": {
+      "title": "Departments",
+      "add": "Add department",
+      "rename": "Rename department",
+      "delete": "Delete department",
+      "empty": "No departments",
+      "emptyAll": "Add the first department with Add department.",
       "name": "Name",
       "employeeCount": "{count} employees",
+      "employeeCountHeader": "Employees",
+      "search": "Search by name",
       "saved": "Saved.",
       "deleted": "Deleted.",
-      "deleteConfirm": "Delete \"{name}\"?",
-      "departments": {
-        "title": "Departments",
-        "add": "Add department",
-        "rename": "Rename department",
-        "delete": "Delete department",
-        "empty": "No departments",
-        "emptyAll": "Add the first department with Add department."
-      },
-      "positions": {
-        "title": "Positions",
-        "add": "Add position",
-        "rename": "Rename position",
-        "delete": "Delete position",
-        "empty": "No positions",
-        "emptyAll": "Add the first position with Add position."
-      },
+      "deleteConfirm": "Delete \"{name}\"?"
+    },
+    "positions": {
+      "title": "Positions",
+      "add": "Add position",
+      "rename": "Rename position",
+      "delete": "Delete position",
+      "empty": "No positions",
+      "emptyAll": "Add the first position with Add position.",
+      "name": "Name",
+      "employeeCount": "{count} employees",
       "employeeCountHeader": "Employees",
-      "search": "Search by name"
+      "search": "Search by name",
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "deleteConfirm": "Delete \"{name}\"?"
     }
   }
 }

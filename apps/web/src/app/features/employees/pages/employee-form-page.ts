@@ -21,7 +21,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { filter, switchMap } from 'rxjs';
+import { filter, forkJoin, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
@@ -42,7 +42,8 @@ import {
   GENDERS,
   type SaveEmployee,
 } from '@app/features/employees/models/employee';
-import { OrganizationStore } from '@app/features/employees/services/organization-store';
+import { DepartmentsStore } from '@app/features/employees/services/departments-store';
+import { PositionsStore } from '@app/features/employees/services/positions-store';
 
 /** The same rules as CreateEmployeeDto in the API. */
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
@@ -75,7 +76,8 @@ export class EmployeeFormPage implements OnInit {
   private readonly injector = inject(Injector);
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly organization = inject(OrganizationStore);
+  protected readonly departments = inject(DepartmentsStore);
+  protected readonly positions = inject(PositionsStore);
 
   /** Route parameter; absent for a new profile. */
   readonly id = input<string>();
@@ -107,8 +109,7 @@ export class EmployeeFormPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.organization
-      .load()
+    forkJoin([this.departments.load(), this.positions.load()])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: (error: unknown) => {
