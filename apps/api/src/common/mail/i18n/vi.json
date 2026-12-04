@@ -1,0 +1,23 @@
+{
+  "email": {
+    "common": {
+      "footer": "Email này được gửi tự động từ Emmaworks HRMS, vui lòng không trả lời."
+    },
+    "invitation": {
+      "subject": "Lời mời sử dụng Emmaworks HRMS",
+      "heading": "Bạn được mời sử dụng Emmaworks HRMS",
+      "intro": "Bạn được cấp tài khoản với vai trò {role}. Dùng thông tin dưới đây để đăng nhập lần đầu.",
+      "emailLabel": "Email đăng nhập",
+      "passwordLabel": "Mật khẩu tạm",
+      "expiry": "Mật khẩu tạm hết hạn sau {days} ngày. Lần đăng nhập đầu tiên, bạn sẽ đặt mật khẩu của riêng mình.",
+      "action": "Đăng nhập"
+    }
+  },
+  "enums": {
+    "Role": {
+      "ADMIN": "Quản trị viên",
+      "HR": "Nhân sự",
+      "EMPLOYEE": "Nhân viên"
+    }
+  }
+}

@@ -5,6 +5,8 @@ const LOCAL = {
   DB_URL: 'postgresql://user:pass@localhost:5432/db',
   COGNITO_USER_POOL_ID: 'ap-southeast-1_TestPool1',
   COGNITO_CLIENT_ID: 'test-client',
+  SES_FROM_ADDRESS: 'no-reply@example.com',
+  APP_WEB_URL: 'http://localhost:4200',
 };
 
 describe('loadAppConfig', () => {
@@ -18,12 +20,17 @@ describe('loadAppConfig', () => {
       databasePoolMax: 5,
       cognitoUserPoolId: 'ap-southeast-1_TestPool1',
       cognitoClientId: 'test-client',
+      sesFromAddress: 'no-reply@example.com',
+      webUrl: 'http://localhost:4200',
     });
   });
 
-  it.each(['COGNITO_USER_POOL_ID', 'COGNITO_CLIENT_ID'])('refuses a missing %s', async (name) => {
-    await expect(loadAppConfig({ ...LOCAL, [name]: '' })).rejects.toThrow(name);
-  });
+  it.each(['COGNITO_USER_POOL_ID', 'COGNITO_CLIENT_ID', 'SES_FROM_ADDRESS', 'APP_WEB_URL'])(
+    'refuses a missing %s',
+    async (name) => {
+      await expect(loadAppConfig({ ...LOCAL, [name]: '' })).rejects.toThrow(name);
+    },
+  );
 
   it('refuses an unknown environment name', async () => {
     await expect(loadAppConfig({ ...LOCAL, APP_ENV: 'prod' })).rejects.toThrow('APP_ENV');

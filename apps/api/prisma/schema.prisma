@@ -1,5 +1,4 @@
-// The data model. Phase 1 has no models: the database is reached only by the health check.
-// Naming and schema rules: docs/conventions/NAMING.md and docs/conventions/DATABASE.md.
+// The data model. Naming and schema rules: docs/conventions/NAMING.md and docs/conventions/DATABASE.md.
 
 generator client {
   provider     = "prisma-client"
@@ -10,4 +9,157 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// Employees module (BRD 4.1).
+
+model Department {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String     @unique
+  employees Employee[]
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("departments")
+}
+
+model Position {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String     @unique
+  employees Employee[]
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("positions")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+
+  @@map("gender")
+}
+
+// Labour Code 2019, Art. 20 and 24.
+enum ContractType {
+  PROBATION
+  DEFINITE_TERM
+  INDEFINITE_TERM
+
+  @@map("contract_type")
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  RESIGNED
+
+  @@map("employee_status")
+}
+
+model Employee {
+  id             String         @id @default(uuid()) @db.Uuid
+  code           String         @unique
+  fullName       String         @map("full_name")
+  workEmail      String         @unique @map("work_email")
+  dateOfBirth    DateTime?      @map("date_of_birth") @db.Date
+  gender         Gender?
+  phone          String?
+  address        String?
+  department     Department     @relation(fields: [departmentId], references: [id])
+  departmentId   String         @map("department_id") @db.Uuid
+  position       Position       @relation(fields: [positionId], references: [id])
+  positionId     String         @map("position_id") @db.Uuid
+  startDate      DateTime       @map("start_date") @db.Date
+  contractType   ContractType   @map("contract_type")
+  status         EmployeeStatus @default(ACTIVE)
+  lastWorkingDay DateTime?      @map("last_working_day") @db.Date
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, lastWorkingDay])
+  @@index([fullName])
+  @@index([departmentId])
+  @@index([positionId])
+  @@map("employees")
+}
+
+// Administration module (BRD 3, 4.4).
+
+enum Role {
+  ADMIN
+  HR
+  EMPLOYEE
+
+  @@map("role")
+}
+
+// DEACTIVATED can be activated again; CLOSED is set when the employee resigns and cannot.
+enum AccountStatus {
+  ACTIVE
+  DEACTIVATED
+  CLOSED
+
+  @@map("account_status")
+}
+
+enum Language {
+  VI
+  EN
+
+  @@map("language")
+}
+
+model UserAccount {
+  id         String        @id @default(uuid()) @db.Uuid
+  cognitoSub String        @unique @map("cognito_sub")
+  email      String        @unique
+  role       Role
+  status     AccountStatus @default(ACTIVE)
+  // Language of the emails the user receives (NFR-23).
+  language   Language
+  // Null for Admin accounts (BRD 3). Not a foreign key: employees belong to another module.
+  employeeId String?       @unique @map("employee_id") @db.Uuid
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("user_accounts")
+}
+
+// Audit Log (BRD 4.4, NFR-18, NFR-19).
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+
+  @@map("audit_action")
+}
+
+enum AuditEntityType {
+  DEPARTMENT
+  POSITION
+  EMPLOYEE
+  USER_ACCOUNT
+
+  @@map("audit_entity_type")
+}
+
+model AuditLogEntry {
+  id             String          @id @default(uuid()) @db.Uuid
+  // Null when a scheduled job made the change. Not a foreign key, so entries outlive the account.
+  actorAccountId String?         @map("actor_account_id") @db.Uuid
+  action         AuditAction
+  entityType     AuditEntityType @map("entity_type")
+  entityId       String          @map("entity_id") @db.Uuid
+  // The employee the change concerns, if any.
+  employeeId     String?         @map("employee_id") @db.Uuid
+  // [{ field, old, new }]
+  changes        Json
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([actorAccountId, createdAt])
+  @@map("audit_log_entries")
 }

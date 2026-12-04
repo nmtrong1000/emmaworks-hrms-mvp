@@ -1,0 +1,13 @@
+{{heading}}
+
+{{intro}}
+
+{{emailLabel}}: {{email}}
+{{passwordLabel}}: {{password}}
+
+{{expiry}}
+
+{{action}}: {{url}}
+
+--
+{{footer}}

@@ -16,6 +16,10 @@ export interface AppConfig {
   /** User pool and web app client whose access tokens the API accepts (ADR 0012). */
   readonly cognitoUserPoolId: string;
   readonly cognitoClientId: string;
+  /** Address every email is sent from, on the SES identity of the company domain. */
+  readonly sesFromAddress: string;
+  /** Address of the web app, used in links inside emails. */
+  readonly webUrl: string;
 }
 
 /** Injection token of the AppConfig provider. */
@@ -77,5 +81,7 @@ export async function loadAppConfig(env: Environment = process.env): Promise<App
     databasePoolMax: parsePositiveInteger(env['DB_POOL_MAX'] ?? '5', 'DB_POOL_MAX'),
     cognitoUserPoolId: readRequired(env, 'COGNITO_USER_POOL_ID'),
     cognitoClientId: readRequired(env, 'COGNITO_CLIENT_ID'),
+    sesFromAddress: readRequired(env, 'SES_FROM_ADDRESS'),
+    webUrl: readRequired(env, 'APP_WEB_URL'),
   };
 }
