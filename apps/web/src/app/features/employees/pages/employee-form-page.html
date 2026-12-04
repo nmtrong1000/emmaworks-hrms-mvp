@@ -1,0 +1,176 @@
+<a mat-button class="back" routerLink="/employees">
+  <mat-icon>arrow_back</mat-icon>
+  {{ 'employees.form.back' | translate }}
+</a>
+
+<div class="page-head">
+  <h1>{{ (isNew() ? 'employees.form.newTitle' : 'employees.form.editTitle') | translate }}</h1>
+</div>
+
+@if (employee()?.isOwnProfile) {
+  <p class="page-notice" role="status">{{ 'employees.form.ownProfile' | translate }}</p>
+}
+@if (employee()?.status === 'RESIGNED') {
+  <p class="page-notice" role="status">
+    {{
+      'employees.form.resignedOn'
+        | translate: { day: employee()?.lastWorkingDay | date: 'dd/MM/yyyy' }
+    }}
+  </p>
+}
+@if (errorKey(); as key) {
+  <p class="page-notice error" role="alert">{{ key | translate }}</p>
+}
+
+<form class="form-card" [formGroup]="form" (ngSubmit)="save()">
+  @if (employee(); as current) {
+    <h2 class="form-title">{{ current.fullName }}</h2>
+    <p class="form-lead">
+      {{ current.code }} · {{ current.departmentName }}
+      <app-status-chip
+        [tone]="getStatusTone(current.status)"
+        [label]="'enums.EmployeeStatus.' + current.status | translate"
+      />
+    </p>
+  }
+
+  <h3 class="form-group">{{ 'employees.form.personal' | translate }}</h3>
+  <div class="form-grid">
+    <mat-form-field>
+      <mat-label>{{ 'employees.fields.code' | translate }}</mat-label>
+      <input matInput formControlName="code" maxlength="20" />
+      @if (form.controls.code.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      } @else if (form.controls.code.hasError('pattern')) {
+        <mat-error>{{ 'validation.employeeCode' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="span-2">
+      <mat-label>{{ 'employees.fields.fullName' | translate }}</mat-label>
+      <input matInput formControlName="fullName" maxlength="100" />
+      @if (form.controls.fullName.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.fields.dateOfBirth' | translate }}</mat-label>
+      <input matInput [matDatepicker]="birthPicker" formControlName="dateOfBirth" />
+      <mat-datepicker-toggle matIconSuffix [for]="birthPicker" />
+      <mat-datepicker #birthPicker startView="multi-year" />
+      <mat-hint>dd/MM/yyyy</mat-hint>
+      @if (form.controls.dateOfBirth.hasError('matDatepickerParse')) {
+        <mat-error>{{ 'validation.date' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.fields.gender' | translate }}</mat-label>
+      <mat-select formControlName="gender">
+        <mat-option value="">—</mat-option>
+        @for (gender of genders; track gender) {
+          <mat-option [value]="gender">{{ 'enums.Gender.' + gender | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.fields.phone' | translate }}</mat-label>
+      <input matInput type="tel" formControlName="phone" />
+      @if (form.controls.phone.hasError('pattern')) {
+        <mat-error>{{ 'validation.phone' | translate }}</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  <h3 class="form-group">{{ 'employees.form.contact' | translate }}</h3>
+  <div class="form-grid">
+    <!-- The hint can wrap to two lines in a narrow column: let the field grow instead of overflow. -->
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>{{ 'employees.fields.workEmail' | translate }}</mat-label>
+      <input matInput type="email" formControlName="workEmail" />
+      @if (form.controls.workEmail.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      } @else if (form.controls.workEmail.hasError('email')) {
+        <mat-error>{{ 'validation.email' | translate }}</mat-error>
+      } @else if (employee()?.account) {
+        <mat-hint>{{ 'employees.form.emailIsLogin' | translate }}</mat-hint>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="span-2">
+      <mat-label>{{ 'employees.fields.address' | translate }}</mat-label>
+      <input matInput formControlName="address" maxlength="255" />
+    </mat-form-field>
+  </div>
+
+  <h3 class="form-group">{{ 'employees.form.work' | translate }}</h3>
+  <div class="form-grid">
+    <mat-form-field>
+      <mat-label>{{ 'employees.fields.department' | translate }}</mat-label>
+      <mat-select formControlName="departmentId">
+        @for (department of departments.items(); track department.id) {
+          <mat-option [value]="department.id">{{ department.name }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.departmentId.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.fields.position' | translate }}</mat-label>
+      <mat-select formControlName="positionId">
+        @for (position of positions.items(); track position.id) {
+          <mat-option [value]="position.id">{{ position.name }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.positionId.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.fields.startDate' | translate }}</mat-label>
+      <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+      <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+      <mat-datepicker #startPicker />
+      @if (form.controls.startDate.hasError('matDatepickerParse')) {
+        <mat-error>{{ 'validation.date' | translate }}</mat-error>
+      } @else if (form.controls.startDate.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.fields.contractType' | translate }}</mat-label>
+      <mat-select formControlName="contractType">
+        @for (type of contractTypes; track type) {
+          <mat-option [value]="type">{{ 'enums.ContractType.' + type | translate }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.contractType.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  @if (!isReadOnly()) {
+    <div class="form-actions">
+      @if (employee(); as current) {
+        @if (!current.account) {
+          <button mat-button class="start" type="button" [disabled]="busy()" (click)="remove()">
+            {{ 'employees.form.delete' | translate }}
+          </button>
+        }
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="resign()">
+          {{ 'employees.resign.action' | translate }}
+        </button>
+      }
+      <button mat-flat-button type="submit" [disabled]="busy()">
+        {{ 'common.actions.save' | translate }}
+      </button>
+    </div>
+  }
+</form>

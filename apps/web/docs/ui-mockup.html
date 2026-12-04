@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emmaworks HRMS – Mẫu giao diện</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Material 3 roles from DESIGN.md: primary Ocean (#00629d), tertiary Indigo (#4355b9). */
+      :root {
+        color-scheme: light;
+        --primary: #00629d;
+        --on-primary: #fff;
+        --primary-container: #cfe5ff;
+        --on-primary-container: #001d34;
+        --tertiary-container: #dee0ff;
+        --on-tertiary-container: #00105c;
+        --surface: #f8f9ff;
+        --surface-low: #f2f3fa;
+        --surface-container: #eceef4;
+        --surface-high: #e6e8ee;
+        --on-surface: #191c20;
+        --on-surface-variant: #42474e;
+        --outline: #72777f;
+        --outline-variant: #c2c7cf;
+        --error: #ba1a1a;
+        --ok-bg: #c8f0d0;
+        --ok-fg: #0b5121;
+        --warn-bg: #ffefc2;
+        --warn-fg: #5c4300;
+        --bad-bg: #ffdad6;
+        --bad-fg: #93000a;
+        --off-bg: #e3e3e8;
+        --off-fg: #46464f;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --primary: #99cbff;
+        --on-primary: #003355;
+        --primary-container: #004a78;
+        --on-primary-container: #cfe5ff;
+        --tertiary-container: #293ca0;
+        --on-tertiary-container: #dee0ff;
+        --surface: #101418;
+        --surface-low: #191c20;
+        --surface-container: #1d2024;
+        --surface-high: #272a2f;
+        --on-surface: #e1e2e8;
+        --on-surface-variant: #c2c7cf;
+        --outline: #8c9199;
+        --outline-variant: #42474e;
+        --error: #ffb4ab;
+        --ok-bg: #0f3d1c;
+        --ok-fg: #a6e8b4;
+        --warn-bg: #4a3a00;
+        --warn-fg: #ffdf8a;
+        --bad-bg: #690005;
+        --bad-fg: #ffdad6;
+        --off-bg: #34343a;
+        --off-fg: #c6c5d0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          400 14px/20px Inter,
+          system-ui,
+          sans-serif;
+        background: var(--surface);
+        color: var(--on-surface);
+      }
+      .icon {
+        font-family: 'Material Symbols Rounded';
+        font-size: 24px;
+        line-height: 1;
+        font-variation-settings: 'FILL' 0;
+        user-select: none;
+      }
+      .icon.filled {
+        font-variation-settings: 'FILL' 1;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      /* ===== Layout: sidebar | header / content / footer ===== */
+      .app {
+        display: grid;
+        grid-template-columns: 256px 1fr;
+        min-height: 100dvh;
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--outline-variant);
+        background: var(--surface-low);
+        padding: 12px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 40px;
+        padding: 0 8px;
+        margin-bottom: 16px;
+        font: 700 16px/24px Inter;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: var(--on-primary);
+        font-weight: 700;
+      }
+      .nav-group {
+        margin: 16px 16px 4px;
+        font: 500 12px/16px Inter;
+        letter-spacing: 0.5px;
+        color: var(--on-surface-variant);
+      }
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 8px;
+        color: var(--on-surface-variant);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .nav a:hover {
+        background: var(--surface-container);
+      }
+      .nav a.active {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+      }
+      .sidebar .bottom {
+        margin-top: auto;
+        border-top: 1px solid var(--outline-variant);
+        padding-top: 8px;
+      }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 64px;
+        padding: 0 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--outline-variant);
+      }
+      .header h1 {
+        flex: 1;
+        margin: 0;
+        font: 500 18px/24px Inter;
+      }
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        cursor: pointer;
+        color: var(--on-surface-variant);
+      }
+      .icon-btn:hover {
+        background: var(--surface-container);
+      }
+      .lang {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 40px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        cursor: pointer;
+        font-weight: 500;
+        color: var(--on-surface-variant);
+      }
+      .lang:hover {
+        background: var(--surface-container);
+      }
+      .avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--tertiary-container);
+        color: var(--on-tertiary-container);
+        font: 500 12px/16px Inter;
+      }
+      .menu-btn {
+        display: none;
+      }
+
+      .content {
+        flex: 1;
+        width: 100%;
+        max-width: 1280px;
+        padding: 24px;
+      }
+      .footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 16px 24px;
+        border-top: 1px solid var(--outline-variant);
+        color: var(--on-surface-variant);
+        font-size: 12px;
+      }
+
+      /* ===== Page parts ===== */
+      .page-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .page-head h2 {
+        flex: 1;
+        margin: 0;
+        font: 400 28px/36px Inter;
+      }
+      .section-title {
+        margin: 40px 0 16px;
+        font: 400 22px/28px Inter;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn .icon {
+        font-size: 18px;
+      }
+      .btn.filled {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .btn.tonal {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+      }
+      .btn.outlined {
+        background: none;
+        color: var(--primary);
+        border: 1px solid var(--outline);
+      }
+      .btn.text {
+        background: none;
+        color: var(--primary);
+        padding: 0 12px;
+      }
+      .btn:disabled {
+        opacity: 0.38;
+        cursor: default;
+      }
+
+      .card {
+        border: 1px solid var(--outline-variant);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+
+      /* Outlined form field, 6px corners, label on the border. */
+      .field {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .field .box {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 56px;
+        padding: 0 16px;
+        border: 1px solid var(--outline);
+        border-radius: 6px;
+        background: var(--surface);
+      }
+      .field .box:focus-within {
+        border: 2px solid var(--primary);
+        padding: 0 15px;
+      }
+      .field label {
+        position: absolute;
+        top: -9px;
+        left: 12px;
+        padding: 0 4px;
+        background: var(--surface);
+        font: 400 12px/16px Inter;
+        color: var(--on-surface-variant);
+      }
+      .field .box:focus-within + label,
+      .field:focus-within label {
+        color: var(--primary);
+      }
+      .field input,
+      .field select {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        border: 0;
+        outline: 0;
+        background: none;
+        font: 400 16px/24px Inter;
+        color: var(--on-surface);
+        appearance: none;
+      }
+      .field .box .icon {
+        color: var(--on-surface-variant);
+      }
+      .field .hint {
+        padding: 0 16px;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--on-surface-variant);
+      }
+      .field.invalid .box {
+        border-color: var(--error);
+      }
+      .field.invalid label,
+      .field.invalid .hint {
+        color: var(--error);
+      }
+      .field.compact .box {
+        height: 48px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .toolbar .grow {
+        flex: 1 1 280px;
+      }
+      .toolbar .fixed {
+        flex: 0 1 200px;
+      }
+
+      /* Table: one line per cell; becomes a list of cards under 600px. */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        height: 52px;
+        padding: 0 16px;
+        text-align: left;
+        white-space: nowrap;
+        font: 500 14px/20px Inter;
+        color: var(--on-surface-variant);
+        border-bottom: 1px solid var(--outline-variant);
+      }
+      td {
+        height: 52px;
+        padding: 0 16px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--outline-variant);
+      }
+      tbody tr {
+        cursor: pointer;
+      }
+      tbody tr:hover {
+        background: var(--surface-low);
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .person {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .person .name {
+        font-weight: 500;
+      }
+      .person .sub {
+        font-size: 12px;
+        color: var(--on-surface-variant);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 6px;
+        font: 500 12px/16px Inter;
+        white-space: nowrap;
+      }
+      .chip::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .chip.ok {
+        background: var(--ok-bg);
+        color: var(--ok-fg);
+      }
+      .chip.warn {
+        background: var(--warn-bg);
+        color: var(--warn-fg);
+      }
+      .chip.bad {
+        background: var(--bad-bg);
+        color: var(--bad-fg);
+      }
+      .chip.off {
+        background: var(--off-bg);
+        color: var(--off-fg);
+      }
+      .muted {
+        color: var(--on-surface-variant);
+      }
+      .paginator {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 16px;
+        height: 56px;
+        padding: 0 8px 0 16px;
+        border-top: 1px solid var(--outline-variant);
+        color: var(--on-surface-variant);
+        font-size: 12px;
+      }
+      .paginator select {
+        height: 32px;
+        padding: 0 8px;
+        border: 1px solid var(--outline);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--on-surface);
+        font: inherit;
+      }
+      .cards {
+        display: none;
+      }
+
+      /* Form */
+      .form-card {
+        padding: 24px;
+      }
+      .form-card h3 {
+        margin: 0 0 4px;
+        font: 500 16px/24px Inter;
+      }
+      .form-card .lead {
+        margin: 0 0 24px;
+        color: var(--on-surface-variant);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px 16px;
+      }
+      .form-grid .span-2 {
+        grid-column: span 2;
+      }
+      .form-group {
+        margin: 32px 0 16px;
+        font: 500 14px/20px Inter;
+        color: var(--primary);
+      }
+      .form-group:first-of-type {
+        margin-top: 0;
+      }
+      .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid var(--outline-variant);
+      }
+      .form-actions .left {
+        margin-right: auto;
+      }
+
+      /* ===== Responsive (DESIGN.md Layout) ===== */
+      @media (max-width: 1099px) {
+        .hide-narrow {
+          display: none;
+        }
+        .form-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .form-grid .span-2 {
+          grid-column: span 2;
+        }
+      }
+      @media (max-width: 899px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: fixed;
+          inset: 0 auto 0 0;
+          z-index: 20;
+          width: 280px;
+          transform: translateX(-100%);
+          transition: transform 0.2s ease;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+        body.drawer-open .sidebar {
+          transform: none;
+        }
+        .scrim {
+          display: none;
+          position: fixed;
+          inset: 0;
+          z-index: 10;
+          background: rgba(0, 0, 0, 0.32);
+        }
+        body.drawer-open .scrim {
+          display: block;
+        }
+        .menu-btn {
+          display: grid;
+        }
+        .header {
+          padding: 0 8px 0 4px;
+        }
+        .content {
+          padding: 16px;
+        }
+        .lang .label {
+          display: none;
+        }
+      }
+      @media (max-width: 599px) {
+        .table-wrap,
+        .paginator .size {
+          display: none;
+        }
+        .cards {
+          display: block;
+        }
+        .cards .item {
+          padding: 16px;
+          border-bottom: 1px solid var(--outline-variant);
+        }
+        .cards .item:last-child {
+          border-bottom: 0;
+        }
+        .cards .top {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .cards .meta {
+          margin-top: 8px;
+          padding-left: 44px;
+          color: var(--on-surface-variant);
+          font-size: 13px;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-grid .span-2 {
+          grid-column: auto;
+        }
+        .toolbar .fixed {
+          flex: 1 1 100%;
+        }
+        .page-head .btn {
+          flex: 1 1 100%;
+        }
+        .form-actions .btn {
+          flex: 1 1 auto;
+        }
+        .form-actions .left {
+          margin-right: 0;
+          flex-basis: 100%;
+        }
+        .page-head h2 {
+          font-size: 24px;
+          line-height: 32px;
+        }
+        .form-card {
+          padding: 16px;
+        }
+      }
+
+      /* Empty state */
+      .empty {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        padding: 48px 16px;
+        text-align: center;
+        color: var(--on-surface-variant);
+      }
+      .empty .icon {
+        font-size: 48px;
+        color: var(--outline);
+      }
+      .empty .title {
+        font: 500 16px/24px Inter;
+        color: var(--on-surface);
+      }
+      .empty .btn {
+        margin-top: 8px;
+      }
+
+      /* Login: full screen in the app; shown here in a frame */
+      .login-frame {
+        display: grid;
+        place-items: center;
+        min-height: 640px;
+        padding: 32px 16px;
+        border: 1px dashed var(--outline-variant);
+        border-radius: 12px;
+        background: var(--surface-low);
+      }
+      .login-card {
+        width: 100%;
+        max-width: 400px;
+        padding: 32px;
+      }
+      .login-card .brand {
+        justify-content: center;
+        margin: 0 0 24px;
+        padding: 0;
+      }
+      .login-card h3 {
+        margin: 0 0 4px;
+        text-align: center;
+        font: 400 24px/32px Inter;
+      }
+      .login-card .lead {
+        margin: 0 0 24px;
+        text-align: center;
+        color: var(--on-surface-variant);
+      }
+      .login-card form {
+        display: grid;
+        gap: 24px;
+      }
+      .login-card .btn.filled {
+        width: 100%;
+        height: 44px;
+      }
+      a.btn {
+        text-decoration: none;
+      }
+      .login-card .links {
+        display: flex;
+        justify-content: flex-end;
+        margin: -16px 0 -8px;
+      }
+      .notice {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .notice .icon {
+        font-size: 20px;
+      }
+      .notice.error {
+        background: var(--bad-bg);
+        color: var(--bad-fg);
+      }
+      .notice.info {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+      }
+      .login-foot {
+        display: flex;
+        justify-content: center;
+        margin-top: 16px;
+        font-size: 12px;
+        color: var(--on-surface-variant);
+      }
+      @media (max-width: 599px) {
+        .login-card {
+          padding: 24px 16px;
+        }
+        .login-frame {
+          padding: 16px 8px;
+        }
+      }
+
+      /* Viewer only: not part of the design. */
+      .viewer {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 30;
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--surface-high);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+      .viewer button {
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .viewer button.on {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scrim" onclick="document.body.classList.remove('drawer-open')"></div>
+
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="sidebar" aria-label="Menu chính">
+        <div class="brand"><span class="logo">E</span>Emmaworks</div>
+        <nav class="nav">
+          <a href="#"><span class="icon">home</span>Trang chủ</a>
+          <a href="#"><span class="icon">schedule</span>Chấm công</a>
+          <a href="#"><span class="icon">beach_access</span>Nghỉ phép</a>
+          <a href="#"><span class="icon">badge</span>Hồ sơ của tôi</a>
+          <div class="nav-group">Quản lý</div>
+          <a href="#" class="active"><span class="icon filled">groups</span>Nhân viên</a>
+          <a href="#"><span class="icon">account_tree</span>Phòng ban &amp; chức vụ</a>
+          <a href="#"><span class="icon">task_alt</span>Duyệt đơn</a>
+          <a href="#"><span class="icon">summarize</span>Báo cáo</a>
+        </nav>
+        <nav class="nav bottom">
+          <a href="#"><span class="icon">logout</span>Đăng xuất</a>
+        </nav>
+      </aside>
+
+      <div class="main">
+        <!-- Header -->
+        <header class="header">
+          <button
+            class="icon-btn menu-btn"
+            aria-label="Mở menu"
+            onclick="document.body.classList.add('drawer-open')"
+          >
+            <span class="icon">menu</span>
+          </button>
+          <h1>Nhân viên</h1>
+          <button class="lang" aria-label="Ngôn ngữ">
+            <span class="icon">translate</span><span class="label">VI</span>
+          </button>
+          <button class="icon-btn" aria-label="Giao diện sáng / tối" onclick="toggleTheme()">
+            <span class="icon" id="theme-icon">dark_mode</span>
+          </button>
+          <button class="icon-btn" aria-label="Tài khoản của tôi">
+            <span class="avatar">TC</span>
+          </button>
+        </header>
+
+        <main class="content">
+          <!-- ===== Table ===== -->
+          <div class="page-head">
+            <h2>Nhân viên</h2>
+            <button class="btn filled"><span class="icon">person_add</span>Thêm nhân viên</button>
+          </div>
+
+          <div class="toolbar">
+            <div class="field compact grow">
+              <div class="box">
+                <span class="icon">search</span><input placeholder="Tìm theo tên, email hoặc mã" />
+              </div>
+            </div>
+            <div class="field compact fixed">
+              <div class="box">
+                <select>
+                  <option>Tất cả</option>
+                  <option>Kỹ thuật</option>
+                  <option>Kế toán</option></select
+                ><span class="icon">arrow_drop_down</span>
+              </div>
+              <label>Phòng ban</label>
+            </div>
+            <div class="field compact fixed">
+              <div class="box">
+                <select>
+                  <option>Đang làm việc</option>
+                  <option>Đã nghỉ việc</option>
+                  <option>Tất cả</option></select
+                ><span class="icon">arrow_drop_down</span>
+              </div>
+              <label>Trạng thái</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nhân viên</th>
+                    <th class="hide-narrow">Phòng ban</th>
+                    <th class="hide-narrow">Chức vụ</th>
+                    <th>Ngày bắt đầu</th>
+                    <th>Trạng thái</th>
+                    <th>Tài khoản</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+            <div class="cards" id="cards"></div>
+            <div class="paginator">
+              <span class="size"
+                >Số dòng:
+                <select>
+                  <option>20</option>
+                  <option>50</option>
+                  <option>100</option>
+                </select></span
+              >
+              <span>1–6 / 6</span>
+              <button class="icon-btn" disabled aria-label="Trang trước">
+                <span class="icon">chevron_left</span>
+              </button>
+              <button class="icon-btn" disabled aria-label="Trang sau">
+                <span class="icon">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== Form ===== -->
+          <h2 class="section-title">Biểu mẫu: hồ sơ nhân viên</h2>
+          <form class="card form-card" onsubmit="return false;">
+            <h3>Nguyễn Văn An</h3>
+            <p class="lead">NV001 · Kỹ thuật · <span class="chip ok">Đang làm việc</span></p>
+
+            <div class="form-group">Thông tin cá nhân</div>
+            <div class="form-grid">
+              <div class="field">
+                <div class="box"><input value="NV001" /></div>
+                <label>Mã nhân viên *</label>
+              </div>
+              <div class="field span-2">
+                <div class="box"><input value="Nguyễn Văn An" /></div>
+                <label>Họ và tên *</label>
+              </div>
+              <div class="field">
+                <div class="box">
+                  <input value="12/04/1995" /><span class="icon">calendar_month</span>
+                </div>
+                <label>Ngày sinh</label><span class="hint">dd/MM/yyyy</span>
+              </div>
+              <div class="field">
+                <div class="box">
+                  <select>
+                    <option>Nam</option>
+                    <option>Nữ</option>
+                    <option>Khác</option></select
+                  ><span class="icon">arrow_drop_down</span>
+                </div>
+                <label>Giới tính</label>
+              </div>
+              <div class="field invalid">
+                <div class="box"><input value="09012" /></div>
+                <label>Số điện thoại</label><span class="hint">Số điện thoại không hợp lệ.</span>
+              </div>
+            </div>
+
+            <div class="form-group">Liên hệ</div>
+            <div class="form-grid">
+              <div class="field">
+                <div class="box"><input value="an@emmaworks.store" /></div>
+                <label>Email công việc *</label
+                ><span class="hint">Đổi email này sẽ đổi luôn email đăng nhập.</span>
+              </div>
+              <div class="field span-2">
+                <div class="box"><input value="12 Lê Lợi, Quận 1, TP.HCM" /></div>
+                <label>Địa chỉ</label>
+              </div>
+            </div>
+
+            <div class="form-group">Công việc</div>
+            <div class="form-grid">
+              <div class="field">
+                <div class="box">
+                  <select>
+                    <option>Kỹ thuật</option>
+                    <option>Kế toán</option></select
+                  ><span class="icon">arrow_drop_down</span>
+                </div>
+                <label>Phòng ban *</label>
+              </div>
+              <div class="field">
+                <div class="box">
+                  <select>
+                    <option>Lập trình viên</option>
+                    <option>Trưởng nhóm</option></select
+                  ><span class="icon">arrow_drop_down</span>
+                </div>
+                <label>Chức vụ *</label>
+              </div>
+              <div class="field">
+                <div class="box">
+                  <input value="01/03/2027" /><span class="icon">calendar_month</span>
+                </div>
+                <label>Ngày bắt đầu *</label>
+              </div>
+              <div class="field">
+                <div class="box">
+                  <select>
+                    <option>Thử việc</option>
+                    <option>Xác định thời hạn</option>
+                    <option>Không xác định thời hạn</option></select
+                  ><span class="icon">arrow_drop_down</span>
+                </div>
+                <label>Loại hợp đồng *</label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn text left" type="button">Xoá hồ sơ</button>
+              <button class="btn outlined" type="button">Cho nghỉ việc</button>
+              <button class="btn filled" type="submit">Lưu</button>
+            </div>
+          </form>
+
+          <!-- ===== Empty table ===== -->
+          <h2 class="section-title">Bảng không có dữ liệu</h2>
+          <div class="toolbar">
+            <div class="field compact grow">
+              <div class="box"><span class="icon">search</span><input value="Nguyễn Thị Zơ" /></div>
+            </div>
+            <div class="field compact fixed">
+              <div class="box">
+                <select>
+                  <option>Đã nghỉ việc</option></select
+                ><span class="icon">arrow_drop_down</span>
+              </div>
+              <label>Trạng thái</label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nhân viên</th>
+                    <th class="hide-narrow">Phòng ban</th>
+                    <th class="hide-narrow">Chức vụ</th>
+                    <th>Ngày bắt đầu</th>
+                    <th>Trạng thái</th>
+                    <th>Tài khoản</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+            <div class="empty">
+              <span class="icon">person_search</span>
+              <div class="title">Không có nhân viên nào</div>
+              <div>Không có kết quả khớp với tìm kiếm hoặc bộ lọc.</div>
+              <button class="btn outlined" type="button">Xoá bộ lọc</button>
+            </div>
+          </div>
+
+          <!-- ===== Login ===== -->
+          <h2 class="section-title">Màn hình đăng nhập</h2>
+          <div class="login-frame">
+            <div class="card login-card">
+              <div class="brand"><span class="logo">E</span>Emmaworks</div>
+              <h3>Đăng nhập</h3>
+              <p class="lead">Dùng email công việc và mật khẩu của bạn.</p>
+              <form onsubmit="return false;">
+                <div class="notice error" role="alert">
+                  <span class="icon">error</span>Email hoặc mật khẩu không đúng.
+                </div>
+                <div class="field">
+                  <div class="box">
+                    <input type="email" value="an@emmaworks.store" autocomplete="username" />
+                  </div>
+                  <label>Email</label>
+                </div>
+                <div class="field">
+                  <div class="box">
+                    <input
+                      type="password"
+                      value="matkhau1"
+                      id="pw"
+                      autocomplete="current-password"
+                    /><button
+                      type="button"
+                      class="icon-btn"
+                      aria-label="Hiện mật khẩu"
+                      onclick="
+                        const i = document.getElementById('pw');
+                        i.type = i.type === 'password' ? 'text' : 'password';
+                      "
+                    >
+                      <span class="icon">visibility</span>
+                    </button>
+                  </div>
+                  <label>Mật khẩu</label>
+                </div>
+                <div class="links"><a class="btn text" href="#">Quên mật khẩu?</a></div>
+                <button class="btn filled" type="submit">Đăng nhập</button>
+              </form>
+              <div class="login-foot">
+                <button class="lang" type="button">
+                  <span class="icon">translate</span>Tiếng Việt
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+          <span>© 2026 Emmaworks HRMS</span>
+          <span>Phiên bản 0.3.0 · Giờ Việt Nam (GMT+7)</span>
+        </footer>
+      </div>
+    </div>
+
+    <div class="viewer" aria-label="Chỉ để xem mẫu">
+      <button id="v-light" class="on" onclick="setTheme('light')">Sáng</button>
+      <button id="v-dark" onclick="setTheme('dark')">Tối</button>
+    </div>
+
+    <script>
+      const people = [
+        [
+          'Nguyễn Văn An',
+          'an@emmaworks.store',
+          'NV001',
+          'Kỹ thuật',
+          'Lập trình viên',
+          '01/03/2027',
+          ['ok', 'Đang làm việc'],
+          ['ok', 'Đang hoạt động'],
+        ],
+        [
+          'Trần Thị Bích',
+          'bich@emmaworks.store',
+          'NV002',
+          'Kế toán',
+          'Kế toán viên',
+          '15/01/2026',
+          ['ok', 'Đang làm việc'],
+          ['ok', 'Đang hoạt động'],
+        ],
+        [
+          'Lê Hoàng Cường',
+          'cuong@emmaworks.store',
+          'NV003',
+          'Kinh doanh',
+          'Nhân viên kinh doanh',
+          '02/05/2025',
+          ['ok', 'Đang làm việc'],
+          ['bad', 'Đã khoá'],
+        ],
+        [
+          'Phạm Minh Dũng',
+          'dung@emmaworks.store',
+          'NV004',
+          'Kỹ thuật',
+          'Trưởng nhóm',
+          '10/08/2023',
+          ['ok', 'Đang làm việc'],
+          null,
+        ],
+        [
+          'Hoàng Thu Hà',
+          'ha@emmaworks.store',
+          'NV005',
+          'Nhân sự',
+          'Chuyên viên nhân sự',
+          '20/02/2022',
+          ['ok', 'Đang làm việc'],
+          ['ok', 'Đang hoạt động'],
+        ],
+        [
+          'Võ Thanh Hải',
+          'hai@emmaworks.store',
+          'NV006',
+          'Kinh doanh',
+          'Nhân viên kinh doanh',
+          '01/06/2021',
+          ['off', 'Đã nghỉ việc'],
+          ['off', 'Đã đóng'],
+        ],
+      ];
+      const initials = (name) => {
+        const p = name.split(' ');
+        return (p[p.length - 2][0] + p[p.length - 1][0]).toUpperCase();
+      };
+      const chip = (c) =>
+        c ? `<span class="chip ${c[0]}">${c[1]}</span>` : '<span class="muted">Chưa có</span>';
+      document.getElementById('rows').innerHTML = people
+        .map(
+          (p) => `
+  <tr>
+    <td><div class="person"><span class="avatar">${initials(p[0])}</span><div><div class="name">${p[0]}</div><div class="sub">${p[2]} · ${p[1]}</div></div></div></td>
+    <td class="hide-narrow">${p[3]}</td>
+    <td class="hide-narrow">${p[4]}</td>
+    <td class="num">${p[5]}</td>
+    <td>${chip(p[6])}</td>
+    <td>${chip(p[7])}</td>
+  </tr>`,
+        )
+        .join('');
+      document.getElementById('cards').innerHTML = people
+        .map(
+          (p) => `
+  <div class="item">
+    <div class="top">
+      <div class="person"><span class="avatar">${initials(p[0])}</span><div><div class="name">${p[0]}</div><div class="sub">${p[2]} · ${p[3]}</div></div></div>
+      ${chip(p[6])}
+    </div>
+    <div class="meta">${p[4]} · từ ${p[5]}<br>Tài khoản: ${p[7] ? p[7][1] : 'Chưa có'}</div>
+  </div>`,
+        )
+        .join('');
+
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.getElementById('theme-icon').textContent =
+          theme === 'dark' ? 'light_mode' : 'dark_mode';
+        document.getElementById('v-light').classList.toggle('on', theme === 'light');
+        document.getElementById('v-dark').classList.toggle('on', theme === 'dark');
+      }
+      function toggleTheme() {
+        setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      }
+      // The first visit follows the device setting (DESIGN.md).
+      setTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+// Parts of the employees feature not in src/_page.scss.
+:host {
+  display: block;
+}
+
+.row-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.row-name {
+  font: var(--mat-sys-title-small);
+}
+
+.row-card {
+  align-items: center;
+}
+
+.row-text {
+  display: grid;
+}
+
+.row-actions {
+  display: flex;
+  flex: none;
+}
+
+.actions-cell {
+  width: 112px;
+  text-align: right;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.back {
+  margin: -8px 0 8px -12px;
+}

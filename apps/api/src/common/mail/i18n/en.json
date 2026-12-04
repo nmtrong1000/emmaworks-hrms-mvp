@@ -1,0 +1,23 @@
+{
+  "email": {
+    "common": {
+      "footer": "This email was sent automatically by Emmaworks HRMS. Please do not reply."
+    },
+    "invitation": {
+      "subject": "Your invitation to Emmaworks HRMS",
+      "heading": "You are invited to Emmaworks HRMS",
+      "intro": "You have an account as {role}. Use the details below to log in for the first time.",
+      "emailLabel": "Login email",
+      "passwordLabel": "Temporary password",
+      "expiry": "The temporary password expires in {days} days. The first time you log in, you set your own password.",
+      "action": "Log in"
+    }
+  },
+  "enums": {
+    "Role": {
+      "ADMIN": "Admin",
+      "HR": "HR",
+      "EMPLOYEE": "Employee"
+    }
+  }
+}

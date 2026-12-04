@@ -2,19 +2,49 @@ import { Routes } from '@angular/router';
 import { allowRoles, authGuard, roleGuard } from './core/auth/auth.guards';
 import { MENU_ITEMS } from './shell/menu';
 
+/** Menu items with a screen; each feature's routes carry their own role guards. */
+const FEATURE_ROUTES: Routes = [
+  {
+    path: 'employees',
+    loadChildren: () =>
+      import('./features/employees/employees.routes').then((m) => m.EMPLOYEES_ROUTES),
+  },
+  {
+    path: 'departments',
+    loadChildren: () =>
+      import('./features/employees/employees.routes').then((m) => m.DEPARTMENTS_ROUTES),
+  },
+  {
+    path: 'positions',
+    loadChildren: () =>
+      import('./features/employees/employees.routes').then((m) => m.POSITIONS_ROUTES),
+  },
+  {
+    path: 'accounts',
+    loadChildren: () =>
+      import('./features/administration/administration.routes').then((m) => m.ACCOUNTS_ROUTES),
+  },
+  {
+    path: 'audit-log',
+    loadChildren: () =>
+      import('./features/administration/administration.routes').then((m) => m.AUDIT_LOG_ROUTES),
+  },
+];
+const BUILT_PATHS = new Set(FEATURE_ROUTES.map((route) => route.path));
+
 /** Menu items without a screen yet open the "under construction" page, behind their role guard. */
-const UNDER_CONSTRUCTION_ROUTES: Routes = MENU_ITEMS.filter((item) => item.path !== '').map(
-  (item) => ({
-    path: item.path,
-    title: item.label,
-    canActivate: [roleGuard],
-    data: allowRoles(...item.roles),
-    loadComponent: () =>
-      import('./features/under-construction/pages/under-construction-page').then(
-        (m) => m.UnderConstructionPage,
-      ),
-  }),
-);
+const UNDER_CONSTRUCTION_ROUTES: Routes = MENU_ITEMS.filter(
+  (item) => item.path !== '' && !BUILT_PATHS.has(item.path),
+).map((item) => ({
+  path: item.path,
+  title: item.label,
+  canActivate: [roleGuard],
+  data: allowRoles(...item.roles),
+  loadComponent: () =>
+    import('./features/under-construction/pages/under-construction-page').then(
+      (m) => m.UnderConstructionPage,
+    ),
+}));
 
 export const routes: Routes = [
   {
@@ -33,6 +63,7 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
       },
+      ...FEATURE_ROUTES,
       ...UNDER_CONSTRUCTION_ROUTES,
     ],
   },

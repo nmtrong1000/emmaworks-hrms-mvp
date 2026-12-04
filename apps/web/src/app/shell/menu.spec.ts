@@ -31,4 +31,14 @@ describe('buildMenu', () => {
     expect(hr).not.toContain('shell.menu.accounts');
     expect(hr).not.toContain('shell.menu.auditLog');
   });
+
+  it('AC-3.01 gives only HR the departments and positions screens, one each', () => {
+    expect(getLabels('HR')).toEqual(
+      expect.arrayContaining(['shell.menu.departments', 'shell.menu.positions']),
+    );
+    for (const role of ['ADMIN', 'EMPLOYEE'] as const) {
+      expect(getLabels(role)).not.toContain('shell.menu.departments');
+      expect(getLabels(role)).not.toContain('shell.menu.positions');
+    }
+  });
 });

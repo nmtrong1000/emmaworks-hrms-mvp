@@ -18,12 +18,16 @@ describe('ModuleTranslationLoader', () => {
     http.expectOne('/assets/i18n/en/dashboard.json').flush({
       dashboard: { page: { greeting: 'Hello' } },
     });
+    http.expectOne('/assets/i18n/en/employees.json').flush({ employees: {} });
+    http.expectOne('/assets/i18n/en/administration.json').flush({ administration: {} });
 
     await expect(result).resolves.toEqual({
       common: { appName: 'Emmaworks' },
       shell: {},
       login: {},
       dashboard: { page: { greeting: 'Hello' } },
+      employees: {},
+      administration: {},
     });
   });
 });

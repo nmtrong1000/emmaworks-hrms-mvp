@@ -3,7 +3,8 @@
     "topBar": {
       "openMenu": "Mở menu",
       "userMenu": "Tài khoản của tôi",
-      "logOut": "Đăng xuất"
+      "logOut": "Đăng xuất",
+      "theme": "Giao diện sáng hoặc tối"
     },
     "menu": {
       "label": "Menu chính",
@@ -17,6 +18,8 @@
       "leaveCalendar": "Lịch nghỉ",
       "profile": "Hồ sơ của tôi",
       "employees": "Nhân viên",
+      "departments": "Phòng ban",
+      "positions": "Chức vụ",
       "shifts": "Ca làm việc",
       "teamAttendance": "Chấm công nhân viên",
       "approvals": "Duyệt đơn",
@@ -28,6 +31,10 @@
     "underConstruction": {
       "title": "Đang xây dựng",
       "body": "Màn hình này sẽ có trong bản cập nhật sau."
+    },
+    "footer": {
+      "copyright": "© {year} Emmaworks HRMS",
+      "timeZone": "Giờ Việt Nam (GMT+7)"
     }
   }
 }

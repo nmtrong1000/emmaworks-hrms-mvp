@@ -1,0 +1,88 @@
+{
+  "administration": {
+    "fields": {
+      "name": "Họ và tên",
+      "email": "Email",
+      "role": "Vai trò",
+      "status": "Trạng thái",
+      "language": "Ngôn ngữ email",
+      "actions": "Thao tác",
+      "user": "Người dùng"
+    },
+    "accounts": {
+      "title": "Tài khoản",
+      "invite": "Mời người dùng",
+      "invited": "Đã gửi lời mời.",
+      "roleChanged": "Đã đổi vai trò. Người dùng thấy vai trò mới trong vòng 1 giờ.",
+      "makeHr": "Đổi thành Nhân sự",
+      "makeEmployee": "Đổi thành Nhân viên",
+      "deactivate": {
+        "action": "Khoá tài khoản",
+        "title": "Khoá tài khoản {email}?",
+        "message": "Người dùng không đăng nhập được nữa và mất quyền truy cập trong vòng 1 giờ.",
+        "confirm": "Khoá",
+        "done": "Đã khoá tài khoản."
+      },
+      "activate": {
+        "action": "Mở lại tài khoản",
+        "title": "Mở lại tài khoản {email}?",
+        "message": "Người dùng đăng nhập lại được với mật khẩu cũ.",
+        "confirm": "Mở lại",
+        "done": "Đã mở lại tài khoản."
+      },
+      "resendInvitation": {
+        "action": "Gửi lại lời mời",
+        "title": "Gửi lại lời mời cho {email}?",
+        "message": "Một mật khẩu tạm mới được gửi; mật khẩu tạm cũ hết hiệu lực.",
+        "confirm": "Gửi lại",
+        "done": "Đã gửi lại lời mời."
+      },
+      "empty": "Chưa có tài khoản nào"
+    },
+    "invite": {
+      "title": "Mời người dùng",
+      "kind": "Loại tài khoản",
+      "employee": "Nhân viên hoặc Nhân sự",
+      "admin": "Quản trị",
+      "profile": "Hồ sơ nhân viên",
+      "noProfiles": "Mọi hồ sơ đang làm việc đều đã có tài khoản.",
+      "send": "Gửi lời mời"
+    },
+    "auditLog": {
+      "title": "Nhật ký",
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "actor": "Người thực hiện",
+      "everyone": "Tất cả",
+      "when": "Thời gian",
+      "action": "Thao tác",
+      "employee": "Nhân viên",
+      "changes": "Thay đổi",
+      "empty": "Không có mục nào.",
+      "system": "Hệ thống",
+      "deletedAccount": "Tài khoản đã xoá",
+      "deletedEmployee": "Hồ sơ đã xoá",
+      "fields": {
+        "code": "Mã nhân viên",
+        "fullName": "Họ và tên",
+        "workEmail": "Email công việc",
+        "dateOfBirth": "Ngày sinh",
+        "gender": "Giới tính",
+        "phone": "Số điện thoại",
+        "address": "Địa chỉ",
+        "departmentId": "Phòng ban",
+        "positionId": "Chức vụ",
+        "startDate": "Ngày bắt đầu",
+        "contractType": "Loại hợp đồng",
+        "status": "Trạng thái",
+        "lastWorkingDay": "Ngày làm việc cuối",
+        "name": "Tên",
+        "email": "Email",
+        "role": "Vai trò",
+        "language": "Ngôn ngữ email",
+        "employeeId": "Hồ sơ nhân viên",
+        "invitation": "Gửi lại lời mời"
+      }
+    }
+  }
+}

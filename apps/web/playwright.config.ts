@@ -34,6 +34,10 @@ export default defineConfig({
         // Not a real user pool: the web app's Cognito calls are faked (e2e/support/fake-cognito.ts).
         COGNITO_USER_POOL_ID: 'ap-southeast-1_Fake',
         COGNITO_CLIENT_ID: 'fake-web-client',
+        // Screens of phase 3 get their API answers from e2e/support/fake-api.ts; the real API
+        // serves only the health check here.
+        SES_FROM_ADDRESS: 'no-reply@example.com',
+        APP_WEB_URL: 'http://localhost:4200',
       },
     },
     {

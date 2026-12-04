@@ -1,0 +1,230 @@
+import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import {
+  IsDateString,
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
+import { Role, STAFF_ROLES, type StaffRole } from '@api/common/auth/role';
+import { ListQueryDto } from '@api/common/http/paged';
+import {
+  AccountStatus,
+  ContractType,
+  EmployeeStatus,
+  Gender,
+  Language,
+} from '@api/generated/prisma/enums';
+
+const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
+const trimLower = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim().toLowerCase() : value;
+
+/** The account linked to a profile, as Administration reports it. */
+export class EmployeeAccountDto {
+  @ApiProperty({ format: 'uuid' })
+  readonly id!: string;
+
+  @ApiProperty({ enum: Role, enumName: 'Role' })
+  readonly role!: Role;
+
+  @ApiProperty({ enum: AccountStatus, enumName: 'AccountStatus' })
+  readonly status!: AccountStatus;
+}
+
+/** A row of the employee list. Admin gets only id, name, work email and account (BRD 4.5). */
+export class EmployeeListItemDto {
+  @ApiProperty({ format: 'uuid' })
+  readonly id!: string;
+
+  @ApiProperty()
+  readonly fullName!: string;
+
+  @ApiProperty({ format: 'email' })
+  readonly workEmail!: string;
+
+  @ApiProperty({ type: EmployeeAccountDto, nullable: true })
+  readonly account!: EmployeeAccountDto | null;
+
+  @ApiProperty({ nullable: true, type: String, description: 'Null for Admin.' })
+  readonly code!: string | null;
+
+  @ApiProperty({ nullable: true, type: String, description: 'Null for Admin.' })
+  readonly departmentName!: string | null;
+
+  @ApiProperty({ nullable: true, type: String, description: 'Null for Admin.' })
+  readonly positionName!: string | null;
+
+  @ApiProperty({
+    enum: EmployeeStatus,
+    enumName: 'EmployeeStatus',
+    nullable: true,
+    description: 'Null for Admin.',
+  })
+  readonly status!: EmployeeStatus | null;
+}
+
+export class EmployeeDto {
+  @ApiProperty({ format: 'uuid' })
+  readonly id!: string;
+
+  @ApiProperty()
+  readonly code!: string;
+
+  @ApiProperty()
+  readonly fullName!: string;
+
+  @ApiProperty({ format: 'email' })
+  readonly workEmail!: string;
+
+  @ApiProperty({ format: 'date', nullable: true, type: String })
+  readonly dateOfBirth!: string | null;
+
+  @ApiProperty({ enum: Gender, enumName: 'Gender', nullable: true })
+  readonly gender!: Gender | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  readonly phone!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  readonly address!: string | null;
+
+  @ApiProperty({ format: 'uuid' })
+  readonly departmentId!: string;
+
+  @ApiProperty()
+  readonly departmentName!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  readonly positionId!: string;
+
+  @ApiProperty()
+  readonly positionName!: string;
+
+  @ApiProperty({ format: 'date' })
+  readonly startDate!: string;
+
+  @ApiProperty({ enum: ContractType, enumName: 'ContractType' })
+  readonly contractType!: ContractType;
+
+  @ApiProperty({ enum: EmployeeStatus, enumName: 'EmployeeStatus' })
+  readonly status!: EmployeeStatus;
+
+  @ApiProperty({ format: 'date', nullable: true, type: String })
+  readonly lastWorkingDay!: string | null;
+
+  @ApiProperty({ type: EmployeeAccountDto, nullable: true })
+  readonly account!: EmployeeAccountDto | null;
+
+  @ApiProperty({ description: 'True for the logged-in HR user, who cannot edit it.' })
+  readonly isOwnProfile!: boolean;
+}
+
+export class ListEmployeesQueryDto extends ListQueryDto {
+  @ApiPropertyOptional({ enum: EmployeeStatus, enumName: 'EmployeeStatus' })
+  @IsOptional()
+  @IsIn(Object.values(EmployeeStatus))
+  readonly status?: EmployeeStatus;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  readonly departmentId?: string;
+
+  @ApiPropertyOptional({ description: 'true: only profiles with an account; false: without.' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsIn([true, false])
+  readonly hasAccount?: boolean;
+}
+
+export class CreateEmployeeDto {
+  @ApiProperty({ maxLength: 20, example: 'NV001' })
+  @Transform(trim)
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{1,20}$/)
+  readonly code!: string;
+
+  @ApiProperty({ maxLength: 100 })
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  readonly fullName!: string;
+
+  @ApiProperty({ format: 'email' })
+  @Transform(trimLower)
+  @IsEmail()
+  @MaxLength(254)
+  readonly workEmail!: string;
+
+  @ApiPropertyOptional({ format: 'date', nullable: true, type: String })
+  @IsOptional()
+  @ValidateIf((_object, value) => value !== null)
+  @IsDateString({ strict: true })
+  readonly dateOfBirth?: string | null;
+
+  @ApiPropertyOptional({ enum: Gender, enumName: 'Gender', nullable: true })
+  @IsOptional()
+  @ValidateIf((_object, value) => value !== null)
+  @IsIn(Object.values(Gender))
+  readonly gender?: Gender | null;
+
+  @ApiPropertyOptional({ maxLength: 20, nullable: true, type: String, example: '0901234567' })
+  @IsOptional()
+  @ValidateIf((_object, value) => value !== null)
+  @Transform(trim)
+  @Matches(/^\+?[0-9 ]{8,20}$/)
+  readonly phone?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 255, nullable: true, type: String })
+  @IsOptional()
+  @ValidateIf((_object, value) => value !== null)
+  @Transform(trim)
+  @IsString()
+  @MaxLength(255)
+  readonly address?: string | null;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  readonly departmentId!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  readonly positionId!: string;
+
+  @ApiProperty({ format: 'date' })
+  @IsDateString({ strict: true })
+  readonly startDate!: string;
+
+  @ApiProperty({ enum: ContractType, enumName: 'ContractType' })
+  @IsIn(Object.values(ContractType))
+  readonly contractType!: ContractType;
+}
+
+export class UpdateEmployeeDto extends PartialType(CreateEmployeeDto) {}
+
+export class ResignEmployeeDto {
+  @ApiProperty({ format: 'date' })
+  @IsDateString({ strict: true })
+  readonly lastWorkingDay!: string;
+}
+
+/** Invites the employee with an HR or Employee account (BRD 4.4). */
+export class InviteEmployeeDto {
+  @ApiProperty({ enum: STAFF_ROLES, enumName: 'StaffRole' })
+  @IsIn(STAFF_ROLES)
+  readonly role!: StaffRole;
+
+  @ApiProperty({ enum: Language, enumName: 'Language' })
+  @IsIn(Object.values(Language))
+  readonly language!: Language;
+}

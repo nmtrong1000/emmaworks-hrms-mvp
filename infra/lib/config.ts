@@ -14,6 +14,10 @@ export interface EnvironmentSettings {
   readonly webDomainName: string;
   /** Host name of the API; must match apiUrl in apps/web/src/environments/environment.<name>.ts. */
   readonly apiDomainName: string;
+  /** Domain of the SES identity every email is sent from; verified by DKIM records in GoDaddy. */
+  readonly emailDomain: string;
+  /** Sender address of every email, on emailDomain. */
+  readonly emailFromAddress: string;
 }
 
 export const STAGING: EnvironmentSettings = {
@@ -23,6 +27,8 @@ export const STAGING: EnvironmentSettings = {
   apiLogLevel: 'info',
   webDomainName: 'hrms-staging.emmaworks.store',
   apiDomainName: 'api.hrms-staging.emmaworks.store',
+  emailDomain: 'emmaworks.store',
+  emailFromAddress: 'no-reply@emmaworks.store',
 };
 
 /** Parameter Store name for a setting of an environment: /emmaworks/<environment>/<name>. */

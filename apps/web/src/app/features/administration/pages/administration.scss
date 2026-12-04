@@ -1,0 +1,27 @@
+// Parts of the administration feature not in src/_page.scss.
+:host {
+  display: block;
+}
+
+.actions-cell {
+  width: 56px;
+  text-align: right;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .field {
+    font-weight: 500;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

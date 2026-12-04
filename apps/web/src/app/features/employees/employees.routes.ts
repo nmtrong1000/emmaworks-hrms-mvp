@@ -1,0 +1,57 @@
+import { Routes } from '@angular/router';
+import { allowRoles, roleGuard, roleMatch } from '@app/core/auth/auth.guards';
+
+/** `/employees`: HR's profiles; Admin's list of names and work emails (BRD 4.5). */
+export const EMPLOYEES_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.employees',
+    canMatch: [roleMatch],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/employees-page').then((m) => m.EmployeesPage),
+  },
+  {
+    path: '',
+    title: 'shell.menu.employees',
+    canMatch: [roleMatch],
+    data: allowRoles('ADMIN'),
+    loadComponent: () =>
+      import('./pages/employee-directory-page').then((m) => m.EmployeeDirectoryPage),
+  },
+  {
+    path: 'new',
+    title: 'employees.form.newTitle',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/employee-form-page').then((m) => m.EmployeeFormPage),
+  },
+  {
+    path: ':id',
+    title: 'employees.form.editTitle',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/employee-form-page').then((m) => m.EmployeeFormPage),
+  },
+];
+
+/** `/departments`: HR's list of departments (BRD 4.1). */
+export const DEPARTMENTS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.departments',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/departments-page').then((m) => m.DepartmentsPage),
+  },
+];
+
+/** `/positions`: HR's list of positions (BRD 4.1). */
+export const POSITIONS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.positions',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/positions-page').then((m) => m.PositionsPage),
+  },
+];

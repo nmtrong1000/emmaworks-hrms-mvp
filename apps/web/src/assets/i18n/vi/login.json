@@ -2,6 +2,7 @@
   "login": {
     "page": {
       "title": "Đăng nhập",
+      "lead": "Dùng email công việc và mật khẩu của bạn.",
       "submit": "Đăng nhập",
       "forgotPassword": "Quên mật khẩu?",
       "idleSignedOut": "Bạn đã được đăng xuất sau 30 phút không hoạt động. Vui lòng đăng nhập lại.",

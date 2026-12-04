@@ -44,6 +44,20 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     group: 'manage',
   },
   {
+    path: 'departments',
+    label: 'shell.menu.departments',
+    icon: 'account_tree',
+    roles: ['HR'],
+    group: 'manage',
+  },
+  {
+    path: 'positions',
+    label: 'shell.menu.positions',
+    icon: 'work',
+    roles: ['HR'],
+    group: 'manage',
+  },
+  {
     path: 'shifts',
     label: 'shell.menu.shifts',
     icon: 'event_repeat',

@@ -16,6 +16,7 @@ import { LanguageService } from './core/i18n/language';
 import { SingleBraceParser } from './core/i18n/single-brace-parser';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title-strategy';
 import { DEFAULT_LANGUAGE, ModuleTranslationLoader } from './core/i18n/translation-loader';
+import { ThemeService } from './core/ui/theme';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -23,7 +24,7 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideRouter(routes, withComponentInputBinding()),
-    { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
+    { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
     provideTranslateService({
       loader: { provide: TranslateLoader, useClass: ModuleTranslationLoader },
       parser: { provide: TranslateParser, useClass: SingleBraceParser },
@@ -31,6 +32,7 @@ export const appConfig: ApplicationConfig = {
       lang: DEFAULT_LANGUAGE,
     }),
     provideAppInitializer(() => {
+      inject(ThemeService).restore();
       // DESIGN.md: Material Symbols Rounded.
       inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-rounded');
       return Promise.all([inject(LanguageService).restore(), inject(AuthService).restore()]);

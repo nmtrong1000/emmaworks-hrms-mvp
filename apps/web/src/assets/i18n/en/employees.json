@@ -1,0 +1,86 @@
+{
+  "employees": {
+    "list": {
+      "title": "Employees",
+      "search": "Search by name, email or code",
+      "add": "Add employee",
+      "empty": "No employees",
+      "noAccount": "None",
+      "employee": "Employee",
+      "all": "All",
+      "emptyFiltered": "Nothing matches the search or filters.",
+      "emptyAll": "Add the first employee with Add employee.",
+      "clearFilters": "Clear filters",
+      "searchNameEmail": "Search by name or email"
+    },
+    "fields": {
+      "code": "Employee code",
+      "fullName": "Full name",
+      "workEmail": "Work email",
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "phone": "Phone",
+      "address": "Address",
+      "department": "Department",
+      "position": "Position",
+      "startDate": "Start date",
+      "contractType": "Contract type",
+      "status": "Status",
+      "lastWorkingDay": "Last working day",
+      "account": "Account"
+    },
+    "form": {
+      "newTitle": "Add employee",
+      "editTitle": "Employee profile",
+      "back": "Employee list",
+      "saved": "Profile saved.",
+      "ownProfile": "This is your own profile. You cannot edit it; send a change request instead.",
+      "resignedOn": "Resigned, last working day {day}.",
+      "emailIsLogin": "Changing this email also changes the login email.",
+      "deleteTitle": "Delete the profile of {name}?",
+      "deleteConfirm": "The profile is deleted for good. Delete only a profile created by mistake.",
+      "deleted": "Profile deleted.",
+      "personal": "Personal information",
+      "contact": "Contact",
+      "work": "Work",
+      "delete": "Delete profile"
+    },
+    "resign": {
+      "action": "Set resigned",
+      "title": "{fullName} resigns",
+      "warning": "The employee's account is deactivated as soon as you save.",
+      "confirm": "Confirm resignation",
+      "done": "Resignation saved and account deactivated."
+    },
+    "departments": {
+      "title": "Departments",
+      "add": "Add department",
+      "rename": "Rename department",
+      "delete": "Delete department",
+      "empty": "No departments",
+      "emptyAll": "Add the first department with Add department.",
+      "name": "Name",
+      "employeeCount": "{count} employees",
+      "employeeCountHeader": "Employees",
+      "search": "Search by name",
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "deleteConfirm": "Delete \"{name}\"?"
+    },
+    "positions": {
+      "title": "Positions",
+      "add": "Add position",
+      "rename": "Rename position",
+      "delete": "Delete position",
+      "empty": "No positions",
+      "emptyAll": "Add the first position with Add position.",
+      "name": "Name",
+      "employeeCount": "{count} employees",
+      "employeeCountHeader": "Employees",
+      "search": "Search by name",
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "deleteConfirm": "Delete \"{name}\"?"
+    }
+  }
+}

@@ -24,11 +24,11 @@ test('AC-2.01 a wrong email or password shows one message that does not say whic
 
   await logIn(page, USERS.wrongPassword, 'Wrong123');
 
-  await expect(page.getByRole('alert')).toHaveText('Email hoặc mật khẩu không đúng.');
+  await expect(page.getByRole('alert')).toContainText('Email hoặc mật khẩu không đúng.');
   await expect(page).toHaveURL('/login');
 
   await logIn(page, { email: 'nobody@emmaworks.store', groups: [] });
-  await expect(page.getByRole('alert')).toHaveText('Email hoặc mật khẩu không đúng.');
+  await expect(page.getByRole('alert')).toContainText('Email hoặc mật khẩu không đúng.');
 });
 
 test('AC-2.02 a first login with a temporary password must set a password that meets the rules', async ({
@@ -68,13 +68,13 @@ test('AC-2.03 a user who forgot the password sets a new one with the emailed cod
   await page.getByLabel('Mật khẩu mới', { exact: true }).fill('Newpass1');
   await page.getByLabel('Nhập lại mật khẩu mới').fill('Newpass1');
   await page.getByRole('button', { name: 'Đặt lại mật khẩu' }).click();
-  await expect(page.getByRole('alert')).toHaveText('Mã xác nhận không đúng.');
+  await expect(page.getByRole('alert')).toContainText('Mã xác nhận không đúng.');
 
   await page.getByLabel('Mã xác nhận').fill(RESET_CODE);
   await page.getByRole('button', { name: 'Đặt lại mật khẩu' }).click();
 
   await expect(page).toHaveURL('/login?reason=reset');
-  await expect(page.getByRole('status')).toHaveText(
+  await expect(page.getByRole('status')).toContainText(
     'Đã đổi mật khẩu. Vui lòng đăng nhập bằng mật khẩu mới.',
   );
   await logIn(page, USERS.employee, 'Newpass1');
@@ -99,7 +99,7 @@ test('AC-2.05 a user logs out and Back does not show the app again', async ({ pa
   await page.goto('/login');
   await logIn(page, USERS.admin);
   await expect(page).toHaveURL('/');
-  await page.goto('/accounts');
+  await page.goto('/settings');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đang xây dựng');
 
   await page.getByRole('button', { name: 'Tài khoản của tôi' }).click();
@@ -125,7 +125,7 @@ test('AC-2.06 a user who does nothing for 30 minutes is signed out and sees why'
   await page.clock.fastForward('01:30');
 
   await expect(page).toHaveURL('/login?reason=idle');
-  await expect(page.getByRole('status')).toHaveText(
+  await expect(page.getByRole('status')).toContainText(
     'Bạn đã được đăng xuất sau 30 phút không hoạt động. Vui lòng đăng nhập lại.',
   );
 });
@@ -147,6 +147,10 @@ test('AC-2.07 the menu shows only the screens of the role, with the email and ro
   await expect(menu.getByRole('link', { name: 'Chấm công' })).toHaveCount(0);
   await expect(menu.getByRole('link', { name: 'Nghỉ phép' })).toHaveCount(0);
 
+  if (isMobile) {
+    // The drawer takes focus once it has opened; Escape closes it from there.
+    await expect(page.getByRole('link', { name: 'Emmaworks' })).toBeFocused();
+  }
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Tài khoản của tôi' }).click();
   await expect(page.getByText(USERS.admin.email)).toBeVisible();

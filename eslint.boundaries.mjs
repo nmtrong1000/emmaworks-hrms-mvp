@@ -96,6 +96,12 @@ export default {
           { from: select('tooling-scripts'), allow: { to: anything } },
           { from: select('web-app'), allow: { to: [select('web-*'), select('web-app')] } },
           { from: select('web-e2e'), allow: { to: select('web-e2e') } },
+          {
+            from: select('web-e2e'),
+            allow: {
+              to: { element: { type: 'web-core' }, file: { path: '**/core/api/schema.d.ts' } },
+            },
+          },
           { from: select('api-app'), allow: { to: [select('api-*'), select('api-app')] } },
           { from: select('api-test'), allow: { to: [select('api-*'), select('api-app')] } },
           { from: select('infra-test'), allow: { to: select('infra-*') } },

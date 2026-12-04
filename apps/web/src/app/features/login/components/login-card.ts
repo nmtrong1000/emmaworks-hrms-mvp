@@ -1,56 +1,57 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageSwitch } from '@app/shared/components/language-switch';
 
-/** Frame of the login pages: brand, language switch and a card with the page's form. */
+/**
+ * Frame of the login pages (docs/ui-mockup.html): a centered card with brand, heading and form,
+ * and the language switch in its top right corner.
+ */
 @Component({
   selector: 'app-login-card',
-  imports: [LanguageSwitch, MatCardModule, TranslatePipe],
+  imports: [LanguageSwitch, TranslatePipe],
   template: `
     <div class="page">
-      <header class="top">
-        <span class="brand">
+      <section class="card">
+        <div class="language"><app-language-switch /></div>
+        <div class="brand">
           <span class="logo" aria-hidden="true">E</span>
           {{ 'common.appName' | translate }}
-        </span>
-        <app-language-switch />
-      </header>
-      <mat-card appearance="outlined" class="card">
-        <mat-card-header>
-          <mat-card-title
-            ><h1>{{ heading() | translate }}</h1></mat-card-title
-          >
-        </mat-card-header>
-        <mat-card-content>
-          <ng-content />
-        </mat-card-content>
-      </mat-card>
+        </div>
+        <h1>{{ heading() | translate }}</h1>
+        @if (lead(); as lead) {
+          <p class="lead">{{ lead | translate }}</p>
+        }
+        <ng-content />
+      </section>
     </div>
   `,
   styles: `
     .page {
       display: grid;
-      align-content: start;
-      justify-items: center;
-      gap: 32px;
+      place-items: center;
       min-height: 100dvh;
-      padding: 16px;
+      padding: 32px 16px;
       box-sizing: border-box;
       background: var(--mat-sys-surface-container-low);
     }
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .card {
+      position: relative;
       width: 100%;
       max-width: 400px;
+      padding: 32px;
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: 12px;
+      background: var(--mat-sys-surface);
+      box-sizing: border-box;
     }
     .brand {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 12px;
-      font: var(--mat-sys-title-large);
+      margin-bottom: 24px;
+      font: var(--mat-sys-title-medium);
+      font-weight: 700;
     }
     .logo {
       display: grid;
@@ -60,20 +61,33 @@ import { LanguageSwitch } from '@app/shared/components/language-switch';
       border-radius: 8px;
       background: var(--mat-sys-primary);
       color: var(--mat-sys-on-primary);
-      font: var(--mat-sys-title-medium);
-    }
-    .card {
-      width: 100%;
-      max-width: 400px;
+      font-weight: 700;
     }
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 4px;
+      text-align: center;
       font: var(--mat-sys-headline-small);
+    }
+    .lead {
+      margin: 0 0 24px;
+      text-align: center;
+      color: var(--mat-sys-on-surface-variant);
+    }
+    .language {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+    @media (max-width: 599px) {
+      .card {
+        padding: 24px 16px;
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginCard {
-  /** Translation key of the page heading. */
+  /** Translation keys. */
   readonly heading = input.required<string>();
+  readonly lead = input<string | null>(null);
 }

@@ -40,6 +40,9 @@ jobs:
       # Not a real user pool: tests sign their own tokens (ADR 0012).
       COGNITO_USER_POOL_ID: ap-southeast-1_TestPool1
       COGNITO_CLIENT_ID: test-web-client
+      # Tests fake SES and the Cognito admin calls.
+      SES_FROM_ADDRESS: no-reply@example.com
+      APP_WEB_URL: http://localhost:4200
     steps:
       - uses: actions/checkout@v5
 
@@ -73,6 +76,9 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+      - name: Apply migrations to the test database
+        run: pnpm --filter @emmaworks/api exec prisma migrate deploy
 
       - name: API tests
         run: pnpm --filter @emmaworks/api run test:api

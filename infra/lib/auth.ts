@@ -1,5 +1,11 @@
-import { Duration, RemovalPolicy } from 'aws-cdk-lib';
-import { AccountRecovery, FeaturePlan, UserPool, UserPoolClient } from 'aws-cdk-lib/aws-cognito';
+import { Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import {
+  AccountRecovery,
+  FeaturePlan,
+  UserPool,
+  UserPoolClient,
+  UserPoolEmail,
+} from 'aws-cdk-lib/aws-cognito';
 import { Construct } from 'constructs';
 import { EnvironmentSettings } from './config';
 
@@ -34,8 +40,15 @@ export class Auth extends Construct {
         requireSymbols: false,
         tempPasswordValidity: Duration.days(7),
       },
-      // The forgotten password code is sent by Cognito itself until the Mail Service exists (phase 3).
       accountRecovery: AccountRecovery.EMAIL_ONLY,
+      // Cognito's own emails, such as the forgotten password code, go through our SES identity;
+      // invitations are sent by the Mail Service (ADR 0006).
+      email: UserPoolEmail.withSES({
+        fromEmail: props.settings.emailFromAddress,
+        fromName: 'Emmaworks HRMS',
+        sesVerifiedDomain: props.settings.emailDomain,
+        sesRegion: Stack.of(this).region,
+      }),
       deletionProtection: props.settings.dataRemovalPolicy === RemovalPolicy.RETAIN,
       removalPolicy: props.settings.dataRemovalPolicy,
     });

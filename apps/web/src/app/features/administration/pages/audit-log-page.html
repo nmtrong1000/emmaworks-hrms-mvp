@@ -1,0 +1,144 @@
+<div class="page-head">
+  <h1>{{ 'administration.auditLog.title' | translate }}</h1>
+</div>
+
+<div class="toolbar compact-fields">
+  <mat-form-field class="fixed" subscriptSizing="dynamic">
+    <mat-label>{{ 'administration.auditLog.from' | translate }}</mat-label>
+    <input
+      matInput
+      [matDatepicker]="fromPicker"
+      [ngModel]="filter().from"
+      (dateChange)="setFilter({ from: $event.value })"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+    <mat-datepicker #fromPicker />
+  </mat-form-field>
+  <mat-form-field class="fixed" subscriptSizing="dynamic">
+    <mat-label>{{ 'administration.auditLog.to' | translate }}</mat-label>
+    <input
+      matInput
+      [matDatepicker]="toPicker"
+      [ngModel]="filter().to"
+      (dateChange)="setFilter({ to: $event.value })"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="toPicker" />
+    <mat-datepicker #toPicker />
+  </mat-form-field>
+  <mat-form-field class="grow" subscriptSizing="dynamic">
+    <mat-label>{{ 'administration.auditLog.actor' | translate }}</mat-label>
+    <mat-select
+      [ngModel]="filter().actorAccountId"
+      (ngModelChange)="setFilter({ actorAccountId: $event })"
+    >
+      <mat-option value="">{{ 'administration.auditLog.everyone' | translate }}</mat-option>
+      @for (account of accounts(); track account.id) {
+        <mat-option [value]="account.id">{{ account.email }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<ng-template #changes let-entry>
+  <ul class="changes">
+    @for (change of entry.changes; track change.field) {
+      <li>
+        <span class="field">{{
+          'administration.auditLog.fields.' + change.field | translate
+        }}</span>
+        @if (change.old !== null || change.new !== null) {
+          <span>{{ formatValues(change) }}</span>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+@let current = state();
+@if (current.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+} @else {
+  @let items = current.kind === 'loaded' ? current.items : [];
+  <div class="table-card" [class.first-load]="current.kind === 'loading'">
+    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    <div class="table-scroll">
+      <table mat-table [dataSource]="items">
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'administration.auditLog.when' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let entry" class="number">
+            {{ entry.createdAt | date: 'dd/MM/yyyy HH:mm' : '+0700' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actor">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'administration.auditLog.actor' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let entry">{{ getActorLabel(entry) | translate }}</td>
+        </ng-container>
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'administration.auditLog.action' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let entry">
+            {{ 'enums.AuditAction.' + entry.action | translate }}
+            {{ 'enums.AuditEntityType.' + entry.entityType | translate }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="subject">
+          <th mat-header-cell *matHeaderCellDef class="hide-narrow">
+            {{ 'administration.auditLog.employee' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let entry" class="hide-narrow">
+            {{ getEmployeeLabel(entry) | translate }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="changes">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'administration.auditLog.changes' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let entry">
+            <ng-container *ngTemplateOutlet="changes; context: { $implicit: entry }" />
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let entry; columns: columns"></tr>
+      </table>
+    </div>
+
+    <ul class="card-list">
+      @for (entry of items; track entry.id) {
+        <li>
+          <div class="card-top">
+            <strong>
+              {{ 'enums.AuditAction.' + entry.action | translate }}
+              {{ 'enums.AuditEntityType.' + entry.entityType | translate }}
+            </strong>
+            <span class="muted number">{{
+              entry.createdAt | date: 'dd/MM/yyyy HH:mm' : '+0700'
+            }}</span>
+          </div>
+          <div class="muted">
+            {{ getActorLabel(entry) | translate }} · {{ getEmployeeLabel(entry) | translate }}
+          </div>
+          <ng-container *ngTemplateOutlet="changes; context: { $implicit: entry }" />
+        </li>
+      }
+    </ul>
+
+    @if (current.kind === 'loaded' && items.length === 0) {
+      <app-empty-state icon="history" [title]="'administration.auditLog.empty' | translate" />
+    }
+
+    <mat-paginator
+      [length]="current.kind === 'loaded' ? current.total : 0"
+      [pageIndex]="filter().page - 1"
+      [pageSize]="filter().pageSize"
+      [pageSizeOptions]="[20, 50, 100]"
+      (page)="setPage($event)"
+    />
+  </div>
+}

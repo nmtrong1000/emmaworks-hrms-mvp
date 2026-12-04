@@ -1,7 +1,13 @@
 import { createSign, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
-import { createApp } from '@api/create-app';
+import { Test } from '@nestjs/testing';
+import { AppModule } from '@api/app.module';
 import { TokenVerifier } from '@api/common/auth/token-verifier';
+import { PrismaService } from '@api/common/database/prisma.service';
+import { JsonLogger } from '@api/common/logging/json-logger';
+import { MailSender } from '@api/common/mail/mail.service';
+import { UserDirectory } from '@api/modules/administration/adapter/user-directory';
+import { FakeMailSender, FakeUserDirectory } from './fakes';
 
 const USER_POOL_ID = 'ap-southeast-1_TestPool1';
 const CLIENT_ID = 'test-web-client';
@@ -51,11 +57,34 @@ export function signToken(options: TokenOptions = {}): string {
   return `${header}.${payload}.${signature}`;
 }
 
-/** The app as tests use it: Cognito settings of the test pool, and the test key in place of Cognito's. */
-export async function createTestApp(): Promise<INestApplication> {
+/** Cognito and SES as API tests see them. */
+export interface TestFakes {
+  readonly directory: FakeUserDirectory;
+  readonly mail: FakeMailSender;
+}
+
+/** Settings of the test user pool; tests sign their own tokens (ADR 0012). */
+export function setTestSettings(): void {
   process.env['COGNITO_USER_POOL_ID'] = USER_POOL_ID;
   process.env['COGNITO_CLIENT_ID'] = CLIENT_ID;
-  const app = await createApp();
+}
+
+/**
+ * The app as tests use it: Cognito settings of the test pool, the test key in place of
+ * Cognito's, and fakes in place of the Cognito admin calls and SES.
+ */
+export async function createTestApp(
+  fakes: TestFakes = { directory: new FakeUserDirectory(), mail: new FakeMailSender() },
+): Promise<INestApplication> {
+  setTestSettings();
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(UserDirectory)
+    .useValue(fakes.directory)
+    .overrideProvider(MailSender)
+    .useValue(fakes.mail)
+    .compile();
+  const app = moduleRef.createNestApplication({ logger: new JsonLogger('warn') });
+  app.useLogger(app.get(JsonLogger));
   await app.init();
   const jwk = publicKey.export({ format: 'jwk' });
   app.get(TokenVerifier).jwtVerifier.cacheJwks({
@@ -64,4 +93,13 @@ export async function createTestApp(): Promise<INestApplication> {
     ],
   });
   return app;
+}
+
+/** Empties the tables of phase 3, so each test starts from nothing. */
+export async function clearDatabase(app: { get: INestApplication['get'] }): Promise<void> {
+  await app
+    .get(PrismaService)
+    .$executeRawUnsafe(
+      'TRUNCATE audit_log_entries, user_accounts, employees, departments, positions CASCADE',
+    );
 }

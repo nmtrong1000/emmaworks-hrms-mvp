@@ -9,6 +9,8 @@ How to deploy Emmaworks to staging from a developer machine. CI checks every cha
 | Web app (Angular build) | S3 + CloudFront | `https://hrms-staging.emmaworks.store` |
 | API (NestJS) | API Gateway + Lambda, `ap-southeast-1` | `https://api.hrms-staging.emmaworks.store` |
 | Login | Cognito user pool, `ap-southeast-1` | Used by the web app |
+| Email | SES identity of `emmaworks.store`, `ap-southeast-1` | Sends from `no-reply@emmaworks.store` |
+| Scheduled Jobs | Lambda run daily at 01:00 Asia/Ho_Chi_Minh by EventBridge Scheduler | Data clean-up |
 | Database | Supabase project `emmaworks-staging`, Singapore | Reached by the API only |
 
 AWS resources are in two CDK stacks:
@@ -16,9 +18,10 @@ AWS resources are in two CDK stacks:
 | Stack | Region | Holds |
 | --- | --- | --- |
 | `Emmaworks-Staging-Certificate` | `us-east-1` | HTTPS certificate of the web app (CloudFront only uses certificates from `us-east-1`) |
+| `Emmaworks-Staging-Email` | `ap-southeast-1` | SES identity of `emmaworks.store`; deployed first, because Cognito takes only a verified identity |
 | `Emmaworks-Staging` | `ap-southeast-1` | Everything else, including the API's certificate |
 
-The DNS of `emmaworks.store` is at GoDaddy. Staging adds four CNAME records there; the main site at `emmaworks.store` does not change.
+The DNS of `emmaworks.store` is at GoDaddy. Staging adds seven CNAME records there: four for its subdomains and certificates, three for SES DKIM. The main site at `emmaworks.store` does not change.
 
 ## Needs
 
@@ -122,6 +125,12 @@ The policy allows exactly the commands in this runbook: bootstrap CDK, deploy th
       "Resource": "arn:aws:lambda:ap-southeast-1:<account-id>:function:Emmaworks-Staging-*"
     },
     {
+      "Sid": "CheckEmailIdentity",
+      "Effect": "Allow",
+      "Action": ["ses:GetEmailIdentity", "ses:GetAccount"],
+      "Resource": "*"
+    },
+    {
       "Sid": "CreateUsers",
       "Effect": "Allow",
       "Action": [
@@ -192,6 +201,45 @@ pnpm exec cdk bootstrap --profile <profile name> aws://<account-id>/ap-southeast
 
 Run it again only when a newer CDK version asks for a newer bootstrap stack, or for a new account or region.
 
+### A6. Verify the email domain in SES
+
+Cognito sends through SES only from a verified identity, so the SES stack goes first, alone. Do this before the first deploy of phase 3 or later.
+
+1. Build as in [B1](#b1-build), then deploy the SES stack:
+
+   ```sh
+   cd infra
+   pnpm exec cdk deploy Emmaworks-Staging-Email --profile <profile name>
+   ```
+
+   It prints three outputs `DkimRecord1` to `DkimRecord3`, each `<name> CNAME <value>`, such as `abc123._domainkey.emmaworks.store CNAME abc123.dkim.amazonses.com`.
+
+2. Add the three CNAMEs in GoDaddy as in [B3](#b3-validate-the-web-certificate) step 2. **Name** is the part before `.emmaworks.store`, such as `abc123._domainkey`; **Value** is the `….dkim.amazonses.com` name.
+
+3. Wait until SES reports the domain verified, usually within an hour. This prints `True`:
+
+   ```sh
+   aws sesv2 get-email-identity --profile <profile name> --region ap-southeast-1 \
+     --email-identity emmaworks.store --query 'VerifiedForSendingStatus'
+   ```
+
+Keep the three records: SES checks them for as long as it signs email for the domain.
+
+### A7. Ask for SES production access
+
+A new SES account is in the sandbox: it emails only addresses verified one by one. Staging and production both leave it (phase 3 decision).
+
+1. AWS console, region **Asia Pacific (Singapore)** → **Amazon SES** → **Get set up** → **Request production access**.
+2. Fill in: **Mail type** `Transactional`; **Website URL** the web app address; **Use case**: an internal HR app of one company, emails only to its own employees: invitations, password reset codes, leave notices and reminders, fewer than 2,000 a month; bounces and complaints are watched in the SES dashboard and an address that bounces is corrected in the employee's profile.
+3. AWS answers by email, usually within a day. Check it; this prints `True`:
+
+   ```sh
+   aws sesv2 get-account --profile <profile name> --region ap-southeast-1 \
+     --query 'ProductionAccessEnabled'
+   ```
+
+Until then SES sends only to addresses verified in **Amazon SES** → **Identities** → **Create identity** → **Email address**.
+
 ## B. First deploy
 
 Do these once per AWS account, after A. `cdk deploy` in B2 keeps running while it waits for the two certificates: do B3 and B4 in a second terminal.
@@ -204,7 +252,7 @@ flowchart TD
   B4 --> B5[B5. Get the outputs]
   B5 --> B6[B6. Point the subdomains]
   B6 --> B7[B7. Put the user pool in the web app]
-  B7 --> B8[B8. Create the first users]
+  B7 --> B8[B8. Create the first Admin and HR user]
   B8 --> B9[B9. Smoke check]
 ```
 
@@ -217,7 +265,7 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-`pnpm build` writes the web app to `apps/web/dist/web/browser` (with the staging API URL from `apps/web/src/environments/environment.staging.ts`) and the API bundle to `apps/api/dist/lambda-bundle`. `cdk deploy` uploads both.
+`pnpm build` writes the web app to `apps/web/dist/web/browser` (with the staging API URL from `apps/web/src/environments/environment.staging.ts`), the API bundle to `apps/api/dist/lambda-bundle` and the Scheduled Jobs bundle to `apps/api/dist/jobs-bundle`. `cdk deploy` uploads all three.
 
 ### B2. Start the deploy
 
@@ -228,7 +276,7 @@ pnpm exec cdk deploy --all --profile <profile name>
 ```
 
 1. Read the `cdk diff` output. Stop if it replaces or deletes a resource you did not expect.
-2. `cdk deploy` lists **IAM Statement Changes** and asks `Do you wish to deploy these changes? (y/n)`. These are the permissions the stacks create: the API function reads the connection string and writes logs, API Gateway invokes the function, CloudFront reads the web bucket, and helper functions made by CDK copy the web build and pass the certificate between regions. Answer `y` if the list matches; answer `n` if it grants anything else.
+2. `cdk deploy` lists **IAM Statement Changes** and asks `Do you wish to deploy these changes? (y/n)`. These are the permissions the stacks create: the API function reads the connection string, writes logs, manages users of its own user pool and sends email from the SES identity; the Scheduled Jobs function reads the connection string and deletes users of the pool; the Scheduler invokes the Scheduled Jobs function; API Gateway invokes the API function; CloudFront reads the web bucket; and helper functions made by CDK copy the web build and pass the certificate between regions. Answer `y` if the list matches; answer `n` if it grants anything else.
 3. `Emmaworks-Staging-Certificate` stops on `WebCertificate`: go to B3.
 
 ### B3. Validate the web certificate
@@ -336,9 +384,9 @@ The web app is built before the user pool exists, so this deploy's web app canno
 
 The IDs stay the same on later deploys; they change only if the user pool is created again.
 
-### B8. Create the first users
+### B8. Create the first Admin and HR user
 
-Create one Admin and one HR user with [H. Create a user](#h-create-a-user).
+Create one Admin with [H](#h-create-the-first-admin) and one HR user with [H2](#h2-create-the-first-hr-user). HR then creates the profiles, and Admin invites everyone else in the app, under **Tài khoản**.
 
 ### B9. Smoke check
 
@@ -348,7 +396,7 @@ Run [E. Smoke check](#e-smoke-check).
 
 ### C1. Run database migrations
 
-There are no migrations yet. Once there are, run them before C2, with the **direct** connection string (Supabase **Connect** → **Direct connection**, port `5432`). `read -rs` asks for it without showing it, so the password stays out of the screen and the shell history:
+Run them before C2, with the **direct** connection string (Supabase **Connect** → **Direct connection**, port `5432`). `read -rs` asks for it without showing it, so the password stays out of the screen and the shell history:
 
 ```sh
 read -rs 'DB_DIRECT_URL?Direct connection string: '
@@ -371,7 +419,7 @@ pnpm exec cdk diff --profile <profile name>
 pnpm exec cdk deploy --all --profile <profile name>
 ```
 
-Read the `cdk diff` output first. No DNS work is needed. If the deploy prints a `UserPoolId` or `UserPoolClientId` that differs from `apps/web/src/environments/environment.staging.ts` (the first deploy that adds the user pool, or a pool created again), do [B7](#b7-put-the-user-pool-in-the-web-app) and [B8](#b8-create-the-first-users).
+Read the `cdk diff` output first. No DNS work is needed once [A6](#a6-verify-the-email-domain-in-ses) is done. If the deploy prints a `UserPoolId` or `UserPoolClientId` that differs from `apps/web/src/environments/environment.staging.ts` (the first deploy that adds the user pool, or a pool created again), do [B7](#b7-put-the-user-pool-in-the-web-app) and [B8](#b8-create-the-first-users).
 
 ### C3. Smoke check
 
@@ -439,33 +487,46 @@ cd infra
 pnpm exec cdk destroy --all --profile <profile name>
 ```
 
-This deletes the web bucket, the logs, the user pool with its users, and both certificates. Then delete the four records in GoDaddy. The Parameter Store parameter and the Supabase project stay until deleted by hand.
+This deletes the web bucket, the logs, the user pool with its users, the Scheduled Jobs, the SES identity and both certificates. Then delete the seven records in GoDaddy. The Parameter Store parameter and the Supabase project stay until deleted by hand.
 
-## H. Create a user
+## H. Create the first Admin
 
-Until inviting users is built (phase 3), users are created here. Cognito emails the user a temporary password, valid 7 days; on the first login the web app asks for a new one.
+Everyone else is invited by an Admin in the app. The first Admin is created by hand:
 
-```sh
-POOL_ID="$(aws cloudformation describe-stacks --profile <profile name> --region ap-southeast-1 \
-  --stack-name Emmaworks-Staging --query "Stacks[0].Outputs[?OutputKey=='UserPoolId'].OutputValue" --output text)"
+1. AWS console → **Cognito** → the user pool → **Users** → **Create user** (mark the email as verified), then **Groups** → `Admin` → **Add user to group**. Copy the user's `sub` from its page.
+2. Supabase → the project → **SQL Editor**, with the email in lower case:
 
-aws cognito-idp admin-create-user --profile <profile name> --region ap-southeast-1 \
-  --user-pool-id "$POOL_ID" --username <email> \
-  --user-attributes Name=email,Value=<email> Name=email_verified,Value=true \
-  --desired-delivery-mediums EMAIL
+   ```sql
+   insert into user_accounts (id, cognito_sub, email, role, status, language, created_at, updated_at)
+   values (gen_random_uuid(), '<sub>', '<email>', 'ADMIN', 'ACTIVE', 'VI', now(), now());
+   ```
 
-aws cognito-idp admin-add-user-to-group --profile <profile name> --region ap-southeast-1 \
-  --user-pool-id "$POOL_ID" --username <email> --group-name <Admin, HR or Employee>
-```
+### H2. Create the first HR user
 
-The same can be done in the AWS console: **Cognito** → the user pool → **Users** → **Create user** (mark the email as verified), then **Groups** → the group → **Add user to group**. Do not create groups by hand: the stack creates `Admin`, `HR` and `Employee`.
+Only HR creates employee profiles, and Admin invites only people who have one, so the first HR user is created by hand too (phase 3 decision):
 
-Give each user exactly one group (BRD 3). Check it:
+1. As in H step 1, with the group `HR`.
+2. Supabase → **SQL Editor**: a department, a position, the HR user's profile and the account. Dates are `YYYY-MM-DD`; `contract_type` is `PROBATION`, `DEFINITE_TERM` or `INDEFINITE_TERM`:
 
-```sh
-aws cognito-idp admin-list-groups-for-user --profile <profile name> --region ap-southeast-1 \
-  --user-pool-id "$POOL_ID" --username <email> --query 'Groups[].GroupName' --output text
-```
+   ```sql
+   with department as (
+     insert into departments (id, name, created_at, updated_at)
+     values (gen_random_uuid(), '<department>', now(), now()) returning id
+   ), position as (
+     insert into positions (id, name, created_at, updated_at)
+     values (gen_random_uuid(), '<position>', now(), now()) returning id
+   ), employee as (
+     insert into employees (id, code, full_name, work_email, department_id, position_id,
+                            start_date, contract_type, status, created_at, updated_at)
+     select gen_random_uuid(), '<employee code>', '<full name>', '<email>', department.id,
+            position.id, '<start date>', '<contract type>', 'ACTIVE', now(), now()
+     from department, position returning id
+   )
+   insert into user_accounts (id, cognito_sub, email, role, status, language, employee_id,
+                              created_at, updated_at)
+   select gen_random_uuid(), '<sub>', '<email>', 'HR', 'ACTIVE', 'VI', employee.id, now(), now()
+   from employee;
+   ```
 
 ## Common errors
 
@@ -474,6 +535,8 @@ aws cognito-idp admin-list-groups-for-user --profile <profile name> --region ap-
 | Any | `aws`/`cdk` says no credentials, or `Unable to locate credentials` | The command has no `--profile`, so it looks for the `default` profile. Add `--profile <profile name>`. |
 | Any | `AccessDeniedException … is not authorized to perform: <action>` | The deploy user's policy lacks that action. Compare it with [A1](#a1-create-the-deploy-user). |
 | B2 | `cdk diff` fails: `Parameters: [ssm:/cdk/exports/Emmaworks-Staging/…] cannot be found` | First deploy only. The parameter carries the web certificate from `us-east-1` and is written when `Emmaworks-Staging-Certificate` is deployed. Go on with `cdk deploy`. |
+| B2, C2 | `UserPool` fails with an error that the SES identity is not verified | [A6](#a6-verify-the-email-domain-in-ses) is not done, or SES has not verified the domain yet. Finish A6, then deploy again. |
+| Any | An invitation fails with `ADMINISTRATION_INVITATION_NOT_SENT`, or a reset code never arrives | SES is still in the sandbox and the address is not verified: [A7](#a7-ask-for-ses-production-access). The account exists; Admin resends the invitation once SES sends. |
 | B2 | `Unknown option(s): --all` from `cdk diff` | `cdk diff` has no `--all`; it diffs every stack without it. |
 | B2 | The deploy stays at `CREATE_IN_PROGRESS … AWS::CertificateManager::Certificate` | Not stuck: it waits for the validation record. Do B3 or B4. |
 | B3, B4 | `dig` prints nothing, or `nslookup` says `NXDOMAIN` | The record is not saved, or its **Name** ends in `.emmaworks.store` so GoDaddy made `….emmaworks.store.emmaworks.store`. Fix the record in GoDaddy. |
@@ -485,6 +548,6 @@ aws cognito-idp admin-list-groups-for-user --profile <profile name> --region ap-
 | E | Database **Không kết nối được** | A Free Supabase project pauses after 7 days without activity: restore it in the Supabase dashboard. Otherwise [read the API logs](#f-read-the-api-logs). `password authentication failed` or `Tenant or user not found` means a wrong connection string: do [D](#d-change-the-database-connection-string). A TLS or certificate error means the string lacks `?sslmode=require&uselibpqcompat=true`. |
 | E | API answers `5xx` | [Read the API logs](#f-read-the-api-logs). |
 | E | Login says **Đã có lỗi xảy ra** for every user | The web app has the placeholder user pool. Do [B7](#b7-put-the-user-pool-in-the-web-app). |
-| E | Login says **Tài khoản chưa được cấp vai trò** | The user is in no group, or in more than one. Fix it with `admin-add-user-to-group` ([H](#h-create-a-user)). |
+| E | Login says **Tài khoản chưa được cấp vai trò** | The user is in no group, or in more than one. Fix it with `admin-add-user-to-group` ([H](#h-create-the-first-admin)). |
 | H | The temporary password expired (more than 7 days) | Send a new one: `admin-create-user` as in H with `--message-action RESEND`, without `--user-attributes`. |
 | H | The temporary password email does not arrive | Cognito's own email sends at most 50 emails a day and may land in spam. Check spam, or wait a day. |

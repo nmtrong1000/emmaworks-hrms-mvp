@@ -11,15 +11,17 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { AuthService } from '@app/core/auth/auth.service';
 import { IdleSignOut } from '@app/core/auth/idle-sign-out';
+import { TranslatedTitleStrategy } from '@app/core/i18n/translated-title-strategy';
+import { ThemeService } from '@app/core/ui/theme';
+import { UI_PROVIDERS } from '@app/core/ui/ui-providers';
+import { Avatar } from '@app/shared/components/avatar';
 import { LanguageSwitch } from '@app/shared/components/language-switch';
 import { type MenuItem, buildMenu } from './menu';
 
@@ -35,19 +37,19 @@ interface MenuGroup {
 @Component({
   selector: 'app-shell',
   imports: [
+    Avatar,
     LanguageSwitch,
     MatButtonModule,
     MatDividerModule,
     MatIconModule,
-    MatListModule,
     MatMenuModule,
     MatSidenavModule,
-    MatToolbarModule,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
     TranslatePipe,
   ],
+  providers: UI_PROVIDERS,
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,6 +60,9 @@ export class Shell implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
   protected readonly user = this.auth.user;
+  protected readonly theme = inject(ThemeService);
+  protected readonly pageTitleKey = inject(TranslatedTitleStrategy).pageTitleKey;
+  protected readonly year = new Date().getFullYear();
   protected readonly isWide = toSignal(
     inject(BreakpointObserver)
       .observe(WIDE_LAYOUT)

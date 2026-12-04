@@ -1,11 +1,24 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { allowRoles, authGuard, guestGuard, newPasswordGuard, roleGuard } from './auth.guards';
+import {
+  allowRoles,
+  authGuard,
+  guestGuard,
+  newPasswordGuard,
+  roleGuard,
+  roleMatch,
+} from './auth.guards';
 import { AuthService, type AuthUser } from './auth.service';
 
 @Component({ template: '' })
 class Blank {}
+
+@Component({ template: '' })
+class HrPage {}
+
+@Component({ template: '' })
+class AdminPage {}
 
 /** Navigates to `url` through the guarded routes and returns where the router ends up. */
 async function navigate(
@@ -37,6 +50,14 @@ async function navigate(
               data: allowRoles('ADMIN'),
             },
             { path: 'no-roles', component: Blank, canActivate: [roleGuard] },
+            { path: 'employees', component: HrPage, canMatch: [roleMatch], data: allowRoles('HR') },
+            {
+              path: 'employees',
+              component: AdminPage,
+              canMatch: [roleMatch],
+              data: allowRoles('ADMIN'),
+            },
+            { path: '**', redirectTo: '' },
           ],
         },
       ]),
@@ -55,8 +76,20 @@ async function navigate(
   return router.url;
 }
 
+/** The page component the router opened for `url`. */
+async function getOpenedPage(url: string, user: AuthUser): Promise<unknown> {
+  await navigate(url, user);
+  const router = TestBed.inject(Router);
+  let route = router.routerState.snapshot.root;
+  while (route.firstChild !== null) {
+    route = route.firstChild;
+  }
+  return route.component;
+}
+
 const HR: AuthUser = { email: 'hr@emmaworks.store', role: 'HR' };
 const EMPLOYEE: AuthUser = { email: 'e@emmaworks.store', role: 'EMPLOYEE' };
+const ADMIN: AuthUser = { email: 'owner@gmail.com', role: 'ADMIN' };
 
 describe('auth guards', () => {
   it('AC-2.04 sends a user who is not logged in to login, with the page to return to', async () => {
@@ -85,5 +118,15 @@ describe('auth guards', () => {
 
   it('sends anyone else from the new password page to login', async () => {
     await expect(navigate('/login/new-password', null, false)).resolves.toBe('/login');
+  });
+
+  it('AC-3.02 opens the employee page of the role: HR profiles, Admin names and emails', async () => {
+    await expect(getOpenedPage('/employees', HR)).resolves.toBe(HrPage);
+    TestBed.resetTestingModule();
+    await expect(getOpenedPage('/employees', ADMIN)).resolves.toBe(AdminPage);
+  });
+
+  it('BRD 4.5 sends an Employee away from the employee pages', async () => {
+    await expect(navigate('/employees', EMPLOYEE)).resolves.toBe('/');
   });
 });

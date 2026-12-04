@@ -1,0 +1,86 @@
+{
+  "employees": {
+    "list": {
+      "title": "Nhân viên",
+      "search": "Tìm theo tên, email hoặc mã",
+      "add": "Thêm nhân viên",
+      "empty": "Không có nhân viên nào",
+      "noAccount": "Chưa có",
+      "employee": "Nhân viên",
+      "all": "Tất cả",
+      "emptyFiltered": "Không có kết quả khớp với tìm kiếm hoặc bộ lọc.",
+      "emptyAll": "Thêm nhân viên đầu tiên bằng nút Thêm nhân viên.",
+      "clearFilters": "Xoá bộ lọc",
+      "searchNameEmail": "Tìm theo tên hoặc email"
+    },
+    "fields": {
+      "code": "Mã nhân viên",
+      "fullName": "Họ và tên",
+      "workEmail": "Email công việc",
+      "dateOfBirth": "Ngày sinh",
+      "gender": "Giới tính",
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ",
+      "department": "Phòng ban",
+      "position": "Chức vụ",
+      "startDate": "Ngày bắt đầu",
+      "contractType": "Loại hợp đồng",
+      "status": "Trạng thái",
+      "lastWorkingDay": "Ngày làm việc cuối",
+      "account": "Tài khoản"
+    },
+    "form": {
+      "newTitle": "Thêm nhân viên",
+      "editTitle": "Hồ sơ nhân viên",
+      "back": "Danh sách nhân viên",
+      "saved": "Đã lưu hồ sơ.",
+      "ownProfile": "Đây là hồ sơ của bạn. Bạn không thể tự sửa; hãy gửi yêu cầu thay đổi.",
+      "resignedOn": "Đã nghỉ việc, ngày làm việc cuối {day}.",
+      "emailIsLogin": "Đổi email này sẽ đổi luôn email đăng nhập.",
+      "deleteTitle": "Xoá hồ sơ {name}?",
+      "deleteConfirm": "Hồ sơ sẽ bị xoá hẳn. Chỉ xoá hồ sơ tạo nhầm.",
+      "deleted": "Đã xoá hồ sơ.",
+      "personal": "Thông tin cá nhân",
+      "contact": "Liên hệ",
+      "work": "Công việc",
+      "delete": "Xoá hồ sơ"
+    },
+    "resign": {
+      "action": "Cho nghỉ việc",
+      "title": "{fullName} nghỉ việc",
+      "warning": "Tài khoản của nhân viên sẽ bị khoá ngay khi lưu.",
+      "confirm": "Xác nhận nghỉ việc",
+      "done": "Đã cập nhật nghỉ việc và khoá tài khoản."
+    },
+    "departments": {
+      "title": "Phòng ban",
+      "add": "Thêm phòng ban",
+      "rename": "Đổi tên phòng ban",
+      "delete": "Xoá phòng ban",
+      "empty": "Chưa có phòng ban nào",
+      "emptyAll": "Thêm phòng ban đầu tiên bằng nút Thêm phòng ban.",
+      "name": "Tên",
+      "employeeCount": "{count} nhân viên",
+      "employeeCountHeader": "Số nhân viên",
+      "search": "Tìm theo tên",
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "deleteConfirm": "Xoá \"{name}\"?"
+    },
+    "positions": {
+      "title": "Chức vụ",
+      "add": "Thêm chức vụ",
+      "rename": "Đổi tên chức vụ",
+      "delete": "Xoá chức vụ",
+      "empty": "Chưa có chức vụ nào",
+      "emptyAll": "Thêm chức vụ đầu tiên bằng nút Thêm chức vụ.",
+      "name": "Tên",
+      "employeeCount": "{count} nhân viên",
+      "employeeCountHeader": "Số nhân viên",
+      "search": "Tìm theo tên",
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "deleteConfirm": "Xoá \"{name}\"?"
+    }
+  }
+}

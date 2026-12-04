@@ -11,7 +11,24 @@
         "vi": "Tiếng Việt",
         "en": "English"
       }
-    }
+    },
+    "actions": {
+      "save": "Lưu",
+      "cancel": "Huỷ",
+      "delete": "Xoá",
+      "rename": "Đổi tên",
+      "label": "Thao tác"
+    },
+    "paginator": {
+      "pageSize": "Số dòng:",
+      "next": "Trang sau",
+      "previous": "Trang trước",
+      "first": "Trang đầu",
+      "last": "Trang cuối"
+    },
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "datepicker": "Chọn ngày"
   },
   "enums": {
     "HealthStatus": {
@@ -22,13 +39,69 @@
       "ADMIN": "Quản trị",
       "HR": "Nhân sự",
       "EMPLOYEE": "Nhân viên"
+    },
+    "EmployeeStatus": {
+      "ACTIVE": "Đang làm việc",
+      "RESIGNED": "Đã nghỉ việc"
+    },
+    "ContractType": {
+      "PROBATION": "Thử việc",
+      "DEFINITE_TERM": "Xác định thời hạn",
+      "INDEFINITE_TERM": "Không xác định thời hạn"
+    },
+    "Gender": {
+      "MALE": "Nam",
+      "FEMALE": "Nữ",
+      "OTHER": "Khác"
+    },
+    "AccountStatus": {
+      "ACTIVE": "Đang hoạt động",
+      "DEACTIVATED": "Đã khoá",
+      "CLOSED": "Đã đóng"
+    },
+    "Language": {
+      "VI": "Tiếng Việt",
+      "EN": "English"
+    },
+    "AuditAction": {
+      "CREATE": "Tạo",
+      "UPDATE": "Sửa",
+      "DELETE": "Xoá"
+    },
+    "AuditEntityType": {
+      "DEPARTMENT": "phòng ban",
+      "POSITION": "chức vụ",
+      "EMPLOYEE": "hồ sơ nhân viên",
+      "USER_ACCOUNT": "tài khoản"
     }
   },
   "errors": {
-    "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "CONFLICT": "Giá trị này đã được dùng. Vui lòng kiểm tra lại.",
+    "NOT_FOUND": "Không tìm thấy dữ liệu. Có thể dữ liệu đã bị xoá.",
+    "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+    "VALIDATION_FAILED": "Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.",
+    "NETWORK_ERROR": "Không kết nối được máy chủ. Vui lòng kiểm tra mạng.",
+    "SERVICE_UNAVAILABLE": "Hệ thống đang bận. Vui lòng thử lại sau.",
+    "TIMEOUT": "Hệ thống phản hồi quá lâu. Vui lòng thử lại.",
+    "RATE_LIMITED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+    "EMPLOYEES_DEPARTMENT_IN_USE": "Không xoá được: vẫn còn nhân viên thuộc phòng ban này.",
+    "EMPLOYEES_POSITION_IN_USE": "Không xoá được: vẫn còn nhân viên giữ chức vụ này.",
+    "EMPLOYEES_OWN_PROFILE": "Bạn không thể tự sửa hồ sơ của mình.",
+    "EMPLOYEES_HAS_ACCOUNT": "Không xoá được hồ sơ đã có tài khoản. Hãy cho nhân viên nghỉ việc.",
+    "EMPLOYEES_RESIGNED": "Nhân viên này đã nghỉ việc.",
+    "ADMINISTRATION_OWN_ACCOUNT": "Bạn không thể khoá hoặc đổi vai trò tài khoản của chính mình.",
+    "ADMINISTRATION_ACCOUNT_CLOSED": "Tài khoản của nhân viên đã nghỉ việc không thể mở lại.",
+    "ADMINISTRATION_ACCOUNT_NOT_ACTIVE": "Tài khoản đang bị khoá.",
+    "ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED": "Chỉ đổi được vai trò giữa Nhân sự và Nhân viên.",
+    "ADMINISTRATION_INVITATION_ACCEPTED": "Người dùng đã đăng nhập và đặt mật khẩu, không cần gửi lại lời mời.",
+    "ADMINISTRATION_INVITATION_NOT_SENT": "Đã tạo tài khoản nhưng chưa gửi được email mời. Hãy gửi lại lời mời."
   },
   "validation": {
     "required": "Vui lòng nhập thông tin này.",
-    "email": "Email không hợp lệ."
+    "email": "Email không hợp lệ.",
+    "employeeCode": "Tối đa 20 ký tự: chữ, số, - hoặc _.",
+    "phone": "Số điện thoại không hợp lệ.",
+    "date": "Ngày không hợp lệ (dd/MM/yyyy)."
   }
 }
