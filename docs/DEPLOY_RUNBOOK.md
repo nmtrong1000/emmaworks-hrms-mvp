@@ -396,16 +396,16 @@ Run [E. Smoke check](#e-smoke-check).
 
 ### C1. Run database migrations
 
-Run them before C2, with the **direct** connection string (Supabase **Connect** → **Direct connection**, port `5432`). `read -rs` asks for it without showing it, so the password stays out of the screen and the shell history:
+Run them before C2, with the connection string from Supabase **Connect** → **Connection String** → **Method: Session pooler**. `read -rs` asks for it without showing it, so the password stays out of the screen and the shell history:
 
 ```sh
-read -rs 'DB_DIRECT_URL?Direct connection string: '
+read -rs 'DB_DIRECT_URL?Session pooler connection string: '
 export DB_DIRECT_URL
 pnpm --filter @emmaworks/api exec prisma migrate deploy
 unset DB_DIRECT_URL
 ```
 
-`read -rs 'NAME?prompt'` is zsh; in bash use `read -rsp 'Direct connection string: ' DB_DIRECT_URL`.
+`read -rs 'NAME?prompt'` is zsh; in bash use `read -rsp 'Session pooler connection string: ' DB_DIRECT_URL`.
 
 ### C2. Deploy
 
@@ -497,7 +497,7 @@ Everyone else is invited by an Admin in the app. The first Admin is created by h
 2. Supabase → the project → **SQL Editor**, with the email in lower case:
 
    ```sql
-   insert into user_accounts (id, cognito_sub, email, role, status, language, created_at, updated_at)
+   insert into hrms.user_accounts (id, cognito_sub, email, role, status, language, created_at, updated_at)
    values (gen_random_uuid(), '<sub>', '<email>', 'ADMIN', 'ACTIVE', 'VI', now(), now());
    ```
 
@@ -510,19 +510,19 @@ Only HR creates employee profiles, and Admin invites only people who have one, s
 
    ```sql
    with department as (
-     insert into departments (id, name, created_at, updated_at)
+     insert into hrms.departments (id, name, created_at, updated_at)
      values (gen_random_uuid(), '<department>', now(), now()) returning id
    ), position as (
-     insert into positions (id, name, created_at, updated_at)
+     insert into hrms.positions (id, name, created_at, updated_at)
      values (gen_random_uuid(), '<position>', now(), now()) returning id
    ), employee as (
-     insert into employees (id, code, full_name, work_email, department_id, position_id,
+     insert into hrms.employees (id, code, full_name, work_email, department_id, position_id,
                             start_date, contract_type, status, created_at, updated_at)
      select gen_random_uuid(), '<employee code>', '<full name>', '<email>', department.id,
             position.id, '<start date>', '<contract type>', 'ACTIVE', now(), now()
      from department, position returning id
    )
-   insert into user_accounts (id, cognito_sub, email, role, status, language, employee_id,
+   insert into hrms.user_accounts (id, cognito_sub, email, role, status, language, employee_id,
                               created_at, updated_at)
    select gen_random_uuid(), '<sub>', '<email>', 'HR', 'ACTIVE', 'VI', employee.id, now(), now()
    from employee;
