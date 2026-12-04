@@ -1,0 +1,77 @@
+import { Duration, TimeZone } from 'aws-cdk-lib';
+import { IUserPool, IUserPoolClient } from 'aws-cdk-lib/aws-cognito';
+import { Architecture, Code, Function, Runtime } from 'aws-cdk-lib/aws-lambda';
+import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
+import { Schedule, ScheduleExpression } from 'aws-cdk-lib/aws-scheduler';
+import { LambdaInvoke } from 'aws-cdk-lib/aws-scheduler-targets';
+import { ScheduleTargetInput } from 'aws-cdk-lib/aws-scheduler';
+import { StringParameter } from 'aws-cdk-lib/aws-ssm';
+import { Construct } from 'constructs';
+import { EnvironmentSettings, getParameterName } from './config';
+
+export interface ScheduledJobsProps {
+  readonly settings: EnvironmentSettings;
+  /** Folder holding the bundled jobs: apps/api/dist/jobs-bundle. */
+  readonly bundlePath: string;
+  readonly userPool: IUserPool;
+  readonly userPoolClient: IUserPoolClient;
+}
+
+/**
+ * HLD C2 "Scheduled Jobs" and "Scheduler": a Lambda function run by EventBridge Scheduler.
+ * Days are in Asia/Ho_Chi_Minh (BRD 2).
+ */
+export class ScheduledJobs extends Construct {
+  readonly function: Function;
+
+  constructor(scope: Construct, id: string, props: ScheduledJobsProps) {
+    super(scope, id);
+
+    const databaseUrlParam = getParameterName(props.settings.name, 'database-url');
+    const logGroup = new LogGroup(this, 'Logs', {
+      retention: RetentionDays.ONE_MONTH,
+      removalPolicy: props.settings.dataRemovalPolicy,
+    });
+
+    this.function = new Function(this, 'Function', {
+      description: 'Daily data clean-up job (BRD 5.6), run by EventBridge Scheduler',
+      runtime: Runtime.NODEJS_24_X,
+      architecture: Architecture.ARM_64,
+      handler: 'index.handler',
+      code: Code.fromAsset(props.bundlePath),
+      memorySize: 512,
+      timeout: Duration.minutes(5),
+      logGroup,
+      environment: {
+        APP_ENV: props.settings.name,
+        APP_LOG_LEVEL: props.settings.apiLogLevel,
+        DB_URL_PARAM: databaseUrlParam,
+        DB_POOL_MAX: '1',
+        COGNITO_USER_POOL_ID: props.userPool.userPoolId,
+        COGNITO_CLIENT_ID: props.userPoolClient.userPoolClientId,
+        SES_FROM_ADDRESS: props.settings.emailFromAddress,
+        APP_WEB_URL: `https://${props.settings.webDomainName}`,
+        NODE_OPTIONS: '--enable-source-maps',
+      },
+    });
+
+    StringParameter.fromSecureStringParameterAttributes(this, 'DatabaseUrl', {
+      parameterName: databaseUrlParam,
+    }).grantRead(this.function);
+    // The clean-up job deletes the users of employees it deletes (BRD 5.6).
+    props.userPool.grant(this.function, 'cognito-idp:AdminDeleteUser');
+
+    new Schedule(this, 'CleanupSchedule', {
+      description: 'Daily data clean-up (BRD 5.6)',
+      schedule: ScheduleExpression.cron({
+        hour: '1',
+        minute: '0',
+        timeZone: TimeZone.ASIA_HO_CHI_MINH,
+      }),
+      target: new LambdaInvoke(this.function, {
+        input: ScheduleTargetInput.fromObject({ job: 'cleanup' }),
+        retryAttempts: 2,
+      }),
+    });
+  }
+}

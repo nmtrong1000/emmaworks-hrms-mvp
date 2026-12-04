@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { App, RemovalPolicy } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { CertificateStack } from '@infra/lib/certificate-stack';
+import { EmailStack } from '@infra/lib/email-stack';
 import { EnvironmentStack, tagStack } from '@infra/lib/environment-stack';
 import { EnvironmentSettings, STAGING } from '@infra/lib/config';
 
@@ -19,14 +20,18 @@ const PRODUCTION_LIKE: EnvironmentSettings = {
 interface Synthesized {
   readonly main: Template;
   readonly certificate: Template;
+  readonly email: Template;
 }
 
 function synthesize(settings: EnvironmentSettings): Synthesized {
   const root = mkdtempSync(join(tmpdir(), 'emmaworks-infra-'));
   const webBuildPath = join(root, 'web');
   const apiBundlePath = join(root, 'api');
+  const jobsBundlePath = join(root, 'jobs');
   mkdirSync(webBuildPath);
   mkdirSync(apiBundlePath);
+  mkdirSync(jobsBundlePath);
+  writeFileSync(join(jobsBundlePath, 'index.js'), 'exports.handler = async () => undefined;');
   writeFileSync(join(webBuildPath, 'index.html'), '<html></html>');
   writeFileSync(join(apiBundlePath, 'index.js'), 'exports.handler = async () => ({});');
 
@@ -43,13 +48,22 @@ function synthesize(settings: EnvironmentSettings): Synthesized {
     webCertificate: certificateStack.certificate,
     webBuildPath,
     apiBundlePath,
+    jobsBundlePath,
   });
   tagStack(stack, settings);
-  return { main: Template.fromStack(stack), certificate: Template.fromStack(certificateStack) };
+  const emailStack = new EmailStack(app, `${settings.stackName}-Email`, {
+    env: { account: '123456789012', region: 'ap-southeast-1' },
+    domainName: settings.emailDomain,
+  });
+  return {
+    main: Template.fromStack(stack),
+    certificate: Template.fromStack(certificateStack),
+    email: Template.fromStack(emailStack),
+  };
 }
 
 describe('EnvironmentStack', () => {
-  const { main: staging, certificate } = synthesize(STAGING);
+  const { main: staging, certificate, email } = synthesize(STAGING);
 
   it('blocks public access to the web bucket, enforces SSL and encrypts it', () => {
     staging.hasResourceProperties('AWS::S3::Bucket', {
@@ -94,6 +108,7 @@ describe('EnvironmentStack', () => {
 
   it('runs the API outside a VPC, with memory, timeout and 30-day log retention', () => {
     staging.hasResourceProperties('AWS::Lambda::Function', {
+      Description: 'HTTP API (NestJS): every route behind API Gateway',
       Handler: 'index.handler',
       MemorySize: 1024,
       Timeout: 10,
@@ -227,6 +242,80 @@ describe('EnvironmentStack', () => {
         { Key: 'managed-by', Value: 'cdk' },
         { Key: 'project', Value: 'emmaworks-hrms' },
       ]),
+    });
+  });
+
+  it('verifies the company domain in SES with Easy DKIM', () => {
+    email.hasResourceProperties('AWS::SES::EmailIdentity', {
+      EmailIdentity: 'emmaworks.store',
+      DkimSigningAttributes: Match.absent(),
+    });
+    // The three CNAME records to add in GoDaddy.
+    expect(
+      Object.keys(email.findOutputs('*')).filter((key) => key.startsWith('DkimRecord')),
+    ).toHaveLength(3);
+  });
+
+  it("sends Cognito's own emails through the SES identity", () => {
+    staging.hasResourceProperties('AWS::Cognito::UserPool', {
+      EmailConfiguration: Match.objectLike({
+        EmailSendingAccount: 'DEVELOPER',
+        From: 'Emmaworks HRMS <no-reply@emmaworks.store>',
+        SourceArn: Match.objectLike({
+          'Fn::Join': Match.arrayWith([
+            Match.arrayWith([Match.stringLikeRegexp(':identity/emmaworks.store')]),
+          ]),
+        }),
+      }),
+    });
+  });
+
+  it('lets the API manage users of its own pool and send email only from the SES identity', () => {
+    staging.hasResourceProperties('AWS::IAM::Policy', {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith([
+              'cognito-idp:AdminCreateUser',
+              'cognito-idp:AdminDisableUser',
+            ]),
+            Resource: Match.objectLike({ 'Fn::GetAtt': Match.arrayWith(['Arn']) }),
+          }),
+          Match.objectLike({
+            Action: Match.arrayWith(['ses:SendEmail']),
+            Resource: Match.objectLike({
+              'Fn::Join': Match.arrayWith([
+                Match.arrayWith([Match.stringLikeRegexp(':identity/emmaworks.store')]),
+              ]),
+            }),
+          }),
+        ]),
+      },
+    });
+    staging.hasResourceProperties('AWS::Lambda::Function', {
+      MemorySize: 1024,
+      Environment: {
+        Variables: Match.objectLike({
+          SES_FROM_ADDRESS: 'no-reply@emmaworks.store',
+          APP_WEB_URL: 'https://hrms-staging.emmaworks.store',
+        }),
+      },
+    });
+  });
+
+  it('runs the clean-up job daily at 01:00 Asia/Ho_Chi_Minh', () => {
+    staging.hasResourceProperties('AWS::Lambda::Function', {
+      Description: 'Daily data clean-up job (BRD 5.6), run by EventBridge Scheduler',
+      Timeout: 300,
+      VpcConfig: Match.absent(),
+      Environment: {
+        Variables: Match.objectLike({ DB_URL_PARAM: '/emmaworks/staging/database-url' }),
+      },
+    });
+    staging.hasResourceProperties('AWS::Scheduler::Schedule', {
+      ScheduleExpression: 'cron(0 1 * * ? *)',
+      ScheduleExpressionTimezone: 'Asia/Ho_Chi_Minh',
+      Target: Match.objectLike({ Input: JSON.stringify({ job: 'cleanup' }) }),
     });
   });
 });

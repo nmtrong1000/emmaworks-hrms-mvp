@@ -5,6 +5,7 @@ import { ApiFunction } from './api-function';
 import { ApiGateway } from './api-gateway';
 import { Auth } from './auth';
 import { EnvironmentSettings } from './config';
+import { ScheduledJobs } from './scheduled-jobs';
 import { WebApp } from './web-app';
 
 export interface EnvironmentStackProps extends StackProps {
@@ -15,6 +16,8 @@ export interface EnvironmentStackProps extends StackProps {
   readonly webBuildPath: string;
   /** Bundled API: apps/api/dist/lambda-bundle. */
   readonly apiBundlePath: string;
+  /** Bundled Scheduled Jobs: apps/api/dist/jobs-bundle. */
+  readonly jobsBundlePath: string;
 }
 
 /** The stack of one environment (web app and API). Staging and production are built from this class. */
@@ -29,6 +32,13 @@ export class EnvironmentStack extends Stack {
     const apiFunction = new ApiFunction(this, 'ApiFunction', {
       settings,
       bundlePath: props.apiBundlePath,
+      userPool: auth.userPool,
+      userPoolClient: auth.webClient,
+      emailDomain: settings.emailDomain,
+    });
+    new ScheduledJobs(this, 'ScheduledJobs', {
+      settings,
+      bundlePath: props.jobsBundlePath,
       userPool: auth.userPool,
       userPoolClient: auth.webClient,
     });
