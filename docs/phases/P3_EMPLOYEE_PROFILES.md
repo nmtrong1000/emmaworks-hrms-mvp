@@ -1,6 +1,6 @@
 ---
 phase: 3
-status: in-progress
+status: done
 ---
 
 # Phase 3: Employee profiles
@@ -106,7 +106,23 @@ None.
 
 - The shell and the login pages of phase 2 were restyled to the approved mockup in this phase. Reason: they did not match it. Accepted by the user at HUMAN REVIEW round 2.
 - T-3.18 (resend an invitation) was added after the plan was approved. Reason: a temporary password expires after 7 days, and an invitation email can fail after the account is created. Agreed by the user at DESIGN.
+- The tables moved from `public` to the schema `hrms` after the phase was merged (#6, [ADR 0014](../decisions/0014_HRMS_DATABASE_SCHEMA.md)). Reason: the Supabase Data API exposed every table in `public`. Staging's tables were dropped and migrated again.
+- The first staging smoke check failed: every API call after login ended in "Không kết nối được máy chủ". Cause: the route `ANY /{proxy+}` sent the browser's CORS preflight to the Cognito authorizer, which answered 401; the bug dated from phase 2. Fixed in #7: the route takes only GET, POST, PATCH and DELETE, and API Gateway answers the preflight.
 
 ## Verification
 
-None.
+Staging, 2026-12-04, `main` at `a28c70b`: https://hrms-staging.emmaworks.store, API https://api.hrms-staging.emmaworks.store. SES has production access, and `emmaworks.store` is verified with DKIM.
+
+| Check | Result |
+| --- | --- |
+| E1 `GET /health` | Pass: database `UP` |
+| CORS preflight `OPTIONS /employees` from the web origin | Pass: `204` with the CORS headers; `GET /employees` without a token still `401` |
+| AC-3.01 HR adds a department and a position | Pass: checked by hand by the user |
+| AC-3.02 HR creates an employee profile | Pass: checked by hand by the user |
+| AC-3.03 Admin invites the employee; the invitation email arrives; the employee logs in with the temporary password, sets a new one and logs in again | Pass: checked by hand by the user |
+| AC-3.01 to AC-3.09 | Pass in the API tests (119) and the end-to-end tests against a faked API (44); AC-3.04 to AC-3.09 not checked by hand on staging |
+
+Findings:
+
+- AC-3.09: the clean-up job first runs at 01:00 Asia/Ho_Chi_Minh on 2026-12-05; its run is not checked yet.
+- `emmaworks.store` has no mailbox, so a work email on the domain cannot receive the invitation. Until the company has one, HR enters an address the employee reads.
