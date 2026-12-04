@@ -1,78 +1,97 @@
-<mat-toolbar class="top-bar">
-  @if (!isWide()) {
-    <button
-      mat-icon-button
-      type="button"
-      [attr.aria-label]="'shell.topBar.openMenu' | translate"
-      (click)="drawer.toggle()"
-    >
-      <mat-icon>menu</mat-icon>
-    </button>
-  }
-  <a class="brand" routerLink="/">
-    <span class="logo" aria-hidden="true">E</span>
-    <span class="brand-name">{{ 'common.appName' | translate }}</span>
-  </a>
-  <span class="spacer"></span>
-  <app-language-switch />
-  @if (user(); as user) {
-    <button
-      mat-icon-button
-      type="button"
-      [matMenuTriggerFor]="userMenu"
-      [attr.aria-label]="'shell.topBar.userMenu' | translate"
-    >
-      <mat-icon>account_circle</mat-icon>
-    </button>
-    <mat-menu #userMenu="matMenu" xPosition="before">
-      <div class="user-summary">
-        <span class="user-email">{{ user.email }}</span>
-        <span class="role-chip">{{ 'enums.Role.' + user.role | translate }}</span>
-      </div>
-      <mat-divider />
-      <button mat-menu-item type="button" (click)="logOut()">
-        <mat-icon>logout</mat-icon>
-        <span>{{ 'shell.topBar.logOut' | translate }}</span>
-      </button>
-    </mat-menu>
-  }
-</mat-toolbar>
-
-<mat-sidenav-container class="body">
+<mat-sidenav-container class="layout">
   <mat-sidenav
     #drawer
-    class="side-menu"
+    class="sidebar"
     [mode]="isWide() ? 'side' : 'over'"
     [opened]="isWide()"
     [attr.aria-label]="'shell.menu.label' | translate"
   >
-    <nav>
+    <a class="brand" routerLink="/" (click)="isWide() || drawer.close()">
+      <span class="logo" aria-hidden="true">E</span>
+      {{ 'common.appName' | translate }}
+    </a>
+    <nav class="nav">
       @for (group of menuGroups(); track group.id) {
         @if (group.id !== 'own') {
-          <h2 class="group-title">{{ 'shell.menu.groups.' + group.id | translate }}</h2>
+          <h2 class="nav-group">{{ 'shell.menu.groups.' + group.id | translate }}</h2>
         }
-        <mat-nav-list>
-          @for (item of group.items; track item.path) {
-            <a
-              mat-list-item
-              [routerLink]="'/' + item.path"
-              routerLinkActive
-              #active="routerLinkActive"
-              [routerLinkActiveOptions]="{ exact: item.path === '' }"
-              [activated]="active.isActive"
-              (click)="isWide() || drawer.close()"
-            >
-              <mat-icon matListItemIcon [class.filled]="active.isActive">{{ item.icon }}</mat-icon>
-              <span matListItemTitle>{{ item.label | translate }}</span>
-            </a>
-          }
-        </mat-nav-list>
+        @for (item of group.items; track item.path) {
+          <a
+            class="nav-item"
+            [routerLink]="'/' + item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            #active="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: item.path === '' }"
+            (click)="isWide() || drawer.close()"
+          >
+            <mat-icon [class.filled]="active.isActive">{{ item.icon }}</mat-icon>
+            {{ item.label | translate }}
+          </a>
+        }
       }
     </nav>
+    <div class="nav-bottom">
+      <button class="nav-item" type="button" (click)="logOut()">
+        <mat-icon>logout</mat-icon>
+        {{ 'shell.topBar.logOut' | translate }}
+      </button>
+    </div>
   </mat-sidenav>
-  <mat-sidenav-content>
+
+  <mat-sidenav-content class="main">
+    <header class="header">
+      @if (!isWide()) {
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="'shell.topBar.openMenu' | translate"
+          (click)="drawer.toggle()"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <p class="page-title">{{ pageTitleKey() ?? 'common.appName' | translate }}</p>
+      <app-language-switch />
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="'shell.topBar.theme' | translate"
+        (click)="theme.toggle()"
+      >
+        <mat-icon>{{ theme.current() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+      @if (user(); as user) {
+        <button
+          mat-icon-button
+          class="avatar-button"
+          type="button"
+          [matMenuTriggerFor]="userMenu"
+          [attr.aria-label]="'shell.topBar.userMenu' | translate"
+        >
+          <app-avatar [name]="user.email" />
+        </button>
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="user-summary">
+            <span class="user-email">{{ user.email }}</span>
+            <span class="role-chip">{{ 'enums.Role.' + user.role | translate }}</span>
+          </div>
+          <mat-divider />
+          <button mat-menu-item type="button" (click)="logOut()">
+            <mat-icon>logout</mat-icon>
+            <span>{{ 'shell.topBar.logOut' | translate }}</span>
+          </button>
+        </mat-menu>
+      }
+    </header>
+
     <main class="content">
       <router-outlet />
     </main>
+
+    <footer class="footer">
+      <span>{{ 'shell.footer.copyright' | translate: { year: year } }}</span>
+      <span>{{ 'shell.footer.timeZone' | translate }}</span>
+    </footer>
   </mat-sidenav-content>
 </mat-sidenav-container>

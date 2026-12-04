@@ -2,6 +2,7 @@
   "login": {
     "page": {
       "title": "Log in",
+      "lead": "Use your work email and password.",
       "submit": "Log in",
       "forgotPassword": "Forgot password?",
       "idleSignedOut": "You were logged out after 30 minutes without activity. Please log in again.",

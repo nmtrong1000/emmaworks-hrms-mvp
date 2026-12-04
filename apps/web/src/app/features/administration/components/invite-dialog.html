@@ -1,0 +1,85 @@
+<h2 mat-dialog-title>{{ 'administration.invite.title' | translate }}</h2>
+<mat-dialog-content>
+  <mat-button-toggle-group
+    class="kind"
+    [value]="kind()"
+    (change)="setKind($event.value)"
+    [attr.aria-label]="'administration.invite.kind' | translate"
+  >
+    <mat-button-toggle value="employee">{{
+      'administration.invite.employee' | translate
+    }}</mat-button-toggle>
+    <mat-button-toggle value="admin">{{
+      'administration.invite.admin' | translate
+    }}</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  @if (kind() === 'employee') {
+    <form id="invite-form" class="form" [formGroup]="employeeForm" (ngSubmit)="send()">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'administration.invite.profile' | translate }}</mat-label>
+        <mat-select formControlName="employeeId">
+          @for (candidate of candidates; track candidate.id) {
+            <mat-option [value]="candidate.id"
+              >{{ candidate.fullName }} · {{ candidate.workEmail }}</mat-option
+            >
+          }
+        </mat-select>
+        @if (candidates.length === 0) {
+          <mat-hint>{{ 'administration.invite.noProfiles' | translate }}</mat-hint>
+        }
+        @if (employeeForm.controls.employeeId.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'administration.fields.role' | translate }}</mat-label>
+        <mat-select formControlName="role">
+          @for (role of roles; track role) {
+            <mat-option [value]="role">{{ 'enums.Role.' + role | translate }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'administration.fields.language' | translate }}</mat-label>
+        <mat-select formControlName="language">
+          @for (language of languages; track language) {
+            <mat-option [value]="language">{{
+              'enums.Language.' + language | translate
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </form>
+  } @else {
+    <form id="invite-form" class="form" [formGroup]="adminForm" (ngSubmit)="send()">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'administration.fields.email' | translate }}</mat-label>
+        <input matInput type="email" formControlName="email" />
+        @if (adminForm.controls.email.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        } @else if (adminForm.controls.email.hasError('email')) {
+          <mat-error>{{ 'validation.email' | translate }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'administration.fields.language' | translate }}</mat-label>
+        <mat-select formControlName="language">
+          @for (language of languages; track language) {
+            <mat-option [value]="language">{{
+              'enums.Language.' + language | translate
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </form>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>
+    {{ 'common.actions.cancel' | translate }}
+  </button>
+  <button mat-flat-button type="submit" form="invite-form">
+    {{ 'administration.invite.send' | translate }}
+  </button>
+</mat-dialog-actions>

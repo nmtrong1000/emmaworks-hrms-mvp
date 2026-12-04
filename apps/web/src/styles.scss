@@ -1,10 +1,20 @@
 // Angular Material 3 theme (apps/web/docs/DESIGN.md). Components use the --mat-sys-* variables.
 @use '@angular/material' as mat;
 @use './theme-colors' as theme-colors;
+// Classes shared by the list and form pages (docs/ui-mockup.html).
+@use './page';
 
 html {
-  // Light and dark follow the device setting; the toggle in the top bar comes later.
+  // Light and dark follow the device setting until the top bar toggle picks one (ThemeService).
   color-scheme: light dark;
+
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-theme='dark'] {
+    color-scheme: dark;
+  }
 
   @include mat.theme(
     (
@@ -16,6 +26,56 @@ html {
       density: 0,
     )
   );
+
+  // Shapes of DESIGN.md: card 12px, button 8px, form field and chip 6px, dialog 16px.
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: 12px,
+      elevated-container-shape: 12px,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 8px,
+      outlined-container-shape: 8px,
+      protected-container-shape: 8px,
+      text-container-shape: 8px,
+      tonal-container-shape: 8px,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 6px,
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: 16px,
+    )
+  );
+}
+
+// Space between the fields of a form, below each field's hint or error line.
+:root {
+  --form-field-gap: 16px;
+}
+
+// Material gives icons overflow: hidden, so next to long text in a flex row (a menu item, a
+// button, a notice) the browser may shrink them. An icon keeps its size everywhere.
+.mat-icon {
+  flex-shrink: 0;
+}
+
+// Material leaves no space under a dialog title, and the content clips what overflows it: the
+// label of an outlined field, which sits on the field's top border, would be cut off. One class
+// more than Material's own rule, which is loaded after this file.
+.mat-mdc-dialog-container .mat-mdc-dialog-surface .mat-mdc-dialog-title + .mat-mdc-dialog-content {
+  padding-top: 8px;
+}
+
+// Filters above a list are one size smaller than form fields (ui-mockup.html).
+.compact-fields {
+  @include mat.form-field-density(-2);
 }
 
 body {

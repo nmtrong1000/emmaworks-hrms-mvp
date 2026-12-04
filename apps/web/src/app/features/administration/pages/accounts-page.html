@@ -1,0 +1,117 @@
+<div class="page-head">
+  <h1>{{ 'administration.accounts.title' | translate }}</h1>
+  <button mat-flat-button type="button" [disabled]="busy()" (click)="invite()">
+    <mat-icon>person_add</mat-icon>
+    {{ 'administration.accounts.invite' | translate }}
+  </button>
+</div>
+
+@if (errorKey(); as key) {
+  <p class="page-notice error" role="alert">{{ key | translate }}</p>
+}
+
+<ng-template #actions let-row>
+  @if (!row.isOwn && row.account.status !== 'CLOSED') {
+    <button
+      mat-icon-button
+      type="button"
+      [matMenuTriggerFor]="menu"
+      [disabled]="busy()"
+      [attr.aria-label]="'administration.fields.actions' | translate"
+    >
+      <mat-icon>more_vert</mat-icon>
+    </button>
+    <mat-menu #menu="matMenu" xPosition="before">
+      @if (row.account.role === 'EMPLOYEE') {
+        <button mat-menu-item type="button" (click)="changeRole(row.account, 'HR')">
+          {{ 'administration.accounts.makeHr' | translate }}
+        </button>
+      } @else if (row.account.role === 'HR') {
+        <button mat-menu-item type="button" (click)="changeRole(row.account, 'EMPLOYEE')">
+          {{ 'administration.accounts.makeEmployee' | translate }}
+        </button>
+      }
+      @if (row.account.status === 'ACTIVE') {
+        <button mat-menu-item type="button" (click)="act(row.account, 'resendInvitation')">
+          {{ 'administration.accounts.resendInvitation.action' | translate }}
+        </button>
+        <button mat-menu-item type="button" (click)="act(row.account, 'deactivate')">
+          {{ 'administration.accounts.deactivate.action' | translate }}
+        </button>
+      } @else {
+        <button mat-menu-item type="button" (click)="act(row.account, 'activate')">
+          {{ 'administration.accounts.activate.action' | translate }}
+        </button>
+      }
+    </mat-menu>
+  }
+</ng-template>
+
+<div class="table-card">
+  <div class="table-scroll">
+    <table mat-table [dataSource]="rows()">
+      <ng-container matColumnDef="person">
+        <th mat-header-cell *matHeaderCellDef>{{ 'administration.fields.user' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <app-person [name]="row.name ?? row.account.email" [detail]="row.account.email" />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>{{ 'administration.fields.role' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ 'enums.Role.' + row.account.role | translate }}</td>
+      </ng-container>
+      <ng-container matColumnDef="language">
+        <th mat-header-cell *matHeaderCellDef class="hide-narrow">
+          {{ 'administration.fields.language' | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row" class="hide-narrow">
+          {{ 'enums.Language.' + row.account.language | translate }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>{{ 'administration.fields.status' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          <app-status-chip
+            [tone]="getStatusTone(row.account.status)"
+            [label]="'enums.AccountStatus.' + row.account.status | translate"
+          />
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <span class="visually-hidden">{{ 'administration.fields.actions' | translate }}</span>
+        </th>
+        <td mat-cell *matCellDef="let row" class="actions-cell">
+          <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </div>
+
+  <ul class="card-list">
+    @for (row of rows(); track row.account.id) {
+      <li>
+        <div class="card-top">
+          <app-person [name]="row.name ?? row.account.email" [detail]="row.account.email" />
+          <app-status-chip
+            [tone]="getStatusTone(row.account.status)"
+            [label]="'enums.AccountStatus.' + row.account.status | translate"
+          />
+        </div>
+        <div class="card-meta">
+          {{ 'enums.Role.' + row.account.role | translate }} ·
+          {{ 'enums.Language.' + row.account.language | translate }}
+        </div>
+        <div class="card-actions">
+          <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
+        </div>
+      </li>
+    }
+  </ul>
+
+  @if (!busy() && rows().length === 0) {
+    <app-empty-state icon="manage_accounts" [title]="'administration.accounts.empty' | translate" />
+  }
+</div>

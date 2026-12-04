@@ -1,0 +1,88 @@
+{
+  "administration": {
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "language": "Email language",
+      "actions": "Actions",
+      "user": "User"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "invite": "Invite user",
+      "invited": "Invitation sent.",
+      "roleChanged": "Role changed. The user has the new role within 1 hour.",
+      "makeHr": "Make HR",
+      "makeEmployee": "Make Employee",
+      "deactivate": {
+        "action": "Deactivate",
+        "title": "Deactivate {email}?",
+        "message": "The user cannot log in again and loses access within 1 hour.",
+        "confirm": "Deactivate",
+        "done": "Account deactivated."
+      },
+      "activate": {
+        "action": "Activate",
+        "title": "Activate {email} again?",
+        "message": "The user can log in again with their password.",
+        "confirm": "Activate",
+        "done": "Account activated."
+      },
+      "resendInvitation": {
+        "action": "Resend invitation",
+        "title": "Send the invitation to {email} again?",
+        "message": "A new temporary password is sent; the old one stops working.",
+        "confirm": "Send again",
+        "done": "Invitation sent again."
+      },
+      "empty": "No accounts yet"
+    },
+    "invite": {
+      "title": "Invite a user",
+      "kind": "Account kind",
+      "employee": "Employee or HR",
+      "admin": "Admin",
+      "profile": "Employee profile",
+      "noProfiles": "Every active profile has an account.",
+      "send": "Send invitation"
+    },
+    "auditLog": {
+      "title": "Audit log",
+      "from": "From",
+      "to": "To",
+      "actor": "Changed by",
+      "everyone": "Everyone",
+      "when": "When",
+      "action": "Action",
+      "employee": "Employee",
+      "changes": "Changes",
+      "empty": "No entries.",
+      "system": "System",
+      "deletedAccount": "Deleted account",
+      "deletedEmployee": "Deleted profile",
+      "fields": {
+        "code": "Employee code",
+        "fullName": "Full name",
+        "workEmail": "Work email",
+        "dateOfBirth": "Date of birth",
+        "gender": "Gender",
+        "phone": "Phone",
+        "address": "Address",
+        "departmentId": "Department",
+        "positionId": "Position",
+        "startDate": "Start date",
+        "contractType": "Contract type",
+        "status": "Status",
+        "lastWorkingDay": "Last working day",
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "language": "Email language",
+        "employeeId": "Employee profile",
+        "invitation": "Invitation sent again"
+      }
+    }
+  }
+}

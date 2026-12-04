@@ -1,0 +1,82 @@
+<div class="page-head">
+  <h1>{{ 'employees.list.title' | translate }}</h1>
+</div>
+
+<div class="toolbar compact-fields">
+  <mat-form-field class="grow" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [placeholder]="'employees.list.searchNameEmail' | translate"
+      [attr.aria-label]="'employees.list.searchNameEmail' | translate"
+      [ngModel]="filter().q"
+      (ngModelChange)="setSearch($event)"
+    />
+  </mat-form-field>
+</div>
+
+@let current = state();
+@if (current.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+} @else {
+  @let items = current.kind === 'loaded' ? current.items : [];
+  <div class="table-card" [class.first-load]="current.kind === 'loading'">
+    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    <div class="table-scroll">
+      <table mat-table [dataSource]="items">
+        <ng-container matColumnDef="person">
+          <th mat-header-cell *matHeaderCellDef>{{ 'employees.list.employee' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <app-person [name]="row.fullName" [detail]="row.workEmail" />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="account">
+          <th mat-header-cell *matHeaderCellDef>{{ 'employees.fields.account' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.account) {
+              <app-status-chip
+                [tone]="getAccountTone(row.account.status)"
+                [label]="'enums.AccountStatus.' + row.account.status | translate"
+              />
+            } @else {
+              <span class="muted">{{ 'employees.list.noAccount' | translate }}</span>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+
+    <ul class="card-list">
+      @for (item of items; track item.id) {
+        <li>
+          <div class="card-top">
+            <app-person [name]="item.fullName" [detail]="item.workEmail" />
+            @if (item.account) {
+              <app-status-chip
+                [tone]="getAccountTone(item.account.status)"
+                [label]="'enums.AccountStatus.' + item.account.status | translate"
+              />
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (current.kind === 'loaded' && items.length === 0) {
+      <app-empty-state icon="person_search" [title]="'employees.list.empty' | translate" />
+    }
+
+    <mat-paginator
+      [length]="current.kind === 'loaded' ? current.total : 0"
+      [pageIndex]="filter().page - 1"
+      [pageSize]="filter().pageSize"
+      [pageSizeOptions]="[20, 50, 100]"
+      (page)="setPage($event)"
+    />
+  </div>
+}

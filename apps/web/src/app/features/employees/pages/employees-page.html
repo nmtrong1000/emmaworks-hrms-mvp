@@ -1,0 +1,164 @@
+<div class="page-head">
+  <h1>{{ 'employees.list.title' | translate }}</h1>
+  <a mat-flat-button routerLink="/employees/new">
+    <mat-icon>person_add</mat-icon>
+    {{ 'employees.list.add' | translate }}
+  </a>
+</div>
+
+<div class="toolbar compact-fields">
+  <mat-form-field class="grow" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [placeholder]="'employees.list.search' | translate"
+      [attr.aria-label]="'employees.list.search' | translate"
+      [ngModel]="filter().q"
+      (ngModelChange)="setFilter({ q: $event })"
+    />
+  </mat-form-field>
+  <mat-form-field class="fixed" subscriptSizing="dynamic">
+    <mat-label>{{ 'employees.fields.department' | translate }}</mat-label>
+    <mat-select
+      [ngModel]="filter().departmentId"
+      (ngModelChange)="setFilter({ departmentId: $event })"
+    >
+      <mat-option value="">{{ 'employees.list.all' | translate }}</mat-option>
+      @for (department of organization.departments(); track department.id) {
+        <mat-option [value]="department.id">{{ department.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="fixed" subscriptSizing="dynamic">
+    <mat-label>{{ 'employees.fields.status' | translate }}</mat-label>
+    <mat-select [ngModel]="filter().status" (ngModelChange)="setFilter({ status: $event })">
+      <mat-option value="">{{ 'employees.list.all' | translate }}</mat-option>
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">{{ 'enums.EmployeeStatus.' + status | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@let current = state();
+@if (current.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+} @else {
+  @let items = current.kind === 'loaded' ? current.items : [];
+  <div class="table-card" [class.first-load]="current.kind === 'loading'">
+    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    <div class="table-scroll">
+      <table mat-table [dataSource]="items">
+        <ng-container matColumnDef="person">
+          <th mat-header-cell *matHeaderCellDef>{{ 'employees.list.employee' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <a class="row-link" [routerLink]="['/employees', row.id]">
+              <app-person [name]="row.fullName" [detail]="row.code + ' · ' + row.workEmail" />
+            </a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="department">
+          <th mat-header-cell *matHeaderCellDef class="hide-narrow">
+            {{ 'employees.fields.department' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="hide-narrow">{{ row.departmentName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="position">
+          <th mat-header-cell *matHeaderCellDef class="hide-narrow">
+            {{ 'employees.fields.position' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="hide-narrow">{{ row.positionName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'employees.fields.status' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.status) {
+              <app-status-chip
+                [tone]="getStatusTone(row.status)"
+                [label]="'enums.EmployeeStatus.' + row.status | translate"
+              />
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="account">
+          <th mat-header-cell *matHeaderCellDef>{{ 'employees.fields.account' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.account) {
+              <app-status-chip
+                [tone]="getAccountTone(row.account.status)"
+                [label]="'enums.AccountStatus.' + row.account.status | translate"
+              />
+            } @else {
+              <span class="muted">{{ 'employees.list.noAccount' | translate }}</span>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columns"
+          class="clickable"
+          (click)="open(row)"
+        ></tr>
+      </table>
+    </div>
+
+    <ul class="card-list">
+      @for (item of items; track item.id) {
+        <li>
+          <a [routerLink]="['/employees', item.id]">
+            <div class="card-top">
+              <app-person
+                [name]="item.fullName"
+                [detail]="item.code + ' · ' + (item.departmentName ?? '')"
+              />
+              @if (item.status) {
+                <app-status-chip
+                  [tone]="getStatusTone(item.status)"
+                  [label]="'enums.EmployeeStatus.' + item.status | translate"
+                />
+              }
+            </div>
+            <div class="card-meta">
+              {{ item.positionName }}<br />
+              {{ 'employees.fields.account' | translate }}:
+              {{
+                (item.account
+                  ? 'enums.AccountStatus.' + item.account.status
+                  : 'employees.list.noAccount'
+                ) | translate
+              }}
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+
+    @if (current.kind === 'loaded' && items.length === 0) {
+      <app-empty-state
+        icon="person_search"
+        [title]="'employees.list.empty' | translate"
+        [message]="
+          (isFiltered() ? 'employees.list.emptyFiltered' : 'employees.list.emptyAll') | translate
+        "
+      >
+        @if (isFiltered()) {
+          <button mat-stroked-button type="button" (click)="clearFilters()">
+            {{ 'employees.list.clearFilters' | translate }}
+          </button>
+        }
+      </app-empty-state>
+    }
+
+    <mat-paginator
+      [length]="current.kind === 'loaded' ? current.total : 0"
+      [pageIndex]="filter().page - 1"
+      [pageSize]="filter().pageSize"
+      [pageSizeOptions]="[20, 50, 100]"
+      (page)="setPage($event)"
+    />
+  </div>
+}

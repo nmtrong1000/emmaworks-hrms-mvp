@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { type CanActivateFn, Router } from '@angular/router';
+import { type CanActivateFn, type CanMatchFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import type { Role } from './role';
 
@@ -22,6 +22,16 @@ export const roleGuard: CanActivateFn = (route) => {
     return true;
   }
   return inject(Router).createUrlTree(['/']);
+};
+
+/**
+ * Matches a route only for the roles in its data, so one path can open a different page per
+ * role (BRD 4.5). Without a match the router tries the next route.
+ */
+export const roleMatch: CanMatchFn = (route) => {
+  const roles: unknown = route.data?.[ROUTE_ROLES];
+  const role = inject(AuthService).user()?.role;
+  return Array.isArray(roles) && role !== undefined && roles.includes(role);
 };
 
 /** The login pages are for users not logged in. */

@@ -3,7 +3,8 @@
     "topBar": {
       "openMenu": "Open menu",
       "userMenu": "My account",
-      "logOut": "Log out"
+      "logOut": "Log out",
+      "theme": "Light or dark theme"
     },
     "menu": {
       "label": "Main menu",
@@ -17,6 +18,8 @@
       "leaveCalendar": "Leave calendar",
       "profile": "My profile",
       "employees": "Employees",
+      "departments": "Departments",
+      "positions": "Positions",
       "shifts": "Shifts",
       "teamAttendance": "Team attendance",
       "approvals": "Approvals",
@@ -28,6 +31,10 @@
     "underConstruction": {
       "title": "Under construction",
       "body": "This screen comes in a later update."
+    },
+    "footer": {
+      "copyright": "© {year} Emmaworks HRMS",
+      "timeZone": "Vietnam time (GMT+7)"
     }
   }
 }
