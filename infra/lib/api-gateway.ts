@@ -76,10 +76,12 @@ export class ApiGateway extends Construct {
       integration,
     });
     // Every other route needs a valid access token of the web app client (ADR 0006); the API
-    // routes them itself, so a new route needs no change here.
+    // routes them itself, so a new route needs no change here. Not ANY: ANY matches the browser's
+    // OPTIONS preflight, which carries no token and would get 401. With no OPTIONS route,
+    // API Gateway answers the preflight from corsPreflight.
     this.httpApi.addRoutes({
       path: '/{proxy+}',
-      methods: [HttpMethod.ANY],
+      methods: [HttpMethod.GET, HttpMethod.POST, HttpMethod.PATCH, HttpMethod.DELETE],
       integration,
       authorizer: new HttpUserPoolAuthorizer('Cognito', props.userPool, {
         userPoolClients: [props.userPoolClient],
