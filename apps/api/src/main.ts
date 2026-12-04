@@ -9,7 +9,8 @@ async function bootstrap(): Promise<void> {
   const app = await createApp();
   const config = app.get<AppConfig>(APP_CONFIG);
   if (config.webOrigin !== null) {
-    app.enableCors({ origin: config.webOrigin });
+    // Same preflight cache as API Gateway on AWS (infra/lib/api-gateway.ts): 15 minutes.
+    app.enableCors({ origin: config.webOrigin, maxAge: 900 });
   }
   SwaggerModule.setup('docs', app, buildOpenApiDocument(app));
   await app.listen(config.port);
