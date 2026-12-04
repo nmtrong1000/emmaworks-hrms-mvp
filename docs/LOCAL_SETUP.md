@@ -31,9 +31,12 @@ The web app reads the API URL and the user pool from `apps/web/src/environments/
 There is no local user pool: the web app logs in to the **staging** user pool, and the API accepts its tokens.
 
 1. In `apps/api/.env`, set `COGNITO_USER_POOL_ID` and `COGNITO_CLIENT_ID` to the stack outputs `UserPoolId` and `UserPoolClientId` of staging ([DEPLOY_RUNBOOK.md B5](DEPLOY_RUNBOOK.md#b5-get-the-outputs)). `environment.ts` already holds the same two values.
-2. Log in at http://localhost:4200 with a staging user. A user is created with [DEPLOY_RUNBOOK.md H](DEPLOY_RUNBOOK.md#h-create-a-user).
+2. Log in at http://localhost:4200 with a staging user. A user is created with [DEPLOY_RUNBOOK.md H](DEPLOY_RUNBOOK.md#h-create-the-first-admin), then invited by that Admin in the app.
+3. To give the user an account in the local database, insert it as in [DEPLOY_RUNBOOK.md H](DEPLOY_RUNBOOK.md#h-create-the-first-admin) step 3 for an Admin, or [H2](DEPLOY_RUNBOOK.md#h2-create-the-first-hr-user) step 2 for an HR user, with `psql postgresql://emmaworks:emmaworks@localhost:5432/emmaworks`.
 
-Automated tests need no user pool: API tests sign their own tokens (`apps/api/test/support/test-app.ts`) and end-to-end tests fake Cognito (`apps/web/e2e/support/fake-cognito.ts`).
+Inviting, deactivating and changing roles from the local API change the **staging** user pool and send email through the **staging** SES. They need the developer's AWS profile in the environment of the API: `AWS_PROFILE=<profile name> AWS_REGION=ap-southeast-1`. The profile needs the Cognito and SES actions of the API function (`infra/lib/api-function.ts`).
+
+Automated tests need no user pool and no SES: API tests sign their own tokens and fake the Cognito admin calls and SES (`apps/api/test/support/`); end-to-end tests fake Cognito (`apps/web/e2e/support/fake-cognito.ts`) and the API routes of the screens (`apps/web/e2e/support/fake-api.ts`).
 
 ## Check
 

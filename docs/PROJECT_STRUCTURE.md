@@ -10,7 +10,7 @@ emmaworks-hrms/
 │   │     ├── assets/i18n/<language>/       # translation files, one per module
 │   │     ├── environments/                 # build-time settings per environment
 │   │     └── app/
-│   │       ├── core/                       # Auth Service, API Client, HTTP Interceptor, File Transfer
+│   │       ├── core/                       # Auth Service, API Client, HTTP Interceptor, File Transfer, Notifier
 │   │       │   └── api/schema.d.ts         # generated from apps/api/openapi.json, do not edit
 │   │       ├── shell/                      # App Shell: layout, menu by role
 │   │       ├── features/
