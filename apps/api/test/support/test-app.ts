@@ -100,6 +100,6 @@ export async function clearDatabase(app: { get: INestApplication['get'] }): Prom
   await app
     .get(PrismaService)
     .$executeRawUnsafe(
-      'TRUNCATE audit_log_entries, user_accounts, employees, departments, positions CASCADE',
+      'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.employees, hrms.departments, hrms.positions CASCADE',
     );
 }

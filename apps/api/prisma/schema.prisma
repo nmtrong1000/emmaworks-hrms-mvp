@@ -9,6 +9,8 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  // The Supabase Data API exposes only `public`, so the app's tables live elsewhere (ADR 0014).
+  schemas  = ["hrms"]
 }
 
 // Employees module (BRD 4.1).
@@ -21,6 +23,7 @@ model Department {
   updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("departments")
+  @@schema("hrms")
 }
 
 model Position {
@@ -31,6 +34,7 @@ model Position {
   updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("positions")
+  @@schema("hrms")
 }
 
 enum Gender {
@@ -39,6 +43,7 @@ enum Gender {
   OTHER
 
   @@map("gender")
+  @@schema("hrms")
 }
 
 // Labour Code 2019, Art. 20 and 24.
@@ -48,6 +53,7 @@ enum ContractType {
   INDEFINITE_TERM
 
   @@map("contract_type")
+  @@schema("hrms")
 }
 
 enum EmployeeStatus {
@@ -55,6 +61,7 @@ enum EmployeeStatus {
   RESIGNED
 
   @@map("employee_status")
+  @@schema("hrms")
 }
 
 model Employee {
@@ -82,6 +89,7 @@ model Employee {
   @@index([departmentId])
   @@index([positionId])
   @@map("employees")
+  @@schema("hrms")
 }
 
 // Administration module (BRD 3, 4.4).
@@ -92,6 +100,7 @@ enum Role {
   EMPLOYEE
 
   @@map("role")
+  @@schema("hrms")
 }
 
 // DEACTIVATED can be activated again; CLOSED is set when the employee resigns and cannot.
@@ -101,6 +110,7 @@ enum AccountStatus {
   CLOSED
 
   @@map("account_status")
+  @@schema("hrms")
 }
 
 enum Language {
@@ -108,6 +118,7 @@ enum Language {
   EN
 
   @@map("language")
+  @@schema("hrms")
 }
 
 model UserAccount {
@@ -124,6 +135,7 @@ model UserAccount {
   updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("user_accounts")
+  @@schema("hrms")
 }
 
 // Audit Log (BRD 4.4, NFR-18, NFR-19).
@@ -134,6 +146,7 @@ enum AuditAction {
   DELETE
 
   @@map("audit_action")
+  @@schema("hrms")
 }
 
 enum AuditEntityType {
@@ -143,6 +156,7 @@ enum AuditEntityType {
   USER_ACCOUNT
 
   @@map("audit_entity_type")
+  @@schema("hrms")
 }
 
 model AuditLogEntry {
@@ -162,4 +176,5 @@ model AuditLogEntry {
   @@index([createdAt])
   @@index([actorAccountId, createdAt])
   @@map("audit_log_entries")
+  @@schema("hrms")
 }
