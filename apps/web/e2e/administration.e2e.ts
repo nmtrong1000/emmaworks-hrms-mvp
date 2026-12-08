@@ -105,7 +105,7 @@ test('AC-3.08 Admin sees who changed an employee profile and which fields, witho
   await page.goto('/audit-log');
 
   const row = getRecord(page, isMobile, USERS.hr.email);
-  await expect(row).toContainText('05/03/2027 08:00');
+  await expect(row).toContainText('2027-03-05 08:00:00');
   await expect(row).toContainText('Sửa hồ sơ nhân viên');
   await expect(row).toContainText('Nguyễn Văn An');
   await expect(row).toContainText('Chức vụ');

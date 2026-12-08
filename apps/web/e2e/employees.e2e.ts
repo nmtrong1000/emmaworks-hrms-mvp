@@ -46,7 +46,7 @@ test('AC-3.02 HR creates an employee profile and edits it later', async ({ page 
   await page.getByRole('option', { name: 'Kỹ thuật' }).click();
   await page.getByRole('combobox', { name: 'Chức vụ' }).click();
   await page.getByRole('option', { name: 'Lập trình viên' }).click();
-  await page.getByLabel('Ngày bắt đầu').fill('01/03/2027');
+  await page.getByLabel('Ngày bắt đầu').fill('2027-03-01');
   await page.getByRole('combobox', { name: 'Loại hợp đồng' }).click();
   await page.getByRole('option', { name: 'Thử việc', exact: true }).click();
   await page.getByRole('button', { name: 'Lưu' }).click();
@@ -88,10 +88,10 @@ test('AC-3.07 HR sets an employee to resigned with a last working day', async ({
   await page.goto(`/employees/${an.id}`);
 
   await page.getByRole('button', { name: 'Cho nghỉ việc' }).click();
-  await page.getByLabel('Ngày làm việc cuối').fill('30/06/2027');
+  await page.getByLabel('Ngày làm việc cuối').fill('2027-06-30');
   await page.getByRole('button', { name: 'Xác nhận nghỉ việc' }).click();
 
-  await expect(page.getByText('Đã nghỉ việc, ngày làm việc cuối 30/06/2027.')).toBeVisible();
+  await expect(page.getByText('Đã nghỉ việc, ngày làm việc cuối 2027-06-30.')).toBeVisible();
   expect(api.calls).toContain(`POST /employees/${an.id}/resign`);
   expect(api.accounts[0].status).toBe('CLOSED');
 });

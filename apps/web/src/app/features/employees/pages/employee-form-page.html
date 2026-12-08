@@ -12,10 +12,7 @@
 }
 @if (employee()?.status === 'RESIGNED') {
   <p class="page-notice" role="status">
-    {{
-      'employees.form.resignedOn'
-        | translate: { day: employee()?.lastWorkingDay | date: 'dd/MM/yyyy' }
-    }}
+    {{ 'employees.form.resignedOn' | translate: { day: employee()?.lastWorkingDay } }}
   </p>
 }
 @if (errorKey(); as key) {
@@ -59,7 +56,7 @@
       <input matInput [matDatepicker]="birthPicker" formControlName="dateOfBirth" />
       <mat-datepicker-toggle matIconSuffix [for]="birthPicker" />
       <mat-datepicker #birthPicker startView="multi-year" />
-      <mat-hint>dd/MM/yyyy</mat-hint>
+      <mat-hint>yyyy-MM-dd</mat-hint>
       @if (form.controls.dateOfBirth.hasError('matDatepickerParse')) {
         <mat-error>{{ 'validation.date' | translate }}</mat-error>
       }

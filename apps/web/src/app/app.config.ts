@@ -12,6 +12,7 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
+import { provideDateFormat } from './core/i18n/date-format';
 import { LanguageService } from './core/i18n/language';
 import { SingleBraceParser } from './core/i18n/single-brace-parser';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title-strategy';
@@ -25,6 +26,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor])),
     provideRouter(routes, withComponentInputBinding()),
     { provide: TitleStrategy, useExisting: TranslatedTitleStrategy },
+    provideDateFormat(),
     provideTranslateService({
       loader: { provide: TranslateLoader, useClass: ModuleTranslationLoader },
       parser: { provide: TranslateParser, useClass: SingleBraceParser },

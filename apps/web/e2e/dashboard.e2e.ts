@@ -14,7 +14,7 @@ test('the dashboard says Hello and shows the API and the database as up', async 
   await expect(page.getByRole('definition').nth(0)).toHaveText('Hoạt động');
   await expect(page.getByRole('definition').nth(1)).toHaveText('Hoạt động');
   await expect(page.getByRole('definition').nth(2)).toHaveText(
-    /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/,
+    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/,
   );
 });
 

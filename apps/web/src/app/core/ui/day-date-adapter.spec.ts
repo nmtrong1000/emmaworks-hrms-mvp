@@ -10,16 +10,16 @@ describe('DayDateAdapter', () => {
     return TestBed.inject(DayDateAdapter);
   }
 
-  it('reads and shows dates as dd/MM/yyyy', () => {
+  it('reads and shows dates as yyyy-MM-dd (ADR 0016)', () => {
     const adapter = createAdapter();
-    const date = adapter.parse('01/03/2027');
+    const date = adapter.parse('2027-03-01');
     expect(date).toEqual(new Date(2027, 2, 1));
     expect(
       adapter.format(new Date(2027, 2, 1), { year: 'numeric', month: 'numeric', day: 'numeric' }),
-    ).toBe('01/03/2027');
+    ).toBe('2027-03-01');
   });
 
-  it.each(['31/02/2027', '2027-03-01', '1/13/2027'])('refuses %s', (value) => {
+  it.each(['2027-02-31', '01/03/2027', '2027-13-01'])('refuses %s', (value) => {
     const adapter = createAdapter();
     expect(adapter.isValid(adapter.parse(value) ?? new Date(NaN))).toBe(false);
   });

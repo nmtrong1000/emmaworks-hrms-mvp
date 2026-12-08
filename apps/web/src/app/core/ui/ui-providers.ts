@@ -6,7 +6,7 @@ import { TranslatedPaginatorIntl } from '@app/core/i18n/paginator-intl';
 import { DayDateAdapter } from './day-date-adapter';
 
 /**
- * Material defaults of docs/ui-mockup.html: outlined fields, translated paginator, dd/MM/yyyy
+ * Material defaults of docs/ui-mockup.html: outlined fields, translated paginator, yyyy-MM-dd
  * dates. Given to the lazily loaded shell and login pages, so Material stays out of the
  * initial bundle; dialogs, created outside them, set `appearance="outline"` themselves.
  */

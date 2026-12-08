@@ -59,7 +59,7 @@ Filled at PLANNING and approved with the plan. The phase is done when every crit
 - ID: AC-<phase>.<two digits>, e.g. AC-4.01. Never renumber or reuse an ID.
 - Rule: the requirement it comes from: BRD <section> or NFR-<nn>.
 - Criterion: one sentence in the BRD's words on what a user can or cannot do, or what the system does. No status codes, routes or other technical terms.
-- Example: one or two cases with real values: role, dates as dd/MM/yyyy, numbers, then the result.
+- Example: one or two cases with real values: role, dates as yyyy-MM-dd, numbers, then the result.
 Limits:
 - At most 10 criteria. More means the phase is too big: propose a split under Open questions instead.
 - One criterion per outcome a user can see; rules that lead to the same outcome share one criterion.

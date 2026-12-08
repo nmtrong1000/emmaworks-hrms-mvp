@@ -102,6 +102,6 @@
     "email": "Email không hợp lệ.",
     "employeeCode": "Tối đa 20 ký tự: chữ, số, - hoặc _.",
     "phone": "Số điện thoại không hợp lệ.",
-    "date": "Ngày không hợp lệ (dd/MM/yyyy)."
+    "date": "Ngày không hợp lệ (yyyy-MM-dd)."
   }
 }
