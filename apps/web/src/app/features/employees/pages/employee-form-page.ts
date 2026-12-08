@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -53,7 +52,6 @@ const PHONE_PATTERN = /^\+?[0-9 ]{8,20}$/;
 @Component({
   selector: 'app-employee-form-page',
   imports: [
-    DatePipe,
     MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,

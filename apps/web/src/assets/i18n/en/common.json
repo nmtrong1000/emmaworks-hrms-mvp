@@ -102,6 +102,6 @@
     "email": "Enter a valid email.",
     "employeeCode": "Up to 20 characters: letters, digits, - or _.",
     "phone": "The phone number is not valid.",
-    "date": "Not a valid date (dd/MM/yyyy)."
+    "date": "Not a valid date (yyyy-MM-dd)."
   }
 }

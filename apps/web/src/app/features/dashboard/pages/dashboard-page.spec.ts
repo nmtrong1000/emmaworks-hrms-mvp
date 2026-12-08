@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateLoader, provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { provideDateFormat } from '@app/core/i18n/date-format';
 import { DashboardPage } from './dashboard-page';
 
 const TRANSLATIONS = {
@@ -30,6 +31,7 @@ async function render(): Promise<Rendered> {
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
+      provideDateFormat(),
       provideTranslateService({
         loader: { provide: TranslateLoader, useValue: { getTranslation: () => of(TRANSLATIONS) } },
         lang: 'en',
@@ -73,7 +75,7 @@ describe('DashboardPage', () => {
     expect(getRowValue(element, 'API')).toBe('Up');
     expect(getRowValue(element, 'Database')).toBe('Up');
     // 17:30 UTC on 31 December is 00:30 on 1 January in Vietnam.
-    expect(getRowValue(element, 'Database time')).toBe('01/01/2027 00:30:05');
+    expect(getRowValue(element, 'Database time')).toBe('2027-01-01 00:30:05');
   });
 
   it('shows the database as unreachable when the health route says so', async () => {

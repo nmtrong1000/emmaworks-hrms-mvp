@@ -64,4 +64,4 @@ Status colors are fixed and do not follow the primary or tertiary color. A statu
 - Form fields, search boxes and filters are outlined; filters above a list are one density step smaller.
 - Below 600px a table becomes a list of cards with the same fields.
 - A list with nothing to show says so with an icon, a title and, when filtered, a button to clear the filters.
-- Dates are typed and shown as `dd/MM/yyyy` with a date picker.
+- Dates are typed with a date picker.

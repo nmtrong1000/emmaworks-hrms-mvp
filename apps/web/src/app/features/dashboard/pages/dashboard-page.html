@@ -26,7 +26,7 @@
 
       @if (databaseTime(); as time) {
         <dt>{{ 'dashboard.status.databaseTime' | translate }}</dt>
-        <dd>{{ time | date: 'dd/MM/yyyy HH:mm:ss' : '+0700' }}</dd>
+        <dd>{{ time | date }}</dd>
       }
     </dl>
   </mat-card-content>

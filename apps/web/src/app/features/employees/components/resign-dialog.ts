@@ -35,7 +35,7 @@ export interface ResignDialogData {
           <input matInput [matDatepicker]="picker" formControlName="lastWorkingDay" />
           <mat-datepicker-toggle matIconSuffix [for]="picker" />
           <mat-datepicker #picker />
-          <mat-hint>dd/MM/yyyy</mat-hint>
+          <mat-hint>yyyy-MM-dd</mat-hint>
           @if (form.controls.lastWorkingDay.hasError('matDatepickerParse')) {
             <mat-error>{{ 'validation.date' | translate }}</mat-error>
           } @else if (form.controls.lastWorkingDay.hasError('required')) {
