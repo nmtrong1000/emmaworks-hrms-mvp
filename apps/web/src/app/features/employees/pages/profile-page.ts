@@ -62,7 +62,7 @@ const REQUEST_PAGE_SIZE = 20;
     TranslatePipe,
   ],
   templateUrl: './profile-page.html',
-  styleUrl: './employees.scss',
+  styleUrl: './profile-page.scss',
   providers: [DocumentsSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

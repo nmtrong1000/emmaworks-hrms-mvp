@@ -16,29 +16,7 @@ import { Avatar } from './avatar';
       </span>
     </span>
   `,
-  styles: `
-    .person {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .text {
-      display: grid;
-      min-width: 0;
-    }
-    .name {
-      font: var(--mat-sys-title-small);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .detail {
-      font: var(--mat-sys-body-small);
-      color: var(--mat-sys-on-surface-variant);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-  `,
+  styleUrl: './person.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Person {

@@ -57,7 +57,7 @@ type AccountAction = 'deactivate' | 'activate' | 'resendInvitation';
     TranslatePipe,
   ],
   templateUrl: './accounts-page.html',
-  styleUrl: './administration.scss',
+  styleUrl: './accounts-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountsPage {

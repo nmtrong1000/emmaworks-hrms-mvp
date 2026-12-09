@@ -82,7 +82,7 @@ const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
     TranslatePipe,
   ],
   templateUrl: './employee-form-page.html',
-  styleUrl: './employees.scss',
+  styleUrl: './employee-form-page.scss',
   providers: [DocumentsSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -63,7 +63,7 @@ const DEFAULT_FILTER: ListFilter = {
     TranslatePipe,
   ],
   templateUrl: './employees-page.html',
-  styleUrl: './employees.scss',
+  styleUrl: './employees-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeesPage {

@@ -1,16 +1,16 @@
 <app-login-card heading="login.page.title" lead="login.page.lead">
-  <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+  <form class="login-form" [formGroup]="form" (ngSubmit)="submit()">
     @if (reason() === 'idle') {
-      <p class="notice" role="status">
+      <p class="login-notice" role="status">
         <mat-icon aria-hidden="true">info</mat-icon>{{ 'login.page.idleSignedOut' | translate }}
       </p>
     } @else if (reason() === 'reset') {
-      <p class="notice" role="status">
+      <p class="login-notice" role="status">
         <mat-icon aria-hidden="true">info</mat-icon>{{ 'login.page.passwordChanged' | translate }}
       </p>
     }
     @if (error(); as code) {
-      <p class="error" role="alert">
+      <p class="login-error" role="alert">
         <mat-icon aria-hidden="true">error</mat-icon>{{ 'login.errors.' + code | translate }}
       </p>
     }
@@ -55,7 +55,13 @@
       }}</a>
     </div>
 
-    <button mat-flat-button class="submit" type="submit" [appBusy]="busy()" [disabled]="busy()">
+    <button
+      mat-flat-button
+      class="login-submit"
+      type="submit"
+      [appBusy]="busy()"
+      [disabled]="busy()"
+    >
       {{ 'login.page.submit' | translate }}
     </button>
   </form>

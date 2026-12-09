@@ -115,7 +115,7 @@
     </section>
 
     <app-employee-documents
-      class="documents"
+      class="section-gap"
       [state]="documents.state()"
       [canManage]="profile.canManageDocuments"
       [busy]="documents.busy()"
@@ -125,7 +125,7 @@
       (deleteClick)="documents.delete($event)"
     />
 
-    <section class="form-card documents" aria-labelledby="requests-title">
+    <section class="form-card section-gap" aria-labelledby="requests-title">
       <h2 class="form-title" id="requests-title">{{ 'employees.profile.requests' | translate }}</h2>
       @let requests = this.requests();
       @if (requests.kind === 'failed') {

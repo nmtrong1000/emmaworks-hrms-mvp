@@ -58,12 +58,7 @@ export interface NameDialogData {
       </mat-dialog-actions>
     </form>
   `,
-  styles: `
-    .field {
-      width: 100%;
-      min-width: 280px;
-    }
-  `,
+  styleUrl: './name-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NameDialog {

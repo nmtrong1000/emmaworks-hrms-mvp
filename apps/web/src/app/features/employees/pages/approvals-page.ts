@@ -73,7 +73,7 @@ interface ListFilter {
     TranslatePipe,
   ],
   templateUrl: './approvals-page.html',
-  styleUrl: './employees.scss',
+  styleUrl: './approvals-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ApprovalsPage {
