@@ -114,19 +114,7 @@ function toText(value: string): string | null {
       </mat-dialog-actions>
     </form>
   `,
-  styles: `
-    .form-card {
-      padding-top: 0;
-      border: 0;
-      background: none;
-    }
-    .hint {
-      margin: 0 0 16px;
-    }
-    .span-3 {
-      grid-column: 1 / -1;
-    }
-  `,
+  styleUrl: './profile-change-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileChangeDialog {

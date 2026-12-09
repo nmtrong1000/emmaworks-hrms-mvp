@@ -18,18 +18,7 @@ export function getInitials(name: string): string {
 @Component({
   selector: 'app-avatar',
   template: `<span class="avatar" aria-hidden="true">{{ initials() }}</span>`,
-  styles: `
-    .avatar {
-      display: grid;
-      place-items: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--mat-sys-tertiary-container);
-      color: var(--mat-sys-on-tertiary-container);
-      font: var(--mat-sys-label-medium);
-    }
-  `,
+  styleUrl: './avatar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Avatar {

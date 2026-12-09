@@ -32,7 +32,6 @@ import {
     TranslatePipe,
   ],
   templateUrl: './forgot-password-page.html',
-  styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPasswordPage {

@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  .field {
+    font-weight: 500;
+  }
+}

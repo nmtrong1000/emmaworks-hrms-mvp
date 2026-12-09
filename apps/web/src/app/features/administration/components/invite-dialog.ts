@@ -64,19 +64,7 @@ export type Invitation =
     TranslatePipe,
   ],
   templateUrl: './invite-dialog.html',
-  styles: `
-    .form {
-      display: grid;
-      gap: var(--form-field-gap);
-      min-width: min(420px, 80vw);
-    }
-    .kind {
-      margin-bottom: 16px;
-    }
-    .error {
-      color: var(--mat-sys-error);
-    }
-  `,
+  styleUrl: './invite-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InviteDialog {

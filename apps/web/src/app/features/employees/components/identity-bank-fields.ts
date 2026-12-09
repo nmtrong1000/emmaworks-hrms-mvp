@@ -155,11 +155,7 @@ export function writeIdentityBank(details: {
       </div>
     </ng-container>
   `,
-  styles: `
-    :host {
-      display: contents;
-    }
-  `,
+  styleUrl: './identity-bank-fields.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IdentityBankFields {

@@ -37,7 +37,7 @@ import {
     TranslatePipe,
   ],
   templateUrl: './employee-directory-page.html',
-  styleUrl: './employees.scss',
+  styleUrl: './employee-directory-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeDirectoryPage {

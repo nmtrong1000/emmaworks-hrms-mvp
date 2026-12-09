@@ -50,7 +50,7 @@ const NO_LOOKUPS: Lookups = { accounts: [], names: new Map() };
     TranslatePipe,
   ],
   templateUrl: './audit-log-page.html',
-  styleUrl: './administration.scss',
+  styleUrl: './audit-log-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuditLogPage {

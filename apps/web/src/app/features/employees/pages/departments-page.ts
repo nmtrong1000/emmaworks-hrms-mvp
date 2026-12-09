@@ -55,7 +55,7 @@ interface ListFilter {
     TranslatePipe,
   ],
   templateUrl: './departments-page.html',
-  styleUrl: './employees.scss',
+  styleUrl: './departments-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DepartmentsPage {

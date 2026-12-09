@@ -91,29 +91,7 @@ export interface DocumentUploadDialogData {
       </mat-dialog-actions>
     </form>
   `,
-  styles: `
-    .field {
-      width: 100%;
-    }
-    .file {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-    .file-input {
-      display: none;
-    }
-    .file-name {
-      overflow-wrap: anywhere;
-    }
-    .file-error {
-      margin: 0 0 8px;
-      color: var(--mat-sys-error);
-      font: var(--mat-sys-body-small);
-    }
-  `,
+  styleUrl: './document-upload-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocumentUploadDialog {

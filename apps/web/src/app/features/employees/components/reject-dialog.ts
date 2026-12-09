@@ -58,11 +58,7 @@ export interface RejectDialogData {
       </mat-dialog-actions>
     </form>
   `,
-  styles: `
-    .field {
-      width: 100%;
-    }
-  `,
+  styleUrl: './reject-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RejectDialog {

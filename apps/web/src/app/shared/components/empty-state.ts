@@ -15,29 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
       <ng-content />
     </div>
   `,
-  styles: `
-    .empty {
-      display: grid;
-      justify-items: center;
-      gap: 8px;
-      padding: 48px 16px;
-      text-align: center;
-      color: var(--mat-sys-on-surface-variant);
-    }
-    p {
-      margin: 0;
-    }
-    .title {
-      font: var(--mat-sys-title-medium);
-      color: var(--mat-sys-on-surface);
-    }
-    mat-icon {
-      width: 48px;
-      height: 48px;
-      font-size: 48px;
-      color: var(--mat-sys-outline);
-    }
-  `,
+  styleUrl: './empty-state.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmptyState {

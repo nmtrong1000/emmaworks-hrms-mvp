@@ -64,11 +64,7 @@ export interface ResignDialogData {
       </mat-dialog-actions>
     </form>
   `,
-  styles: `
-    .field {
-      width: 100%;
-    }
-  `,
+  styleUrl: './resign-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResignDialog {

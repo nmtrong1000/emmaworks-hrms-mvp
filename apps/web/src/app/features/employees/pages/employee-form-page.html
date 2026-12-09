@@ -187,7 +187,7 @@
 
 @if (employee(); as current) {
   <app-employee-documents
-    class="documents"
+    class="section-gap"
     [state]="documents.state()"
     [canManage]="!current.isOwnProfile"
     [busy]="documents.busy()"

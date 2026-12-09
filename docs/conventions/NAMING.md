@@ -27,6 +27,9 @@ Error codes are named in [API_DESIGN.md](API_DESIGN.md), translation keys in [I1
 
 - An Angular service is named after its role, so it does not clash with a model: `LeaveRequestsStore`, not `LeaveRequest`.
 
+- A web page or component with styles of its own has one `.scss` file named after it: `employees-page.ts` → `employees-page.scss`. No CSS in the `.ts` file.
+- Web styles used by several pages or components are in `apps/web/src/_page.scss`, which is global. Its selectors are weaker than a component's own, so where a Material or shared rule sets the same property, use two classes.
+
 - Module folders use the module names from the BRD: `employees`, `attendance`, `leave`, `administration`, `reports`. The web app also has `dashboard`, the page opened at `/`.
 
 ## Code

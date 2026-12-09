@@ -100,52 +100,7 @@ let nextId = 0;
       }
     </section>
   `,
-  styles: `
-    :host {
-      display: block;
-    }
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .documents {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-
-      li {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 8px 0;
-        border-top: 1px solid var(--mat-sys-outline-variant);
-      }
-    }
-    .file-icon {
-      flex: none;
-      color: var(--mat-sys-primary);
-    }
-    .document-text {
-      display: grid;
-      flex: 1;
-      min-width: 0;
-      font: var(--mat-sys-body-small);
-    }
-    .document-name {
-      overflow: hidden;
-      font: var(--mat-sys-title-small);
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .document-actions {
-      display: flex;
-      flex: none;
-    }
-  `,
+  styleUrl: './employee-documents.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeDocuments {

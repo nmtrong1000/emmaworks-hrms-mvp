@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font: var(--mat-sys-title-medium);
+}
+
+.approval-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 16px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .request-head app-person {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+  }
+}
+
+.change-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  // The same columns in every request of the list.
+  table-layout: fixed;
+  font: var(--mat-sys-body-medium);
+
+  th,
+  td {
+    padding: 6px 12px 6px 0;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    // .table-card keeps its cells on one line; these values can be long.
+    white-space: normal;
+  }
+
+  thead th {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-label-medium);
+  }
+
+  th:first-child {
+    width: 30%;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  .proposed {
+    font-weight: 500;
+  }
+}
+
+.note {
+  margin: 8px 0 0;
+  font: var(--mat-sys-body-small);
+}
