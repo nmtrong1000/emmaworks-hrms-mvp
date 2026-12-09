@@ -55,7 +55,7 @@
       }}</a>
     </div>
 
-    <button mat-flat-button class="submit" type="submit" [disabled]="busy()">
+    <button mat-flat-button class="submit" type="submit" [appBusy]="busy()" [disabled]="busy()">
       {{ 'login.page.submit' | translate }}
     </button>
   </form>

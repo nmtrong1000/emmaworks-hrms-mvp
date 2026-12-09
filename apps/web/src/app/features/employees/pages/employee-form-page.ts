@@ -20,14 +20,24 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Busy } from '@app/shared/directives/busy';
 import { filter, forkJoin, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
-import { getErrorKey } from '@app/core/api/api-error';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
 import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
+import { getErrorKey } from '@app/core/api/api-error';
+import { FormErrorToast } from '@app/shared/form-error-toast';
+import { ServerError } from '@app/shared/directives/server-error';
 import { email, required } from '@app/shared/validators';
+import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
+import {
+  IdentityBankFields,
+  createIdentityBankGroup,
+  readIdentityBank,
+  writeIdentityBank,
+} from '@app/features/employees/components/identity-bank-fields';
 import {
   ResignDialog,
   type ResignDialogData,
@@ -39,19 +49,27 @@ import {
   type Employee,
   type Gender,
   GENDERS,
+  PHONE_PATTERN,
   type SaveEmployee,
 } from '@app/features/employees/models/employee';
 import { DepartmentsStore } from '@app/features/employees/services/departments-store';
+import { DocumentsSection } from '@app/features/employees/services/documents-section';
 import { PositionsStore } from '@app/features/employees/services/positions-store';
 
-/** The same rules as CreateEmployeeDto in the API. */
+/** The same rule as CreateEmployeeDto in the API. */
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
-const PHONE_PATTERN = /^\+?[0-9 ]{8,20}$/;
 
-/** HR creates or edits a profile, other than their own; resigns or deletes it (AC-3.02, AC-3.07). */
+/**
+ * HR creates or edits a profile, other than their own; resigns or deletes it (AC-3.02, AC-3.07);
+ * manages its documents (AC-4.01).
+ */
 @Component({
   selector: 'app-employee-form-page',
   imports: [
+    Busy,
+    ServerError,
+    EmployeeDocuments,
+    IdentityBankFields,
     MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
@@ -65,6 +83,7 @@ const PHONE_PATTERN = /^\+?[0-9 ]{8,20}$/;
   ],
   templateUrl: './employee-form-page.html',
   styleUrl: './employees.scss',
+  providers: [DocumentsSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeFormPage implements OnInit {
@@ -76,6 +95,7 @@ export class EmployeeFormPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly departments = inject(DepartmentsStore);
   protected readonly positions = inject(PositionsStore);
+  protected readonly documents = inject(DocumentsSection);
 
   /** Route parameter; absent for a new profile. */
   readonly id = input<string>();
@@ -84,7 +104,11 @@ export class EmployeeFormPage implements OnInit {
   protected readonly genders = GENDERS;
   protected readonly employee = signal<Employee | null>(null);
   protected readonly busy = signal(false);
-  protected readonly errorKey = signal<string | null>(null);
+  /** True while the profile is being saved, for the loading state of the save button. */
+  protected readonly saving = signal(false);
+  /** Why the profile or the lists of the form could not be loaded. */
+  protected readonly loadErrorKey = signal<string | null>(null);
+  private readonly errorToast = inject(FormErrorToast);
   protected readonly isNew = computed(() => this.id() === undefined);
   protected readonly isReadOnly = computed(() => {
     const employee = this.employee();
@@ -104,6 +128,7 @@ export class EmployeeFormPage implements OnInit {
     positionId: ['', required],
     startDate: this.formBuilder.control<Date | null>(null, required),
     contractType: this.formBuilder.control<ContractType | ''>('', required),
+    identityBank: createIdentityBankGroup(this.formBuilder),
   });
 
   ngOnInit(): void {
@@ -111,7 +136,7 @@ export class EmployeeFormPage implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: (error: unknown) => {
-          this.errorKey.set(getErrorKey(error));
+          this.loadErrorKey.set(getErrorKey(error));
         },
       });
     const id = this.id();
@@ -126,7 +151,7 @@ export class EmployeeFormPage implements OnInit {
             this.busy.set(false);
           },
           error: (error: unknown) => {
-            this.errorKey.set(getErrorKey(error));
+            this.loadErrorKey.set(getErrorKey(error));
             this.busy.set(false);
           },
         });
@@ -155,10 +180,11 @@ export class EmployeeFormPage implements OnInit {
       positionId: value.positionId,
       startDate: value.startDate === null ? '' : toDay(value.startDate),
       contractType: value.contractType === '' ? 'PROBATION' : value.contractType,
+      ...readIdentityBank(value.identityBank),
     };
     const id = this.id();
     this.busy.set(true);
-    this.errorKey.set(null);
+    this.saving.set(true);
     const request =
       id === undefined
         ? this.api.post('/employees', body)
@@ -166,6 +192,7 @@ export class EmployeeFormPage implements OnInit {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (employee) => {
         this.busy.set(false);
+        this.saving.set(false);
         this.notify('employees.form.saved');
         if (id === undefined) {
           void this.router.navigate(['/employees', employee.id], { replaceUrl: true });
@@ -175,7 +202,8 @@ export class EmployeeFormPage implements OnInit {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.errorKey.set(getErrorKey(error));
+        this.saving.set(false);
+        this.errorToast.show(error, { form: this.form, labelPrefix: 'employees.fields.' });
       },
     });
   }
@@ -186,33 +214,29 @@ export class EmployeeFormPage implements OnInit {
       return;
     }
     this.dialog
-      .open<ResignDialog, ResignDialogData, string>(
+      .open<ResignDialog, ResignDialogData, Employee>(
         ResignDialog,
-        createDialogConfig({ fullName: employee.fullName }, this.injector),
+        createDialogConfig(
+          {
+            fullName: employee.fullName,
+            save: (lastWorkingDay) =>
+              this.api.post(
+                '/employees/{id}/resign',
+                { lastWorkingDay },
+                { path: { id: employee.id } },
+              ),
+          },
+          this.injector,
+        ),
       )
       .afterClosed()
       .pipe(
-        filter((day): day is string => day !== undefined),
-        switchMap((lastWorkingDay) => {
-          this.busy.set(true);
-          return this.api.post(
-            '/employees/{id}/resign',
-            { lastWorkingDay },
-            { path: { id: employee.id } },
-          );
-        }),
+        filter((updated) => updated !== undefined),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe({
-        next: (updated) => {
-          this.busy.set(false);
-          this.show(updated);
-          this.notify('employees.resign.done');
-        },
-        error: (error: unknown) => {
-          this.busy.set(false);
-          this.errorKey.set(getErrorKey(error));
-        },
+      .subscribe((updated) => {
+        this.show(updated);
+        this.notify('employees.resign.done');
       });
   }
 
@@ -250,12 +274,15 @@ export class EmployeeFormPage implements OnInit {
         },
         error: (error: unknown) => {
           this.busy.set(false);
-          this.errorKey.set(getErrorKey(error));
+          this.errorToast.show(error);
         },
       });
   }
 
   private show(employee: Employee): void {
+    if (this.employee()?.id !== employee.id) {
+      this.documents.setSource({ kind: 'employee', employeeId: employee.id });
+    }
     this.employee.set(employee);
     this.form.setValue({
       code: employee.code,
@@ -269,6 +296,7 @@ export class EmployeeFormPage implements OnInit {
       positionId: employee.positionId,
       startDate: fromDay(employee.startDate),
       contractType: employee.contractType,
+      identityBank: writeIdentityBank(employee),
     });
     if (employee.isOwnProfile || employee.status === 'RESIGNED') {
       this.form.disable();

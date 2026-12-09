@@ -10,14 +10,16 @@ export class AuditChangeDto {
   @ApiProperty({
     nullable: true,
     oneOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }],
-    description: 'Null when there was no value, or for an employee profile change (BRD 4.5).',
+    description:
+      'Null when there was no value, or for a change to an employee profile, document or profile change request (BRD 4.5).',
   })
   readonly old!: string | number | boolean | null;
 
   @ApiProperty({
     nullable: true,
     oneOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }],
-    description: 'Null when there is no value, or for an employee profile change (BRD 4.5).',
+    description:
+      'Null when there is no value, or for a change to an employee profile, document or profile change request (BRD 4.5).',
   })
   readonly new!: string | number | boolean | null;
 }

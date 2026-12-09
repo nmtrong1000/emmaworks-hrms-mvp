@@ -68,6 +68,15 @@ export interface EmployeeAccount {
   readonly status: AccountStatus;
 }
 
+/** Where another module sends an email to a user (NFR-23). */
+export interface AccountContact {
+  readonly accountId: string;
+  readonly email: string;
+  readonly language: Language;
+  /** Null for Admin. */
+  readonly employeeId: string | null;
+}
+
 function toUserAccountDto(account: UserAccount): UserAccountDto {
   return {
     id: account.id,
@@ -323,6 +332,39 @@ export class AdministrationService {
     return accounts.flatMap(({ employeeId }) => employeeId ?? []);
   }
 
+  /** The active HR users, who approve requests (BRD 3). */
+  async listActiveHrContacts(): Promise<AccountContact[]> {
+    const accounts = await this.prisma.userAccount.findMany({
+      where: { role: Role.HR, status: AccountStatus.ACTIVE },
+      select: { id: true, email: true, language: true, employeeId: true },
+      orderBy: { email: 'asc' },
+    });
+    return accounts.map(({ id, ...contact }) => ({ accountId: id, ...contact }));
+  }
+
+  /** True when the logged-in user is the only active HR user (BRD 3: they approve their own requests). */
+  async isOnlyActiveHr(user: CurrentUser): Promise<boolean> {
+    const hrUsers = await this.prisma.userAccount.findMany({
+      where: { role: Role.HR, status: AccountStatus.ACTIVE },
+      select: { cognitoSub: true },
+      take: 2,
+    });
+    return hrUsers.length === 1 && hrUsers[0]?.cognitoSub === user.id;
+  }
+
+  /** The active account of an employee, to email them; null without one. */
+  async findContactOfEmployee(employeeId: string): Promise<AccountContact | null> {
+    const account = await this.prisma.userAccount.findFirst({
+      where: { employeeId, status: AccountStatus.ACTIVE },
+      select: { id: true, email: true, language: true, employeeId: true },
+    });
+    if (account === null) {
+      return null;
+    }
+    const { id, ...contact } = account;
+    return { accountId: id, ...contact };
+  }
+
   /** True if an account, other than the one of `exceptEmployeeId`, uses this email. */
   async isEmailTaken(email: string, exceptEmployeeId?: string): Promise<boolean> {
     const account = await this.prisma.userAccount.findUnique({
@@ -410,7 +452,11 @@ export class AdministrationService {
     });
     const emailById = new Map(actors.map(({ id, email }) => [id, email]));
     const items = entries.map((entry): AuditLogEntryDto => {
-      const hideValues = entry.entityType === AuditEntityType.EMPLOYEE;
+      // Admin sees names and work emails only (BRD 4.5): not profile values or file names.
+      const hideValues =
+        entry.entityType === AuditEntityType.EMPLOYEE ||
+        entry.entityType === AuditEntityType.EMPLOYEE_DOCUMENT ||
+        entry.entityType === AuditEntityType.PROFILE_CHANGE_REQUEST;
       return {
         id: entry.id,
         createdAt: entry.createdAt.toISOString(),

@@ -6,6 +6,10 @@ const VALUES = {
   password: 'Ab3<script>',
   days: 7,
   url: 'https://hrms.example/login',
+  employee: 'Nguyễn Văn An',
+  code: 'NV001',
+  fields: 'Số CCCD, Ngân hàng',
+  reason: 'Số CCCD sai',
 };
 
 describe('renderMail', () => {
@@ -49,5 +53,15 @@ describe('renderMail', () => {
     );
 
     expect(listPlaceholders(`${template}.txt`)).toEqual(html);
+  });
+
+  it('fills the profile change emails', () => {
+    const submitted = renderMail('profile-change-submitted', 'VI', VALUES);
+    const rejected = renderMail('profile-change-rejected', 'EN', VALUES);
+
+    expect(submitted.subject).toBe('Yêu cầu thay đổi hồ sơ của Nguyễn Văn An');
+    expect(submitted.text).toContain('Thông tin cần thay đổi: Số CCCD, Ngân hàng');
+    expect(rejected.subject).toBe('Your profile change request was rejected');
+    expect(rejected.text).toContain('Reason: Số CCCD sai');
   });
 });

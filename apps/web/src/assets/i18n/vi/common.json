@@ -17,7 +17,10 @@
       "cancel": "Huỷ",
       "delete": "Xoá",
       "rename": "Đổi tên",
-      "label": "Thao tác"
+      "label": "Thao tác",
+      "download": "Tải xuống",
+      "upload": "Tải lên",
+      "close": "Đóng"
     },
     "paginator": {
       "pageSize": "Số dòng:",
@@ -72,10 +75,38 @@
       "DEPARTMENT": "phòng ban",
       "POSITION": "chức vụ",
       "EMPLOYEE": "hồ sơ nhân viên",
-      "USER_ACCOUNT": "tài khoản"
+      "USER_ACCOUNT": "tài khoản",
+      "EMPLOYEE_DOCUMENT": "tài liệu nhân viên",
+      "PROFILE_CHANGE_REQUEST": "yêu cầu thay đổi hồ sơ"
+    },
+    "DocumentType": {
+      "LABOUR_CONTRACT": "Hợp đồng lao động",
+      "CONTRACT_APPENDIX": "Phụ lục hợp đồng",
+      "ID_CARD_COPY": "Bản sao CCCD",
+      "DEGREE_OR_CERTIFICATE": "Bằng cấp, chứng chỉ",
+      "OTHER": "Khác"
+    },
+    "ProfileChangeRequestStatus": {
+      "PENDING": "Chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Từ chối",
+      "CANCELLED": "Đã huỷ"
+    },
+    "PersonalField": {
+      "dateOfBirth": "Ngày sinh",
+      "gender": "Giới tính",
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ",
+      "nationalIdNumber": "Số CCCD",
+      "nationalIdIssueDate": "Ngày cấp CCCD",
+      "nationalIdIssuePlace": "Nơi cấp CCCD",
+      "bankName": "Ngân hàng",
+      "bankAccountNumber": "Số tài khoản",
+      "bankAccountHolder": "Chủ tài khoản"
     }
   },
   "errors": {
+    "fieldsToCheck": "Ô cần sửa:",
     "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại.",
     "CONFLICT": "Giá trị này đã được dùng. Vui lòng kiểm tra lại.",
     "NOT_FOUND": "Không tìm thấy dữ liệu. Có thể dữ liệu đã bị xoá.",
@@ -95,13 +126,27 @@
     "ADMINISTRATION_ACCOUNT_NOT_ACTIVE": "Tài khoản đang bị khoá.",
     "ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED": "Chỉ đổi được vai trò giữa Nhân sự và Nhân viên.",
     "ADMINISTRATION_INVITATION_ACCEPTED": "Người dùng đã đăng nhập và đặt mật khẩu, không cần gửi lại lời mời.",
-    "ADMINISTRATION_INVITATION_NOT_SENT": "Đã tạo tài khoản nhưng chưa gửi được email mời. Hãy gửi lại lời mời."
+    "ADMINISTRATION_INVITATION_NOT_SENT": "Đã tạo tài khoản nhưng chưa gửi được email mời. Hãy gửi lại lời mời.",
+    "EMPLOYEES_NATIONAL_ID_MISMATCH": "Số CCCD không khớp với ngày sinh hoặc giới tính. Vui lòng kiểm tra lại.",
+    "EMPLOYEES_NATIONAL_ID_TAKEN": "Số CCCD này đã thuộc về một nhân viên khác.",
+    "EMPLOYEES_OWN_DOCUMENTS": "Tài liệu của bạn do một nhân sự khác quản lý.",
+    "EMPLOYEES_DOCUMENT_INVALID": "Tệp không hợp lệ: chỉ nhận PDF, DOC, DOCX, JPG, PNG, tối đa 10 MB.",
+    "EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS": "Bạn đang có một yêu cầu chờ duyệt. Hãy chờ duyệt hoặc huỷ yêu cầu đó trước.",
+    "EMPLOYEES_CHANGE_REQUEST_EMPTY": "Yêu cầu chưa thay đổi thông tin nào.",
+    "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "Yêu cầu này đã được xử lý.",
+    "EMPLOYEES_CHANGE_REQUEST_OWN": "Yêu cầu của bạn do một nhân sự khác duyệt.",
+    "UPLOAD_FAILED": "Không tải được tệp lên. Vui lòng thử lại."
   },
   "validation": {
+    "invalid": "Giá trị không hợp lệ.",
     "required": "Vui lòng nhập thông tin này.",
     "email": "Email không hợp lệ.",
     "employeeCode": "Tối đa 20 ký tự: chữ, số, - hoặc _.",
     "phone": "Số điện thoại không hợp lệ.",
-    "date": "Ngày không hợp lệ (yyyy-MM-dd)."
+    "date": "Ngày không hợp lệ (yyyy-MM-dd).",
+    "nationalId": "Số CCCD gồm đúng 12 chữ số.",
+    "bankAccountNumber": "Số tài khoản gồm 6 đến 20 chữ số.",
+    "fileType": "Chỉ nhận tệp PDF, DOC, DOCX, JPG, PNG.",
+    "fileSize": "Tệp lớn hơn 10 MB."
   }
 }

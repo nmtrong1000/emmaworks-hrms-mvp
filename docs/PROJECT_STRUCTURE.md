@@ -34,10 +34,13 @@ emmaworks-hrms/
 │           ├── modules/
 │           │   └── <module-name>/          # employees, attendance, leave, administration, reports
 │           │       ├── <module-name>.module.ts
-│           │       ├── <module-name>.controller.ts   # routes, roles allowed per route
+│           │       ├── <module-name>.controller.ts   # the module's only controller: routes, roles allowed per route
 │           │       ├── <module-name>.service.ts      # business logic, queries through Prisma
+│           │       ├── <topic>.service.ts            # more services when the module grows, one per topic
 │           │       ├── <module-name>.errors.ts       # business error codes of the module
-│           │       └── dto/                # request and response shapes, validation
+│           │       ├── dto/                # request and response shapes, validation
+│           │       ├── adapter/            # wrappers around an outside service the module calls
+│           │       └── helpers/            # pure functions and constants of the module's rules
 │           └── common/                     # Role Guard, Audit Log, Mail Service, File Service, config, logger, exception filter
 │
 ├── infra/                                  # AWS CDK app (TypeScript)

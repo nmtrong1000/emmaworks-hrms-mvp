@@ -20,6 +20,13 @@ export interface AppConfig {
   readonly sesFromAddress: string;
   /** Address of the web app, used in links inside emails. */
   readonly webUrl: string;
+  /** S3 bucket of employee documents (File Service). */
+  readonly documentsBucket: string;
+  /**
+   * Master key of the column encryption, base64 (ADR 0017). Null where nothing is encrypted or
+   * decrypted, such as the Scheduled Jobs.
+   */
+  readonly columnEncryptionKey: string | null;
 }
 
 /** Injection token of the AppConfig provider. */
@@ -61,16 +68,29 @@ async function readSecureParameter(name: string): Promise<string> {
   return value;
 }
 
+/** A setting read from Parameter Store when `<name>_PARAM` is set, else from `<name>` itself. */
+async function readSecret(env: Environment, name: string): Promise<string | undefined> {
+  const parameter = env[`${name}_PARAM`];
+  if (parameter !== undefined && parameter !== '') {
+    return readSecureParameter(parameter);
+  }
+  const value = env[name];
+  return value === '' ? undefined : value;
+}
+
 /**
  * Reads every setting once, when the app starts. The only place that reads process.env.
- * On Lambda the database URL comes from Parameter Store (DB_URL_PARAM); locally from DB_URL.
+ * On Lambda the secrets come from Parameter Store (DB_URL_PARAM, COLUMN_KEY_PARAM); locally
+ * from DB_URL and COLUMN_KEY.
  */
 export async function loadAppConfig(env: Environment = process.env): Promise<AppConfig> {
-  const databaseUrlParam = env['DB_URL_PARAM'];
-  const databaseUrl =
-    databaseUrlParam !== undefined && databaseUrlParam !== ''
-      ? await readSecureParameter(databaseUrlParam)
-      : readRequired(env, 'DB_URL');
+  const [databaseUrl, columnEncryptionKey] = await Promise.all([
+    readSecret(env, 'DB_URL'),
+    readSecret(env, 'COLUMN_KEY'),
+  ]);
+  if (databaseUrl === undefined) {
+    throw new Error('Missing setting DB_URL');
+  }
 
   return {
     environment: parseOneOf(APP_ENVIRONMENTS, readRequired(env, 'APP_ENV'), 'APP_ENV'),
@@ -83,5 +103,7 @@ export async function loadAppConfig(env: Environment = process.env): Promise<App
     cognitoClientId: readRequired(env, 'COGNITO_CLIENT_ID'),
     sesFromAddress: readRequired(env, 'SES_FROM_ADDRESS'),
     webUrl: readRequired(env, 'APP_WEB_URL'),
+    documentsBucket: readRequired(env, 'DOCUMENTS_BUCKET'),
+    columnEncryptionKey: columnEncryptionKey ?? null,
   };
 }

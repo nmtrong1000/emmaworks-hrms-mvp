@@ -10,6 +10,9 @@ export type ContractType = Schemas['ContractType'];
 export type Gender = Schemas['Gender'];
 export type AccountStatus = Schemas['AccountStatus'];
 export type SaveEmployee = Schemas['CreateEmployeeDto'];
+export type OwnProfile = Schemas['OwnProfileDto'];
+export type PersonalField = Schemas['PersonalField'];
+export type PersonalDetails = Schemas['CreateProfileChangeRequestDto'];
 
 export const CONTRACT_TYPES: readonly ContractType[] = [
   'PROBATION',
@@ -17,6 +20,11 @@ export const CONTRACT_TYPES: readonly ContractType[] = [
   'INDEFINITE_TERM',
 ];
 export const GENDERS: readonly Gender[] = ['MALE', 'FEMALE', 'OTHER'];
+
+/** The same rules as PersonalDetailsDto in the API. */
+export const PHONE_PATTERN = /^\+?[0-9 ]{8,20}$/;
+export const NATIONAL_ID_PATTERN = /^[0-9]{12}$/;
+export const BANK_ACCOUNT_PATTERN = /^[0-9]{6,20}$/;
 export const EMPLOYEE_STATUSES: readonly EmployeeStatus[] = ['ACTIVE', 'RESIGNED'];
 
 export const EMPLOYEE_STATUS_TONE: Readonly<Record<EmployeeStatus, StatusTone>> = {

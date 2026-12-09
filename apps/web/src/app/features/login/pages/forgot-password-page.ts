@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Busy } from '@app/shared/directives/busy';
 import { toAuthError, type AuthErrorCode } from '@app/core/auth/auth-error';
 import { AuthService } from '@app/core/auth/auth.service';
 import { email, required } from '@app/shared/validators';
@@ -20,6 +21,7 @@ import {
 @Component({
   selector: 'app-forgot-password-page',
   imports: [
+    Busy,
     LoginCard,
     MatButtonModule,
     MatFormFieldModule,

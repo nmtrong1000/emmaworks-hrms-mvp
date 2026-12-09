@@ -31,6 +31,7 @@
         @if (employeeForm.controls.employeeId.hasError('required')) {
           <mat-error>{{ 'validation.required' | translate }}</mat-error>
         }
+        <mat-error [appServerError]="employeeForm.controls.employeeId" />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'administration.fields.role' | translate }}</mat-label>
@@ -39,6 +40,7 @@
             <mat-option [value]="role">{{ 'enums.Role.' + role | translate }}</mat-option>
           }
         </mat-select>
+        <mat-error [appServerError]="employeeForm.controls.role" />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'administration.fields.language' | translate }}</mat-label>
@@ -49,6 +51,7 @@
             }}</mat-option>
           }
         </mat-select>
+        <mat-error [appServerError]="employeeForm.controls.language" />
       </mat-form-field>
     </form>
   } @else {
@@ -61,6 +64,7 @@
         } @else if (adminForm.controls.email.hasError('email')) {
           <mat-error>{{ 'validation.email' | translate }}</mat-error>
         }
+        <mat-error [appServerError]="adminForm.controls.email" />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'administration.fields.language' | translate }}</mat-label>
@@ -71,15 +75,16 @@
             }}</mat-option>
           }
         </mat-select>
+        <mat-error [appServerError]="adminForm.controls.language" />
       </mat-form-field>
     </form>
   }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-button type="button" mat-dialog-close>
+  <button mat-button type="button" mat-dialog-close [disabled]="busy()">
     {{ 'common.actions.cancel' | translate }}
   </button>
-  <button mat-flat-button type="submit" form="invite-form">
+  <button mat-flat-button type="submit" form="invite-form" [appBusy]="busy()" [disabled]="busy()">
     {{ 'administration.invite.send' | translate }}
   </button>
 </mat-dialog-actions>

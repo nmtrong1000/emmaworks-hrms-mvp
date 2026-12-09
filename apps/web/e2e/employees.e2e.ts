@@ -33,6 +33,55 @@ test('AC-3.01 HR adds a department and cannot delete one that employees belong t
   ).toBeVisible();
 });
 
+test('AC-3.01 a refused name keeps the dialog open with the reason, to fix and save', async ({
+  page,
+  isMobile,
+}) => {
+  api.addDepartment('Kỹ thuật');
+  await page.goto('/departments');
+
+  await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kỹ thuật');
+  await dialog.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page.locator('mat-snack-bar-container')).toContainText(
+    'Giá trị này đã được dùng. Vui lòng kiểm tra lại.',
+  );
+  await page.getByRole('button', { name: 'Đóng' }).click();
+  await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
+
+  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
+  await dialog.getByRole('button', { name: 'Lưu' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(getRecord(page, isMobile, 'Kế toán')).toBeVisible();
+});
+
+test('a save button shows that it is busy until the API answers', async ({ page }) => {
+  let answer: () => void = () => undefined;
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route('http://localhost:3000/departments', async (route) => {
+    if (route.request().method() === 'POST') {
+      await answered;
+    }
+    await route.fallback();
+  });
+  await page.goto('/departments');
+
+  await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
+  const save = dialog.getByRole('button', { name: 'Lưu' });
+  await save.click();
+  await expect(save).toHaveAttribute('aria-busy', 'true');
+  await expect(save).toBeDisabled();
+  await expect(save.locator('mat-progress-spinner')).toBeVisible();
+
+  answer();
+  await expect(dialog).toHaveCount(0);
+});
+
 test('AC-3.02 HR creates an employee profile and edits it later', async ({ page }) => {
   api.addDepartment('Kỹ thuật');
   api.addPosition('Lập trình viên');
@@ -61,6 +110,57 @@ test('AC-3.02 HR creates an employee profile and edits it later', async ({ page 
   await expect(page.getByText('Đã lưu hồ sơ.').last()).toBeVisible();
   await expect.poll(() => api.employees[0]?.contractType).toBe('DEFINITE_TERM');
   expect(api.employees[0]).toMatchObject({ code: 'NV001' });
+});
+
+test('AC-3.02 HR sees which fields are wrong, from the form or from the API', async ({ page }) => {
+  api.addDepartment('Kỹ thuật');
+  api.addPosition('Lập trình viên');
+  await page.route('http://localhost:3000/employees', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({
+          status: 422,
+          json: {
+            error: { code: 'EMPLOYEES_NATIONAL_ID_MISMATCH', message: 'x', details: [] },
+            meta: { requestId: 'r' },
+          },
+        })
+      : route.fallback(),
+  );
+  await page.goto('/employees/new');
+
+  await page.getByLabel('Mã nhân viên').fill('NV001');
+  await page.getByLabel('Họ và tên').fill('Nguyễn Văn An');
+  await page.getByLabel('Email công việc').fill('an@emmaworks');
+  await page.getByRole('combobox', { name: 'Phòng ban' }).click();
+  await page.getByRole('option', { name: 'Kỹ thuật' }).click();
+  await page.getByRole('combobox', { name: 'Chức vụ' }).click();
+  await page.getByRole('option', { name: 'Lập trình viên' }).click();
+  await page.getByLabel('Ngày bắt đầu').fill('2027-03-01');
+  await page.getByRole('combobox', { name: 'Loại hợp đồng' }).click();
+  await page.getByRole('option', { name: 'Thử việc', exact: true }).click();
+  await page.getByLabel('Số CCCD').fill('001195012345');
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page.getByText('Email không hợp lệ.')).toBeVisible();
+
+  await page.getByLabel('Email công việc').fill('an@emmaworks.store');
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  const toast = page.locator('mat-snack-bar-container');
+  await expect(toast).toContainText(
+    'Số CCCD không khớp với ngày sinh hoặc giới tính. Vui lòng kiểm tra lại. Ô cần sửa: Số CCCD.',
+  );
+  await expect(page.getByLabel('Số CCCD')).toHaveAttribute('aria-invalid', 'true');
+  await expect(
+    page.locator('mat-form-field', { hasText: 'Số CCCD' }).locator('mat-error'),
+  ).toHaveText('Số CCCD không khớp với ngày sinh hoặc giới tính. Vui lòng kiểm tra lại.');
+  // The toast stays until it is closed.
+  await page.waitForTimeout(5000);
+  await expect(toast).toBeVisible();
+  await toast.getByRole('button', { name: 'Đóng' }).click();
+  await expect(toast).toHaveCount(0);
+
+  // Editing the field clears its error.
+  await page.getByLabel('Số CCCD').fill('001095012345');
+  await expect(page.getByLabel('Số CCCD')).toHaveAttribute('aria-invalid', 'false');
 });
 
 test('AC-3.02 HR sees their own profile but cannot edit it', async ({ page }) => {

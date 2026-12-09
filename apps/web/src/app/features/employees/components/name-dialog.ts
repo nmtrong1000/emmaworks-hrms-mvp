@@ -1,10 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Busy } from '@app/shared/directives/busy';
+import type { Observable } from 'rxjs';
+import { FormErrorToast } from '@app/shared/form-error-toast';
+import { ServerError } from '@app/shared/directives/server-error';
 import { required } from '@app/shared/validators';
 
 export interface NameDialogData {
@@ -13,12 +18,16 @@ export interface NameDialogData {
   /** Translation key of the name field. */
   readonly label: string;
   readonly name: string;
+  /** Sends the trimmed name to the API. */
+  readonly save: (name: string) => Observable<unknown>;
 }
 
-/** Asks for the name of a department or position; closes with the trimmed name. */
+/** Asks for the name of a department or position and saves it; closes with `true` once saved. */
 @Component({
   selector: 'app-name-dialog',
   imports: [
+    Busy,
+    ServerError,
     MatButtonModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -36,13 +45,16 @@ export interface NameDialogData {
           @if (form.controls.name.hasError('required')) {
             <mat-error>{{ 'validation.required' | translate }}</mat-error>
           }
+          <mat-error [appServerError]="form.controls.name" />
         </mat-form-field>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>
+        <button mat-button type="button" mat-dialog-close [disabled]="busy()">
           {{ 'common.actions.cancel' | translate }}
         </button>
-        <button mat-flat-button type="submit">{{ 'common.actions.save' | translate }}</button>
+        <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
+          {{ 'common.actions.save' | translate }}
+        </button>
       </mat-dialog-actions>
     </form>
   `,
@@ -56,7 +68,10 @@ export interface NameDialogData {
 })
 export class NameDialog {
   protected readonly data = inject<NameDialogData>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject<MatDialogRef<NameDialog, string>>(MatDialogRef);
+  private readonly dialogRef = inject<MatDialogRef<NameDialog, true>>(MatDialogRef);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly busy = signal(false);
+  private readonly errorToast = inject(FormErrorToast);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: [this.data.name, [required, Validators.maxLength(100)]],
@@ -69,6 +84,18 @@ export class NameDialog {
       this.form.markAllAsTouched();
       return;
     }
-    this.dialogRef.close(name);
+    this.busy.set(true);
+    this.data
+      .save(name)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.dialogRef.close(true);
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.errorToast.show(error, { form: this.form });
+        },
+      });
   }
 }

@@ -11,6 +11,26 @@
       "passwordLabel": "Mật khẩu tạm",
       "expiry": "Mật khẩu tạm hết hạn sau {days} ngày. Lần đăng nhập đầu tiên, bạn sẽ đặt mật khẩu của riêng mình.",
       "action": "Đăng nhập"
+    },
+    "profileChangeSubmitted": {
+      "subject": "Yêu cầu thay đổi hồ sơ của {employee}",
+      "heading": "Có yêu cầu thay đổi hồ sơ cần duyệt",
+      "intro": "{employee} ({code}) yêu cầu thay đổi hồ sơ. Vui lòng duyệt hoặc từ chối.",
+      "fieldsLabel": "Thông tin cần thay đổi",
+      "action": "Mở trang duyệt đơn"
+    },
+    "profileChangeApproved": {
+      "subject": "Yêu cầu thay đổi hồ sơ của bạn đã được duyệt",
+      "heading": "Yêu cầu thay đổi hồ sơ đã được duyệt",
+      "intro": "Bộ phận nhân sự đã duyệt yêu cầu của bạn. Hồ sơ của bạn đã được cập nhật.",
+      "action": "Xem hồ sơ của tôi"
+    },
+    "profileChangeRejected": {
+      "subject": "Yêu cầu thay đổi hồ sơ của bạn bị từ chối",
+      "heading": "Yêu cầu thay đổi hồ sơ bị từ chối",
+      "intro": "Bộ phận nhân sự đã từ chối yêu cầu của bạn. Hồ sơ của bạn giữ nguyên.",
+      "reasonLabel": "Lý do",
+      "action": "Xem hồ sơ của tôi"
     }
   },
   "enums": {
@@ -18,6 +38,18 @@
       "ADMIN": "Quản trị viên",
       "HR": "Nhân sự",
       "EMPLOYEE": "Nhân viên"
+    },
+    "PersonalField": {
+      "dateOfBirth": "Ngày sinh",
+      "gender": "Giới tính",
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ",
+      "nationalIdNumber": "Số CCCD",
+      "nationalIdIssueDate": "Ngày cấp CCCD",
+      "nationalIdIssuePlace": "Nơi cấp CCCD",
+      "bankName": "Ngân hàng",
+      "bankAccountNumber": "Số tài khoản",
+      "bankAccountHolder": "Chủ tài khoản"
     }
   }
 }

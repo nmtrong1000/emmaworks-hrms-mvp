@@ -1,0 +1,189 @@
+<div class="page-head">
+  <h1>{{ 'employees.profile.title' | translate }}</h1>
+  @let current = state();
+  @if (current.kind === 'loaded') {
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="busy() || hasPending()"
+      (click)="requestChange(current.profile)"
+    >
+      <mat-icon>edit_note</mat-icon>
+      {{ 'employees.profile.requestChange' | translate }}
+    </button>
+  }
+</div>
+
+@if (errorKey(); as key) {
+  <p class="page-notice error" role="alert">{{ key | translate }}</p>
+}
+@if (hasPending()) {
+  <p class="page-notice" role="status">{{ 'employees.profile.pendingNotice' | translate }}</p>
+}
+
+@switch (current.kind) {
+  @case ('loading') {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @case ('failed') {
+    <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+  }
+  @case ('none') {
+    <p class="page-notice" role="status">{{ 'employees.profile.noProfile' | translate }}</p>
+  }
+  @case ('loaded') {
+    @let profile = current.profile;
+    <section class="form-card">
+      <h2 class="form-title">{{ profile.fullName }}</h2>
+      <p class="form-lead">
+        {{ profile.code }} · {{ profile.departmentName }} · {{ profile.positionName }}
+      </p>
+
+      <h3 class="form-group">{{ 'employees.profile.personal' | translate }}</h3>
+      <dl class="details">
+        <div>
+          <dt>{{ 'employees.fields.dateOfBirth' | translate }}</dt>
+          <dd>{{ profile.dateOfBirth ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.gender' | translate }}</dt>
+          <dd>
+            {{
+              profile.gender
+                ? ('enums.Gender.' + profile.gender | translate)
+                : ('employees.profile.notSet' | translate)
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.phone' | translate }}</dt>
+          <dd>{{ profile.phone ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.workEmail' | translate }}</dt>
+          <dd>{{ profile.workEmail }}</dd>
+        </div>
+        <div class="span-2">
+          <dt>{{ 'employees.fields.address' | translate }}</dt>
+          <dd>{{ profile.address ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+      </dl>
+
+      <h3 class="form-group">{{ 'employees.form.identity' | translate }}</h3>
+      <dl class="details">
+        <div>
+          <dt>{{ 'employees.fields.nationalIdNumber' | translate }}</dt>
+          <dd>{{ profile.nationalIdNumber ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.nationalIdIssueDate' | translate }}</dt>
+          <dd>{{ profile.nationalIdIssueDate ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.nationalIdIssuePlace' | translate }}</dt>
+          <dd>{{ profile.nationalIdIssuePlace ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+      </dl>
+
+      <h3 class="form-group">{{ 'employees.form.bank' | translate }}</h3>
+      <dl class="details">
+        <div>
+          <dt>{{ 'employees.fields.bankName' | translate }}</dt>
+          <dd>{{ profile.bankName ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.bankAccountNumber' | translate }}</dt>
+          <dd>{{ profile.bankAccountNumber ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.bankAccountHolder' | translate }}</dt>
+          <dd>{{ profile.bankAccountHolder ?? ('employees.profile.notSet' | translate) }}</dd>
+        </div>
+      </dl>
+
+      <h3 class="form-group">{{ 'employees.profile.work' | translate }}</h3>
+      <dl class="details">
+        <div>
+          <dt>{{ 'employees.fields.startDate' | translate }}</dt>
+          <dd>{{ profile.startDate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.contractType' | translate }}</dt>
+          <dd>{{ 'enums.ContractType.' + profile.contractType | translate }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <app-employee-documents
+      class="documents"
+      [state]="documents.state()"
+      [canManage]="profile.canManageDocuments"
+      [busy]="documents.busy()"
+      [errorKey]="documents.errorKey()"
+      (uploadClick)="documents.upload()"
+      (downloadClick)="documents.download($event)"
+      (deleteClick)="documents.delete($event)"
+    />
+
+    <section class="form-card documents" aria-labelledby="requests-title">
+      <h2 class="form-title" id="requests-title">{{ 'employees.profile.requests' | translate }}</h2>
+      @let requests = this.requests();
+      @if (requests.kind === 'failed') {
+        <p class="page-notice error" role="alert">{{ requests.errorKey | translate }}</p>
+      } @else if (requests.kind === 'loading') {
+        <mat-progress-bar mode="indeterminate" />
+      } @else if (requests.items.length === 0) {
+        <app-empty-state
+          icon="edit_note"
+          [title]="'employees.profile.requestsEmpty' | translate"
+          [message]="'employees.profile.requestsEmptyHint' | translate"
+        />
+      } @else {
+        <ul class="requests">
+          @for (request of requests.items; track request.id) {
+            <li>
+              <div class="request-head">
+                <app-status-chip
+                  [tone]="getTone(request)"
+                  [label]="'enums.ProfileChangeRequestStatus.' + request.status | translate"
+                />
+                <span class="muted">{{
+                  'employees.profile.sentOn' | translate: { day: (request.createdAt | date) }
+                }}</span>
+                @if (request.status === 'PENDING') {
+                  <button
+                    mat-button
+                    class="request-action"
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="cancel(request)"
+                  >
+                    {{ 'employees.profile.cancelRequest' | translate }}
+                  </button>
+                }
+              </div>
+              <dl class="changes">
+                @for (change of request.changes; track change.field) {
+                  <div>
+                    <dt>{{ 'enums.PersonalField.' + change.field | translate }}</dt>
+                    <dd>
+                      <app-change-value [field]="change.field" [value]="change.proposedValue" />
+                    </dd>
+                  </div>
+                }
+              </dl>
+              @if (request.rejectionReason) {
+                <p class="reason">
+                  {{
+                    'employees.profile.rejectionReason'
+                      | translate: { reason: request.rejectionReason }
+                  }}
+                </p>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+}

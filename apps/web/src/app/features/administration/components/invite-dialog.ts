@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -7,6 +8,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Busy } from '@app/shared/directives/busy';
+import type { Observable } from 'rxjs';
+import { FormErrorToast } from '@app/shared/form-error-toast';
+import { ServerError } from '@app/shared/directives/server-error';
 import { email, required } from '@app/shared/validators';
 import {
   type AccountLanguage,
@@ -26,9 +31,11 @@ export interface InviteCandidate {
 
 export interface InviteDialogData {
   readonly candidates: readonly InviteCandidate[];
+  /** Sends the invitation. */
+  readonly send: (invitation: Invitation) => Observable<unknown>;
 }
 
-/** What Admin filled in; the page sends the invitation. */
+/** What Admin filled in. */
 export type Invitation =
   | {
       readonly kind: 'employee';
@@ -40,11 +47,13 @@ export type Invitation =
 
 /**
  * Admin invites an employee whose profile has no account, as HR or Employee, or an Admin by
- * email; the email language is picked here (AC-3.03, AC-3.04). Closes with what was filled in.
+ * email; the email language is picked here (AC-3.03, AC-3.04). Closes with `true` once sent.
  */
 @Component({
   selector: 'app-invite-dialog',
   imports: [
+    Busy,
+    ServerError,
     MatButtonModule,
     MatButtonToggleModule,
     MatDialogModule,
@@ -71,8 +80,12 @@ export type Invitation =
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InviteDialog {
-  private readonly dialogRef = inject<MatDialogRef<InviteDialog, Invitation>>(MatDialogRef);
-  protected readonly candidates = inject<InviteDialogData>(MAT_DIALOG_DATA).candidates;
+  private readonly dialogRef = inject<MatDialogRef<InviteDialog, true>>(MatDialogRef);
+  private readonly data = inject<InviteDialogData>(MAT_DIALOG_DATA);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly candidates = this.data.candidates;
+  protected readonly busy = signal(false);
+  private readonly errorToast = inject(FormErrorToast);
 
   protected readonly languages = LANGUAGES;
   protected readonly roles = STAFF_ROLES;
@@ -99,11 +112,25 @@ export class InviteDialog {
       form.markAllAsTouched();
       return;
     }
+    let invitation: Invitation;
     if (this.kind() === 'employee') {
-      this.dialogRef.close({ kind: 'employee', ...this.employeeForm.getRawValue() });
+      invitation = { kind: 'employee', ...this.employeeForm.getRawValue() };
     } else {
       const { email, language } = this.adminForm.getRawValue();
-      this.dialogRef.close({ kind: 'admin', email: email.trim().toLowerCase(), language });
+      invitation = { kind: 'admin', email: email.trim().toLowerCase(), language };
     }
+    this.busy.set(true);
+    this.data
+      .send(invitation)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.dialogRef.close(true);
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.errorToast.show(error, { form: form });
+        },
+      });
   }
 }

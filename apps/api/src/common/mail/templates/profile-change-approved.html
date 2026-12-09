@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+  The requester's profile change was approved (BRD 5.5); profile-change-approved.txt holds the
+  same content as plain text and uses the same placeholders. See invitation.html for the rules.
+-->
+<html lang="{{ lang }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ subject }}</title>
+  </head>
+  <body style="margin: 0; padding: 0; background: #f8f9ff">
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background: #f8f9ff"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 560px;
+              background: #ffffff;
+              border: 1px solid #c2c7cf;
+              border-radius: 12px;
+            "
+          >
+            <tr>
+              <td style="padding: 24px 32px 0">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td
+                      style="
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 8px;
+                        background: #00629d;
+                        text-align: center;
+                        font:
+                          700 16px/32px Arial,
+                          sans-serif;
+                        color: #ffffff;
+                      "
+                    >
+                      E
+                    </td>
+                    <td
+                      style="
+                        padding-left: 12px;
+                        font:
+                          700 16px/24px Arial,
+                          sans-serif;
+                        color: #191c20;
+                      "
+                    >
+                      Emmaworks HRMS
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 24px 32px 8px">
+                <h1
+                  style="
+                    margin: 0 0 16px;
+                    font:
+                      400 22px/28px Arial,
+                      sans-serif;
+                    color: #191c20;
+                  "
+                >
+                  {{ heading }}
+                </h1>
+                <p
+                  style="
+                    margin: 0 0 16px;
+                    font:
+                      400 15px/22px Arial,
+                      sans-serif;
+                    color: #191c20;
+                  "
+                >
+                  {{ intro }}
+                </p>
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="margin: 8px 0 24px"
+                >
+                  <tr>
+                    <td style="border-radius: 8px; background: #00629d">
+                      <a
+                        href="{{ url }}"
+                        style="
+                          display: inline-block;
+                          padding: 12px 24px;
+                          font:
+                            700 15px/20px Arial,
+                            sans-serif;
+                          color: #ffffff;
+                          text-decoration: none;
+                        "
+                        >{{ action }}</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 16px 32px 24px;
+                  border-top: 1px solid #c2c7cf;
+                  font:
+                    400 12px/18px Arial,
+                    sans-serif;
+                  color: #42474e;
+                "
+              >
+                {{ footer }}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

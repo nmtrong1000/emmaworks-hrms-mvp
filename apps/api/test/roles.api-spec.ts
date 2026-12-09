@@ -3,7 +3,7 @@ import { TestWorld } from './support/world';
 
 const ID = '00000000-0000-4000-8000-000000000001';
 
-/** Every phase 3 route with the roles BRD 4.5 allows. */
+/** Every route with the roles BRD 4.5 allows. */
 const ROUTES: readonly {
   method: 'get' | 'post' | 'patch' | 'delete';
   path: string;
@@ -31,6 +31,20 @@ const ROUTES: readonly {
   { method: 'post', path: `/user-accounts/${ID}/activate`, roles: ['ADMIN'] },
   { method: 'post', path: `/user-accounts/${ID}/resend-invitation`, roles: ['ADMIN'] },
   { method: 'get', path: '/audit-log', roles: ['ADMIN'] },
+  { method: 'get', path: '/me/profile', roles: ['HR', 'EMPLOYEE'] },
+  { method: 'get', path: '/me/documents', roles: ['HR', 'EMPLOYEE'] },
+  { method: 'get', path: `/me/documents/${ID}/download-url`, roles: ['HR', 'EMPLOYEE'] },
+  { method: 'get', path: '/me/profile-change-requests', roles: ['HR', 'EMPLOYEE'] },
+  { method: 'post', path: '/me/profile-change-requests', roles: ['HR', 'EMPLOYEE'] },
+  { method: 'post', path: `/me/profile-change-requests/${ID}/cancel`, roles: ['HR', 'EMPLOYEE'] },
+  { method: 'get', path: '/profile-change-requests', roles: ['HR'] },
+  { method: 'post', path: `/profile-change-requests/${ID}/approve`, roles: ['HR'] },
+  { method: 'post', path: `/profile-change-requests/${ID}/reject`, roles: ['HR'] },
+  { method: 'post', path: `/employees/${ID}/document-uploads`, roles: ['HR'] },
+  { method: 'post', path: `/employees/${ID}/documents`, roles: ['HR'] },
+  { method: 'get', path: `/employees/${ID}/documents`, roles: ['HR'] },
+  { method: 'get', path: `/employees/${ID}/documents/${ID}/download-url`, roles: ['HR'] },
+  { method: 'delete', path: `/employees/${ID}/documents/${ID}`, roles: ['HR'] },
 ];
 
 const ROLES: readonly Role[] = ['ADMIN', 'HR', 'EMPLOYEE'];
@@ -40,7 +54,7 @@ const CASES = ROUTES.flatMap((route) =>
 );
 
 // Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
-describe('roles on phase 3 routes (BRD 4.5)', () => {
+describe('roles on every route (BRD 4.5)', () => {
   const world = new TestWorld();
 
   beforeAll(() => world.start());

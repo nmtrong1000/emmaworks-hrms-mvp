@@ -41,8 +41,9 @@ async function buildBundle({ entry, outfile }) {
       'class-transformer/storage',
       '@fastify/static',
       'pg-native',
-      // Included in the Lambda Node.js runtime.
-      '@aws-sdk/*',
+      // The service clients are included in the Lambda Node.js runtime; helpers such as the
+      // S3 pre-signers may not be, so they are bundled.
+      '@aws-sdk/client-*',
     ],
     logLevel: 'warning',
   });

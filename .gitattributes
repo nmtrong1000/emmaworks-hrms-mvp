@@ -1,0 +1,5 @@
+# Generated files: GitHub collapses them in pull request diffs.
+# apps/api/openapi.json: pnpm --filter @emmaworks/api openapi
+# schema.d.ts: pnpm --filter @emmaworks/web api-types
+apps/api/openapi.json linguist-generated=true
+apps/web/src/app/core/api/schema.d.ts linguist-generated=true

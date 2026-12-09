@@ -4,10 +4,11 @@ import { Test } from '@nestjs/testing';
 import { AppModule } from '@api/app.module';
 import { TokenVerifier } from '@api/common/auth/token-verifier';
 import { PrismaService } from '@api/common/database/prisma.service';
+import { FileService } from '@api/common/files/file.service';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailSender } from '@api/common/mail/mail.service';
 import { UserDirectory } from '@api/modules/administration/adapter/user-directory';
-import { FakeMailSender, FakeUserDirectory } from './fakes';
+import { FakeFileService, FakeMailSender, FakeUserDirectory } from './fakes';
 
 const USER_POOL_ID = 'ap-southeast-1_TestPool1';
 const CLIENT_ID = 'test-web-client';
@@ -57,24 +58,37 @@ export function signToken(options: TokenOptions = {}): string {
   return `${header}.${payload}.${signature}`;
 }
 
-/** Cognito and SES as API tests see them. */
+/** Cognito, SES and S3 as API tests see them. */
 export interface TestFakes {
   readonly directory: FakeUserDirectory;
   readonly mail: FakeMailSender;
+  readonly files: FakeFileService;
 }
 
-/** Settings of the test user pool; tests sign their own tokens (ADR 0012). */
+/** Column encryption key of the tests (ADR 0017): 32 bytes, not a secret. */
+export const TEST_COLUMN_KEY = Buffer.alloc(32, 7).toString('base64');
+
+/**
+ * Settings of the test user pool, as tests sign their own tokens (ADR 0012), the test column key,
+ * and a bucket name the fake S3 ignores.
+ */
 export function setTestSettings(): void {
   process.env['COGNITO_USER_POOL_ID'] = USER_POOL_ID;
   process.env['COGNITO_CLIENT_ID'] = CLIENT_ID;
+  process.env['COLUMN_KEY'] = TEST_COLUMN_KEY;
+  process.env['DOCUMENTS_BUCKET'] = 'test-documents';
 }
 
 /**
  * The app as tests use it: Cognito settings of the test pool, the test key in place of
- * Cognito's, and fakes in place of the Cognito admin calls and SES.
+ * Cognito's, and fakes in place of the Cognito admin calls, SES and S3.
  */
 export async function createTestApp(
-  fakes: TestFakes = { directory: new FakeUserDirectory(), mail: new FakeMailSender() },
+  fakes: TestFakes = {
+    directory: new FakeUserDirectory(),
+    mail: new FakeMailSender(),
+    files: new FakeFileService(),
+  },
 ): Promise<INestApplication> {
   setTestSettings();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -82,6 +96,8 @@ export async function createTestApp(
     .useValue(fakes.directory)
     .overrideProvider(MailSender)
     .useValue(fakes.mail)
+    .overrideProvider(FileService)
+    .useValue(fakes.files)
     .compile();
   const app = moduleRef.createNestApplication({ logger: new JsonLogger('warn') });
   app.useLogger(app.get(JsonLogger));
@@ -95,11 +111,11 @@ export async function createTestApp(
   return app;
 }
 
-/** Empties the tables of phase 3, so each test starts from nothing. */
+/** Empties every table, so each test starts from nothing. */
 export async function clearDatabase(app: { get: INestApplication['get'] }): Promise<void> {
   await app
     .get(PrismaService)
     .$executeRawUnsafe(
-      'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.employees, hrms.departments, hrms.positions CASCADE',
+      'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.employees, hrms.departments, hrms.positions CASCADE',
     );
 }

@@ -8,9 +8,9 @@ import { EmployeesService } from '@api/modules/employees/employees.service';
 export const AUDIT_LOG_RETENTION_YEARS = 2;
 
 /**
- * Daily data clean-up (BRD 5.6): resigned employees 5 years after the last working day, and
- * audit log entries after 2 years. Day boundaries are in Asia/Ho_Chi_Minh; running it twice
- * on the same day gives the same result.
+ * Daily data clean-up (BRD 5.6): resigned employees, with their document files, 5 years after the
+ * last working day, and audit log entries after 2 years. Day boundaries are in Asia/Ho_Chi_Minh;
+ * running it twice on the same day gives the same result.
  */
 @Injectable()
 export class CleanupJob {

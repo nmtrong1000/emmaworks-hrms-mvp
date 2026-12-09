@@ -38,6 +38,8 @@ export default defineConfig({
         // serves only the health check here.
         SES_FROM_ADDRESS: 'no-reply@example.com',
         APP_WEB_URL: 'http://localhost:4200',
+        // Not used: document routes are faked too.
+        DOCUMENTS_BUCKET: 'fake-documents',
       },
     },
     {

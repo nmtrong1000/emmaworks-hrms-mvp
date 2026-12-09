@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '@env/environment';
-import { ApiError, ClientErrorCode } from './api-error';
+import { ApiError, type ApiErrorDetail, ClientErrorCode } from './api-error';
 import type { paths } from './schema';
 
 type Method = 'get' | 'post' | 'patch' | 'delete';
@@ -103,9 +103,34 @@ function getErrorCode(body: unknown): string | null {
   return typeof error.code === 'string' ? error.code : null;
 }
 
+/** The entries of `error.details`. */
+function getErrorDetails(body: unknown): ApiErrorDetail[] {
+  if (typeof body !== 'object' || body === null || !('error' in body)) {
+    return [];
+  }
+  const error: unknown = body.error;
+  if (typeof error !== 'object' || error === null || !('details' in error)) {
+    return [];
+  }
+  const details: unknown = error.details;
+  if (!Array.isArray(details)) {
+    return [];
+  }
+  return details.flatMap((detail: unknown) =>
+    typeof detail === 'object' &&
+    detail !== null &&
+    'field' in detail &&
+    typeof detail.field === 'string' &&
+    'code' in detail &&
+    typeof detail.code === 'string'
+      ? [{ field: detail.field, code: detail.code }]
+      : [],
+  );
+}
+
 function toApiError(response: HttpErrorResponse): ApiError {
   const code = getErrorCode(response.error) ?? STATUS_CODES[response.status] ?? 'UNKNOWN';
-  return new ApiError(code, response.status);
+  return new ApiError(code, response.status, getErrorDetails(response.error));
 }
 
 /** `/employees/{id}` with { id: 'x' } becomes `/employees/x`. */

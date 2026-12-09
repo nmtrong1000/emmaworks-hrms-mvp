@@ -17,6 +17,29 @@ const PRODUCTION_LIKE: EnvironmentSettings = {
   apiDomainName: 'api.hrms.example.com',
 };
 
+/** A CloudFormation string, with each reference to another resource written as <ref>. */
+function renderString(value: unknown): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+  const join = (value as { 'Fn::Join'?: [string, unknown[]] })['Fn::Join'];
+  if (join !== undefined) {
+    return join[1].map(renderString).join(join[0]);
+  }
+  return '<ref>';
+}
+
+/** The documents bucket: the only bucket with a lifecycle rule. */
+function findDocumentsBucket(template: Template): Record<string, unknown> {
+  const buckets = Object.values(
+    template.findResources('AWS::S3::Bucket', {
+      Properties: { LifecycleConfiguration: Match.anyValue() },
+    }),
+  ) as { Properties: Record<string, unknown> }[];
+  expect(buckets).toHaveLength(1);
+  return buckets[0].Properties;
+}
+
 interface Synthesized {
   readonly main: Template;
   readonly certificate: Template;
@@ -256,15 +279,27 @@ describe('EnvironmentStack', () => {
   });
 
   it('sends security headers with the web app; scripts only from its own files', () => {
+    const [policy] = Object.values(
+      staging.findResources('AWS::CloudFront::ResponseHeadersPolicy'),
+    ) as {
+      Properties: {
+        ResponseHeadersPolicyConfig: {
+          SecurityHeadersConfig: Record<string, { ContentSecurityPolicy: unknown }>;
+        };
+      };
+    }[];
+    const contentSecurityPolicy = renderString(
+      policy.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig['ContentSecurityPolicy']
+        .ContentSecurityPolicy,
+    );
+    // The browser also posts uploads to the documents bucket, and to nothing else.
+    expect(contentSecurityPolicy).toMatch(
+      /script-src 'self';.*connect-src 'self' https:\/\/api\.hrms-staging\.emmaworks\.store https:\/\/cognito-idp\.ap-southeast-1\.amazonaws\.com https:\/\/<ref>;.*frame-ancestors 'none'/,
+    );
     staging.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
       ResponseHeadersPolicyConfig: Match.objectLike({
         SecurityHeadersConfig: Match.objectLike({
-          ContentSecurityPolicy: {
-            ContentSecurityPolicy: Match.stringLikeRegexp(
-              "script-src 'self';.*connect-src 'self' https://api\\.hrms-staging\\.emmaworks\\.store https://cognito-idp\\.ap-southeast-1\\.amazonaws\\.com;.*frame-ancestors 'none'",
-            ),
-            Override: true,
-          },
+          ContentSecurityPolicy: Match.objectLike({ Override: true }),
           StrictTransportSecurity: Match.objectLike({ AccessControlMaxAgeSec: 31536000 }),
           FrameOptions: { FrameOption: 'DENY', Override: true },
           ContentTypeOptions: { Override: true },
@@ -344,6 +379,68 @@ describe('EnvironmentStack', () => {
         }),
       },
     });
+  });
+
+  it('keeps documents in a private, encrypted bucket that only the web app reaches by CORS', () => {
+    const bucket = findDocumentsBucket(staging);
+    expect(bucket['PublicAccessBlockConfiguration']).toEqual({
+      BlockPublicAcls: true,
+      BlockPublicPolicy: true,
+      IgnorePublicAcls: true,
+      RestrictPublicBuckets: true,
+    });
+    expect(bucket['BucketEncryption']).toBeDefined();
+    expect(bucket['CorsConfiguration']).toEqual({
+      CorsRules: [
+        expect.objectContaining({
+          AllowedOrigins: ['https://hrms-staging.emmaworks.store'],
+          AllowedMethods: ['POST', 'GET'],
+        }),
+      ],
+    });
+    // A delete keeps an older version for 30 days (ADR 0018); unconfirmed uploads go after a day.
+    expect(bucket['VersioningConfiguration']).toEqual({ Status: 'Enabled' });
+    expect(bucket['LifecycleConfiguration']).toEqual({
+      Rules: [
+        expect.objectContaining({
+          Prefix: 'uploads/',
+          ExpirationInDays: 1,
+          NoncurrentVersionExpiration: { NoncurrentDays: 1 },
+          Status: 'Enabled',
+        }),
+        expect.objectContaining({
+          NoncurrentVersionExpiration: { NoncurrentDays: 30 },
+          ExpiredObjectDeleteMarker: true,
+          Status: 'Enabled',
+        }),
+      ],
+    });
+  });
+
+  it('gives the API the documents bucket and the column encryption key; the jobs get no key', () => {
+    staging.hasResourceProperties('AWS::Lambda::Function', {
+      Description: 'HTTP API (NestJS): every route behind API Gateway',
+      Environment: {
+        Variables: Match.objectLike({
+          COLUMN_KEY_PARAM: '/emmaworks/staging/column-encryption-key',
+          DOCUMENTS_BUCKET: Match.anyValue(),
+        }),
+      },
+    });
+    staging.hasResourceProperties('AWS::Lambda::Function', {
+      Description: 'Daily data clean-up job (BRD 5.6), run by EventBridge Scheduler',
+      Environment: {
+        Variables: Match.objectLike({
+          COLUMN_KEY_PARAM: Match.absent(),
+          DOCUMENTS_BUCKET: Match.anyValue(),
+        }),
+      },
+    });
+    const keyReaders = Object.values(staging.findResources('AWS::IAM::Policy')).filter((policy) =>
+      JSON.stringify(policy).includes('column-encryption-key'),
+    );
+    expect(keyReaders).toHaveLength(1);
+    expect(JSON.stringify(keyReaders[0])).toContain('ApiFunction');
   });
 
   it('runs the clean-up job daily at 01:00 Asia/Ho_Chi_Minh', () => {

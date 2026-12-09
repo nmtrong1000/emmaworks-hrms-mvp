@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { Role } from '@api/common/auth/role';
+import {
+  FileService,
+  LINK_VALID_SECONDS,
+  type StoredFile,
+  type UploadForm,
+} from '@api/common/files/file.service';
 import { type Mail, MailSender } from '@api/common/mail/mail.service';
 import {
   UserAlreadyExistsError,
@@ -136,5 +142,93 @@ export class FakeMailSender extends MailSender {
   reset(): void {
     this.sent.length = 0;
     this.failNext = false;
+  }
+}
+
+/** Stands in for S3 in API tests: files are a size and a content type under a key. */
+export class FakeFileService extends FileService {
+  readonly files = new Map<string, StoredFile>();
+  /** Upload forms given out, by key, with the limits S3 would enforce. */
+  readonly forms = new Map<string, { contentType: string; maxBytes: number; expiresAt: number }>();
+
+  /** What the browser does with an upload form: S3 refuses a file the form does not allow. */
+  upload(key: string, file: StoredFile, now: number = Date.now()): boolean {
+    const form = this.forms.get(key);
+    if (
+      form === undefined ||
+      now > form.expiresAt ||
+      file.sizeBytes > form.maxBytes ||
+      file.contentType !== form.contentType
+    ) {
+      return false;
+    }
+    this.files.set(key, file);
+    return true;
+  }
+
+  /** Folders deleted, in order, to check which profiles needed a call to S3. */
+  readonly deletedFolders: string[] = [];
+
+  reset(): void {
+    this.files.clear();
+    this.forms.clear();
+    this.deletedFolders.length = 0;
+    this.failNextDelete = false;
+  }
+
+  createUploadForm(key: string, contentType: string, maxBytes: number): Promise<UploadForm> {
+    this.forms.set(key, {
+      contentType,
+      maxBytes,
+      expiresAt: Date.now() + LINK_VALID_SECONDS * 1000,
+    });
+    return Promise.resolve({
+      url: 'https://documents.s3.ap-southeast-1.amazonaws.com/',
+      fields: { key, 'Content-Type': contentType },
+    });
+  }
+
+  findFile(key: string): Promise<StoredFile | null> {
+    return Promise.resolve(this.files.get(key) ?? null);
+  }
+
+  moveFile(from: string, to: string): Promise<void> {
+    const file = this.files.get(from);
+    if (file === undefined) {
+      return Promise.reject(new Error(`No fake file ${from}`));
+    }
+    this.files.set(to, file);
+    this.files.delete(from);
+    return Promise.resolve();
+  }
+
+  createDownloadUrl(key: string, fileName: string): Promise<string> {
+    const query = new URLSearchParams({
+      'X-Amz-Expires': String(LINK_VALID_SECONDS),
+      'response-content-disposition': `attachment; filename="${fileName}"`,
+    });
+    return Promise.resolve(`https://documents.s3.ap-southeast-1.amazonaws.com/${key}?${query}`);
+  }
+
+  /** Makes the next deleteFile fail, as when S3 does not answer. */
+  failNextDelete = false;
+
+  deleteFile(key: string): Promise<void> {
+    if (this.failNextDelete) {
+      this.failNextDelete = false;
+      return Promise.reject(new Error('S3 is not available'));
+    }
+    this.files.delete(key);
+    return Promise.resolve();
+  }
+
+  deleteFolder(prefix: string): Promise<void> {
+    this.deletedFolders.push(prefix);
+    for (const key of [...this.files.keys()]) {
+      if (key.startsWith(prefix)) {
+        this.files.delete(key);
+      }
+    }
+    return Promise.resolve();
   }
 }

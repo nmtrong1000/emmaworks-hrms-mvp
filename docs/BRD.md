@@ -136,6 +136,7 @@ Rules:
 ### 5.5 Notifications (email)
 - Invitation to a new user.
 - Leave request submitted → the HR users who can approve it. Decision → the requester.
+- Profile change request submitted → the HR users who can approve it. Decision → the requester.
 - Daily reminder for a missing check-out.
 
 ### 5.6 Employee data and privacy
