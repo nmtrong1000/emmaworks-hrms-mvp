@@ -1,7 +1,7 @@
 // Bundles the compiled API (dist/, built by `nest build` so decorator metadata is kept)
 // into one file per Lambda function: dist/lambda-bundle/index.js for the API and
 // dist/jobs-bundle/index.js for the Scheduled Jobs.
-import { cpSync } from 'node:fs';
+import { cpSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
 
@@ -9,6 +9,29 @@ const BUNDLES = [
   { entry: 'dist/lambda.js', outfile: 'dist/lambda-bundle/index.js' },
   { entry: 'dist/jobs/jobs-lambda.js', outfile: 'dist/jobs-bundle/index.js' },
 ];
+
+const CREATE_REQUIRE_LINE = 'const require = createRequire(import.meta.url);';
+
+// @nestjs/mapped-types loads class-validator and class-transformer through
+// createRequire(import.meta.url), which esbuild leaves out of the bundle without a warning.
+// On Lambda there is no node_modules, so PartialType and the other mapped types lose every
+// validation rule and the API rejects each field. Dropping that line makes the calls plain
+// `require`s, which esbuild bundles.
+const bundleMappedTypesDependencies = {
+  name: 'bundle-mapped-types-dependencies',
+  setup(pluginBuild) {
+    pluginBuild.onLoad({ filter: /[\\/]@nestjs[\\/]mapped-types[\\/]dist[\\/].*\.js$/ }, (args) => {
+      const source = readFileSync(args.path, 'utf8');
+      if (!source.includes('createRequire')) {
+        return undefined;
+      }
+      if (!source.includes(CREATE_REQUIRE_LINE)) {
+        throw new Error(`${args.path} calls createRequire in a way this plugin does not handle`);
+      }
+      return { contents: source.replace(CREATE_REQUIRE_LINE, ''), loader: 'js' };
+    });
+  },
+};
 
 for (const bundle of BUNDLES) {
   await buildBundle(bundle);
@@ -45,6 +68,7 @@ async function buildBundle({ entry, outfile }) {
       // S3 pre-signers may not be, so they are bundled.
       '@aws-sdk/client-*',
     ],
+    plugins: [bundleMappedTypesDependencies],
     logLevel: 'warning',
   });
 }
