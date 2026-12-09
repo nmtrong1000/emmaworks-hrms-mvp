@@ -3,7 +3,12 @@ import { join } from 'node:path';
 import { type MailLanguage, translate } from './mail-translations';
 
 /** Email templates: one .html and one plain .txt file per email under templates/ (ADR 0013). */
-export const MAIL_TEMPLATES = ['invitation'] as const;
+export const MAIL_TEMPLATES = [
+  'invitation',
+  'profile-change-submitted',
+  'profile-change-approved',
+  'profile-change-rejected',
+] as const;
 export type MailTemplate = (typeof MAIL_TEMPLATES)[number];
 
 export interface RenderedMail {
@@ -21,6 +26,11 @@ const PLACEHOLDER = /\{\{\s*(\w+)\s*\}\}/g;
 const HTML_COMMENT = /<!--[\s\S]*?-->\s*/g;
 
 const cache = new Map<string, string>();
+
+/** `profile-change-submitted` → `profileChangeSubmitted`: file names are kebab-case, keys camelCase. */
+function toKeyPart(template: MailTemplate): string {
+  return template.replace(/-(\w)/g, (_match, letter: string) => letter.toUpperCase());
+}
 
 function readTemplate(file: string): string {
   let template = cache.get(file);
@@ -42,7 +52,7 @@ function escapeHtml(value: string): string {
 
 /**
  * Fills a template's {{name}} placeholders: a value given here, `lang`, `footer`, or the text
- * `email.<template>.<name>` in the recipient's language (docs/conventions/I18N.md), in which the
+ * `email.<template in camelCase>.<name>` in the recipient's language (docs/conventions/I18N.md), in which the
  * values fill their own {name} parameters. HTML gets every value escaped.
  */
 export function renderMail(
@@ -60,7 +70,7 @@ export function renderMail(
     if (name === 'footer') {
       return translate(language, 'email.common.footer');
     }
-    return translate(language, `email.${template}.${name}`, values);
+    return translate(language, `email.${toKeyPart(template)}.${name}`, values);
   };
   return {
     subject: resolve('subject'),

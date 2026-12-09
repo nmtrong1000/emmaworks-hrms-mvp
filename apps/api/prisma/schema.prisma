@@ -81,14 +81,91 @@ model Employee {
   contractType   ContractType   @map("contract_type")
   status         EmployeeStatus @default(ACTIVE)
   lastWorkingDay DateTime?      @map("last_working_day") @db.Date
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // Sensitive fields (BRD 5.6): the numbers are encrypted by the API, never stored in clear (ADR 0017).
+  nationalIdNumber     String?   @map("national_id_number")
+  // HMAC of the national ID number, so two employees cannot have the same one (ADR 0017).
+  nationalIdIndex      String?   @unique @map("national_id_index")
+  nationalIdIssueDate  DateTime? @map("national_id_issue_date") @db.Date
+  nationalIdIssuePlace String?   @map("national_id_issue_place")
+  bankName             String?   @map("bank_name")
+  bankAccountNumber    String?   @map("bank_account_number")
+  bankAccountHolder    String?   @map("bank_account_holder")
+
+  documents      EmployeeDocument[]
+  changeRequests ProfileChangeRequest[]
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([status, lastWorkingDay])
   @@index([fullName])
   @@index([departmentId])
   @@index([positionId])
   @@map("employees")
+  @@schema("hrms")
+}
+
+enum DocumentType {
+  LABOUR_CONTRACT
+  CONTRACT_APPENDIX
+  ID_CARD_COPY
+  DEGREE_OR_CERTIFICATE
+  OTHER
+
+  @@map("document_type")
+  @@schema("hrms")
+}
+
+// A file on the profile (BRD 4.1). The file is in S3 at employees/<employeeId>/<id>.
+model EmployeeDocument {
+  id                  String       @id @default(uuid()) @db.Uuid
+  employee            Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId          String       @map("employee_id") @db.Uuid
+  type                DocumentType
+  fileName            String       @map("file_name")
+  contentType         String       @map("content_type")
+  sizeBytes           Int          @map("size_bytes")
+  // Not a foreign key: accounts belong to another module.
+  uploadedByAccountId String?      @map("uploaded_by_account_id") @db.Uuid
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([employeeId, createdAt])
+  @@map("employee_documents")
+  @@schema("hrms")
+}
+
+enum ProfileChangeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+
+  @@map("profile_change_request_status")
+  @@schema("hrms")
+}
+
+// An employee's proposal to change some profile fields (BRD 4.1). At most one PENDING per employee,
+// by a partial unique index in the migration.
+model ProfileChangeRequest {
+  id                 String                     @id @default(uuid()) @db.Uuid
+  employee           Employee                   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId         String                     @map("employee_id") @db.Uuid
+  status             ProfileChangeRequestStatus @default(PENDING)
+  // { field: value } of the fields to change; the national ID and bank account numbers encrypted.
+  proposedValues     Json                       @map("proposed_values")
+  rejectionReason    String?                    @map("rejection_reason")
+  // Not a foreign key: accounts belong to another module.
+  decidedByAccountId String?                    @map("decided_by_account_id") @db.Uuid
+  decidedAt          DateTime?                  @map("decided_at") @db.Timestamptz(3)
+  // The only active HR user approved their own request (BRD 3).
+  selfApproved       Boolean                    @default(false) @map("self_approved")
+  createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([employeeId, createdAt])
+  @@map("profile_change_requests")
   @@schema("hrms")
 }
 
@@ -154,6 +231,8 @@ enum AuditEntityType {
   POSITION
   EMPLOYEE
   USER_ACCOUNT
+  EMPLOYEE_DOCUMENT
+  PROFILE_CHANGE_REQUEST
 
   @@map("audit_entity_type")
   @@schema("hrms")

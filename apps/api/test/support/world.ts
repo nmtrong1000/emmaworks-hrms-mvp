@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { Role } from '@api/common/auth/role';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { FakeMailSender, FakeUserDirectory } from './fakes';
+import { FakeFileService, FakeMailSender, FakeUserDirectory } from './fakes';
 import { clearDatabase, createTestApp, signToken } from './test-app';
 
 const GROUP_BY_ROLE: Readonly<Record<Role, string>> = {
@@ -21,16 +21,22 @@ export interface Actor {
 export class TestWorld {
   readonly directory = new FakeUserDirectory();
   readonly mail = new FakeMailSender();
+  readonly files = new FakeFileService();
   app!: INestApplication;
 
   async start(): Promise<void> {
-    this.app = await createTestApp({ directory: this.directory, mail: this.mail });
+    this.app = await createTestApp({
+      directory: this.directory,
+      mail: this.mail,
+      files: this.files,
+    });
   }
 
   async reset(): Promise<void> {
     await clearDatabase(this.app);
     this.directory.reset();
     this.mail.reset();
+    this.files.reset();
   }
 
   async stop(): Promise<void> {
@@ -86,7 +92,7 @@ export class TestWorld {
   }
 }
 
-export { FakeMailSender, FakeUserDirectory };
+export { FakeFileService, FakeMailSender, FakeUserDirectory };
 
 /** A response as the API envelope types it (docs/conventions/API_DESIGN.md). */
 interface ResponseLike {

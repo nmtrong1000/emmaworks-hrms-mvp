@@ -1525,6 +1525,947 @@
           "employees"
         ]
       }
+    },
+    "/me/profile": {
+      "get": {
+        "operationId": "EmployeesController_getOwnProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OwnProfileDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get your own employee profile",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/me/documents": {
+      "get": {
+        "operationId": "EmployeesController_listOwnDocuments",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeDocumentDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the documents on your own profile",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/me/documents/{documentId}/download-url": {
+      "get": {
+        "operationId": "EmployeesController_getOwnDownloadLink",
+        "parameters": [
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to download one of your documents",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/me/profile-change-requests": {
+      "get": {
+        "operationId": "EmployeesController_listOwnRequests",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ProfileChangeRequestStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProfileChangeRequestDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List your own profile change requests",
+        "tags": [
+          "employees"
+        ]
+      },
+      "post": {
+        "operationId": "EmployeesController_submitRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProfileChangeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProfileChangeRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask HR to change some of your personal details",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/me/profile-change-requests/{id}/cancel": {
+      "post": {
+        "operationId": "EmployeesController_cancelRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProfileChangeRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel your pending profile change request",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/profile-change-requests": {
+      "get": {
+        "operationId": "EmployeesController_listAllRequests",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ProfileChangeRequestStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProfileChangeRequestDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List profile change requests, the pending ones first",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/profile-change-requests/{id}/approve": {
+      "post": {
+        "operationId": "EmployeesController_approveRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProfileChangeRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a request: the new values go on the profile at once",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/profile-change-requests/{id}/reject": {
+      "post": {
+        "operationId": "EmployeesController_rejectRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectProfileChangeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProfileChangeRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a request with a reason",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/employees/{id}/document-uploads": {
+      "post": {
+        "operationId": "EmployeesController_createUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDocumentUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DocumentUploadDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute form to upload a file to S3 (step 1 of 2)",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/employees/{id}/documents": {
+      "post": {
+        "operationId": "EmployeesController_createDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EmployeeDocumentDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an uploaded file to the profile (step 2 of 2)",
+        "tags": [
+          "employees"
+        ]
+      },
+      "get": {
+        "operationId": "EmployeesController_listDocuments",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeDocumentDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the documents on a profile",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/employees/{id}/documents/{documentId}/download-url": {
+      "get": {
+        "operationId": "EmployeesController_getDownloadLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to download a document",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/employees/{id}/documents/{documentId}": {
+      "delete": {
+        "operationId": "EmployeesController_deleteDocument",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a document and its file",
+        "tags": [
+          "employees"
+        ]
+      }
     }
   },
   "info": {
@@ -1837,7 +2778,9 @@
           "DEPARTMENT",
           "POSITION",
           "EMPLOYEE",
-          "USER_ACCOUNT"
+          "USER_ACCOUNT",
+          "EMPLOYEE_DOCUMENT",
+          "PROFILE_CHANGE_REQUEST"
         ]
       },
       "AuditChangeDto": {
@@ -1860,7 +2803,7 @@
                 "type": "boolean"
               }
             ],
-            "description": "Null when there was no value, or for an employee profile change (BRD 4.5)."
+            "description": "Null when there was no value, or for a change to an employee profile, document or profile change request (BRD 4.5)."
           },
           "new": {
             "nullable": true,
@@ -1875,7 +2818,7 @@
                 "type": "boolean"
               }
             ],
-            "description": "Null when there is no value, or for an employee profile change (BRD 4.5)."
+            "description": "Null when there is no value, or for a change to an employee profile, document or profile change request (BRD 4.5)."
           }
         },
         "required": [
@@ -2201,6 +3144,33 @@
             "format": "date",
             "nullable": true
           },
+          "nationalIdNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "12 digits. HR and the employee only."
+          },
+          "nationalIdIssueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "nationalIdIssuePlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankAccountNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "HR and the employee only."
+          },
+          "bankAccountHolder": {
+            "type": "string",
+            "nullable": true
+          },
           "account": {
             "nullable": true,
             "type": "object",
@@ -2232,6 +3202,12 @@
           "contractType",
           "status",
           "lastWorkingDay",
+          "nationalIdNumber",
+          "nationalIdIssueDate",
+          "nationalIdIssuePlace",
+          "bankName",
+          "bankAccountNumber",
+          "bankAccountHolder",
           "account",
           "isOwnProfile"
         ]
@@ -2239,19 +3215,6 @@
       "CreateEmployeeDto": {
         "type": "object",
         "properties": {
-          "code": {
-            "type": "string",
-            "maxLength": 20,
-            "example": "NV001"
-          },
-          "fullName": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "workEmail": {
-            "type": "string",
-            "format": "email"
-          },
           "dateOfBirth": {
             "type": "string",
             "format": "date",
@@ -2275,6 +3238,53 @@
             "type": "string",
             "maxLength": 255,
             "nullable": true
+          },
+          "nationalIdNumber": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[0-9]{12}$",
+            "example": "001095012345",
+            "description": "National ID (CCCD) number; must fit the date of birth and gender."
+          },
+          "nationalIdIssueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "nationalIdIssuePlace": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "bankName": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true,
+            "example": "Vietcombank"
+          },
+          "bankAccountNumber": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[0-9]{6,20}$",
+            "example": "0123456789"
+          },
+          "bankAccountHolder": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "NV001"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "workEmail": {
+            "type": "string",
+            "format": "email"
           },
           "departmentId": {
             "type": "string",
@@ -2309,19 +3319,6 @@
       "UpdateEmployeeDto": {
         "type": "object",
         "properties": {
-          "code": {
-            "type": "string",
-            "maxLength": 20,
-            "example": "NV001"
-          },
-          "fullName": {
-            "type": "string",
-            "maxLength": 100
-          },
-          "workEmail": {
-            "type": "string",
-            "format": "email"
-          },
           "dateOfBirth": {
             "type": "string",
             "format": "date",
@@ -2345,6 +3342,53 @@
             "type": "string",
             "maxLength": 255,
             "nullable": true
+          },
+          "nationalIdNumber": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[0-9]{12}$",
+            "example": "001095012345",
+            "description": "National ID (CCCD) number; must fit the date of birth and gender."
+          },
+          "nationalIdIssueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "nationalIdIssuePlace": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "bankName": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true,
+            "example": "Vietcombank"
+          },
+          "bankAccountNumber": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[0-9]{6,20}$",
+            "example": "0123456789"
+          },
+          "bankAccountHolder": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "NV001"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "workEmail": {
+            "type": "string",
+            "format": "email"
           },
           "departmentId": {
             "type": "string",
@@ -2400,6 +3444,496 @@
         "required": [
           "role",
           "language"
+        ]
+      },
+      "OwnProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "workEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "gender": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "departmentName": {
+            "type": "string"
+          },
+          "positionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "positionName": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "contractType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeStatus"
+              }
+            ]
+          },
+          "lastWorkingDay": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "nationalIdNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "12 digits. HR and the employee only."
+          },
+          "nationalIdIssueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "nationalIdIssuePlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankAccountNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "HR and the employee only."
+          },
+          "bankAccountHolder": {
+            "type": "string",
+            "nullable": true
+          },
+          "account": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeAccountDto"
+              }
+            ]
+          },
+          "isOwnProfile": {
+            "type": "boolean",
+            "description": "True for the logged-in HR user, who cannot edit it."
+          },
+          "canManageDocuments": {
+            "type": "boolean",
+            "description": "True when the user uploads and deletes their own documents: the only active HR user."
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "fullName",
+          "workEmail",
+          "dateOfBirth",
+          "gender",
+          "phone",
+          "address",
+          "departmentId",
+          "departmentName",
+          "positionId",
+          "positionName",
+          "startDate",
+          "contractType",
+          "status",
+          "lastWorkingDay",
+          "nationalIdNumber",
+          "nationalIdIssueDate",
+          "nationalIdIssuePlace",
+          "bankName",
+          "bankAccountNumber",
+          "bankAccountHolder",
+          "account",
+          "isOwnProfile",
+          "canManageDocuments"
+        ]
+      },
+      "DocumentType": {
+        "type": "string",
+        "enum": [
+          "LABOUR_CONTRACT",
+          "CONTRACT_APPENDIX",
+          "ID_CARD_COPY",
+          "DEGREE_OR_CERTIFICATE",
+          "OTHER"
+        ]
+      },
+      "EmployeeDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentType"
+              }
+            ]
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "employeeId",
+          "type",
+          "fileName",
+          "contentType",
+          "sizeBytes",
+          "createdAt"
+        ]
+      },
+      "DownloadLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
+      "ProfileChangeRequestStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "CANCELLED"
+        ]
+      },
+      "PersonalField": {
+        "type": "string",
+        "enum": [
+          "dateOfBirth",
+          "gender",
+          "phone",
+          "address",
+          "nationalIdNumber",
+          "nationalIdIssueDate",
+          "nationalIdIssuePlace",
+          "bankName",
+          "bankAccountNumber",
+          "bankAccountHolder"
+        ]
+      },
+      "ProfileChangeDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonalField"
+              }
+            ]
+          },
+          "currentValue": {
+            "type": "string",
+            "nullable": true,
+            "description": "The value on the profile now; null when the request is no longer pending."
+          },
+          "proposedValue": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null clears the value."
+          }
+        },
+        "required": [
+          "field",
+          "currentValue",
+          "proposedValue"
+        ]
+      },
+      "ProfileChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "employeeName": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileChangeRequestStatus"
+              }
+            ]
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileChangeDto"
+            }
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "selfApproved": {
+            "type": "boolean",
+            "description": "The only active HR user approved their own request (BRD 3)."
+          },
+          "canDecide": {
+            "type": "boolean",
+            "description": "True when the logged-in HR user may approve or reject it now (BRD 3)."
+          }
+        },
+        "required": [
+          "id",
+          "employeeId",
+          "employeeCode",
+          "employeeName",
+          "status",
+          "changes",
+          "rejectionReason",
+          "createdAt",
+          "decidedAt",
+          "selfApproved",
+          "canDecide"
+        ]
+      },
+      "CreateProfileChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "gender": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true,
+            "example": "0901234567"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "nationalIdNumber": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[0-9]{12}$",
+            "example": "001095012345",
+            "description": "National ID (CCCD) number; must fit the date of birth and gender."
+          },
+          "nationalIdIssueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "nationalIdIssuePlace": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "bankName": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true,
+            "example": "Vietcombank"
+          },
+          "bankAccountNumber": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[0-9]{6,20}$",
+            "example": "0123456789"
+          },
+          "bankAccountHolder": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          }
+        }
+      },
+      "RejectProfileChangeRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Số CCCD sai"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "DocumentUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadKey": {
+            "type": "string",
+            "example": "uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Form fields to post with the file, before it."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "uploadKey",
+          "url",
+          "fields",
+          "expiresAt"
+        ]
+      },
+      "CreateDocumentUploadDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "hop-dong-NV001.pdf"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "application/msword",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "image/jpeg",
+              "image/png"
+            ],
+            "example": "application/pdf"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType"
+        ]
+      },
+      "CreateDocumentDto": {
+        "type": "object",
+        "properties": {
+          "uploadKey": {
+            "type": "string",
+            "pattern": "^uploads/[0-9a-f-]{36}$"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentType"
+              }
+            ]
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "uploadKey",
+          "type",
+          "fileName"
         ]
       }
     }

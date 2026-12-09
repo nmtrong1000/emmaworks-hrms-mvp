@@ -27,16 +27,35 @@ import {
   EmployeeListItemDto,
   InviteEmployeeDto,
   ListEmployeesQueryDto,
+  OwnProfileDto,
   ResignEmployeeDto,
   UpdateEmployeeDto,
 } from './dto/employee.dto';
+import {
+  CreateDocumentDto,
+  CreateDocumentUploadDto,
+  DocumentUploadDto,
+  DownloadLinkDto,
+  EmployeeDocumentDto,
+} from './dto/employee-document.dto';
+import {
+  CreateProfileChangeRequestDto,
+  ListProfileChangeRequestsQueryDto,
+  ProfileChangeRequestDto,
+  RejectProfileChangeRequestDto,
+} from './dto/profile-change-request.dto';
 import { DepartmentDto, SaveDepartmentDto } from './dto/department.dto';
 import { PositionDto, SavePositionDto } from './dto/position.dto';
 import { DepartmentService } from './department.service';
+import { EmployeeDocumentService } from './employee-document.service';
 import { EmployeesService } from './employees.service';
 import { PositionService } from './position.service';
+import { ProfileChangeRequestService } from './profile-change-request.service';
 
-/** Departments, positions and employee profiles (BRD 4.1, 4.5). */
+/**
+ * Departments, positions, employee profiles, their documents and profile change requests
+ * (BRD 4.1, 4.5).
+ */
 @ApiTags('employees')
 @ApiBearerAuth()
 @Controller()
@@ -45,6 +64,8 @@ export class EmployeesController {
     private readonly employees: EmployeesService,
     private readonly departments: DepartmentService,
     private readonly positions: PositionService,
+    private readonly documents: EmployeeDocumentService,
+    private readonly requests: ProfileChangeRequestService,
   ) {}
 
   @Get('departments')
@@ -213,5 +234,164 @@ export class EmployeesController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<EmployeeListItemDto> {
     return this.employees.inviteEmployee(id, body, user);
+  }
+
+  @Get('me/profile')
+  @Roles(Role.HR, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'Get your own employee profile' })
+  @ApiOkEnvelope(OwnProfileDto)
+  getOwnProfile(@LoggedInUser() user: CurrentUser): Promise<OwnProfileDto> {
+    return this.employees.getOwnProfile(user);
+  }
+
+  @Get('me/documents')
+  @Roles(Role.HR, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'List the documents on your own profile' })
+  @ApiPagedEnvelope(EmployeeDocumentDto)
+  listOwnDocuments(
+    @Query() query: ListQueryDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<Paged<EmployeeDocumentDto>> {
+    return this.documents.listOwnDocuments(user, query);
+  }
+
+  @Get('me/documents/:documentId/download-url')
+  @Roles(Role.HR, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'Get a 5-minute link to download one of your documents' })
+  @ApiOkEnvelope(DownloadLinkDto)
+  getOwnDownloadLink(
+    @Param('documentId', ParseUUIDPipe) documentId: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<DownloadLinkDto> {
+    return this.documents.createOwnDownloadLink(user, documentId);
+  }
+
+  @Get('me/profile-change-requests')
+  @Roles(Role.HR, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'List your own profile change requests' })
+  @ApiPagedEnvelope(ProfileChangeRequestDto)
+  listOwnRequests(
+    @Query() query: ListProfileChangeRequestsQueryDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<Paged<ProfileChangeRequestDto>> {
+    return this.requests.listOwnRequests(query, user);
+  }
+
+  @Post('me/profile-change-requests')
+  @Roles(Role.HR, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'Ask HR to change some of your personal details' })
+  @ApiCreatedEnvelope(ProfileChangeRequestDto)
+  submitRequest(
+    @Body() body: CreateProfileChangeRequestDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ProfileChangeRequestDto> {
+    return this.requests.submitRequest(body, user);
+  }
+
+  @Post('me/profile-change-requests/:id/cancel')
+  @Roles(Role.HR, Role.EMPLOYEE)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Cancel your pending profile change request' })
+  @ApiOkEnvelope(ProfileChangeRequestDto)
+  cancelRequest(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ProfileChangeRequestDto> {
+    return this.requests.cancelRequest(id, user);
+  }
+
+  @Get('profile-change-requests')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'List profile change requests, the pending ones first' })
+  @ApiPagedEnvelope(ProfileChangeRequestDto)
+  listAllRequests(
+    @Query() query: ListProfileChangeRequestsQueryDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<Paged<ProfileChangeRequestDto>> {
+    return this.requests.listAllRequests(query, user);
+  }
+
+  @Post('profile-change-requests/:id/approve')
+  @Roles(Role.HR)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Approve a request: the new values go on the profile at once' })
+  @ApiOkEnvelope(ProfileChangeRequestDto)
+  approveRequest(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ProfileChangeRequestDto> {
+    return this.requests.approveRequest(id, user);
+  }
+
+  @Post('profile-change-requests/:id/reject')
+  @Roles(Role.HR)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Reject a request with a reason' })
+  @ApiOkEnvelope(ProfileChangeRequestDto)
+  rejectRequest(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: RejectProfileChangeRequestDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ProfileChangeRequestDto> {
+    return this.requests.rejectRequest(id, body, user);
+  }
+
+  @Post('employees/:id/document-uploads')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'Get a 5-minute form to upload a file to S3 (step 1 of 2)' })
+  @ApiCreatedEnvelope(DocumentUploadDto)
+  createUpload(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: CreateDocumentUploadDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<DocumentUploadDto> {
+    return this.documents.createUpload(id, body, user);
+  }
+
+  @Post('employees/:id/documents')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'Add an uploaded file to the profile (step 2 of 2)' })
+  @ApiCreatedEnvelope(EmployeeDocumentDto)
+  createDocument(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: CreateDocumentDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<EmployeeDocumentDto> {
+    return this.documents.createDocument(id, body, user);
+  }
+
+  @Get('employees/:id/documents')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'List the documents on a profile' })
+  @ApiPagedEnvelope(EmployeeDocumentDto)
+  listDocuments(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: ListQueryDto,
+  ): Promise<Paged<EmployeeDocumentDto>> {
+    return this.documents.listDocuments(id, query);
+  }
+
+  @Get('employees/:id/documents/:documentId/download-url')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'Get a 5-minute link to download a document' })
+  @ApiOkEnvelope(DownloadLinkDto)
+  getDownloadLink(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('documentId', ParseUUIDPipe) documentId: string,
+  ): Promise<DownloadLinkDto> {
+    return this.documents.createDownloadLink(id, documentId);
+  }
+
+  @Delete('employees/:id/documents/:documentId')
+  @Roles(Role.HR)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a document and its file' })
+  @ApiNoContentResponse()
+  deleteDocument(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('documentId', ParseUUIDPipe) documentId: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<void> {
+    return this.documents.deleteDocument(id, documentId, user);
   }
 }

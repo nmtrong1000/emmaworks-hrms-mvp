@@ -10,5 +10,21 @@ export const EmployeesErrorCode = {
   HAS_ACCOUNT: 'EMPLOYEES_HAS_ACCOUNT',
   /** The employee has resigned. */
   RESIGNED: 'EMPLOYEES_RESIGNED',
+  /** The national ID number does not fit the date of birth or gender. */
+  NATIONAL_ID_MISMATCH: 'EMPLOYEES_NATIONAL_ID_MISMATCH',
+  /** Another employee has this national ID number. */
+  NATIONAL_ID_TAKEN: 'EMPLOYEES_NATIONAL_ID_TAKEN',
+  /** HR manages their own documents only when they are the only active HR user. */
+  OWN_DOCUMENTS: 'EMPLOYEES_OWN_DOCUMENTS',
+  /** The uploaded file is missing, too large or of a type that is not allowed. */
+  DOCUMENT_INVALID: 'EMPLOYEES_DOCUMENT_INVALID',
+  /** The employee already has a pending profile change request. */
+  CHANGE_REQUEST_PENDING_EXISTS: 'EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS',
+  /** The request changes nothing. */
+  CHANGE_REQUEST_EMPTY: 'EMPLOYEES_CHANGE_REQUEST_EMPTY',
+  /** The request was already approved, rejected or cancelled. */
+  CHANGE_REQUEST_NOT_PENDING: 'EMPLOYEES_CHANGE_REQUEST_NOT_PENDING',
+  /** HR approves their own request only when they are the only active HR user (BRD 3). */
+  CHANGE_REQUEST_OWN: 'EMPLOYEES_CHANGE_REQUEST_OWN',
 } as const;
 export type EmployeesErrorCode = (typeof EmployeesErrorCode)[keyof typeof EmployeesErrorCode];

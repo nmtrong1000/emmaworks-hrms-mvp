@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AuditLogModule } from '@api/common/audit-log/audit-log.module';
 import { ConfigModule } from '@api/common/config/config.module';
+import { CryptoModule } from '@api/common/crypto/crypto.module';
+import { FilesModule } from '@api/common/files/files.module';
 import { DatabaseModule } from '@api/common/database/database.module';
 import { LoggingModule } from '@api/common/logging/logging.module';
 import { MailModule } from '@api/common/mail/mail.module';
@@ -13,6 +15,8 @@ import { CleanupJob } from './cleanup.job';
     ConfigModule,
     LoggingModule,
     DatabaseModule,
+    CryptoModule,
+    FilesModule,
     AuditLogModule,
     MailModule,
     EmployeesModule,

@@ -55,6 +55,22 @@ export interface InvitationMail {
   readonly validDays: number;
 }
 
+export interface ProfileChangeSubmittedMail {
+  readonly to: string;
+  readonly language: MailLanguage;
+  readonly employeeName: string;
+  readonly employeeCode: string;
+  /** Keys of `enums.PersonalField`. */
+  readonly fields: readonly string[];
+}
+
+export interface ProfileChangeDecidedMail {
+  readonly to: string;
+  readonly language: MailLanguage;
+  /** Null when approved. */
+  readonly rejectionReason: string | null;
+}
+
 /** HLD C3 "Mail Service": emails in the recipient's language (NFR-23), sent through SES. */
 @Injectable()
 export class MailService {
@@ -72,6 +88,32 @@ export class MailService {
       days: mail.validDays,
       url: `${this.config.webUrl}/login`,
     });
+    await this.sender.send({ to: mail.to, ...rendered });
+  }
+
+  /** A profile change request waits for this HR user (BRD 5.5). */
+  async sendProfileChangeSubmitted(mail: ProfileChangeSubmittedMail): Promise<void> {
+    const rendered = renderMail('profile-change-submitted', mail.language, {
+      employee: mail.employeeName,
+      code: mail.employeeCode,
+      fields: mail.fields
+        .map((field) => translate(mail.language, `enums.PersonalField.${field}`))
+        .join(', '),
+      url: `${this.config.webUrl}/approvals`,
+    });
+    await this.sender.send({ to: mail.to, ...rendered });
+  }
+
+  /** The decision on the requester's profile change request (BRD 5.5). */
+  async sendProfileChangeDecided(mail: ProfileChangeDecidedMail): Promise<void> {
+    const url = `${this.config.webUrl}/profile`;
+    const rendered =
+      mail.rejectionReason === null
+        ? renderMail('profile-change-approved', mail.language, { url })
+        : renderMail('profile-change-rejected', mail.language, {
+            reason: mail.rejectionReason,
+            url,
+          });
     await this.sender.send({ to: mail.to, ...rendered });
   }
 }

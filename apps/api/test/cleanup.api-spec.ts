@@ -1,26 +1,32 @@
 import { INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { FileService } from '@api/common/files/file.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { MailSender } from '@api/common/mail/mail.service';
 import { CleanupJob } from '@api/jobs/cleanup.job';
 import { JobsModule } from '@api/jobs/jobs.module';
 import { UserDirectory } from '@api/modules/administration/adapter/user-directory';
-import { FakeMailSender, FakeUserDirectory } from './support/fakes';
+import { FakeFileService, FakeMailSender, FakeUserDirectory } from './support/fakes';
 import { clearDatabase, setTestSettings } from './support/test-app';
 
 // Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('clean-up job', () => {
   const directory = new FakeUserDirectory();
+  const files = new FakeFileService();
   let context: INestApplicationContext;
   let prisma: PrismaService;
 
   beforeAll(async () => {
     setTestSettings();
+    // The jobs are not given the column encryption key (infra/lib/scheduled-jobs.ts).
+    delete process.env['COLUMN_KEY'];
     const moduleRef = await Test.createTestingModule({ imports: [JobsModule] })
       .overrideProvider(UserDirectory)
       .useValue(directory)
       .overrideProvider(MailSender)
       .useValue(new FakeMailSender())
+      .overrideProvider(FileService)
+      .useValue(files)
       .compile();
     context = await moduleRef.init();
     prisma = context.get(PrismaService);
@@ -31,6 +37,7 @@ describe('clean-up job', () => {
   beforeEach(async () => {
     await clearDatabase(context);
     directory.reset();
+    files.reset();
   });
 
   async function addResigned(code: string, lastWorkingDay: string | null): Promise<string> {
@@ -91,6 +98,37 @@ describe('clean-up job', () => {
     expect(await prisma.userAccount.count({ where: { employeeId: expired } })).toBe(0);
     expect(directory.findByEmail('nv001@emmaworks.store')).toBeUndefined();
     expect(directory.findByEmail('nv002@emmaworks.store')).toBeDefined();
+  });
+
+  it('AC-4.08 deletes the document files of the employees it deletes', async () => {
+    const expired = await addResigned('NV001', '2027-06-30');
+    const kept = await addResigned('NV002', '2027-07-01');
+    for (const [employeeId, documentId] of [
+      [expired, '00000000-0000-4000-8000-000000000011'],
+      [kept, '00000000-0000-4000-8000-000000000012'],
+    ]) {
+      await prisma.employeeDocument.create({
+        data: {
+          id: documentId,
+          employeeId,
+          type: 'LABOUR_CONTRACT',
+          fileName: 'hop-dong.pdf',
+          contentType: 'application/pdf',
+          sizeBytes: 1000,
+        },
+      });
+      files.files.set(`employees/${employeeId}/${documentId}`, {
+        sizeBytes: 1000,
+        contentType: 'application/pdf',
+      });
+    }
+
+    await context.get(CleanupJob).run(new Date('2032-06-30T17:30:00.000Z'));
+
+    expect([...files.files.keys()]).toEqual([
+      `employees/${kept}/00000000-0000-4000-8000-000000000012`,
+    ]);
+    expect(await prisma.employeeDocument.count({ where: { employeeId: expired } })).toBe(0);
   });
 
   it('AC-3.09 deletes audit log entries older than 2 years', async () => {

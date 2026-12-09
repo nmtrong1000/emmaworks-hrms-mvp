@@ -11,6 +11,26 @@
       "passwordLabel": "Temporary password",
       "expiry": "The temporary password expires in {days} days. The first time you log in, you set your own password.",
       "action": "Log in"
+    },
+    "profileChangeSubmitted": {
+      "subject": "Profile change request from {employee}",
+      "heading": "A profile change request is waiting",
+      "intro": "{employee} ({code}) asks to change their profile. Please approve or reject it.",
+      "fieldsLabel": "Fields to change",
+      "action": "Open approvals"
+    },
+    "profileChangeApproved": {
+      "subject": "Your profile change request was approved",
+      "heading": "Your profile change request was approved",
+      "intro": "HR approved your request. The new values are on your profile now.",
+      "action": "View my profile"
+    },
+    "profileChangeRejected": {
+      "subject": "Your profile change request was rejected",
+      "heading": "Your profile change request was rejected",
+      "intro": "HR rejected your request. Your profile stays as it was.",
+      "reasonLabel": "Reason",
+      "action": "View my profile"
     }
   },
   "enums": {
@@ -18,6 +38,18 @@
       "ADMIN": "Admin",
       "HR": "HR",
       "EMPLOYEE": "Employee"
+    },
+    "PersonalField": {
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "phone": "Phone",
+      "address": "Address",
+      "nationalIdNumber": "National ID number",
+      "nationalIdIssueDate": "National ID date of issue",
+      "nationalIdIssuePlace": "National ID place of issue",
+      "bankName": "Bank",
+      "bankAccountNumber": "Bank account number",
+      "bankAccountHolder": "Account holder"
     }
   }
 }

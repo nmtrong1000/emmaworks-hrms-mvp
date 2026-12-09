@@ -6,6 +6,7 @@ import {
   type AuditValue,
   listChanges,
 } from '@api/common/audit-log/audit-log.service';
+import { ColumnCipher } from '@api/common/crypto/column-cipher';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { formatDay, getToday, parseDay, subtractYears } from '@api/common/http/dates';
 import { BusinessException } from '@api/common/http/http-exception.filter';
@@ -23,39 +24,68 @@ import type {
   EmployeeListItemDto,
   InviteEmployeeDto,
   ListEmployeesQueryDto,
+  OwnProfileDto,
   UpdateEmployeeDto,
 } from './dto/employee.dto';
 import { EmployeesErrorCode } from './employees.errors';
-import { isUniqueViolation } from '@api/common/database/prisma-errors';
+import { isUniqueViolation, isUniqueViolationOn } from '@api/common/database/prisma-errors';
+import { EmployeeDocumentService } from './employee-document.service';
+import {
+  type PersonalDetails,
+  checkNationalIdFits,
+  maskAuditChanges,
+  pickPersonalDetails,
+  readPersonalDetails,
+  toEmployeeColumns,
+} from '@api/modules/employees/helpers/personal-details';
+
+function nationalIdTaken(): BusinessException {
+  return new BusinessException(
+    EmployeesErrorCode.NATIONAL_ID_TAKEN,
+    'Another employee has this national ID number',
+  );
+}
 
 /** Years a resigned employee's data is kept after the last working day (BRD 5.6, NFR-20). */
 export const RESIGNED_RETENTION_YEARS = 5;
 
-type EmployeeWithUnits = Employee & {
+export type EmployeeWithUnits = Employee & {
   department: Pick<Department, 'name'>;
   position: Pick<Position, 'name'>;
 };
 
 /** Only the names of the department and position, not the whole rows. */
-const UNIT_NAMES = {
+export const UNIT_NAMES = {
   department: { select: { name: true } },
   position: { select: { name: true } },
 } as const;
 
-function toOptionalDay(value: string | null | undefined): Date | null | undefined {
-  return value === undefined ? undefined : value === null ? null : parseDay(value);
-}
+const NO_PERSONAL_DETAILS: PersonalDetails = {
+  dateOfBirth: null,
+  gender: null,
+  phone: null,
+  address: null,
+  nationalIdNumber: null,
+  nationalIdIssueDate: null,
+  nationalIdIssuePlace: null,
+  bankName: null,
+  bankAccountNumber: null,
+  bankAccountHolder: null,
+};
 
-/** The profile fields the audit log records; values are kept, but Admin does not see them. */
-function toAuditSnapshot(employee: Employee): Readonly<Record<string, AuditValue>> {
+/**
+ * The profile fields the audit log records, in clear; `maskAuditChanges` masks the numbers.
+ * Values are kept, but Admin does not see them.
+ */
+function toAuditSnapshot(
+  employee: Employee,
+  details: PersonalDetails,
+): Readonly<Record<string, AuditValue>> {
   return {
     code: employee.code,
     fullName: employee.fullName,
     workEmail: employee.workEmail,
-    dateOfBirth: employee.dateOfBirth === null ? null : formatDay(employee.dateOfBirth),
-    gender: employee.gender,
-    phone: employee.phone,
-    address: employee.address,
+    ...details,
     departmentId: employee.departmentId,
     positionId: employee.positionId,
     startDate: formatDay(employee.startDate),
@@ -65,8 +95,9 @@ function toAuditSnapshot(employee: Employee): Readonly<Record<string, AuditValue
   };
 }
 
-function toEmployeeDto(
+export function toEmployeeDto(
   employee: EmployeeWithUnits,
+  details: PersonalDetails,
   account: EmployeeAccount | undefined,
   isOwnProfile: boolean,
 ): EmployeeDto {
@@ -75,10 +106,7 @@ function toEmployeeDto(
     code: employee.code,
     fullName: employee.fullName,
     workEmail: employee.workEmail,
-    dateOfBirth: employee.dateOfBirth === null ? null : formatDay(employee.dateOfBirth),
-    gender: employee.gender,
-    phone: employee.phone,
-    address: employee.address,
+    ...details,
     departmentId: employee.departmentId,
     departmentName: employee.department.name,
     positionId: employee.positionId,
@@ -99,6 +127,8 @@ export class EmployeesService {
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
     private readonly administration: AdministrationService,
+    private readonly cipher: ColumnCipher,
+    private readonly documents: EmployeeDocumentService,
   ) {}
 
   // Employee profiles
@@ -158,13 +188,41 @@ export class EmployeesService {
       this.administration.findByEmployeeIds([id]),
       this.administration.getEmployeeIdOf(user),
     ]);
-    return toEmployeeDto(employee, accounts.get(id), ownId === id);
+    return toEmployeeDto(
+      employee,
+      readPersonalDetails(employee, this.cipher),
+      accounts.get(id),
+      ownId === id,
+    );
+  }
+
+  /** The logged-in user's own profile (BRD 4.1); 404 for Admin, who has none. */
+  async getOwnProfile(user: CurrentUser): Promise<OwnProfileDto> {
+    const id = await this.administration.getEmployeeIdOf(user);
+    if (id === null) {
+      throw new NotFoundException('You have no employee profile');
+    }
+    const [employee, accounts, canManageDocuments] = await Promise.all([
+      this.findEmployee(id),
+      this.administration.findByEmployeeIds([id]),
+      this.administration.isOnlyActiveHr(user),
+    ]);
+    const profile = toEmployeeDto(
+      employee,
+      readPersonalDetails(employee, this.cipher),
+      accounts.get(id),
+      true,
+    );
+    return Object.assign(profile, { canManageDocuments });
   }
 
   async createEmployee(input: CreateEmployeeDto, actor: CurrentUser): Promise<EmployeeDto> {
     if (await this.administration.isEmailTaken(input.workEmail)) {
       throw new ConflictException('An account already uses this email');
     }
+    const details = { ...NO_PERSONAL_DETAILS, ...pickPersonalDetails(input) };
+    checkNationalIdFits(details);
+    await this.refuseTakenNationalId(details.nationalIdNumber, null);
     const actorAccountId = await this.administration.getActorAccountId(actor);
     const employee = await this.prisma
       .$transaction(async (client) => {
@@ -173,10 +231,7 @@ export class EmployeesService {
             code: input.code,
             fullName: input.fullName,
             workEmail: input.workEmail,
-            dateOfBirth: toOptionalDay(input.dateOfBirth),
-            gender: input.gender ?? null,
-            phone: input.phone ?? null,
-            address: input.address ?? null,
+            ...toEmployeeColumns(details, this.cipher),
             departmentId: input.departmentId,
             positionId: input.positionId,
             startDate: parseDay(input.startDate),
@@ -190,12 +245,12 @@ export class EmployeesService {
           entityType: AuditEntityType.EMPLOYEE,
           entityId: created.id,
           employeeId: created.id,
-          changes: listChanges(null, toAuditSnapshot(created)),
+          changes: maskAuditChanges(listChanges(null, toAuditSnapshot(created, details))),
         });
         return created;
       })
       .catch(this.rethrowWriteError);
-    return toEmployeeDto(employee, undefined, false);
+    return toEmployeeDto(employee, details, undefined, false);
   }
 
   /** HR edits a profile, not their own; a new work email becomes the login email too. */
@@ -206,6 +261,10 @@ export class EmployeesService {
   ): Promise<EmployeeDto> {
     const before = await this.findEmployee(id);
     await this.refuseOwnProfile(id, actor);
+    const detailsBefore = readPersonalDetails(before, this.cipher);
+    const change = pickPersonalDetails(input);
+    const detailsAfter = { ...detailsBefore, ...change };
+    await this.checkNationalId(id, detailsBefore, detailsAfter);
     const actorAccountId = await this.administration.getActorAccountId(actor);
     if (input.workEmail !== undefined && input.workEmail !== before.workEmail) {
       if (await this.administration.isEmailTaken(input.workEmail, id)) {
@@ -221,10 +280,7 @@ export class EmployeesService {
             code: input.code,
             fullName: input.fullName,
             workEmail: input.workEmail,
-            dateOfBirth: toOptionalDay(input.dateOfBirth),
-            gender: input.gender,
-            phone: input.phone,
-            address: input.address,
+            ...toEmployeeColumns(change, this.cipher),
             departmentId: input.departmentId,
             positionId: input.positionId,
             startDate: input.startDate === undefined ? undefined : parseDay(input.startDate),
@@ -238,13 +294,18 @@ export class EmployeesService {
           entityType: AuditEntityType.EMPLOYEE,
           entityId: id,
           employeeId: id,
-          changes: listChanges(toAuditSnapshot(before), toAuditSnapshot(updated)),
+          changes: maskAuditChanges(
+            listChanges(
+              toAuditSnapshot(before, detailsBefore),
+              toAuditSnapshot(updated, detailsAfter),
+            ),
+          ),
         });
         return updated;
       })
       .catch(this.rethrowWriteError);
     const accounts = await this.administration.findByEmployeeIds([id]);
-    return toEmployeeDto(employee, accounts.get(id), false);
+    return toEmployeeDto(employee, detailsAfter, accounts.get(id), false);
   }
 
   /** Resignation deactivates the account at once (BRD 5.6). */
@@ -272,12 +333,20 @@ export class EmployeesService {
         entityType: AuditEntityType.EMPLOYEE,
         entityId: id,
         employeeId: id,
-        changes: listChanges(toAuditSnapshot(before), toAuditSnapshot(updated)),
+        changes: listChanges(
+          toAuditSnapshot(before, NO_PERSONAL_DETAILS),
+          toAuditSnapshot(updated, NO_PERSONAL_DETAILS),
+        ),
       });
       return updated;
     });
     const accounts = await this.administration.findByEmployeeIds([id]);
-    return toEmployeeDto(employee, accounts.get(id), false);
+    return toEmployeeDto(
+      employee,
+      readPersonalDetails(employee, this.cipher),
+      accounts.get(id),
+      false,
+    );
   }
 
   /** Only a profile without an account; one with an account ends by resignation. */
@@ -291,6 +360,8 @@ export class EmployeesService {
       );
     }
     const actorAccountId = await this.administration.getActorAccountId(actor);
+    // Files first: if this fails, the profile stays and the delete can be tried again.
+    await this.documents.deleteFilesOf([id]);
     await this.prisma.$transaction(async (client) => {
       await client.employee.delete({ where: { id } });
       await this.auditLog.record(client, {
@@ -299,7 +370,9 @@ export class EmployeesService {
         entityType: AuditEntityType.EMPLOYEE,
         entityId: id,
         employeeId: id,
-        changes: listChanges(toAuditSnapshot(employee), null),
+        changes: maskAuditChanges(
+          listChanges(toAuditSnapshot(employee, readPersonalDetails(employee, this.cipher)), null),
+        ),
       });
     });
   }
@@ -350,6 +423,8 @@ export class EmployeesService {
       return 0;
     }
     await this.administration.deleteForEmployees(ids);
+    // Files first: if this fails, the rows stay and the next run tries again (AC-4.08).
+    await this.documents.deleteFilesOf(ids);
     await this.prisma.$transaction(async (client) => {
       await client.employee.deleteMany({ where: { id: { in: ids } } });
       await this.auditLog.recordMany(
@@ -365,6 +440,40 @@ export class EmployeesService {
       );
     });
     return ids.length;
+  }
+
+  /**
+   * Steps 2 and 3 of the national ID check (DESIGN): when the number, the date of birth or the
+   * gender changes, the number must fit them, and no other employee may have it.
+   */
+  async checkNationalId(
+    employeeId: string,
+    before: PersonalDetails,
+    after: PersonalDetails,
+  ): Promise<void> {
+    const touched =
+      before.nationalIdNumber !== after.nationalIdNumber ||
+      before.dateOfBirth !== after.dateOfBirth ||
+      before.gender !== after.gender;
+    if (touched) {
+      checkNationalIdFits(after);
+    }
+    if (before.nationalIdNumber !== after.nationalIdNumber) {
+      await this.refuseTakenNationalId(after.nationalIdNumber, employeeId);
+    }
+  }
+
+  private async refuseTakenNationalId(number: string | null, exceptId: string | null) {
+    if (number === null) {
+      return;
+    }
+    const holder = await this.prisma.employee.findUnique({
+      where: { nationalIdIndex: this.cipher.computeBlindIndex(number) },
+      select: { id: true },
+    });
+    if (holder !== null && holder.id !== exceptId) {
+      throw nationalIdTaken();
+    }
   }
 
   private async findEmployee(id: string): Promise<EmployeeWithUnits> {
@@ -389,6 +498,10 @@ export class EmployeesService {
 
   /** Unique values give 409; a department or position that does not exist gives 404. */
   private readonly rethrowWriteError = (error: unknown): never => {
+    // Another save took the number between the check and the write.
+    if (isUniqueViolationOn(error, 'national_id_index')) {
+      throw nationalIdTaken();
+    }
     if (isUniqueViolation(error)) {
       throw new ConflictException('The employee code or work email is taken');
     }

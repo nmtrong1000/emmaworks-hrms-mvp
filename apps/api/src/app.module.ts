@@ -3,6 +3,8 @@ import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { AuditLogModule } from './common/audit-log/audit-log.module';
 import { AuthModule } from './common/auth/auth.module';
 import { ConfigModule } from './common/config/config.module';
+import { CryptoModule } from '@api/common/crypto/crypto.module';
+import { FilesModule } from '@api/common/files/files.module';
 import { DatabaseModule } from './common/database/database.module';
 import { HealthModule } from './common/health/health.module';
 import { EnvelopeInterceptor } from './common/http/envelope.interceptor';
@@ -20,6 +22,8 @@ import { EmployeesModule } from './modules/employees/employees.module';
     ConfigModule,
     LoggingModule,
     DatabaseModule,
+    CryptoModule,
+    FilesModule,
     AuditLogModule,
     MailModule,
     AuthModule,

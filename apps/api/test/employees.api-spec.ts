@@ -66,6 +66,12 @@ describe('employee profiles', () => {
       contractType: 'DEFINITE_TERM',
       status: 'ACTIVE',
       lastWorkingDay: null,
+      nationalIdNumber: null,
+      nationalIdIssueDate: null,
+      nationalIdIssuePlace: null,
+      bankName: null,
+      bankAccountNumber: null,
+      bankAccountHolder: null,
       account: null,
       isOwnProfile: false,
     });
@@ -165,6 +171,8 @@ describe('employee profiles', () => {
     await world.addActor('binh@emmaworks.store', 'EMPLOYEE', linked);
 
     await world.http().delete(`/employees/${id}`).set('Authorization', hr.token).expect(204);
+    // No documents, so no call to S3: the delete works without access to S3.
+    expect(world.files.deletedFolders).toEqual([]);
     const refused = await world
       .http()
       .delete(`/employees/${linked}`)

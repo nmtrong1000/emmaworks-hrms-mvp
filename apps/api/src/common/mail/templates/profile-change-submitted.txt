@@ -1,0 +1,10 @@
+{{heading}}
+
+{{intro}}
+
+{{fieldsLabel}}: {{fields}}
+
+{{action}}: {{url}}
+
+--
+{{footer}}
