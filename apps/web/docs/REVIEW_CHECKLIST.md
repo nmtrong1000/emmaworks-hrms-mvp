@@ -11,7 +11,7 @@
 - [ ] Features call the API only through the API Client in `core/` and never see the response envelope.
 - [ ] Files are uploaded and downloaded directly with S3 through a pre-signed URL.
 - [ ] Reference data (departments, positions, leave types, holidays) is fetched once per session by a service and reused by every page.
-- [ ] A button that sends a request is disabled until the request finishes.
+- [ ] A button that sends a request is disabled until the request finishes and shows its loading state with `appBusy`.
 
 ### Anti-patterns
 
@@ -78,6 +78,8 @@
 - [ ] Each field shows its error after it is touched.
 - [ ] Custom validators are pure functions.
 - [ ] Values that include disabled controls are read with `getRawValue()`.
+- [ ] A form shows the error of its request with `FormErrorToast`, and every form field has `<mat-error [appServerError]>` for the message of the API.
+- [ ] A dialog with a form sends its own request and stays open when it fails.
 
 ## Angular Material
 

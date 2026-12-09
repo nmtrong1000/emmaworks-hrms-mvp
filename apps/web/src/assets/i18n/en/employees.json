@@ -27,7 +27,13 @@
       "contractType": "Contract type",
       "status": "Status",
       "lastWorkingDay": "Last working day",
-      "account": "Account"
+      "account": "Account",
+      "nationalIdNumber": "National ID number",
+      "nationalIdIssueDate": "Date of issue",
+      "nationalIdIssuePlace": "Place of issue",
+      "bankName": "Bank",
+      "bankAccountNumber": "Account number",
+      "bankAccountHolder": "Account holder"
     },
     "form": {
       "newTitle": "Add employee",
@@ -43,7 +49,9 @@
       "personal": "Personal information",
       "contact": "Contact",
       "work": "Work",
-      "delete": "Delete profile"
+      "delete": "Delete profile",
+      "identity": "National ID card",
+      "bank": "Bank account"
     },
     "resign": {
       "action": "Set resigned",
@@ -81,6 +89,71 @@
       "saved": "Saved.",
       "deleted": "Deleted.",
       "deleteConfirm": "Delete \"{name}\"?"
+    },
+    "documents": {
+      "title": "Documents",
+      "upload": "Upload document",
+      "empty": "No documents yet",
+      "emptyHr": "Upload a contract, an ID card copy or a degree with Upload document.",
+      "emptyOwn": "HR will upload your documents here.",
+      "type": "Document type",
+      "file": "File",
+      "chooseFile": "Choose file",
+      "fileHint": "PDF, DOC, DOCX, JPG, PNG, up to 10 MB",
+      "uploadTitle": "Upload document",
+      "uploaded": "Document uploaded.",
+      "deleted": "Document deleted.",
+      "deleteTitle": "Delete document {name}?",
+      "deleteConfirm": "The file will be deleted for good.",
+      "addedOn": "Added on",
+      "size": "Size"
+    },
+    "profile": {
+      "title": "My profile",
+      "noProfile": "Your account is not linked to an employee profile.",
+      "requestChange": "Request a change",
+      "requestTitle": "Request a change to your details",
+      "requestHint": "Change the details that are wrong. HR approves the request before your profile changes.",
+      "submit": "Send request",
+      "submitted": "Request sent. HR will review it soon.",
+      "pendingNotice": "You have a change request waiting for approval.",
+      "requests": "My requests",
+      "requestsEmpty": "You have not sent any requests",
+      "requestsEmptyHint": "When a detail on your profile is wrong, use Request a change.",
+      "cancelRequest": "Cancel request",
+      "cancelTitle": "Cancel the change request?",
+      "cancelConfirm": "The request will no longer be reviewed.",
+      "cancelled": "Request cancelled.",
+      "keep": "Keep it",
+      "sentOn": "Sent on {day}",
+      "rejectionReason": "Reason for rejection: {reason}",
+      "notSet": "Not set",
+      "work": "Work",
+      "personal": "Personal details"
+    },
+    "approvals": {
+      "title": "Approvals",
+      "profileChanges": "Profile changes",
+      "search": "Search by name or code",
+      "empty": "No requests",
+      "emptyPending": "No requests are waiting for approval.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "Approved. The profile is updated.",
+      "rejected": "Request rejected.",
+      "rejectTitle": "Reject {name}'s request",
+      "reason": "Reason for rejection",
+      "reasonHint": "The employee gets this reason by email.",
+      "approveTitle": "Approve {name}'s request?",
+      "approveConfirm": "The new details go on the profile at once.",
+      "selfApproved": "Self-approved (only HR user)",
+      "waitingOther": "Waiting for another HR user",
+      "field": "Detail",
+      "current": "Now",
+      "proposed": "Proposed",
+      "emptyValue": "(empty)",
+      "sentOn": "Sent on {day}",
+      "decidedOn": "Decided on {day}"
     }
   }
 }

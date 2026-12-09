@@ -1,0 +1,147 @@
+<div class="page-head">
+  <h1>{{ 'employees.approvals.title' | translate }}</h1>
+</div>
+
+<h2 class="section-title">{{ 'employees.approvals.profileChanges' | translate }}</h2>
+
+<div class="toolbar compact-fields">
+  <mat-form-field class="fixed" subscriptSizing="dynamic">
+    <mat-label>{{ 'employees.fields.status' | translate }}</mat-label>
+    <mat-select [ngModel]="filter().status" (ngModelChange)="setStatus($event)">
+      <mat-option value="">{{ 'employees.list.all' | translate }}</mat-option>
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">
+          {{ 'enums.ProfileChangeRequestStatus.' + status | translate }}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="grow" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [placeholder]="'employees.approvals.search' | translate"
+      [attr.aria-label]="'employees.approvals.search' | translate"
+      [ngModel]="filter().q"
+      (ngModelChange)="setSearch($event)"
+    />
+  </mat-form-field>
+</div>
+
+@if (errorKey(); as key) {
+  <p class="page-notice error" role="alert">{{ key | translate }}</p>
+}
+
+@let current = state();
+@if (current.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+} @else {
+  @let items = current.kind === 'loaded' ? current.items : [];
+  <div class="table-card" [class.first-load]="current.kind === 'loading'">
+    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    <ul class="approval-list">
+      @for (request of items; track request.id) {
+        <li>
+          <div class="request-head">
+            <app-person [name]="request.employeeName" [detail]="request.employeeCode" />
+            <span class="muted">{{
+              'employees.approvals.sentOn' | translate: { day: (request.createdAt | date) }
+            }}</span>
+            <app-status-chip
+              [tone]="getTone(request)"
+              [label]="'enums.ProfileChangeRequestStatus.' + request.status | translate"
+            />
+          </div>
+
+          <table class="change-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'employees.approvals.field' | translate }}</th>
+                @if (request.status === 'PENDING') {
+                  <th scope="col">{{ 'employees.approvals.current' | translate }}</th>
+                }
+                <th scope="col">{{ 'employees.approvals.proposed' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (change of request.changes; track change.field) {
+                <tr>
+                  <th scope="row">{{ 'enums.PersonalField.' + change.field | translate }}</th>
+                  @if (request.status === 'PENDING') {
+                    <td class="muted">
+                      <app-change-value [field]="change.field" [value]="change.currentValue" />
+                    </td>
+                  }
+                  <td class="proposed">
+                    <app-change-value [field]="change.field" [value]="change.proposedValue" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          @if (request.rejectionReason) {
+            <p class="reason">
+              {{
+                'employees.profile.rejectionReason' | translate: { reason: request.rejectionReason }
+              }}
+            </p>
+          }
+          @if (request.selfApproved) {
+            <p class="muted note">{{ 'employees.approvals.selfApproved' | translate }}</p>
+          }
+          @if (request.decidedAt) {
+            <p class="muted note">
+              {{ 'employees.approvals.decidedOn' | translate: { day: (request.decidedAt | date) } }}
+            </p>
+          }
+
+          @if (request.canDecide) {
+            <div class="card-actions">
+              <button mat-button type="button" [disabled]="busy()" (click)="reject(request)">
+                {{ 'employees.approvals.reject' | translate }}
+              </button>
+              <button mat-flat-button type="button" [disabled]="busy()" (click)="approve(request)">
+                {{ 'employees.approvals.approve' | translate }}
+              </button>
+            </div>
+          } @else if (request.status === 'PENDING') {
+            <p class="muted note">{{ 'employees.approvals.waitingOther' | translate }}</p>
+          }
+        </li>
+      }
+    </ul>
+
+    @if (current.kind === 'loaded' && items.length === 0) {
+      <app-empty-state
+        icon="task_alt"
+        [title]="'employees.approvals.empty' | translate"
+        [message]="
+          (isFiltered()
+            ? 'employees.list.emptyFiltered'
+            : filter().status === 'PENDING'
+              ? 'employees.approvals.emptyPending'
+              : 'employees.approvals.empty'
+          ) | translate
+        "
+      >
+        @if (isFiltered()) {
+          <button mat-stroked-button type="button" (click)="clearSearch()">
+            {{ 'employees.list.clearFilters' | translate }}
+          </button>
+        }
+      </app-empty-state>
+    }
+
+    <mat-paginator
+      [length]="current.kind === 'loaded' ? current.total : 0"
+      [pageIndex]="filter().page - 1"
+      [pageSize]="filter().pageSize"
+      [pageSizeOptions]="[20, 50, 100]"
+      (page)="setPage($event)"
+    />
+  </div>
+}

@@ -14,6 +14,12 @@ export class Notifier {
     config.duration = durationMs;
     this.snackBar.open(String(this.translate.instant(key)), undefined, config);
   }
+
+  /** A message, already translated, that stays until the user closes it. */
+  showUntilClosed(message: string): void {
+    const config = new MatSnackBarConfig();
+    this.snackBar.open(message, String(this.translate.instant('common.actions.close')), config);
+  }
 }
 
 /**

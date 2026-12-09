@@ -17,7 +17,10 @@
       "cancel": "Cancel",
       "delete": "Delete",
       "rename": "Rename",
-      "label": "Actions"
+      "label": "Actions",
+      "download": "Download",
+      "upload": "Upload",
+      "close": "Close"
     },
     "paginator": {
       "pageSize": "Rows:",
@@ -72,10 +75,38 @@
       "DEPARTMENT": "department",
       "POSITION": "position",
       "EMPLOYEE": "employee profile",
-      "USER_ACCOUNT": "account"
+      "USER_ACCOUNT": "account",
+      "EMPLOYEE_DOCUMENT": "employee document",
+      "PROFILE_CHANGE_REQUEST": "profile change request"
+    },
+    "DocumentType": {
+      "LABOUR_CONTRACT": "Labour contract",
+      "CONTRACT_APPENDIX": "Contract appendix",
+      "ID_CARD_COPY": "ID card copy",
+      "DEGREE_OR_CERTIFICATE": "Degree or certificate",
+      "OTHER": "Other"
+    },
+    "ProfileChangeRequestStatus": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "PersonalField": {
+      "dateOfBirth": "Date of birth",
+      "gender": "Gender",
+      "phone": "Phone",
+      "address": "Address",
+      "nationalIdNumber": "National ID number",
+      "nationalIdIssueDate": "National ID date of issue",
+      "nationalIdIssuePlace": "National ID place of issue",
+      "bankName": "Bank",
+      "bankAccountNumber": "Bank account number",
+      "bankAccountHolder": "Account holder"
     }
   },
   "errors": {
+    "fieldsToCheck": "Fields to fix:",
     "UNKNOWN": "Something went wrong. Please try again.",
     "CONFLICT": "This value is already in use. Please check it.",
     "NOT_FOUND": "Not found. It may have been deleted.",
@@ -95,13 +126,27 @@
     "ADMINISTRATION_ACCOUNT_NOT_ACTIVE": "The account is deactivated.",
     "ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED": "A role can change only between HR and Employee.",
     "ADMINISTRATION_INVITATION_ACCEPTED": "The user has logged in and set a password; no new invitation is needed.",
-    "ADMINISTRATION_INVITATION_NOT_SENT": "The account was created but the invitation email was not sent. Send the invitation again."
+    "ADMINISTRATION_INVITATION_NOT_SENT": "The account was created but the invitation email was not sent. Send the invitation again.",
+    "EMPLOYEES_NATIONAL_ID_MISMATCH": "The national ID number does not fit the date of birth or gender. Please check it.",
+    "EMPLOYEES_NATIONAL_ID_TAKEN": "Another employee has this national ID number.",
+    "EMPLOYEES_OWN_DOCUMENTS": "Another HR user manages your documents.",
+    "EMPLOYEES_DOCUMENT_INVALID": "This file is not allowed: PDF, DOC, DOCX, JPG or PNG only, up to 10 MB.",
+    "EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS": "You already have a pending request. Wait for it or cancel it first.",
+    "EMPLOYEES_CHANGE_REQUEST_EMPTY": "The request does not change anything.",
+    "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "This request has already been decided.",
+    "EMPLOYEES_CHANGE_REQUEST_OWN": "Another HR user decides on your request.",
+    "UPLOAD_FAILED": "The file could not be uploaded. Please try again."
   },
   "validation": {
+    "invalid": "Invalid value.",
     "required": "This field is required.",
     "email": "Enter a valid email.",
     "employeeCode": "Up to 20 characters: letters, digits, - or _.",
     "phone": "The phone number is not valid.",
-    "date": "Not a valid date (yyyy-MM-dd)."
+    "date": "Not a valid date (yyyy-MM-dd).",
+    "nationalId": "A national ID number has exactly 12 digits.",
+    "bankAccountNumber": "An account number has 6 to 20 digits.",
+    "fileType": "Only PDF, DOC, DOCX, JPG and PNG files.",
+    "fileSize": "The file is larger than 10 MB."
   }
 }

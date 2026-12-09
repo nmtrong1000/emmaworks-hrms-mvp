@@ -62,6 +62,9 @@ Status colors are fixed and do not follow the primary or tertiary color. A statu
 - Numbers, days and money are right-aligned in tables and use tabular figures.
 - A person is shown with an avatar of their initials, then their name.
 - Form fields, search boxes and filters are outlined; filters above a list are one density step smaller.
+- From 600px wide, a form field keeps two lines under it for its hint or error, so fields side by side stay aligned; below 600px it keeps none and a hint or error pushes the fields below it down. Search boxes and filters keep none.
 - Below 600px a table becomes a list of cards with the same fields.
 - A list with nothing to show says so with an icon, a title and, when filtered, a button to clear the filters.
 - Dates are typed with a date picker.
+- A button that sends a request shows a small spinner before its label and is disabled until the answer comes.
+- When the API refuses a form, a toast says why and stays until it is closed; each refused field shows the reason under it.

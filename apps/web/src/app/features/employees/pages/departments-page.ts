@@ -19,7 +19,7 @@ import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator'
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, debounceTime, filter, switchMap } from 'rxjs';
+import { debounceTime, filter, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
@@ -107,27 +107,15 @@ export class DepartmentsPage {
   }
 
   protected add(): void {
-    this.askName('employees.departments.add', '')
-      .pipe(
-        switchMap((name) => {
-          this.busy.set(true);
-          return this.api.post('/departments', { name });
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(this.handle('employees.departments.saved'));
+    this.askName('employees.departments.add', '', (name) =>
+      this.api.post('/departments', { name }),
+    );
   }
 
   protected rename(department: Department): void {
-    this.askName('employees.departments.rename', department.name)
-      .pipe(
-        switchMap((name) => {
-          this.busy.set(true);
-          return this.api.patch('/departments/{id}', { name }, { path: { id: department.id } });
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(this.handle('employees.departments.saved'));
+    this.askName('employees.departments.rename', department.name, (name) =>
+      this.api.patch('/departments/{id}', { name }, { path: { id: department.id } }),
+    );
   }
 
   protected remove(department: Department): void {
@@ -156,14 +144,22 @@ export class DepartmentsPage {
       .subscribe(this.handle('employees.departments.deleted'));
   }
 
-  private askName(title: string, name: string): Observable<string> {
-    return this.dialog
-      .open<NameDialog, NameDialogData, string>(
+  /** Asks for the name and saves it with `save`; the dialog shows the errors of the API. */
+  private askName(title: string, name: string, save: NameDialogData['save']): void {
+    this.dialog
+      .open<NameDialog, NameDialogData, true>(
         NameDialog,
-        createDialogConfig({ title, label: 'employees.departments.name', name }, this.injector),
+        createDialogConfig(
+          { title, label: 'employees.departments.name', name, save },
+          this.injector,
+        ),
       )
       .afterClosed()
-      .pipe(filter((value): value is string => value !== undefined));
+      .pipe(
+        filter((saved) => saved === true),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(this.handle('employees.departments.saved'));
   }
 
   private handle(successKey: string) {

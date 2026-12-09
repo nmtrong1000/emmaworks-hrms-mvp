@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -6,17 +7,26 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Busy } from '@app/shared/directives/busy';
+import type { Observable } from 'rxjs';
 import { toDay } from '@app/core/ui/day-date-adapter';
+import { FormErrorToast } from '@app/shared/form-error-toast';
+import { ServerError } from '@app/shared/directives/server-error';
 import { required } from '@app/shared/validators';
+import type { Employee } from '@app/features/employees/models/employee';
 
 export interface ResignDialogData {
   readonly fullName: string;
+  /** Sets the employee to resigned with this last working day, as `YYYY-MM-DD`. */
+  readonly save: (lastWorkingDay: string) => Observable<Employee>;
 }
 
-/** Asks for the last working day; closes with it as `YYYY-MM-DD` (BRD 5.6). */
+/** Asks for the last working day and saves it; closes with the updated profile (BRD 5.6). */
 @Component({
   selector: 'app-resign-dialog',
   imports: [
+    Busy,
+    ServerError,
     MatButtonModule,
     MatDatepickerModule,
     MatDialogModule,
@@ -41,13 +51,16 @@ export interface ResignDialogData {
           } @else if (form.controls.lastWorkingDay.hasError('required')) {
             <mat-error>{{ 'validation.required' | translate }}</mat-error>
           }
+          <mat-error [appServerError]="form.controls.lastWorkingDay" />
         </mat-form-field>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>
+        <button mat-button type="button" mat-dialog-close [disabled]="busy()">
           {{ 'common.actions.cancel' | translate }}
         </button>
-        <button mat-flat-button type="submit">{{ 'employees.resign.confirm' | translate }}</button>
+        <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
+          {{ 'employees.resign.confirm' | translate }}
+        </button>
       </mat-dialog-actions>
     </form>
   `,
@@ -60,7 +73,10 @@ export interface ResignDialogData {
 })
 export class ResignDialog {
   protected readonly data = inject<ResignDialogData>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject<MatDialogRef<ResignDialog, string>>(MatDialogRef);
+  private readonly dialogRef = inject<MatDialogRef<ResignDialog, Employee>>(MatDialogRef);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly busy = signal(false);
+  private readonly errorToast = inject(FormErrorToast);
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly form = this.formBuilder.group({
@@ -73,6 +89,18 @@ export class ResignDialog {
       this.form.markAllAsTouched();
       return;
     }
-    this.dialogRef.close(toDay(day));
+    this.busy.set(true);
+    this.data
+      .save(toDay(day))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (employee) => {
+          this.dialogRef.close(employee);
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.errorToast.show(error, { form: this.form });
+        },
+      });
   }
 }

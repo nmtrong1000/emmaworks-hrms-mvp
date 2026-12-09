@@ -284,6 +284,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your own employee profile */
+        get: operations["EmployeesController_getOwnProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the documents on your own profile */
+        get: operations["EmployeesController_listOwnDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/documents/{documentId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to download one of your documents */
+        get: operations["EmployeesController_getOwnDownloadLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/profile-change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your own profile change requests */
+        get: operations["EmployeesController_listOwnRequests"];
+        put?: never;
+        /** Ask HR to change some of your personal details */
+        post: operations["EmployeesController_submitRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/profile-change-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel your pending profile change request */
+        post: operations["EmployeesController_cancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile-change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List profile change requests, the pending ones first */
+        get: operations["EmployeesController_listAllRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile-change-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a request: the new values go on the profile at once */
+        post: operations["EmployeesController_approveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile-change-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a request with a reason */
+        post: operations["EmployeesController_rejectRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/document-uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a 5-minute form to upload a file to S3 (step 1 of 2) */
+        post: operations["EmployeesController_createUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the documents on a profile */
+        get: operations["EmployeesController_listDocuments"];
+        put?: never;
+        /** Add an uploaded file to the profile (step 2 of 2) */
+        post: operations["EmployeesController_createDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/documents/{documentId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to download a document */
+        get: operations["EmployeesController_getDownloadLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a document and its file */
+        delete: operations["EmployeesController_deleteDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -375,13 +581,13 @@ export interface components {
         /** @enum {string} */
         AuditAction: "CREATE" | "UPDATE" | "DELETE";
         /** @enum {string} */
-        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT";
+        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST";
         AuditChangeDto: {
             /** @example positionId */
             field: string;
-            /** @description Null when there was no value, or for an employee profile change (BRD 4.5). */
+            /** @description Null when there was no value, or for a change to an employee profile, document or profile change request (BRD 4.5). */
             old: (string | number | boolean) | null;
-            /** @description Null when there is no value, or for an employee profile change (BRD 4.5). */
+            /** @description Null when there is no value, or for a change to an employee profile, document or profile change request (BRD 4.5). */
             new: (string | number | boolean) | null;
         };
         AuditLogEntryDto: {
@@ -482,22 +688,44 @@ export interface components {
             status: components["schemas"]["EmployeeStatus"];
             /** Format: date */
             lastWorkingDay: string | null;
+            /** @description 12 digits. HR and the employee only. */
+            nationalIdNumber: string | null;
+            /** Format: date */
+            nationalIdIssueDate: string | null;
+            nationalIdIssuePlace: string | null;
+            bankName: string | null;
+            /** @description HR and the employee only. */
+            bankAccountNumber: string | null;
+            bankAccountHolder: string | null;
             account: components["schemas"]["EmployeeAccountDto"] | null;
             /** @description True for the logged-in HR user, who cannot edit it. */
             isOwnProfile: boolean;
         };
         CreateEmployeeDto: {
-            /** @example NV001 */
-            code: string;
-            fullName: string;
-            /** Format: email */
-            workEmail: string;
             /** Format: date */
             dateOfBirth?: string | null;
             gender?: components["schemas"]["Gender"] | null;
             /** @example 0901234567 */
             phone?: string | null;
             address?: string | null;
+            /**
+             * @description National ID (CCCD) number; must fit the date of birth and gender.
+             * @example 001095012345
+             */
+            nationalIdNumber?: string | null;
+            /** Format: date */
+            nationalIdIssueDate?: string | null;
+            nationalIdIssuePlace?: string | null;
+            /** @example Vietcombank */
+            bankName?: string | null;
+            /** @example 0123456789 */
+            bankAccountNumber?: string | null;
+            bankAccountHolder?: string | null;
+            /** @example NV001 */
+            code: string;
+            fullName: string;
+            /** Format: email */
+            workEmail: string;
             /** Format: uuid */
             departmentId: string;
             /** Format: uuid */
@@ -507,17 +735,30 @@ export interface components {
             contractType: components["schemas"]["ContractType"];
         };
         UpdateEmployeeDto: {
-            /** @example NV001 */
-            code?: string;
-            fullName?: string;
-            /** Format: email */
-            workEmail?: string;
             /** Format: date */
             dateOfBirth?: string | null;
             gender?: components["schemas"]["Gender"] | null;
             /** @example 0901234567 */
             phone?: string | null;
             address?: string | null;
+            /**
+             * @description National ID (CCCD) number; must fit the date of birth and gender.
+             * @example 001095012345
+             */
+            nationalIdNumber?: string | null;
+            /** Format: date */
+            nationalIdIssueDate?: string | null;
+            nationalIdIssuePlace?: string | null;
+            /** @example Vietcombank */
+            bankName?: string | null;
+            /** @example 0123456789 */
+            bankAccountNumber?: string | null;
+            bankAccountHolder?: string | null;
+            /** @example NV001 */
+            code?: string;
+            fullName?: string;
+            /** Format: email */
+            workEmail?: string;
             /** Format: uuid */
             departmentId?: string;
             /** Format: uuid */
@@ -533,6 +774,146 @@ export interface components {
         InviteEmployeeDto: {
             role: components["schemas"]["StaffRole"];
             language: components["schemas"]["Language"];
+        };
+        OwnProfileDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            fullName: string;
+            /** Format: email */
+            workEmail: string;
+            /** Format: date */
+            dateOfBirth: string | null;
+            gender: components["schemas"]["Gender"] | null;
+            phone: string | null;
+            address: string | null;
+            /** Format: uuid */
+            departmentId: string;
+            departmentName: string;
+            /** Format: uuid */
+            positionId: string;
+            positionName: string;
+            /** Format: date */
+            startDate: string;
+            contractType: components["schemas"]["ContractType"];
+            status: components["schemas"]["EmployeeStatus"];
+            /** Format: date */
+            lastWorkingDay: string | null;
+            /** @description 12 digits. HR and the employee only. */
+            nationalIdNumber: string | null;
+            /** Format: date */
+            nationalIdIssueDate: string | null;
+            nationalIdIssuePlace: string | null;
+            bankName: string | null;
+            /** @description HR and the employee only. */
+            bankAccountNumber: string | null;
+            bankAccountHolder: string | null;
+            account: components["schemas"]["EmployeeAccountDto"] | null;
+            /** @description True for the logged-in HR user, who cannot edit it. */
+            isOwnProfile: boolean;
+            /** @description True when the user uploads and deletes their own documents: the only active HR user. */
+            canManageDocuments: boolean;
+        };
+        /** @enum {string} */
+        DocumentType: "LABOUR_CONTRACT" | "CONTRACT_APPENDIX" | "ID_CARD_COPY" | "DEGREE_OR_CERTIFICATE" | "OTHER";
+        EmployeeDocumentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employeeId: string;
+            type: components["schemas"]["DocumentType"];
+            fileName: string;
+            contentType: string;
+            sizeBytes: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DownloadLinkDto: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        /** @enum {string} */
+        ProfileChangeRequestStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+        /** @enum {string} */
+        PersonalField: "dateOfBirth" | "gender" | "phone" | "address" | "nationalIdNumber" | "nationalIdIssueDate" | "nationalIdIssuePlace" | "bankName" | "bankAccountNumber" | "bankAccountHolder";
+        ProfileChangeDto: {
+            field: components["schemas"]["PersonalField"];
+            /** @description The value on the profile now; null when the request is no longer pending. */
+            currentValue: string | null;
+            /** @description Null clears the value. */
+            proposedValue: string | null;
+        };
+        ProfileChangeRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            employeeName: string;
+            status: components["schemas"]["ProfileChangeRequestStatus"];
+            changes: components["schemas"]["ProfileChangeDto"][];
+            rejectionReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            /** @description The only active HR user approved their own request (BRD 3). */
+            selfApproved: boolean;
+            /** @description True when the logged-in HR user may approve or reject it now (BRD 3). */
+            canDecide: boolean;
+        };
+        CreateProfileChangeRequestDto: {
+            /** Format: date */
+            dateOfBirth?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
+            /** @example 0901234567 */
+            phone?: string | null;
+            address?: string | null;
+            /**
+             * @description National ID (CCCD) number; must fit the date of birth and gender.
+             * @example 001095012345
+             */
+            nationalIdNumber?: string | null;
+            /** Format: date */
+            nationalIdIssueDate?: string | null;
+            nationalIdIssuePlace?: string | null;
+            /** @example Vietcombank */
+            bankName?: string | null;
+            /** @example 0123456789 */
+            bankAccountNumber?: string | null;
+            bankAccountHolder?: string | null;
+        };
+        RejectProfileChangeRequestDto: {
+            /** @example Số CCCD sai */
+            reason: string;
+        };
+        DocumentUploadDto: {
+            /** @example uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c */
+            uploadKey: string;
+            /** Format: uri */
+            url: string;
+            /** @description Form fields to post with the file, before it. */
+            fields: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        CreateDocumentUploadDto: {
+            /** @example hop-dong-NV001.pdf */
+            fileName: string;
+            /**
+             * @example application/pdf
+             * @enum {string}
+             */
+            contentType: "application/pdf" | "application/msword" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "image/jpeg" | "image/png";
+        };
+        CreateDocumentDto: {
+            uploadKey: string;
+            type: components["schemas"]["DocumentType"];
+            fileName: string;
         };
     };
     responses: never;
@@ -1343,6 +1724,484 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
+            };
+        };
+    };
+    EmployeesController_getOwnProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OwnProfileDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listOwnDocuments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDocumentDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_getOwnDownloadLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listOwnRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                status?: components["schemas"]["ProfileChangeRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_submitRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProfileChangeRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_cancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listAllRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                status?: components["schemas"]["ProfileChangeRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_approveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_rejectRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectProfileChangeRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDocumentUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DocumentUploadDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listDocuments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDocumentDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDocumentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDocumentDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_getDownloadLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deleteDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

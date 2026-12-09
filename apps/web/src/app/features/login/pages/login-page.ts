@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Busy } from '@app/shared/directives/busy';
 import { toAuthError, type AuthErrorCode } from '@app/core/auth/auth-error';
 import { AuthService } from '@app/core/auth/auth.service';
 import { IdleSignOut } from '@app/core/auth/idle-sign-out';
@@ -17,6 +18,7 @@ import { getSafeReturnUrl } from '@app/features/login/models/return-url';
 @Component({
   selector: 'app-login-page',
   imports: [
+    Busy,
     LoginCard,
     MatButtonModule,
     MatFormFieldModule,

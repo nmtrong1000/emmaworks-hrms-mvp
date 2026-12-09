@@ -8,13 +8,18 @@ type Department = Schemas['DepartmentDto'];
 type Position = Schemas['PositionDto'];
 type Account = Schemas['UserAccountDto'];
 type AuditEntry = Schemas['AuditLogEntryDto'];
+type Document = Schemas['EmployeeDocumentDto'];
+type ChangeRequest = Schemas['ProfileChangeRequestDto'];
+type PersonalField = Schemas['PersonalField'];
 
 const API = 'http://localhost:3000';
+/** Where the fake API sends uploads and downloads; the fake S3 answers there. */
+export const S3 = 'https://documents.s3.test';
 
 /**
- * Stands in for the API routes of phase 3 in end-to-end tests (phase 3 decision: the API's own
- * rules are covered by its API tests). It keeps its data in memory and checks only the rules a
- * screen must show. The health check still reaches the real API.
+ * Stands in for the API routes and S3 in end-to-end tests (phase 3 decision: the API's own rules
+ * are covered by its API tests). It keeps its data in memory and checks only the rules a screen
+ * must show. The health check still reaches the real API.
  */
 export class FakeApi {
   readonly departments: Department[] = [];
@@ -24,8 +29,14 @@ export class FakeApi {
   readonly auditLog: AuditEntry[] = [];
   /** Requests the screens sent, as `<METHOD> <path>`. */
   readonly calls: string[] = [];
-  /** Employee id of the logged-in HR user, for "own profile". */
+  readonly documents: Document[] = [];
+  readonly changeRequests: ChangeRequest[] = [];
+  /** Files the browser posted to S3, by key. */
+  readonly uploadedFiles = new Map<string, number>();
+  /** Employee id of the logged-in user, for "own profile" and "Hồ sơ của tôi". */
   ownEmployeeId: string | null = null;
+  /** The logged-in HR user is the only active one (AC-4.07). */
+  isOnlyActiveHr = false;
 
   addDepartment(name: string, employeeCount = 0): Department {
     const department = { id: randomUUID(), name, employeeCount };
@@ -58,6 +69,12 @@ export class FakeApi {
       contractType: 'PROBATION',
       status: 'ACTIVE',
       lastWorkingDay: null,
+      nationalIdNumber: null,
+      nationalIdIssueDate: null,
+      nationalIdIssuePlace: null,
+      bankName: null,
+      bankAccountNumber: null,
+      bankAccountHolder: null,
       account: null,
       isOwnProfile: false,
       ...fields,
@@ -84,8 +101,71 @@ export class FakeApi {
     return account;
   }
 
+  addDocument(employeeId: string, fileName: string): Document {
+    const document: Document = {
+      id: randomUUID(),
+      employeeId,
+      type: 'LABOUR_CONTRACT',
+      fileName,
+      contentType: 'application/pdf',
+      sizeBytes: 250_000,
+      createdAt: new Date().toISOString(),
+    };
+    this.documents.push(document);
+    return document;
+  }
+
+  addChangeRequest(
+    employee: Employee,
+    changes: Partial<Record<PersonalField, string | null>>,
+  ): ChangeRequest {
+    const request: ChangeRequest = {
+      id: randomUUID(),
+      employeeId: employee.id,
+      employeeCode: employee.code,
+      employeeName: employee.fullName,
+      status: 'PENDING',
+      changes: Object.entries(changes).map(([field, value]) => ({
+        field: field as PersonalField,
+        currentValue: (employee[field as PersonalField] as string | null | undefined) ?? null,
+        proposedValue: value ?? null,
+      })),
+      rejectionReason: null,
+      createdAt: new Date().toISOString(),
+      decidedAt: null,
+      selfApproved: false,
+      canDecide: employee.id !== this.ownEmployeeId || this.isOnlyActiveHr,
+    };
+    this.changeRequests.unshift(request);
+    return request;
+  }
+
   async install(page: Page): Promise<void> {
     await page.route(`${API}/**`, (route) => this.handle(route));
+    await page.route(`${S3}/**`, (route) => this.handleS3(route));
+  }
+
+  /** S3: takes a posted file; a download answers with a small file. */
+  private async handleS3(route: Route): Promise<void> {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') {
+      return route.fulfill({
+        status: 200,
+        headers: { ...CORS, 'access-control-allow-methods': 'GET, POST' },
+      });
+    }
+    if (request.method() === 'POST') {
+      const body = request.postDataBuffer() ?? Buffer.alloc(0);
+      const key = /name="key"\r\n\r\n([^\r]+)/.exec(body.toString('latin1'))?.[1] ?? '';
+      this.uploadedFiles.set(key, body.length);
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    return route.fulfill({
+      status: 200,
+      headers: { ...CORS, 'content-disposition': 'attachment; filename="file.pdf"' },
+      contentType: 'application/pdf',
+      body: '%PDF-1.4',
+    });
   }
 
   private async handle(route: Route): Promise<void> {
@@ -107,16 +187,20 @@ export class FakeApi {
     }
     this.calls.push(`${method} ${url.pathname}`);
     const parts = url.pathname.split('/').filter((part) => part !== '');
-    const [resource, id, action] = parts;
+    const [resource, id, action, subId, subAction] = parts;
     const body = readBody(request);
 
     switch (resource) {
+      case 'me':
+        return this.handleMe(route, method, id, action, subId, body);
+      case 'profile-change-requests':
+        return this.handleDecision(route, method, url, id, action, body);
       case 'departments':
         return this.handleDepartments(route, method, id, body);
       case 'positions':
         return this.handlePositions(route, method, id, body);
       case 'employees':
-        return this.handleEmployees(route, method, url, id, action, body);
+        return this.handleEmployees(route, method, url, [id, action, subId, subAction], body);
       case 'user-accounts':
         return this.handleAccounts(route, method, id, action, body);
       case 'audit-log':
@@ -192,8 +276,7 @@ export class FakeApi {
     route: Route,
     method: string,
     url: URL,
-    id: string | undefined,
-    action: string | undefined,
+    [id, action, subId, subAction]: readonly (string | undefined)[],
     body: Record<string, unknown>,
   ): Promise<void> {
     if (method === 'GET' && id === undefined) {
@@ -222,6 +305,22 @@ export class FakeApi {
     const employee = this.employees.find((item) => item.id === id);
     if (employee === undefined) {
       return fail(route, 404, 'NOT_FOUND');
+    }
+    if (action === 'document-uploads') {
+      const uploadKey = `uploads/${randomUUID()}`;
+      return ok(
+        route,
+        {
+          uploadKey,
+          url: `${S3}/`,
+          fields: { key: uploadKey, 'Content-Type': String(body['contentType']) },
+          expiresAt: new Date(Date.now() + 300_000).toISOString(),
+        },
+        201,
+      );
+    }
+    if (action === 'documents') {
+      return this.handleDocuments(route, method, employee.id, subId, subAction, body);
     }
     if (method === 'GET') {
       return ok(route, { ...employee, isOwnProfile: employee.id === this.ownEmployeeId });
@@ -290,6 +389,126 @@ export class FakeApi {
       employee.account = { id: account.id, role: account.role, status: account.status };
     }
     return ok(route, account);
+  }
+
+  private handleDocuments(
+    route: Route,
+    method: string,
+    employeeId: string,
+    documentId: string | undefined,
+    action: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (method === 'GET' && documentId === undefined) {
+      return page(
+        route,
+        this.documents.filter((item) => item.employeeId === employeeId),
+      );
+    }
+    if (method === 'POST') {
+      if (!this.uploadedFiles.has(String(body['uploadKey']))) {
+        return fail(route, 422, 'EMPLOYEES_DOCUMENT_INVALID');
+      }
+      const document = this.addDocument(employeeId, String(body['fileName']));
+      document.type = body['type'] as Document['type'];
+      return ok(route, document, 201);
+    }
+    const document = this.documents.find(
+      (item) => item.id === documentId && item.employeeId === employeeId,
+    );
+    if (document === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (action === 'download-url') {
+      return ok(route, { url: `${S3}/${document.id}`, expiresAt: new Date().toISOString() });
+    }
+    this.documents.splice(this.documents.indexOf(document), 1);
+    return route.fulfill({ status: 204, headers: CORS });
+  }
+
+  /** `/me/...`: the logged-in user's own profile, documents and requests. */
+  private handleMe(
+    route: Route,
+    method: string,
+    resource: string | undefined,
+    id: string | undefined,
+    action: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    const own = this.employees.find((item) => item.id === this.ownEmployeeId);
+    if (own === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (resource === 'profile') {
+      return ok(route, {
+        ...own,
+        isOwnProfile: true,
+        canManageDocuments: this.isOnlyActiveHr,
+      });
+    }
+    if (resource === 'documents') {
+      return this.handleDocuments(route, method, own.id, id, action, body);
+    }
+    if (method === 'GET') {
+      return page(
+        route,
+        this.changeRequests.filter((item) => item.employeeId === own.id),
+      );
+    }
+    if (id === undefined) {
+      if (
+        this.changeRequests.some((item) => item.employeeId === own.id && item.status === 'PENDING')
+      ) {
+        return fail(route, 422, 'EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS');
+      }
+      return ok(route, this.addChangeRequest(own, body), 201);
+    }
+    const request = this.changeRequests.find((item) => item.id === id);
+    if (request === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    request.status = 'CANCELLED';
+    return ok(route, request);
+  }
+
+  /** HR's `/profile-change-requests`. */
+  private handleDecision(
+    route: Route,
+    method: string,
+    url: URL,
+    id: string | undefined,
+    action: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (method === 'GET') {
+      const status = url.searchParams.get('status');
+      return page(
+        route,
+        this.changeRequests.filter((item) => status === null || item.status === status),
+      );
+    }
+    const request = this.changeRequests.find((item) => item.id === id);
+    if (request === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (request.status !== 'PENDING') {
+      return fail(route, 422, 'EMPLOYEES_CHANGE_REQUEST_NOT_PENDING');
+    }
+    request.decidedAt = new Date().toISOString();
+    request.canDecide = false;
+    if (action === 'approve') {
+      request.status = 'APPROVED';
+      const employee = this.employees.find((item) => item.id === request.employeeId);
+      for (const change of request.changes) {
+        if (employee !== undefined) {
+          Object.assign(employee, { [change.field]: change.proposedValue });
+        }
+      }
+    } else {
+      request.status = 'REJECTED';
+      request.rejectionReason = String(body['reason']);
+    }
+    return ok(route, request);
   }
 
   private toEmployeeFields(body: Record<string, unknown>): Employee {

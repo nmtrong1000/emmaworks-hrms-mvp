@@ -101,18 +101,25 @@ export class AccountsPage {
         switchMap((page) => {
           this.busy.set(false);
           return this.dialog
-            .open<InviteDialog, InviteDialogData, Invitation>(
+            .open<InviteDialog, InviteDialogData, true>(
               InviteDialog,
-              createDialogConfig({ candidates: page.items }, this.injector),
+              createDialogConfig(
+                {
+                  candidates: page.items,
+                  send: (invitation) => this.sendInvitation(invitation),
+                },
+                this.injector,
+              ),
             )
             .afterClosed();
         }),
-        filter((invitation): invitation is Invitation => invitation !== undefined),
+        filter((sent) => sent === true),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (invitation) => {
-          this.run(this.sendInvitation(invitation), 'administration.accounts.invited');
+        next: () => {
+          this.notify('administration.accounts.invited');
+          this.reload();
         },
         error: (error: unknown) => {
           this.busy.set(false);

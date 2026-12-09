@@ -84,3 +84,34 @@ body {
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
 }
+
+// The spinner of a busy button (shared/directives/busy.ts), in the colour of the button's text.
+.busy-spinner {
+  display: inline-block;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+  --mat-progress-spinner-active-indicator-color: currentColor;
+}
+
+// Under a form field (not search boxes and filters, which use subscriptSizing="dynamic"):
+// - from 600px, two lines are kept for its hint or error, so fields side by side stay aligned and a
+//   long error never runs into the next row;
+// - below 600px, where fields are stacked, nothing is kept and a hint or error pushes the fields
+//   below it down.
+// The selectors have more classes than Material's own rules, which load after this file.
+.mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper.mat-mdc-form-field-bottom-align::before {
+  height: calc(
+    2 * var(--mat-form-field-subscript-text-line-height, var(--mat-sys-body-small-line-height))
+  );
+}
+
+@media (max-width: 599px) {
+  .mat-mdc-form-field
+    .mat-mdc-form-field-subscript-wrapper.mat-mdc-form-field-bottom-align::before {
+    content: none;
+  }
+  .mat-mdc-form-field .mat-mdc-form-field-hint-wrapper,
+  .mat-mdc-form-field .mat-mdc-form-field-error-wrapper {
+    position: static;
+  }
+}

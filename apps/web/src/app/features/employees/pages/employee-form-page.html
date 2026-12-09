@@ -15,7 +15,7 @@
     {{ 'employees.form.resignedOn' | translate: { day: employee()?.lastWorkingDay } }}
   </p>
 }
-@if (errorKey(); as key) {
+@if (loadErrorKey(); as key) {
   <p class="page-notice error" role="alert">{{ key | translate }}</p>
 }
 
@@ -41,6 +41,7 @@
       } @else if (form.controls.code.hasError('pattern')) {
         <mat-error>{{ 'validation.employeeCode' | translate }}</mat-error>
       }
+      <mat-error [appServerError]="form.controls.code" />
     </mat-form-field>
 
     <mat-form-field class="span-2">
@@ -49,6 +50,7 @@
       @if (form.controls.fullName.hasError('required')) {
         <mat-error>{{ 'validation.required' | translate }}</mat-error>
       }
+      <mat-error [appServerError]="form.controls.fullName" />
     </mat-form-field>
 
     <mat-form-field>
@@ -60,6 +62,7 @@
       @if (form.controls.dateOfBirth.hasError('matDatepickerParse')) {
         <mat-error>{{ 'validation.date' | translate }}</mat-error>
       }
+      <mat-error [appServerError]="form.controls.dateOfBirth" />
     </mat-form-field>
 
     <mat-form-field>
@@ -70,6 +73,7 @@
           <mat-option [value]="gender">{{ 'enums.Gender.' + gender | translate }}</mat-option>
         }
       </mat-select>
+      <mat-error [appServerError]="form.controls.gender" />
     </mat-form-field>
 
     <mat-form-field>
@@ -78,6 +82,7 @@
       @if (form.controls.phone.hasError('pattern')) {
         <mat-error>{{ 'validation.phone' | translate }}</mat-error>
       }
+      <mat-error [appServerError]="form.controls.phone" />
     </mat-form-field>
   </div>
 
@@ -94,11 +99,13 @@
       } @else if (employee()?.account) {
         <mat-hint>{{ 'employees.form.emailIsLogin' | translate }}</mat-hint>
       }
+      <mat-error [appServerError]="form.controls.workEmail" />
     </mat-form-field>
 
     <mat-form-field class="span-2">
       <mat-label>{{ 'employees.fields.address' | translate }}</mat-label>
       <input matInput formControlName="address" maxlength="255" />
+      <mat-error [appServerError]="form.controls.address" />
     </mat-form-field>
   </div>
 
@@ -114,6 +121,7 @@
       @if (form.controls.departmentId.hasError('required')) {
         <mat-error>{{ 'validation.required' | translate }}</mat-error>
       }
+      <mat-error [appServerError]="form.controls.departmentId" />
     </mat-form-field>
 
     <mat-form-field>
@@ -126,6 +134,7 @@
       @if (form.controls.positionId.hasError('required')) {
         <mat-error>{{ 'validation.required' | translate }}</mat-error>
       }
+      <mat-error [appServerError]="form.controls.positionId" />
     </mat-form-field>
 
     <mat-form-field>
@@ -138,6 +147,7 @@
       } @else if (form.controls.startDate.hasError('required')) {
         <mat-error>{{ 'validation.required' | translate }}</mat-error>
       }
+      <mat-error [appServerError]="form.controls.startDate" />
     </mat-form-field>
 
     <mat-form-field>
@@ -150,8 +160,11 @@
       @if (form.controls.contractType.hasError('required')) {
         <mat-error>{{ 'validation.required' | translate }}</mat-error>
       }
+      <mat-error [appServerError]="form.controls.contractType" />
     </mat-form-field>
   </div>
+
+  <app-identity-bank-fields [group]="form.controls.identityBank" />
 
   @if (!isReadOnly()) {
     <div class="form-actions">
@@ -165,9 +178,22 @@
           {{ 'employees.resign.action' | translate }}
         </button>
       }
-      <button mat-flat-button type="submit" [disabled]="busy()">
+      <button mat-flat-button type="submit" [appBusy]="saving()" [disabled]="busy()">
         {{ 'common.actions.save' | translate }}
       </button>
     </div>
   }
 </form>
+
+@if (employee(); as current) {
+  <app-employee-documents
+    class="documents"
+    [state]="documents.state()"
+    [canManage]="!current.isOwnProfile"
+    [busy]="documents.busy()"
+    [errorKey]="documents.errorKey()"
+    (uploadClick)="documents.upload()"
+    (downloadClick)="documents.download($event)"
+    (deleteClick)="documents.delete($event)"
+  />
+}

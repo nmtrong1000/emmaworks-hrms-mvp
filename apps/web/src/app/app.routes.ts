@@ -20,6 +20,16 @@ const FEATURE_ROUTES: Routes = [
       import('./features/employees/employees.routes').then((m) => m.POSITIONS_ROUTES),
   },
   {
+    path: 'profile',
+    loadChildren: () =>
+      import('./features/employees/employees.routes').then((m) => m.PROFILE_ROUTES),
+  },
+  {
+    path: 'approvals',
+    loadChildren: () =>
+      import('./features/employees/employees.routes').then((m) => m.APPROVALS_ROUTES),
+  },
+  {
     path: 'accounts',
     loadChildren: () =>
       import('./features/administration/administration.routes').then((m) => m.ACCOUNTS_ROUTES),

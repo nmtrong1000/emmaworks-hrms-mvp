@@ -55,3 +55,25 @@ export const POSITIONS_ROUTES: Routes = [
     loadComponent: () => import('./pages/positions-page').then((m) => m.PositionsPage),
   },
 ];
+
+/** `/profile`: "Hồ sơ của tôi", the user's own profile and change requests (BRD 4.1). */
+export const PROFILE_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.profile',
+    canActivate: [roleGuard],
+    data: allowRoles('HR', 'EMPLOYEE'),
+    loadComponent: () => import('./pages/profile-page').then((m) => m.ProfilePage),
+  },
+];
+
+/** `/approvals`: "Duyệt đơn", HR decides on profile change requests (BRD 4.1). */
+export const APPROVALS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.approvals',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/approvals-page').then((m) => m.ApprovalsPage),
+  },
+];

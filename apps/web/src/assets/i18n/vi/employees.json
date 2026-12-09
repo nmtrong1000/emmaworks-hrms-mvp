@@ -27,7 +27,13 @@
       "contractType": "Loại hợp đồng",
       "status": "Trạng thái",
       "lastWorkingDay": "Ngày làm việc cuối",
-      "account": "Tài khoản"
+      "account": "Tài khoản",
+      "nationalIdNumber": "Số CCCD",
+      "nationalIdIssueDate": "Ngày cấp",
+      "nationalIdIssuePlace": "Nơi cấp",
+      "bankName": "Ngân hàng",
+      "bankAccountNumber": "Số tài khoản",
+      "bankAccountHolder": "Chủ tài khoản"
     },
     "form": {
       "newTitle": "Thêm nhân viên",
@@ -43,7 +49,9 @@
       "personal": "Thông tin cá nhân",
       "contact": "Liên hệ",
       "work": "Công việc",
-      "delete": "Xoá hồ sơ"
+      "delete": "Xoá hồ sơ",
+      "identity": "Căn cước công dân",
+      "bank": "Tài khoản ngân hàng"
     },
     "resign": {
       "action": "Cho nghỉ việc",
@@ -81,6 +89,71 @@
       "saved": "Đã lưu.",
       "deleted": "Đã xoá.",
       "deleteConfirm": "Xoá \"{name}\"?"
+    },
+    "documents": {
+      "title": "Tài liệu",
+      "upload": "Tải lên tài liệu",
+      "empty": "Chưa có tài liệu nào",
+      "emptyHr": "Tải lên hợp đồng, bản sao CCCD hoặc bằng cấp bằng nút Tải lên tài liệu.",
+      "emptyOwn": "Nhân sự sẽ tải tài liệu của bạn lên đây.",
+      "type": "Loại tài liệu",
+      "file": "Tệp",
+      "chooseFile": "Chọn tệp",
+      "fileHint": "PDF, DOC, DOCX, JPG, PNG, tối đa 10 MB",
+      "uploadTitle": "Tải lên tài liệu",
+      "uploaded": "Đã tải lên tài liệu.",
+      "deleted": "Đã xoá tài liệu.",
+      "deleteTitle": "Xoá tài liệu {name}?",
+      "deleteConfirm": "Tệp sẽ bị xoá hẳn.",
+      "addedOn": "Ngày thêm",
+      "size": "Dung lượng"
+    },
+    "profile": {
+      "title": "Hồ sơ của tôi",
+      "noProfile": "Tài khoản của bạn chưa gắn với hồ sơ nhân viên.",
+      "requestChange": "Yêu cầu thay đổi",
+      "requestTitle": "Yêu cầu thay đổi thông tin",
+      "requestHint": "Sửa những thông tin cần đổi. Nhân sự sẽ duyệt trước khi hồ sơ được cập nhật.",
+      "submit": "Gửi yêu cầu",
+      "submitted": "Đã gửi yêu cầu. Nhân sự sẽ duyệt sớm.",
+      "pendingNotice": "Bạn có một yêu cầu thay đổi đang chờ duyệt.",
+      "requests": "Yêu cầu của tôi",
+      "requestsEmpty": "Bạn chưa gửi yêu cầu nào",
+      "requestsEmptyHint": "Khi thông tin trong hồ sơ cần sửa, hãy bấm Yêu cầu thay đổi.",
+      "cancelRequest": "Huỷ yêu cầu",
+      "cancelTitle": "Huỷ yêu cầu thay đổi?",
+      "cancelConfirm": "Yêu cầu sẽ không được duyệt nữa.",
+      "cancelled": "Đã huỷ yêu cầu.",
+      "keep": "Giữ lại",
+      "sentOn": "Gửi ngày {day}",
+      "rejectionReason": "Lý do từ chối: {reason}",
+      "notSet": "Chưa có",
+      "work": "Công việc",
+      "personal": "Thông tin cá nhân"
+    },
+    "approvals": {
+      "title": "Duyệt đơn",
+      "profileChanges": "Thay đổi hồ sơ",
+      "search": "Tìm theo tên hoặc mã",
+      "empty": "Không có yêu cầu nào",
+      "emptyPending": "Không còn yêu cầu nào chờ duyệt.",
+      "approve": "Duyệt",
+      "reject": "Từ chối",
+      "approved": "Đã duyệt. Hồ sơ đã được cập nhật.",
+      "rejected": "Đã từ chối yêu cầu.",
+      "rejectTitle": "Từ chối yêu cầu của {name}",
+      "reason": "Lý do từ chối",
+      "reasonHint": "Nhân viên sẽ nhận được lý do này qua email.",
+      "approveTitle": "Duyệt yêu cầu của {name}?",
+      "approveConfirm": "Thông tin mới sẽ được cập nhật vào hồ sơ ngay.",
+      "selfApproved": "Tự duyệt (nhân sự duy nhất)",
+      "waitingOther": "Chờ nhân sự khác duyệt",
+      "field": "Thông tin",
+      "current": "Hiện tại",
+      "proposed": "Đề xuất",
+      "emptyValue": "(trống)",
+      "sentOn": "Gửi ngày {day}",
+      "decidedOn": "Xử lý ngày {day}"
     }
   }
 }

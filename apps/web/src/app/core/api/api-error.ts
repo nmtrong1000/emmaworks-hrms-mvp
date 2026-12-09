@@ -6,12 +6,22 @@ export const ClientErrorCode = {
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
   TIMEOUT: 'TIMEOUT',
   NETWORK_ERROR: 'NETWORK_ERROR',
+  /** S3 refused or did not receive a file the browser posted (File Transfer). */
+  UPLOAD_FAILED: 'UPLOAD_FAILED',
 } as const;
+
+/** A field the API refused and the rule it broke, from `error.details` of VALIDATION_FAILED. */
+export interface ApiErrorDetail {
+  readonly field: string;
+  /** The class-validator rule, such as `isEmail` or `matches`. */
+  readonly code: string;
+}
 
 export class ApiError extends Error {
   constructor(
     readonly code: string,
     readonly status: number,
+    readonly details: readonly ApiErrorDetail[] = [],
   ) {
     super(code);
     this.name = 'ApiError';
@@ -33,6 +43,15 @@ const TRANSLATED_CODES: ReadonlySet<string> = new Set([
   'EMPLOYEES_OWN_PROFILE',
   'EMPLOYEES_HAS_ACCOUNT',
   'EMPLOYEES_RESIGNED',
+  'EMPLOYEES_NATIONAL_ID_MISMATCH',
+  'EMPLOYEES_NATIONAL_ID_TAKEN',
+  'EMPLOYEES_OWN_DOCUMENTS',
+  'EMPLOYEES_DOCUMENT_INVALID',
+  'EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS',
+  'EMPLOYEES_CHANGE_REQUEST_EMPTY',
+  'EMPLOYEES_CHANGE_REQUEST_NOT_PENDING',
+  'EMPLOYEES_CHANGE_REQUEST_OWN',
+  'UPLOAD_FAILED',
   'ADMINISTRATION_OWN_ACCOUNT',
   'ADMINISTRATION_ACCOUNT_CLOSED',
   'ADMINISTRATION_ACCOUNT_NOT_ACTIVE',
