@@ -106,6 +106,27 @@ describe('employee documents', () => {
     expect(audit.map(({ action }) => action)).toEqual(['CREATE', 'DELETE']);
   });
 
+  it('AC-4.01 keeps the document when its file cannot be deleted, to try again', async () => {
+    const document = await uploadDocument(hr, employeeId);
+    world.files.failNextDelete = true;
+
+    await world
+      .http()
+      .delete(`/employees/${employeeId}/documents/${document.id}`)
+      .set('Authorization', hr.token)
+      .expect(500);
+    expect(await world.prisma.employeeDocument.count()).toBe(1);
+    expect(world.files.files.size).toBe(1);
+
+    await world
+      .http()
+      .delete(`/employees/${employeeId}/documents/${document.id}`)
+      .set('Authorization', hr.token)
+      .expect(204);
+    expect(await world.prisma.employeeDocument.count()).toBe(0);
+    expect(world.files.files.size).toBe(0);
+  });
+
   it('AC-4.01 refuses a 12 MB PDF', async () => {
     const form = await requestUpload(hr, employeeId, 'big.pdf', 'application/pdf').expect(201);
     const { uploadKey } = readData<Upload>(form);

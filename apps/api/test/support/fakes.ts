@@ -173,6 +173,7 @@ export class FakeFileService extends FileService {
     this.files.clear();
     this.forms.clear();
     this.deletedFolders.length = 0;
+    this.failNextDelete = false;
   }
 
   createUploadForm(key: string, contentType: string, maxBytes: number): Promise<UploadForm> {
@@ -209,7 +210,14 @@ export class FakeFileService extends FileService {
     return Promise.resolve(`https://documents.s3.ap-southeast-1.amazonaws.com/${key}?${query}`);
   }
 
+  /** Makes the next deleteFile fail, as when S3 does not answer. */
+  failNextDelete = false;
+
   deleteFile(key: string): Promise<void> {
+    if (this.failNextDelete) {
+      this.failNextDelete = false;
+      return Promise.reject(new Error('S3 is not available'));
+    }
     this.files.delete(key);
     return Promise.resolve();
   }

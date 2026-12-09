@@ -6,7 +6,6 @@ import { PrismaService } from '@api/common/database/prisma.service';
 import { FileService, LINK_VALID_SECONDS } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { ListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
-import { JsonLogger } from '@api/common/logging/json-logger';
 import type { EmployeeDocument } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import { AdministrationService } from '@api/modules/administration/administration.service';
@@ -73,7 +72,6 @@ export class EmployeeDocumentService {
     private readonly files: FileService,
     private readonly auditLog: AuditLogService,
     private readonly administration: AdministrationService,
-    private readonly logger: JsonLogger,
   ) {}
 
   /** Step 1: a form the browser posts the file to S3 with. */
@@ -198,6 +196,9 @@ export class EmployeeDocumentService {
     const document = await this.findDocument(employeeId, documentId);
     await this.refuseOwnDocuments(employeeId, actor);
     const actorAccountId = await this.administration.getActorAccountId(actor);
+    // The file first: if S3 fails, the document stays and HR tries again. So a profile has a file
+    // only while it has its row, which deleteFilesOf relies on.
+    await this.files.deleteFile(getDocumentKey(employeeId, document.id));
     await this.prisma.$transaction(async (client) => {
       await client.employeeDocument.delete({ where: { id: document.id } });
       await this.auditLog.record(client, {
@@ -212,20 +213,6 @@ export class EmployeeDocumentService {
         ],
       });
     });
-    try {
-      await this.files.deleteFile(getDocumentKey(employeeId, document.id));
-    } catch (error) {
-      // The row is gone, so nobody reaches the file; the clean-up job deletes the folder later.
-      this.logger.writeLogEntry('error', {
-        module: 'employees',
-        event: 'document.file_not_deleted',
-        message: 'The file of a deleted document could not be deleted',
-        fields: {
-          documentId: document.id,
-          errorName: error instanceof Error ? error.name : 'UnknownError',
-        },
-      });
-    }
   }
 
   /** Deletes every document file of these employees; the rows go with the employees. */
