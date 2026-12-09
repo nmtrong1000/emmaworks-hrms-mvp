@@ -34,7 +34,7 @@ There is no local user pool: the web app logs in to the **staging** user pool, a
 2. Log in at http://localhost:4200 with a staging user. A user is created with [DEPLOY_RUNBOOK.md H](DEPLOY_RUNBOOK.md#h-create-the-first-admin), then invited by that Admin in the app.
 3. To give the user an account in the local database, insert it as in [DEPLOY_RUNBOOK.md H](DEPLOY_RUNBOOK.md#h-create-the-first-admin) step 3 for an Admin, or [H2](DEPLOY_RUNBOOK.md#h2-create-the-first-hr-user) step 2 for an HR user, with `psql postgresql://emmaworks:emmaworks@localhost:5432/emmaworks`.
 
-Inviting, deactivating and changing roles from the local API change the **staging** user pool and send email through the **staging** SES. They need the developer's AWS profile in the environment of the API: `AWS_PROFILE=<profile name> AWS_REGION=ap-southeast-1`. The profile needs the Cognito and SES actions of the API function (`infra/lib/api-function.ts`).
+Inviting, deactivating and changing roles from the local API change the **staging** user pool and send email through the **staging** SES; downloading and deleting documents use the **staging** documents bucket (`DOCUMENTS_BUCKET`). Uploading does not work locally: the bucket accepts uploads only from the staging web app. They need the developer's AWS profile in the environment of the API: `AWS_PROFILE=<profile name> AWS_REGION=ap-southeast-1`. The profile needs the Cognito, SES and S3 actions of the API function (`infra/lib/api-function.ts`).
 
 Automated tests need no user pool and no SES: API tests sign their own tokens and fake the Cognito admin calls and SES (`apps/api/test/support/`); end-to-end tests fake Cognito (`apps/web/e2e/support/fake-cognito.ts`) and the API routes of the screens (`apps/web/e2e/support/fake-api.ts`).
 

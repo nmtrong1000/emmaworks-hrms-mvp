@@ -8,6 +8,7 @@ import { ScheduleTargetInput } from 'aws-cdk-lib/aws-scheduler';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 import { EnvironmentSettings, getParameterName } from './config';
+import { FileStorage } from './file-storage';
 
 export interface ScheduledJobsProps {
   readonly settings: EnvironmentSettings;
@@ -15,6 +16,7 @@ export interface ScheduledJobsProps {
   readonly bundlePath: string;
   readonly userPool: IUserPool;
   readonly userPoolClient: IUserPoolClient;
+  readonly fileStorage: FileStorage;
 }
 
 /**
@@ -47,6 +49,7 @@ export class ScheduledJobs extends Construct {
         APP_LOG_LEVEL: props.settings.apiLogLevel,
         DB_URL_PARAM: databaseUrlParam,
         DB_POOL_MAX: '1',
+        DOCUMENTS_BUCKET: props.fileStorage.bucket.bucketName,
         COGNITO_USER_POOL_ID: props.userPool.userPoolId,
         COGNITO_CLIENT_ID: props.userPoolClient.userPoolClientId,
         SES_FROM_ADDRESS: props.settings.emailFromAddress,
@@ -60,6 +63,7 @@ export class ScheduledJobs extends Construct {
     }).grantRead(this.function);
     // The clean-up job deletes the users of employees it deletes (BRD 5.6).
     props.userPool.grant(this.function, 'cognito-idp:AdminDeleteUser');
+    props.fileStorage.grantCleanup(this.function);
 
     new Schedule(this, 'CleanupSchedule', {
       description: 'Daily data clean-up (BRD 5.6)',

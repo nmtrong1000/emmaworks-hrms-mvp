@@ -189,6 +189,25 @@ unset DB_URL
 
 `read -rs 'NAME?prompt'` is zsh; in bash use `read -rsp 'Connection string: ' DB_URL`. The API reads the parameter when a Lambda instance starts.
 
+### A4a. Create the column encryption key
+
+The API encrypts national ID and bank account numbers with this key ([ADR 0017](decisions/0017_COLUMN_ENCRYPTION.md)). An environment deployed before phase 4 needs this step once, before its next deploy. The key is generated straight into the parameter, so it never shows on the screen:
+
+```sh
+aws ssm put-parameter --profile <profile name> --region ap-southeast-1 \
+  --name /emmaworks/staging/column-encryption-key \
+  --type SecureString \
+  --value "$(node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))")"
+```
+
+Never overwrite or delete this parameter: values encrypted with the old key cannot be read again. Keep a copy in the password manager:
+
+```sh
+aws ssm get-parameter --profile <profile name> --region ap-southeast-1 \
+  --name /emmaworks/staging/column-encryption-key --with-decryption \
+  --query Parameter.Value --output text
+```
+
 ### A5. Bootstrap CDK in both regions
 
 From the repository root:

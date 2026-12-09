@@ -5,6 +5,7 @@ import { ApiFunction } from './api-function';
 import { ApiGateway } from './api-gateway';
 import { Auth } from './auth';
 import { EnvironmentSettings } from './config';
+import { FileStorage } from './file-storage';
 import { ScheduledJobs } from './scheduled-jobs';
 import { WebApp } from './web-app';
 
@@ -26,7 +27,12 @@ export class EnvironmentStack extends Stack {
     super(scope, id, props);
 
     const { settings } = props;
-    const webApp = new WebApp(this, 'WebApp', { settings, certificate: props.webCertificate });
+    const fileStorage = new FileStorage(this, 'FileStorage', { settings });
+    const webApp = new WebApp(this, 'WebApp', {
+      settings,
+      certificate: props.webCertificate,
+      fileStorageDomainName: fileStorage.bucket.bucketRegionalDomainName,
+    });
     webApp.deploy(props.webBuildPath);
     const auth = new Auth(this, 'Auth', { settings });
     const apiFunction = new ApiFunction(this, 'ApiFunction', {
@@ -35,12 +41,14 @@ export class EnvironmentStack extends Stack {
       userPool: auth.userPool,
       userPoolClient: auth.webClient,
       emailDomain: settings.emailDomain,
+      fileStorage,
     });
     new ScheduledJobs(this, 'ScheduledJobs', {
       settings,
       bundlePath: props.jobsBundlePath,
       userPool: auth.userPool,
       userPoolClient: auth.webClient,
+      fileStorage,
     });
     const apiGateway = new ApiGateway(this, 'ApiGateway', {
       handler: apiFunction.function,

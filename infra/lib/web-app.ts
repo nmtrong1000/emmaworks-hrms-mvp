@@ -20,6 +20,8 @@ export interface WebAppProps {
   readonly settings: EnvironmentSettings;
   /** Certificate for settings.webDomainName, from us-east-1. */
   readonly certificate: ICertificate;
+  /** Host of the File Storage bucket, where the browser uploads documents. */
+  readonly fileStorageDomainName: string;
 }
 
 /** HLD C2 "Web App": the Angular build in a private S3 bucket, served by CloudFront. */
@@ -48,7 +50,7 @@ export class WebApp extends Construct {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data:",
-      `connect-src 'self' https://${props.settings.apiDomainName} https://cognito-idp.${Stack.of(this).region}.amazonaws.com`,
+      `connect-src 'self' https://${props.settings.apiDomainName} https://cognito-idp.${Stack.of(this).region}.amazonaws.com https://${props.fileStorageDomainName}`,
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

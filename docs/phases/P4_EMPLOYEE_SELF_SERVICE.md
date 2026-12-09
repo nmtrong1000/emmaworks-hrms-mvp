@@ -17,35 +17,35 @@ Employees see their own profile and documents and ask HR to change their details
 
 ## Tasks
 
-- [ ] **T-4.01** `infra` Add the private, encrypted documents bucket and let the API create upload and download links for it
+- [x] **T-4.01** `infra` Add the private, encrypted documents bucket and let the API create upload and download links for it
   - Rule: BRD 4.1, NFR-12, NFR-13 · Depends on: —
-- [ ] **T-4.02** `infra` Let the API and the jobs read the column encryption key from Parameter Store
+- [x] **T-4.02** `infra` Let the API and the jobs read the column encryption key from Parameter Store
   - Rule: BRD 5.6, NFR-11, NFR-14 · Depends on: —
-- [ ] **T-4.03** `docs` Add creating the column encryption key to the deploy runbook
+- [x] **T-4.03** `docs` Add creating the column encryption key to the deploy runbook
   - Rule: NFR-11, NFR-14 · Depends on: T-4.02
-- [ ] **T-4.04** `api` Add column encryption for national ID and bank account
+- [x] **T-4.04** `api` Add column encryption for national ID and bank account
   - Rule: BRD 5.6, NFR-11 · Depends on: T-4.02
-- [ ] **T-4.05** `api` Add the national ID (number, date and place of issue) and the bank account (bank, number, holder) to the employee profile, shown only to HR and the employee, masked in the audit log
+- [x] **T-4.05** `api` Add the national ID (number, date and place of issue) and the bank account (bank, number, holder) to the employee profile, shown only to HR and the employee, masked in the audit log
   - Rule: BRD 4.5, BRD 5.6, NFR-18 · Depends on: T-4.04
-- [ ] **T-4.06** `api` Add the File Service and the document routes: upload, list, download, delete; HR manages their own documents only when they are the only active HR user
+- [x] **T-4.06** `api` Add the File Service and the document routes: upload, list, download, delete; HR manages their own documents only when they are the only active HR user
   - Rule: BRD 4.1, BRD 4.5, NFR-12, NFR-13 · Depends on: T-4.01
-- [ ] **T-4.07** `api` Add the own profile route: the employee reads their profile and documents
+- [x] **T-4.07** `api` Add the own profile route: the employee reads their profile and documents
   - Rule: BRD 4.1, BRD 4.5 · Depends on: T-4.05, T-4.06
-- [ ] **T-4.08** `api` Add profile change requests: submit, list own, cancel a pending one
+- [x] **T-4.08** `api` Add profile change requests: submit, list own, cancel a pending one
   - Rule: BRD 4.1 · Depends on: T-4.05
-- [ ] **T-4.09** `api` Add approval of profile change requests: list, approve and apply at once, reject with a reason, self-approval by the only active HR user
+- [x] **T-4.09** `api` Add approval of profile change requests: list, approve and apply at once, reject with a reason, self-approval by the only active HR user
   - Rule: BRD 3, BRD 4.1, BRD 4.5, NFR-18 · Depends on: T-4.08
-- [ ] **T-4.10** `api` Delete the documents of resigned employees in the clean-up job
+- [x] **T-4.10** `api` Delete the documents of resigned employees in the clean-up job
   - Rule: BRD 5.6, NFR-20 · Depends on: T-4.06
-- [ ] **T-4.11** `web` Add national ID and bank account to the employee profile form for HR
+- [x] **T-4.11** `web` Add national ID and bank account to the employee profile form for HR
   - Rule: BRD 5.6 · Depends on: T-4.05
-- [ ] **T-4.12** `web` Add the documents section to the employee profile for HR: upload, download, delete
+- [x] **T-4.12** `web` Add the documents section to the employee profile for HR: upload, download, delete
   - Rule: BRD 4.1 · Depends on: T-4.06
-- [ ] **T-4.13** `web` Build the "Hồ sơ của tôi" page: own profile, documents, change request form, own requests
+- [x] **T-4.13** `web` Build the "Hồ sơ của tôi" page: own profile, documents, change request form, own requests
   - Rule: BRD 4.1, BRD 4.5 · Depends on: T-4.07, T-4.08
-- [ ] **T-4.14** `web` Build the "Duyệt đơn" page for HR with profile change requests
+- [x] **T-4.14** `web` Build the "Duyệt đơn" page for HR with profile change requests
   - Rule: BRD 3, BRD 4.1 · Depends on: T-4.09
-- [ ] **T-4.15** `api` Email the HR users who can approve a profile change request when it is submitted, and the requester when it is decided
+- [x] **T-4.15** `api` Email the HR users who can approve a profile change request when it is submitted, and the requester when it is decided
   - Rule: BRD 5.5, NFR-23, ADR 0013 · Depends on: T-4.09
 
 ## Acceptance criteria
@@ -83,7 +83,7 @@ None.
 - The bank name is free text. Reason: a list of banks would need updating when banks rename or merge. (DESIGN)
 - A rejection needs a reason of at most 500 characters. Reason: the employee sees why. (DESIGN)
 - Documents are uploaded in three steps: the API gives a pre-signed POST that expires after 5 minutes and limits the size to 10 MB and the content type; the browser uploads to `uploads/`; the API checks the file, moves it to `employees/<employeeId>/<documentId>` and saves the document. Files left in `uploads/` are deleted by S3 after 1 day. Reason: NFR-13; S3 itself refuses a file that is too large. (DESIGN)
-- On a developer machine the API uses the staging documents bucket with the developer's AWS profile; the staging bucket also allows `http://localhost:4200`; production does not. Reason: same as Cognito and SES; no extra tool. (DESIGN)
+- On a developer machine the API uses the staging documents bucket with the developer's AWS profile; its CORS allows only the staging web app, so documents are not uploaded locally (user decision). Reason: same as Cognito and SES; no extra tool. (DESIGN)
 - The only active HR user manages their own documents from "Hồ sơ của tôi". Reason: HR cannot open their own profile in the employee list (phase 3). (DESIGN)
 - Email failures after a change request is submitted or decided are logged and do not fail the request. Reason: the request is saved; the email only tells people. (DESIGN)
 
