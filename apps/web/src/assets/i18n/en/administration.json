@@ -81,7 +81,17 @@
         "role": "Role",
         "language": "Email language",
         "employeeId": "Employee profile",
-        "invitation": "Invitation sent again"
+        "invitation": "Invitation sent again",
+        "nationalIdNumber": "National ID number",
+        "nationalIdIssueDate": "National ID date of issue",
+        "nationalIdIssuePlace": "National ID place of issue",
+        "bankName": "Bank",
+        "bankAccountNumber": "Bank account number",
+        "bankAccountHolder": "Bank account holder",
+        "type": "Document type",
+        "fileName": "File name",
+        "selfApproved": "Self-approved (only HR user)",
+        "rejectionReason": "Rejection reason"
       }
     }
   }
