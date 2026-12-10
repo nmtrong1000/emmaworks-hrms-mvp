@@ -17,7 +17,7 @@
       "heading": "Có yêu cầu thay đổi hồ sơ cần duyệt",
       "intro": "{employee} ({code}) yêu cầu thay đổi hồ sơ. Vui lòng duyệt hoặc từ chối.",
       "fieldsLabel": "Thông tin cần thay đổi",
-      "action": "Mở trang duyệt đơn"
+      "action": "Mở trang duyệt yêu cầu"
     },
     "profileChangeApproved": {
       "subject": "Yêu cầu thay đổi hồ sơ của bạn đã được duyệt",
