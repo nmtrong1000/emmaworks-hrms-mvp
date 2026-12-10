@@ -26,5 +26,13 @@ export const EmployeesErrorCode = {
   CHANGE_REQUEST_NOT_PENDING: 'EMPLOYEES_CHANGE_REQUEST_NOT_PENDING',
   /** HR approves their own request only when they are the only active HR user (BRD 3). */
   CHANGE_REQUEST_OWN: 'EMPLOYEES_CHANGE_REQUEST_OWN',
+  /** A shift ends after it starts, on the same day. */
+  SHIFT_ENDS_BEFORE_START: 'EMPLOYEES_SHIFT_ENDS_BEFORE_START',
+  /** A shift that employees have or had cannot be deleted. */
+  SHIFT_IN_USE: 'EMPLOYEES_SHIFT_IN_USE',
+  /** A new shift starts today or later; past days keep their shift. */
+  SHIFT_DATE_IN_PAST: 'EMPLOYEES_SHIFT_DATE_IN_PAST',
+  /** A shift that has started cannot be deleted from the employee. */
+  SHIFT_ASSIGNMENT_STARTED: 'EMPLOYEES_SHIFT_ASSIGNMENT_STARTED',
 } as const;
 export type EmployeesErrorCode = (typeof EmployeesErrorCode)[keyof typeof EmployeesErrorCode];

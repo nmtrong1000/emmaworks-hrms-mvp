@@ -16,6 +16,7 @@ import { MailModule } from './common/mail/mail.module';
 import { requestIdMiddleware } from './common/logging/request-id.middleware';
 import { AdministrationModule } from './modules/administration/administration.module';
 import { EmployeesModule } from './modules/employees/employees.module';
+import { AttendanceModule } from './modules/attendance/attendance.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { EmployeesModule } from './modules/employees/employees.module';
     HealthModule,
     AdministrationModule,
     EmployeesModule,
+    AttendanceModule,
   ],
   providers: [
     { provide: APP_PIPE, useFactory: createValidationPipe },

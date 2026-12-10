@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsDateString,
@@ -295,9 +295,14 @@ export class CreateEmployeeDto extends PersonalDetailsDto {
   @ApiProperty({ enum: ContractType, enumName: 'ContractType' })
   @IsIn(Object.values(ContractType))
   readonly contractType!: ContractType;
+
+  @ApiProperty({ format: 'uuid', description: 'The shift from the start date (BRD 5.1).' })
+  @IsUUID()
+  readonly shiftId!: string;
 }
 
-export class UpdateEmployeeDto extends PartialType(CreateEmployeeDto) {}
+/** A shift changes from a date through the shift assignment routes, not here. */
+export class UpdateEmployeeDto extends PartialType(OmitType(CreateEmployeeDto, ['shiftId'])) {}
 
 export class ResignEmployeeDto {
   @ApiProperty({ format: 'date' })

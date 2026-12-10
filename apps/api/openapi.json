@@ -492,6 +492,259 @@
         ]
       }
     },
+    "/working-calendar-entries": {
+      "get": {
+        "operationId": "AdministrationController_listCalendarEntries",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WorkingCalendarEntryDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List public holidays and make-up working days in a date range",
+        "tags": [
+          "administration"
+        ]
+      },
+      "post": {
+        "operationId": "AdministrationController_createCalendarEntry",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWorkingCalendarEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WorkingCalendarEntryDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a public holiday or a make-up working day",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/working-calendar-entries/{id}": {
+      "patch": {
+        "operationId": "AdministrationController_updateCalendarEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWorkingCalendarEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/WorkingCalendarEntryDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a public holiday or a make-up working day",
+        "tags": [
+          "administration"
+        ]
+      },
+      "delete": {
+        "operationId": "AdministrationController_deleteCalendarEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a public holiday or a make-up working day",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
     "/audit-log": {
       "get": {
         "operationId": "AdministrationController_listAuditLog",
@@ -1073,6 +1326,241 @@
         ]
       }
     },
+    "/shifts": {
+      "get": {
+        "operationId": "EmployeesController_listShifts",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShiftDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List shifts",
+        "tags": [
+          "employees"
+        ]
+      },
+      "post": {
+        "operationId": "EmployeesController_createShift",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShiftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShiftDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a shift; employees without a shift get it from their start date",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/shifts/{id}": {
+      "patch": {
+        "operationId": "EmployeesController_updateShift",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveShiftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShiftDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a shift; past days keep the times they had",
+        "tags": [
+          "employees"
+        ]
+      },
+      "delete": {
+        "operationId": "EmployeesController_deleteShift",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a shift that no employee has or had",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
     "/employees": {
       "get": {
         "operationId": "EmployeesController_listEmployees",
@@ -1521,6 +2009,200 @@
           }
         ],
         "summary": "Invite the employee with an HR or Employee account",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/employees/{id}/shift-assignments": {
+      "get": {
+        "operationId": "EmployeesController_listShiftAssignments",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShiftAssignmentDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List an employee's shifts, newest first",
+        "tags": [
+          "employees"
+        ]
+      },
+      "post": {
+        "operationId": "EmployeesController_assignShift",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignShiftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShiftAssignmentDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give an employee a shift from today or a later date",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/employees/{id}/shift-assignments/{assignmentId}": {
+      "delete": {
+        "operationId": "EmployeesController_deleteShiftAssignment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a shift of an employee that has not started yet",
         "tags": [
           "employees"
         ]
@@ -2466,6 +3148,323 @@
           "employees"
         ]
       }
+    },
+    "/me/attendance/check-in": {
+      "post": {
+        "operationId": "AttendanceController_checkIn",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttendanceDayDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check in now; the first check-in of the day counts",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/me/attendance/check-out": {
+      "post": {
+        "operationId": "AttendanceController_checkOut",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttendanceDayDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check out now; the last check-out of the day counts",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/me/attendance/today": {
+      "get": {
+        "operationId": "AttendanceController_getOwnToday",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttendanceDayDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get your attendance today",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/me/attendance-months/{month}": {
+      "get": {
+        "operationId": "AttendanceController_getOwnMonth",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2027-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttendanceMonthDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get your attendance for each day of a month, up to today",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/attendance-days": {
+      "get": {
+        "operationId": "AttendanceController_listDay",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "Today or earlier.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AttendanceStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DailyAttendanceItemDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the attendance of every employee on one day",
+        "tags": [
+          "attendance"
+        ]
+      }
     }
   },
   "info": {
@@ -2764,6 +3763,80 @@
           "role"
         ]
       },
+      "WorkingCalendarEntryType": {
+        "type": "string",
+        "enum": [
+          "DAY_OFF",
+          "WORKING_DAY"
+        ]
+      },
+      "WorkingCalendarEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Tết Nguyên đán"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkingCalendarEntryType"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The same as startDate for a WORKING_DAY."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "startDate",
+          "endDate"
+        ]
+      },
+      "SaveWorkingCalendarEntryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkingCalendarEntryType"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "On or after startDate; the same as startDate for a WORKING_DAY."
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "startDate",
+          "endDate"
+        ]
+      },
       "AuditAction": {
         "type": "string",
         "enum": [
@@ -2780,7 +3853,10 @@
           "EMPLOYEE",
           "USER_ACCOUNT",
           "EMPLOYEE_DOCUMENT",
-          "PROFILE_CHANGE_REQUEST"
+          "PROFILE_CHANGE_REQUEST",
+          "SHIFT",
+          "SHIFT_ASSIGNMENT",
+          "WORKING_CALENDAR_ENTRY"
         ]
       },
       "AuditChangeDto": {
@@ -2803,7 +3879,7 @@
                 "type": "boolean"
               }
             ],
-            "description": "Null when there was no value, or for a change to an employee profile, document or profile change request (BRD 4.5)."
+            "description": "Null when there was no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5)."
           },
           "new": {
             "nullable": true,
@@ -2818,7 +3894,7 @@
                 "type": "boolean"
               }
             ],
-            "description": "Null when there is no value, or for a change to an employee profile, document or profile change request (BRD 4.5)."
+            "description": "Null when there is no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5)."
           }
         },
         "required": [
@@ -2956,6 +4032,64 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "ShiftDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ca hành chính"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "08:00",
+            "description": "HH:mm, Asia/Ho_Chi_Minh."
+          },
+          "endTime": {
+            "type": "string",
+            "example": "17:00",
+            "description": "HH:mm, after startTime."
+          },
+          "employeeCount": {
+            "type": "number",
+            "description": "Employees on the shift today."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "startTime",
+          "endTime",
+          "employeeCount"
+        ]
+      },
+      "SaveShiftDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "startTime": {
+            "type": "string",
+            "example": "08:00",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "17:00",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          }
+        },
+        "required": [
+          "name",
+          "startTime",
+          "endTime"
         ]
       },
       "EmployeeAccountDto": {
@@ -3304,6 +4438,11 @@
                 "$ref": "#/components/schemas/ContractType"
               }
             ]
+          },
+          "shiftId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The shift from the start date (BRD 5.1)."
           }
         },
         "required": [
@@ -3313,7 +4452,8 @@
           "departmentId",
           "positionId",
           "startDate",
-          "contractType"
+          "contractType",
+          "shiftId"
         ]
       },
       "UpdateEmployeeDto": {
@@ -3444,6 +4584,60 @@
         "required": [
           "role",
           "language"
+        ]
+      },
+      "ShiftAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftName": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "17:00"
+          }
+        },
+        "required": [
+          "id",
+          "effectiveFrom",
+          "shiftId",
+          "shiftName",
+          "startTime",
+          "endTime"
+        ]
+      },
+      "AssignShiftDto": {
+        "type": "object",
+        "properties": {
+          "shiftId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date",
+            "description": "Today or later, in Asia/Ho_Chi_Minh."
+          }
+        },
+        "required": [
+          "shiftId",
+          "effectiveFrom"
         ]
       },
       "OwnProfileDto": {
@@ -3934,6 +5128,205 @@
           "uploadKey",
           "type",
           "fileName"
+        ]
+      },
+      "CalendarDayType": {
+        "type": "string",
+        "enum": [
+          "WORKING_DAY",
+          "REST_DAY",
+          "DAY_OFF"
+        ]
+      },
+      "AttendanceStatus": {
+        "type": "string",
+        "enum": [
+          "PRESENT",
+          "WORKING",
+          "INCOMPLETE",
+          "NOT_CHECKED_IN",
+          "ABSENT",
+          "OFF"
+        ]
+      },
+      "AttendanceDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "dayType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CalendarDayType"
+              }
+            ]
+          },
+          "dayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of the public holiday or make-up working day; null for a normal day."
+          },
+          "shiftName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the employee has no shift."
+          },
+          "shiftStartTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "08:00",
+            "description": "The shift times the day was judged by: as they were at check-in."
+          },
+          "shiftEndTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "17:00"
+          },
+          "checkInAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "First check-in."
+          },
+          "checkOutAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last check-out."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceStatus"
+              }
+            ]
+          },
+          "late": {
+            "type": "boolean",
+            "description": "Checked in after the shift start, to the minute, on a working day."
+          }
+        },
+        "required": [
+          "date",
+          "dayType",
+          "dayName",
+          "shiftName",
+          "shiftStartTime",
+          "shiftEndTime",
+          "checkInAt",
+          "checkOutAt",
+          "status",
+          "late"
+        ]
+      },
+      "AttendanceMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-03"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendanceDayDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "days"
+        ]
+      },
+      "DailyAttendanceItemDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "dayType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CalendarDayType"
+              }
+            ]
+          },
+          "dayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of the public holiday or make-up working day; null for a normal day."
+          },
+          "shiftName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the employee has no shift."
+          },
+          "shiftStartTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "08:00",
+            "description": "The shift times the day was judged by: as they were at check-in."
+          },
+          "shiftEndTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "17:00"
+          },
+          "checkInAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "First check-in."
+          },
+          "checkOutAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last check-out."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceStatus"
+              }
+            ]
+          },
+          "late": {
+            "type": "boolean",
+            "description": "Checked in after the shift start, to the minute, on a working day."
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "departmentName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "dayType",
+          "dayName",
+          "shiftName",
+          "shiftStartTime",
+          "shiftEndTime",
+          "checkInAt",
+          "checkOutAt",
+          "status",
+          "late",
+          "employeeId",
+          "employeeCode",
+          "fullName",
+          "departmentName"
         ]
       }
     }

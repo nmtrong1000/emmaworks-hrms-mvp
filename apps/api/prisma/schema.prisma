@@ -92,10 +92,12 @@ model Employee {
   bankAccountNumber    String?   @map("bank_account_number")
   bankAccountHolder    String?   @map("bank_account_holder")
 
-  documents      EmployeeDocument[]
-  changeRequests ProfileChangeRequest[]
-  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  documents         EmployeeDocument[]
+  changeRequests    ProfileChangeRequest[]
+  shiftAssignments  ShiftAssignment[]
+  attendanceRecords AttendanceRecord[]
+  createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([status, lastWorkingDay])
   @@index([fullName])
@@ -169,6 +171,65 @@ model ProfileChangeRequest {
   @@schema("hrms")
 }
 
+// A working shift (BRD 5.1). Times are minutes after midnight; shifts do not cross midnight.
+model Shift {
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String            @unique
+  // 480 is 08:00.
+  startMinute Int               @map("start_minute")
+  endMinute   Int               @map("end_minute")
+  assignments ShiftAssignment[]
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("shifts")
+  @@schema("hrms")
+}
+
+// The shift of an employee from a date (BRD 5.1). The shift of a day is the assignment with the
+// latest effectiveFrom on or before it, so earlier days keep the old shift.
+model ShiftAssignment {
+  id            String   @id @default(uuid()) @db.Uuid
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId    String   @map("employee_id") @db.Uuid
+  shift         Shift    @relation(fields: [shiftId], references: [id])
+  shiftId       String   @map("shift_id") @db.Uuid
+  effectiveFrom DateTime @map("effective_from") @db.Date
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([employeeId, effectiveFrom])
+  @@index([shiftId])
+  @@map("shift_assignments")
+  @@schema("hrms")
+}
+
+// Attendance module (BRD 4.2, 5.2).
+
+// The first check-in and last check-out of an employee on one day. A day without a check-in has no
+// row; its status is worked out when read. The foreign key deletes the rows with the employee
+// (BRD 5.6), so the Employees module never calls Attendance.
+model AttendanceRecord {
+  id               String    @id @default(uuid()) @db.Uuid
+  employee         Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId       String    @map("employee_id") @db.Uuid
+  // The day in Asia/Ho_Chi_Minh.
+  workDate         DateTime  @map("work_date") @db.Date
+  checkInAt        DateTime  @map("check_in_at") @db.Timestamptz(3)
+  checkOutAt       DateTime? @map("check_out_at") @db.Timestamptz(3)
+  // The shift times of the day when the employee checked in, so changing a shift later does not
+  // change past days.
+  shiftStartMinute Int       @map("shift_start_minute")
+  shiftEndMinute   Int       @map("shift_end_minute")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([employeeId, workDate])
+  @@index([workDate])
+  @@map("attendance_records")
+  @@schema("hrms")
+}
+
 // Administration module (BRD 3, 4.4).
 
 enum Role {
@@ -215,6 +276,32 @@ model UserAccount {
   @@schema("hrms")
 }
 
+enum WorkingCalendarEntryType {
+  // Monday to Friday days in the range are not working days: public holidays, days off in lieu.
+  DAY_OFF
+  // A Saturday or Sunday that is a working day: a make-up working day.
+  WORKING_DAY
+
+  @@map("working_calendar_entry_type")
+  @@schema("hrms")
+}
+
+// A change to the Monday to Friday work week (BRD 5.1). Entries never overlap; a WORKING_DAY entry
+// is one Saturday or Sunday.
+model WorkingCalendarEntry {
+  id        String                   @id @default(uuid()) @db.Uuid
+  name      String
+  type      WorkingCalendarEntryType
+  startDate DateTime                 @map("start_date") @db.Date
+  endDate   DateTime                 @map("end_date") @db.Date
+  createdAt DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([startDate])
+  @@map("working_calendar_entries")
+  @@schema("hrms")
+}
+
 // Audit Log (BRD 4.4, NFR-18, NFR-19).
 
 enum AuditAction {
@@ -233,6 +320,9 @@ enum AuditEntityType {
   USER_ACCOUNT
   EMPLOYEE_DOCUMENT
   PROFILE_CHANGE_REQUEST
+  SHIFT
+  SHIFT_ASSIGNMENT
+  WORKING_CALENDAR_ENTRY
 
   @@map("audit_entity_type")
   @@schema("hrms")

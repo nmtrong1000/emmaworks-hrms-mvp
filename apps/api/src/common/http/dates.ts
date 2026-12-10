@@ -36,3 +36,32 @@ export function getStartOfDay(day: string): Date {
 export function getStartOfNextDay(day: string): Date {
   return new Date(getStartOfDay(day).getTime() + 24 * 60 * 60 * 1000);
 }
+
+/** The calendar day `days` days after `day` (before it when negative). */
+export function addDays(day: string, days: number): string {
+  const result = parseDay(day);
+  result.setUTCDate(result.getUTCDate() + days);
+  return formatDay(result);
+}
+
+/** Every day from `from` to `to`, both included; empty when `to` is before `from`. */
+export function listDays(from: string, to: string): string[] {
+  const days: string[] = [];
+  for (let day = from; day <= to; day = addDays(day, 1)) {
+    days.push(day);
+  }
+  return days;
+}
+
+/** Whether the day is a Saturday or a Sunday. */
+export function isWeekend(day: string): boolean {
+  const weekday = parseDay(day).getUTCDay();
+  return weekday === 0 || weekday === 6;
+}
+
+/** The last day of a `YYYY-MM` month, as `YYYY-MM-DD`. */
+export function getLastDayOfMonth(month: string): string {
+  const [year, number] = month.split('-').map(Number);
+  // Day 0 of the next month is the last day of this one.
+  return formatDay(new Date(Date.UTC(year, number, 0)));
+}

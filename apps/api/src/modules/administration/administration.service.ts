@@ -456,7 +456,8 @@ export class AdministrationService {
       const hideValues =
         entry.entityType === AuditEntityType.EMPLOYEE ||
         entry.entityType === AuditEntityType.EMPLOYEE_DOCUMENT ||
-        entry.entityType === AuditEntityType.PROFILE_CHANGE_REQUEST;
+        entry.entityType === AuditEntityType.PROFILE_CHANGE_REQUEST ||
+        entry.entityType === AuditEntityType.SHIFT_ASSIGNMENT;
       return {
         id: entry.id,
         createdAt: entry.createdAt.toISOString(),

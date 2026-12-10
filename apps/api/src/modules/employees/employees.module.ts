@@ -6,6 +6,7 @@ import { EmployeesController } from './employees.controller';
 import { EmployeesService } from './employees.service';
 import { PositionService } from './position.service';
 import { ProfileChangeRequestService } from './profile-change-request.service';
+import { ShiftService } from './shift.service';
 
 @Module({
   imports: [AdministrationModule],
@@ -16,7 +17,8 @@ import { ProfileChangeRequestService } from './profile-change-request.service';
     PositionService,
     EmployeeDocumentService,
     ProfileChangeRequestService,
+    ShiftService,
   ],
-  exports: [EmployeesService],
+  exports: [EmployeesService, ShiftService],
 })
 export class EmployeesModule {}

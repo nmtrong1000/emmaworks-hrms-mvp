@@ -12,6 +12,12 @@ export const AdministrationErrorCode = {
   INVITATION_ACCEPTED: 'ADMINISTRATION_INVITATION_ACCEPTED',
   /** The account was created but the invitation email could not be sent; resend it. */
   INVITATION_NOT_SENT: 'ADMINISTRATION_INVITATION_NOT_SENT',
+  /** A working calendar entry shares a day with another one. */
+  CALENDAR_ENTRY_OVERLAP: 'ADMINISTRATION_CALENDAR_ENTRY_OVERLAP',
+  /** A working calendar entry ends before it starts. */
+  CALENDAR_ENTRY_ENDS_BEFORE_START: 'ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START',
+  /** A make-up working day is one Saturday or Sunday. */
+  WORKING_DAY_NOT_WEEKEND: 'ADMINISTRATION_WORKING_DAY_NOT_WEEKEND',
 } as const;
 export type AdministrationErrorCode =
   (typeof AdministrationErrorCode)[keyof typeof AdministrationErrorCode];

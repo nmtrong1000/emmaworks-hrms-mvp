@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -10,11 +11,11 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { type CurrentUser, LoggedInUser } from '@api/common/auth/current-user';
 import { Role } from '@api/common/auth/role';
 import { Roles } from '@api/common/auth/roles.decorator';
-import type { Paged } from '@api/common/http/paged';
+import { DateRangeListQueryDto, type Paged } from '@api/common/http/paged';
 import {
   ApiCreatedEnvelope,
   ApiOkEnvelope,
@@ -28,14 +29,22 @@ import {
   ListUserAccountsQueryDto,
   UserAccountDto,
 } from './dto/user-account.dto';
+import {
+  SaveWorkingCalendarEntryDto,
+  WorkingCalendarEntryDto,
+} from './dto/working-calendar-entry.dto';
+import { WorkingCalendarService } from './working-calendar.service';
 
-/** User accounts and the audit log, for Admin only (BRD 4.5). */
+/** User accounts, the working calendar and the audit log, for Admin only (BRD 4.5). */
 @ApiTags('administration')
 @ApiBearerAuth()
 @Roles(Role.ADMIN)
 @Controller()
 export class AdministrationController {
-  constructor(private readonly administration: AdministrationService) {}
+  constructor(
+    private readonly administration: AdministrationService,
+    private readonly calendar: WorkingCalendarService,
+  ) {}
 
   @Get('user-accounts')
   @ApiOperation({ summary: 'List user accounts' })
@@ -99,6 +108,47 @@ export class AdministrationController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<UserAccountDto> {
     return this.administration.resendInvitation(id, user);
+  }
+
+  @Get('working-calendar-entries')
+  @ApiOperation({ summary: 'List public holidays and make-up working days in a date range' })
+  @ApiPagedEnvelope(WorkingCalendarEntryDto)
+  listCalendarEntries(
+    @Query() query: DateRangeListQueryDto,
+  ): Promise<Paged<WorkingCalendarEntryDto>> {
+    return this.calendar.list(query);
+  }
+
+  @Post('working-calendar-entries')
+  @ApiOperation({ summary: 'Add a public holiday or a make-up working day' })
+  @ApiCreatedEnvelope(WorkingCalendarEntryDto)
+  createCalendarEntry(
+    @Body() body: SaveWorkingCalendarEntryDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<WorkingCalendarEntryDto> {
+    return this.calendar.create(body, user);
+  }
+
+  @Patch('working-calendar-entries/:id')
+  @ApiOperation({ summary: 'Change a public holiday or a make-up working day' })
+  @ApiOkEnvelope(WorkingCalendarEntryDto)
+  updateCalendarEntry(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: SaveWorkingCalendarEntryDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<WorkingCalendarEntryDto> {
+    return this.calendar.update(id, body, user);
+  }
+
+  @Delete('working-calendar-entries/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a public holiday or a make-up working day' })
+  @ApiNoContentResponse()
+  deleteCalendarEntry(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<void> {
+    return this.calendar.delete(id, user);
   }
 
   @Get('audit-log')
