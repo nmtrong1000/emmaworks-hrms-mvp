@@ -81,7 +81,17 @@
         "role": "Vai trò",
         "language": "Ngôn ngữ email",
         "employeeId": "Hồ sơ nhân viên",
-        "invitation": "Gửi lại lời mời"
+        "invitation": "Gửi lại lời mời",
+        "nationalIdNumber": "Số CCCD",
+        "nationalIdIssueDate": "Ngày cấp CCCD",
+        "nationalIdIssuePlace": "Nơi cấp CCCD",
+        "bankName": "Ngân hàng",
+        "bankAccountNumber": "Số tài khoản ngân hàng",
+        "bankAccountHolder": "Chủ tài khoản ngân hàng",
+        "type": "Loại tài liệu",
+        "fileName": "Tên tệp",
+        "selfApproved": "Tự duyệt (nhân sự duy nhất)",
+        "rejectionReason": "Lý do từ chối"
       }
     }
   }

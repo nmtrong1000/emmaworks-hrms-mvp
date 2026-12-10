@@ -1,5 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NativeDateAdapter } from '@angular/material/core';
+import { TranslateService } from '@ngx-translate/core';
+
+/** Locale of month and weekday names in the calendar, by UI language. */
+const CALENDAR_LOCALES: Readonly<Record<string, string>> = { vi: 'vi-VN', en: 'en-US' };
 
 const DAY_PATTERN = /^(\d{4})-(\d{1,2})-(\d{1,2})$/;
 
@@ -9,10 +14,20 @@ function pad(value: number): string {
 
 /**
  * Dates in pickers are typed and shown as yyyy-MM-dd (ADR 0016), whatever the UI language.
- * Values are local dates at midnight.
+ * Values are local dates at midnight. Month and weekday names follow the UI language.
  */
 @Injectable()
 export class DayDateAdapter extends NativeDateAdapter {
+  private readonly translate = inject(TranslateService);
+
+  constructor() {
+    super();
+    this.useLanguage(this.translate.getCurrentLang());
+    this.translate.onLangChange.pipe(takeUntilDestroyed()).subscribe(({ lang }) => {
+      this.useLanguage(lang);
+    });
+  }
+
   override parse(value: unknown): Date | null {
     if (typeof value !== 'string' || value.trim() === '') {
       return null;
@@ -27,11 +42,18 @@ export class DayDateAdapter extends NativeDateAdapter {
   }
 
   override format(date: Date, displayFormat: object): string {
-    // The calendar header ("THG 3 2027") keeps the default; the input shows yyyy-MM-dd.
+    // The calendar header ("THG 3 2027", "MAR 2027") keeps the default; the input shows yyyy-MM-dd.
     if ('year' in displayFormat && 'day' in displayFormat) {
       return toDay(date);
     }
     return super.format(date, displayFormat);
+  }
+
+  private useLanguage(language: string | null): void {
+    const locale = language === null ? undefined : CALENDAR_LOCALES[language];
+    if (locale !== undefined) {
+      this.setLocale(locale);
+    }
   }
 }
 
