@@ -76,6 +76,7 @@ describe('employee profiles', () => {
       bankAccountHolder: null,
       account: null,
       isOwnProfile: false,
+      canChangeShift: true,
     });
   });
 

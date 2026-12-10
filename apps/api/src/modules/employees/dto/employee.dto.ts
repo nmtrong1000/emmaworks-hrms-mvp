@@ -147,6 +147,12 @@ export class EmployeeDto {
 
   @ApiProperty({ description: 'True for the logged-in HR user, who cannot edit it.' })
   readonly isOwnProfile!: boolean;
+
+  @ApiProperty({
+    description:
+      'True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user.',
+  })
+  readonly canChangeShift!: boolean;
 }
 
 export class ListEmployeesQueryDto extends ListQueryDto {

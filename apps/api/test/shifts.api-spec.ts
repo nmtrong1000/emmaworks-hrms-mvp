@@ -148,6 +148,46 @@ describe('shifts', () => {
     ]);
   });
 
+  it('AC-5.03 the only active HR user changes their own shift; with another HR user they cannot', async () => {
+    const office = await createShift('Ca hành chính', '08:00', '17:00');
+    const ownId = await world.addEmployee({
+      code: 'HR01',
+      fullName: 'Trần Thị Chi',
+      workEmail: 'chi@emmaworks.store',
+    });
+    const chi = await world.addActor('chi@emmaworks.store', 'HR', ownId);
+    // The HR user of beforeEach has no profile; deactivate it so Chi is the only active HR user.
+    await world.prisma.userAccount.updateMany({
+      where: { email: 'hr@emmaworks.store' },
+      data: { status: 'DEACTIVATED' },
+    });
+
+    async function canChangeShift(): Promise<unknown> {
+      const response = await world
+        .http()
+        .get(`/employees/${ownId}`)
+        .set('Authorization', chi.token)
+        .expect(200);
+      return readData<{ canChangeShift: unknown }>(response).canChangeShift;
+    }
+    const assign = (effectiveFrom: string) =>
+      world
+        .http()
+        .post(`/employees/${ownId}/shift-assignments`)
+        .set('Authorization', chi.token)
+        .send({ shiftId: office.id, effectiveFrom });
+
+    expect(await canChangeShift()).toBe(true);
+    await assign('2027-03-10').expect(201);
+
+    await world.prisma.userAccount.updateMany({
+      where: { email: 'hr@emmaworks.store' },
+      data: { status: 'ACTIVE' },
+    });
+    expect(await canChangeShift()).toBe(false);
+    expect(readError(await assign('2027-03-11').expect(422)).code).toBe('EMPLOYEES_OWN_PROFILE');
+  });
+
   it('AC-5.03 refuses a new shift from a past date', async () => {
     const shift = await createShift('Ca hành chính', '08:00', '17:00');
     const anId = await world.addEmployee({

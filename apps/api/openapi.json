@@ -4317,6 +4317,10 @@
           "isOwnProfile": {
             "type": "boolean",
             "description": "True for the logged-in HR user, who cannot edit it."
+          },
+          "canChangeShift": {
+            "type": "boolean",
+            "description": "True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user."
           }
         },
         "required": [
@@ -4343,7 +4347,8 @@
           "bankAccountNumber",
           "bankAccountHolder",
           "account",
-          "isOwnProfile"
+          "isOwnProfile",
+          "canChangeShift"
         ]
       },
       "CreateEmployeeDto": {
@@ -4755,6 +4760,10 @@
             "type": "boolean",
             "description": "True for the logged-in HR user, who cannot edit it."
           },
+          "canChangeShift": {
+            "type": "boolean",
+            "description": "True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user."
+          },
           "canManageDocuments": {
             "type": "boolean",
             "description": "True when the user uploads and deletes their own documents: the only active HR user."
@@ -4785,6 +4794,7 @@
           "bankAccountHolder",
           "account",
           "isOwnProfile",
+          "canChangeShift",
           "canManageDocuments"
         ]
       },

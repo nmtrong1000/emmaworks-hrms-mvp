@@ -210,7 +210,7 @@
     class="section-gap"
     [state]="shiftSection.state()"
     [today]="shiftSection.today()"
-    [canManage]="!current.isOwnProfile && current.status !== 'RESIGNED'"
+    [canManage]="current.canChangeShift"
     [busy]="shiftSection.busy()"
     [errorKey]="shiftSection.errorKey()"
     (changeClick)="shiftSection.change()"

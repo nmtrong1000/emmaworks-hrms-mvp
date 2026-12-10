@@ -106,6 +106,7 @@ export class FakeApi {
       bankAccountHolder: null,
       account: null,
       isOwnProfile: false,
+      canChangeShift: true,
       ...fields,
     };
     this.employees.push(employee);
@@ -361,7 +362,12 @@ export class FakeApi {
       return this.handleDocuments(route, method, employee.id, subId, subAction, body);
     }
     if (method === 'GET') {
-      return ok(route, { ...employee, isOwnProfile: employee.id === this.ownEmployeeId });
+      const isOwnProfile = employee.id === this.ownEmployeeId;
+      return ok(route, {
+        ...employee,
+        isOwnProfile,
+        canChangeShift: employee.status !== 'RESIGNED' && (!isOwnProfile || this.isOnlyActiveHr),
+      });
     }
     if (method === 'PATCH') {
       Object.assign(employee, this.toEmployeeFields(body));
