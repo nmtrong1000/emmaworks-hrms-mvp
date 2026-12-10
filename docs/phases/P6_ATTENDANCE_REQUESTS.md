@@ -1,6 +1,6 @@
 ---
 phase: 6
-status: in-progress
+status: done
 ---
 
 # Phase 6: Attendance requests
@@ -35,7 +35,7 @@ Employees ask HR to correct their attendance and register overtime; HR approves 
   - Rule: BRD 5.2, 5.5, NFR-23 · Depends on: —
 - [x] **T-6.09** `infra` Schedule the missing-check-out reminder job in Asia/Ho_Chi_Minh
   - Rule: BRD 5.2 · Depends on: T-6.08
-- [ ] **T-6.10** `docs` Document the staging checks and record the deployed verification
+- [x] **T-6.10** `docs` Document the staging checks and record the deployed verification
   - Rule: — · Depends on: T-6.01, T-6.02, T-6.04, T-6.05, T-6.06, T-6.07, T-6.08, T-6.09
 
 ## Acceptance criteria
@@ -76,4 +76,8 @@ None.
 - Local checks: lint, formatting, type checks, API and web builds, the OpenAPI contract check and the migration against the Prisma schema (no drift) pass.
 - API tests: 236/236. API unit tests: 104/104. Web unit tests: 121/121. End-to-end: 86/86 (desktop and mobile). Infra tests: 24/24.
 - AC-6.01 to AC-6.07: covered by `apps/api/test/attendance-requests.api-spec.ts`, `apps/api/src/jobs/checkout-reminder.job.spec.ts` and `apps/web/e2e/attendance-requests.e2e.ts`.
-- Staging: not yet deployed.
+- Staging, 2026-12-10, `main` at `81f05c5` (PR #16):
+
+| Check | Result |
+| --- | --- |
+| AC-6.01–AC-6.07 smoke checks | Pass: deployed and checked on staging by the user; all acceptance criteria met. |
