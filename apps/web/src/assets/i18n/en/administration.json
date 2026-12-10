@@ -97,7 +97,16 @@
         "shiftId": "Shift",
         "effectiveFrom": "From",
         "entryType": "Day type",
-        "endDate": "End date"
+        "endDate": "End date",
+        "workDate": "Work date",
+        "checkInAt": "Check-in",
+        "checkOutAt": "Check-out",
+        "proposedCheckInAt": "Proposed check-in",
+        "proposedCheckOutAt": "Proposed check-out",
+        "startAt": "Overtime from",
+        "endAt": "Overtime to",
+        "reason": "Reason",
+        "note": "Note"
       }
     },
     "calendar": {
