@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { getToday, parseDay } from '@api/common/http/dates';
+import { getToday, parseDay } from '@api/common/datetime/date';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
 import { AccountStatus } from '@api/generated/prisma/enums';

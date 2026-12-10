@@ -1,4 +1,4 @@
-import { getMinuteOfDay } from '@api/common/http/time-of-day';
+import { getMinuteOfDay } from '@api/common/datetime/time';
 
 /** The status of an employee's day (BRD 5.2), worked out when read and never stored. */
 export const AttendanceStatus = {
