@@ -61,7 +61,7 @@ const elements = [
 /** Each module and the modules it may use, from the arrows of HLD C3. */
 const moduleArrows = {
   employees: ['administration'],
-  attendance: ['administration'],
+  attendance: ['administration', 'employees'],
   leave: ['administration'],
   reports: ['attendance', 'leave'],
 };
