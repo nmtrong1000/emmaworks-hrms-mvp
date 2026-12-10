@@ -53,6 +53,7 @@ export class ApiGateway extends Construct {
         allowMethods: [
           CorsHttpMethod.GET,
           CorsHttpMethod.POST,
+          CorsHttpMethod.PUT,
           CorsHttpMethod.PATCH,
           CorsHttpMethod.DELETE,
         ],
@@ -84,7 +85,13 @@ export class ApiGateway extends Construct {
     // API Gateway answers the preflight from corsPreflight.
     this.httpApi.addRoutes({
       path: '/{proxy+}',
-      methods: [HttpMethod.GET, HttpMethod.POST, HttpMethod.PATCH, HttpMethod.DELETE],
+      methods: [
+        HttpMethod.GET,
+        HttpMethod.POST,
+        HttpMethod.PUT,
+        HttpMethod.PATCH,
+        HttpMethod.DELETE,
+      ],
       integration,
       authorizer: new HttpUserPoolAuthorizer('Cognito', props.userPool, {
         userPoolClients: [props.userPoolClient],

@@ -5,6 +5,7 @@ import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { Schedule, ScheduleExpression } from 'aws-cdk-lib/aws-scheduler';
 import { LambdaInvoke } from 'aws-cdk-lib/aws-scheduler-targets';
 import { ScheduleTargetInput } from 'aws-cdk-lib/aws-scheduler';
+import { EmailIdentity } from 'aws-cdk-lib/aws-ses';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 import { Construct } from 'constructs';
 import { EnvironmentSettings, getParameterName } from './config';
@@ -36,7 +37,8 @@ export class ScheduledJobs extends Construct {
     });
 
     this.function = new Function(this, 'Function', {
-      description: 'Daily data clean-up job (BRD 5.6), run by EventBridge Scheduler',
+      description:
+        'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler',
       runtime: Runtime.NODEJS_24_X,
       architecture: Architecture.ARM_64,
       handler: 'index.handler',
@@ -64,9 +66,14 @@ export class ScheduledJobs extends Construct {
     // The clean-up job deletes the users of employees it deletes (BRD 5.6).
     props.userPool.grant(this.function, 'cognito-idp:AdminDeleteUser');
     props.fileStorage.grantCleanup(this.function);
+    EmailIdentity.fromEmailIdentityName(
+      this,
+      'EmailIdentity',
+      props.settings.emailDomain,
+    ).grantSendEmail(this.function);
 
     new Schedule(this, 'CleanupSchedule', {
-      description: 'Daily data clean-up (BRD 5.6)',
+      description: 'Daily data clean-up',
       schedule: ScheduleExpression.cron({
         hour: '1',
         minute: '0',
@@ -74,6 +81,19 @@ export class ScheduledJobs extends Construct {
       }),
       target: new LambdaInvoke(this.function, {
         input: ScheduleTargetInput.fromObject({ job: 'cleanup' }),
+        retryAttempts: 2,
+      }),
+    });
+
+    new Schedule(this, 'CheckoutReminderSchedule', {
+      description: 'Daily missing-check-out reminder',
+      schedule: ScheduleExpression.cron({
+        hour: '20',
+        minute: '0',
+        timeZone: TimeZone.ASIA_HO_CHI_MINH,
+      }),
+      target: new LambdaInvoke(this.function, {
+        input: ScheduleTargetInput.fromObject({ job: 'checkout-reminder' }),
         retryAttempts: 2,
       }),
     });
