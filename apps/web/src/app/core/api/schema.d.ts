@@ -4,3090 +4,3065 @@
  */
 
 export interface paths {
-  '/me': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the logged-in user's id and role */
+        get: operations["MeController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get the logged-in user's id and role */
-    get: operations['MeController_get'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/health': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report whether the API and the database are reachable */
+        get: operations["HealthController_check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Report whether the API and the database are reachable */
-    get: operations['HealthController_check'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/user-accounts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/user-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List user accounts */
+        get: operations["AdministrationController_listAccounts"];
+        put?: never;
+        /** Invite an Admin by email */
+        post: operations["AdministrationController_inviteAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List user accounts */
-    get: operations['AdministrationController_listAccounts'];
-    put?: never;
-    /** Invite an Admin by email */
-    post: operations['AdministrationController_inviteAdmin'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/user-accounts/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/user-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the role of a user between HR and Employee */
+        patch: operations["AdministrationController_changeRole"];
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Change the role of a user between HR and Employee */
-    patch: operations['AdministrationController_changeRole'];
-    trace?: never;
-  };
-  '/user-accounts/{id}/deactivate': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/user-accounts/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate a user account */
+        post: operations["AdministrationController_deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Deactivate a user account */
-    post: operations['AdministrationController_deactivate'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/user-accounts/{id}/activate': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/user-accounts/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate a deactivated user account again */
+        post: operations["AdministrationController_activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Activate a deactivated user account again */
-    post: operations['AdministrationController_activate'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/user-accounts/{id}/resend-invitation': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/user-accounts/{id}/resend-invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the invitation again with a new temporary password */
+        post: operations["AdministrationController_resendInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Send the invitation again with a new temporary password */
-    post: operations['AdministrationController_resendInvitation'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/working-calendar-entries': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/working-calendar-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List public holidays and make-up working days in a date range */
+        get: operations["AdministrationController_listCalendarEntries"];
+        put?: never;
+        /** Add a public holiday or a make-up working day */
+        post: operations["AdministrationController_createCalendarEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List public holidays and make-up working days in a date range */
-    get: operations['AdministrationController_listCalendarEntries'];
-    put?: never;
-    /** Add a public holiday or a make-up working day */
-    post: operations['AdministrationController_createCalendarEntry'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/working-calendar-entries/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/working-calendar-entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a public holiday or a make-up working day */
+        delete: operations["AdministrationController_deleteCalendarEntry"];
+        options?: never;
+        head?: never;
+        /** Change a public holiday or a make-up working day */
+        patch: operations["AdministrationController_updateCalendarEntry"];
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a public holiday or a make-up working day */
-    delete: operations['AdministrationController_deleteCalendarEntry'];
-    options?: never;
-    head?: never;
-    /** Change a public holiday or a make-up working day */
-    patch: operations['AdministrationController_updateCalendarEntry'];
-    trace?: never;
-  };
-  '/audit-log': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List audit log entries, newest first */
+        get: operations["AdministrationController_listAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List audit log entries, newest first */
-    get: operations['AdministrationController_listAuditLog'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/departments': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List departments */
+        get: operations["EmployeesController_listDepartments"];
+        put?: never;
+        /** Add a department */
+        post: operations["EmployeesController_createDepartment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List departments */
-    get: operations['EmployeesController_listDepartments'];
-    put?: never;
-    /** Add a department */
-    post: operations['EmployeesController_createDepartment'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/departments/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/departments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a department that no employee belongs to */
+        delete: operations["EmployeesController_deleteDepartment"];
+        options?: never;
+        head?: never;
+        /** Rename a department */
+        patch: operations["EmployeesController_renameDepartment"];
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a department that no employee belongs to */
-    delete: operations['EmployeesController_deleteDepartment'];
-    options?: never;
-    head?: never;
-    /** Rename a department */
-    patch: operations['EmployeesController_renameDepartment'];
-    trace?: never;
-  };
-  '/positions': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List positions */
+        get: operations["EmployeesController_listPositions"];
+        put?: never;
+        /** Add a position */
+        post: operations["EmployeesController_createPosition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List positions */
-    get: operations['EmployeesController_listPositions'];
-    put?: never;
-    /** Add a position */
-    post: operations['EmployeesController_createPosition'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/positions/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/positions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a position that no employee holds */
+        delete: operations["EmployeesController_deletePosition"];
+        options?: never;
+        head?: never;
+        /** Rename a position */
+        patch: operations["EmployeesController_renamePosition"];
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a position that no employee holds */
-    delete: operations['EmployeesController_deletePosition'];
-    options?: never;
-    head?: never;
-    /** Rename a position */
-    patch: operations['EmployeesController_renamePosition'];
-    trace?: never;
-  };
-  '/shifts': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List shifts */
+        get: operations["EmployeesController_listShifts"];
+        put?: never;
+        /** Add a shift; employees without a shift get it from their start date */
+        post: operations["EmployeesController_createShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List shifts */
-    get: operations['EmployeesController_listShifts'];
-    put?: never;
-    /** Add a shift; employees without a shift get it from their start date */
-    post: operations['EmployeesController_createShift'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/shifts/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/shifts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a shift that no employee has or had */
+        delete: operations["EmployeesController_deleteShift"];
+        options?: never;
+        head?: never;
+        /** Change a shift; past days keep the times they had */
+        patch: operations["EmployeesController_updateShift"];
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a shift that no employee has or had */
-    delete: operations['EmployeesController_deleteShift'];
-    options?: never;
-    head?: never;
-    /** Change a shift; past days keep the times they had */
-    patch: operations['EmployeesController_updateShift'];
-    trace?: never;
-  };
-  '/employees': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List employees; Admin gets only names, work emails and accounts */
+        get: operations["EmployeesController_listEmployees"];
+        put?: never;
+        /** Create an employee profile */
+        post: operations["EmployeesController_createEmployee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List employees; Admin gets only names, work emails and accounts */
-    get: operations['EmployeesController_listEmployees'];
-    put?: never;
-    /** Create an employee profile */
-    post: operations['EmployeesController_createEmployee'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/employees/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an employee profile */
+        get: operations["EmployeesController_getEmployee"];
+        put?: never;
+        post?: never;
+        /** Delete an employee profile that has no account */
+        delete: operations["EmployeesController_deleteEmployee"];
+        options?: never;
+        head?: never;
+        /** Edit an employee profile other than your own */
+        patch: operations["EmployeesController_updateEmployee"];
+        trace?: never;
     };
-    /** Get an employee profile */
-    get: operations['EmployeesController_getEmployee'];
-    put?: never;
-    post?: never;
-    /** Delete an employee profile that has no account */
-    delete: operations['EmployeesController_deleteEmployee'];
-    options?: never;
-    head?: never;
-    /** Edit an employee profile other than your own */
-    patch: operations['EmployeesController_updateEmployee'];
-    trace?: never;
-  };
-  '/employees/{id}/resign': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}/resign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set the employee to resigned and deactivate the account */
+        post: operations["EmployeesController_resignEmployee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Set the employee to resigned and deactivate the account */
-    post: operations['EmployeesController_resignEmployee'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/employees/{id}/account': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite the employee with an HR or Employee account */
+        post: operations["EmployeesController_inviteEmployee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Invite the employee with an HR or Employee account */
-    post: operations['EmployeesController_inviteEmployee'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/employees/{id}/shift-assignments': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}/shift-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List an employee's shifts, newest first */
+        get: operations["EmployeesController_listShiftAssignments"];
+        put?: never;
+        /** Give an employee a shift from today or a later date */
+        post: operations["EmployeesController_assignShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List an employee's shifts, newest first */
-    get: operations['EmployeesController_listShiftAssignments'];
-    put?: never;
-    /** Give an employee a shift from today or a later date */
-    post: operations['EmployeesController_assignShift'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/employees/{id}/shift-assignments/{assignmentId}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}/shift-assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a shift of an employee that has not started yet */
+        delete: operations["EmployeesController_deleteShiftAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a shift of an employee that has not started yet */
-    delete: operations['EmployeesController_deleteShiftAssignment'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/profile': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your own employee profile */
+        get: operations["EmployeesController_getOwnProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get your own employee profile */
-    get: operations['EmployeesController_getOwnProfile'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/documents': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the documents on your own profile */
+        get: operations["EmployeesController_listOwnDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List the documents on your own profile */
-    get: operations['EmployeesController_listOwnDocuments'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/documents/{documentId}/download-url': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/documents/{documentId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to download one of your documents */
+        get: operations["EmployeesController_getOwnDownloadLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get a 5-minute link to download one of your documents */
-    get: operations['EmployeesController_getOwnDownloadLink'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/profile-change-requests': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/profile-change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your own profile change requests */
+        get: operations["EmployeesController_listOwnRequests"];
+        put?: never;
+        /** Ask HR to change some of your personal details */
+        post: operations["EmployeesController_submitRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List your own profile change requests */
-    get: operations['EmployeesController_listOwnRequests'];
-    put?: never;
-    /** Ask HR to change some of your personal details */
-    post: operations['EmployeesController_submitRequest'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/profile-change-requests/{id}/cancel': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/profile-change-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel your pending profile change request */
+        post: operations["EmployeesController_cancelRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Cancel your pending profile change request */
-    post: operations['EmployeesController_cancelRequest'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/profile-change-requests': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/profile-change-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List profile change requests, the pending ones first */
+        get: operations["EmployeesController_listAllRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List profile change requests, the pending ones first */
-    get: operations['EmployeesController_listAllRequests'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/profile-change-requests/{id}/approve': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/profile-change-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a request: the new values go on the profile at once */
+        post: operations["EmployeesController_approveRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Approve a request: the new values go on the profile at once */
-    post: operations['EmployeesController_approveRequest'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/profile-change-requests/{id}/reject': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/profile-change-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a request with a reason */
+        post: operations["EmployeesController_rejectRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Reject a request with a reason */
-    post: operations['EmployeesController_rejectRequest'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/employees/{id}/document-uploads': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}/document-uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a 5-minute form to upload a file to S3 (step 1 of 2) */
+        post: operations["EmployeesController_createUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Get a 5-minute form to upload a file to S3 (step 1 of 2) */
-    post: operations['EmployeesController_createUpload'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/employees/{id}/documents': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the documents on a profile */
+        get: operations["EmployeesController_listDocuments"];
+        put?: never;
+        /** Add an uploaded file to the profile (step 2 of 2) */
+        post: operations["EmployeesController_createDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List the documents on a profile */
-    get: operations['EmployeesController_listDocuments'];
-    put?: never;
-    /** Add an uploaded file to the profile (step 2 of 2) */
-    post: operations['EmployeesController_createDocument'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/employees/{id}/documents/{documentId}/download-url': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}/documents/{documentId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to download a document */
+        get: operations["EmployeesController_getDownloadLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get a 5-minute link to download a document */
-    get: operations['EmployeesController_getDownloadLink'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/employees/{id}/documents/{documentId}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/employees/{id}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a document and its file */
+        delete: operations["EmployeesController_deleteDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Delete a document and its file */
-    delete: operations['EmployeesController_deleteDocument'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/attendance/check-in': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/attendance/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check in now; the first check-in of the day counts */
+        post: operations["AttendanceController_checkIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Check in now; the first check-in of the day counts */
-    post: operations['AttendanceController_checkIn'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/attendance/check-out': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/attendance/check-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check out now; the last check-out of the day counts */
+        post: operations["AttendanceController_checkOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Check out now; the last check-out of the day counts */
-    post: operations['AttendanceController_checkOut'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/attendance/today': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/attendance/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your attendance today */
+        get: operations["AttendanceController_getOwnToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get your attendance today */
-    get: operations['AttendanceController_getOwnToday'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/me/attendance-months/{month}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/me/attendance-months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your attendance for each day of a month, up to today */
+        get: operations["AttendanceController_getOwnMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get your attendance for each day of a month, up to today */
-    get: operations['AttendanceController_getOwnMonth'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/attendance-days': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/attendance-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the attendance of every employee on one day */
+        get: operations["AttendanceController_listDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** List the attendance of every employee on one day */
-    get: operations['AttendanceController_listDay'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** @enum {string} */
-    Role: 'ADMIN' | 'HR' | 'EMPLOYEE';
-    MeDto: {
-      /**
-       * Format: uuid
-       * @description Cognito user id.
-       */
-      id: string;
-      role: components['schemas']['Role'];
+    schemas: {
+        /** @enum {string} */
+        Role: "ADMIN" | "HR" | "EMPLOYEE";
+        MeDto: {
+            /**
+             * Format: uuid
+             * @description Cognito user id.
+             */
+            id: string;
+            role: components["schemas"]["Role"];
+        };
+        PaginationDto: {
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        ResponseMetaDto: {
+            requestId: string | null;
+            pagination?: components["schemas"]["PaginationDto"];
+        };
+        ValidationErrorDetailDto: {
+            /** @example startDate */
+            field: string;
+            /** @example isDateString */
+            code: string;
+        };
+        ErrorBodyDto: {
+            /** @example VALIDATION_FAILED */
+            code: string;
+            /** @description English, for developers; never shown to users. */
+            message: string;
+            details: components["schemas"]["ValidationErrorDetailDto"][];
+        };
+        ErrorResponseDto: {
+            error: components["schemas"]["ErrorBodyDto"];
+            meta: components["schemas"]["ResponseMetaDto"];
+        };
+        /** @enum {string} */
+        HealthStatus: "UP" | "DOWN";
+        DatabaseHealthDto: {
+            status: components["schemas"]["HealthStatus"];
+            /**
+             * Format: date-time
+             * @description Current time read from the database; null when the database is down.
+             */
+            serverTime: string | null;
+        };
+        HealthDto: {
+            status: components["schemas"]["HealthStatus"];
+            database: components["schemas"]["DatabaseHealthDto"];
+        };
+        /** @enum {string} */
+        AccountStatus: "ACTIVE" | "DEACTIVATED" | "CLOSED";
+        /**
+         * @description Language of the emails.
+         * @enum {string}
+         */
+        Language: "VI" | "EN";
+        UserAccountDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: email */
+            email: string;
+            role: components["schemas"]["Role"];
+            status: components["schemas"]["AccountStatus"];
+            /** @description Language of the emails. */
+            language: components["schemas"]["Language"];
+            /**
+             * Format: uuid
+             * @description Null for Admin.
+             */
+            employeeId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        InviteAdminDto: {
+            /** Format: email */
+            email: string;
+            language: components["schemas"]["Language"];
+        };
+        /** @enum {string} */
+        StaffRole: "HR" | "EMPLOYEE";
+        ChangeRoleDto: {
+            role: components["schemas"]["StaffRole"];
+        };
+        /** @enum {string} */
+        WorkingCalendarEntryType: "DAY_OFF" | "WORKING_DAY";
+        WorkingCalendarEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Tết Nguyên đán */
+            name: string;
+            type: components["schemas"]["WorkingCalendarEntryType"];
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description The same as startDate for a WORKING_DAY.
+             */
+            endDate: string;
+        };
+        SaveWorkingCalendarEntryDto: {
+            name: string;
+            type: components["schemas"]["WorkingCalendarEntryType"];
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description On or after startDate; the same as startDate for a WORKING_DAY.
+             */
+            endDate: string;
+        };
+        /** @enum {string} */
+        AuditAction: "CREATE" | "UPDATE" | "DELETE";
+        /** @enum {string} */
+        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY";
+        AuditChangeDto: {
+            /** @example positionId */
+            field: string;
+            /** @description Null when there was no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5). */
+            old: (string | number | boolean) | null;
+            /** @description Null when there is no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5). */
+            new: (string | number | boolean) | null;
+        };
+        AuditLogEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Null for a scheduled job.
+             */
+            actorAccountId: string | null;
+            /**
+             * Format: email
+             * @description Null for a scheduled job or a deleted account.
+             */
+            actorEmail: string | null;
+            action: components["schemas"]["AuditAction"];
+            entityType: components["schemas"]["AuditEntityType"];
+            /** Format: uuid */
+            entityId: string;
+            /** Format: uuid */
+            employeeId: string | null;
+            changes: components["schemas"]["AuditChangeDto"][];
+        };
+        DepartmentDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Employees who belong to it, active or resigned. */
+            employeeCount: number;
+        };
+        SaveDepartmentDto: {
+            name: string;
+        };
+        PositionDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Employees who hold it, active or resigned. */
+            employeeCount: number;
+        };
+        SavePositionDto: {
+            name: string;
+        };
+        ShiftDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ca hành chính */
+            name: string;
+            /**
+             * @description HH:mm, Asia/Ho_Chi_Minh.
+             * @example 08:00
+             */
+            startTime: string;
+            /**
+             * @description HH:mm, after startTime.
+             * @example 17:00
+             */
+            endTime: string;
+            /** @description Employees on the shift today. */
+            employeeCount: number;
+        };
+        SaveShiftDto: {
+            name: string;
+            /** @example 08:00 */
+            startTime: string;
+            /** @example 17:00 */
+            endTime: string;
+        };
+        EmployeeAccountDto: {
+            /** Format: uuid */
+            id: string;
+            role: components["schemas"]["Role"];
+            status: components["schemas"]["AccountStatus"];
+        };
+        /**
+         * @description Null for Admin.
+         * @enum {string}
+         */
+        EmployeeStatus: "ACTIVE" | "RESIGNED";
+        EmployeeListItemDto: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+            /** Format: email */
+            workEmail: string;
+            account: components["schemas"]["EmployeeAccountDto"] | null;
+            /** @description Null for Admin. */
+            code: string | null;
+            /** @description Null for Admin. */
+            departmentName: string | null;
+            /** @description Null for Admin. */
+            positionName: string | null;
+            /** @description Null for Admin. */
+            status: components["schemas"]["EmployeeStatus"] | null;
+        };
+        /** @enum {string} */
+        Gender: "MALE" | "FEMALE" | "OTHER";
+        /** @enum {string} */
+        ContractType: "PROBATION" | "DEFINITE_TERM" | "INDEFINITE_TERM";
+        EmployeeDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            fullName: string;
+            /** Format: email */
+            workEmail: string;
+            /** Format: date */
+            dateOfBirth: string | null;
+            gender: components["schemas"]["Gender"] | null;
+            phone: string | null;
+            address: string | null;
+            /** Format: uuid */
+            departmentId: string;
+            departmentName: string;
+            /** Format: uuid */
+            positionId: string;
+            positionName: string;
+            /** Format: date */
+            startDate: string;
+            contractType: components["schemas"]["ContractType"];
+            status: components["schemas"]["EmployeeStatus"];
+            /** Format: date */
+            lastWorkingDay: string | null;
+            /** @description 12 digits. HR and the employee only. */
+            nationalIdNumber: string | null;
+            /** Format: date */
+            nationalIdIssueDate: string | null;
+            nationalIdIssuePlace: string | null;
+            bankName: string | null;
+            /** @description HR and the employee only. */
+            bankAccountNumber: string | null;
+            bankAccountHolder: string | null;
+            account: components["schemas"]["EmployeeAccountDto"] | null;
+            /** @description True for the logged-in HR user, who cannot edit it. */
+            isOwnProfile: boolean;
+        };
+        CreateEmployeeDto: {
+            /** Format: date */
+            dateOfBirth?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
+            /** @example 0901234567 */
+            phone?: string | null;
+            address?: string | null;
+            /**
+             * @description National ID (CCCD) number; must fit the date of birth and gender.
+             * @example 001095012345
+             */
+            nationalIdNumber?: string | null;
+            /** Format: date */
+            nationalIdIssueDate?: string | null;
+            nationalIdIssuePlace?: string | null;
+            /** @example Vietcombank */
+            bankName?: string | null;
+            /** @example 0123456789 */
+            bankAccountNumber?: string | null;
+            bankAccountHolder?: string | null;
+            /** @example NV001 */
+            code: string;
+            fullName: string;
+            /** Format: email */
+            workEmail: string;
+            /** Format: uuid */
+            departmentId: string;
+            /** Format: uuid */
+            positionId: string;
+            /** Format: date */
+            startDate: string;
+            contractType: components["schemas"]["ContractType"];
+            /**
+             * Format: uuid
+             * @description The shift from the start date (BRD 5.1).
+             */
+            shiftId: string;
+        };
+        UpdateEmployeeDto: {
+            /** Format: date */
+            dateOfBirth?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
+            /** @example 0901234567 */
+            phone?: string | null;
+            address?: string | null;
+            /**
+             * @description National ID (CCCD) number; must fit the date of birth and gender.
+             * @example 001095012345
+             */
+            nationalIdNumber?: string | null;
+            /** Format: date */
+            nationalIdIssueDate?: string | null;
+            nationalIdIssuePlace?: string | null;
+            /** @example Vietcombank */
+            bankName?: string | null;
+            /** @example 0123456789 */
+            bankAccountNumber?: string | null;
+            bankAccountHolder?: string | null;
+            /** @example NV001 */
+            code?: string;
+            fullName?: string;
+            /** Format: email */
+            workEmail?: string;
+            /** Format: uuid */
+            departmentId?: string;
+            /** Format: uuid */
+            positionId?: string;
+            /** Format: date */
+            startDate?: string;
+            contractType?: components["schemas"]["ContractType"];
+        };
+        ResignEmployeeDto: {
+            /** Format: date */
+            lastWorkingDay: string;
+        };
+        InviteEmployeeDto: {
+            role: components["schemas"]["StaffRole"];
+            language: components["schemas"]["Language"];
+        };
+        ShiftAssignmentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: uuid */
+            shiftId: string;
+            shiftName: string;
+            /** @example 08:00 */
+            startTime: string;
+            /** @example 17:00 */
+            endTime: string;
+        };
+        AssignShiftDto: {
+            /** Format: uuid */
+            shiftId: string;
+            /**
+             * Format: date
+             * @description Today or later, in Asia/Ho_Chi_Minh.
+             */
+            effectiveFrom: string;
+        };
+        OwnProfileDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            fullName: string;
+            /** Format: email */
+            workEmail: string;
+            /** Format: date */
+            dateOfBirth: string | null;
+            gender: components["schemas"]["Gender"] | null;
+            phone: string | null;
+            address: string | null;
+            /** Format: uuid */
+            departmentId: string;
+            departmentName: string;
+            /** Format: uuid */
+            positionId: string;
+            positionName: string;
+            /** Format: date */
+            startDate: string;
+            contractType: components["schemas"]["ContractType"];
+            status: components["schemas"]["EmployeeStatus"];
+            /** Format: date */
+            lastWorkingDay: string | null;
+            /** @description 12 digits. HR and the employee only. */
+            nationalIdNumber: string | null;
+            /** Format: date */
+            nationalIdIssueDate: string | null;
+            nationalIdIssuePlace: string | null;
+            bankName: string | null;
+            /** @description HR and the employee only. */
+            bankAccountNumber: string | null;
+            bankAccountHolder: string | null;
+            account: components["schemas"]["EmployeeAccountDto"] | null;
+            /** @description True for the logged-in HR user, who cannot edit it. */
+            isOwnProfile: boolean;
+            /** @description True when the user uploads and deletes their own documents: the only active HR user. */
+            canManageDocuments: boolean;
+        };
+        /** @enum {string} */
+        DocumentType: "LABOUR_CONTRACT" | "CONTRACT_APPENDIX" | "ID_CARD_COPY" | "DEGREE_OR_CERTIFICATE" | "OTHER";
+        EmployeeDocumentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employeeId: string;
+            type: components["schemas"]["DocumentType"];
+            fileName: string;
+            contentType: string;
+            sizeBytes: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DownloadLinkDto: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        /** @enum {string} */
+        ProfileChangeRequestStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+        /** @enum {string} */
+        PersonalField: "dateOfBirth" | "gender" | "phone" | "address" | "nationalIdNumber" | "nationalIdIssueDate" | "nationalIdIssuePlace" | "bankName" | "bankAccountNumber" | "bankAccountHolder";
+        ProfileChangeDto: {
+            field: components["schemas"]["PersonalField"];
+            /** @description The value on the profile now; null when the request is no longer pending. */
+            currentValue: string | null;
+            /** @description Null clears the value. */
+            proposedValue: string | null;
+        };
+        ProfileChangeRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            employeeName: string;
+            status: components["schemas"]["ProfileChangeRequestStatus"];
+            changes: components["schemas"]["ProfileChangeDto"][];
+            rejectionReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            /** @description The only active HR user approved their own request (BRD 3). */
+            selfApproved: boolean;
+            /** @description True when the logged-in HR user may approve or reject it now (BRD 3). */
+            canDecide: boolean;
+        };
+        CreateProfileChangeRequestDto: {
+            /** Format: date */
+            dateOfBirth?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
+            /** @example 0901234567 */
+            phone?: string | null;
+            address?: string | null;
+            /**
+             * @description National ID (CCCD) number; must fit the date of birth and gender.
+             * @example 001095012345
+             */
+            nationalIdNumber?: string | null;
+            /** Format: date */
+            nationalIdIssueDate?: string | null;
+            nationalIdIssuePlace?: string | null;
+            /** @example Vietcombank */
+            bankName?: string | null;
+            /** @example 0123456789 */
+            bankAccountNumber?: string | null;
+            bankAccountHolder?: string | null;
+        };
+        RejectProfileChangeRequestDto: {
+            /** @example Số CCCD sai */
+            reason: string;
+        };
+        DocumentUploadDto: {
+            /** @example uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c */
+            uploadKey: string;
+            /** Format: uri */
+            url: string;
+            /** @description Form fields to post with the file, before it. */
+            fields: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        CreateDocumentUploadDto: {
+            /** @example hop-dong-NV001.pdf */
+            fileName: string;
+            /**
+             * @example application/pdf
+             * @enum {string}
+             */
+            contentType: "application/pdf" | "application/msword" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "image/jpeg" | "image/png";
+        };
+        CreateDocumentDto: {
+            uploadKey: string;
+            type: components["schemas"]["DocumentType"];
+            fileName: string;
+        };
+        /** @enum {string} */
+        CalendarDayType: "WORKING_DAY" | "REST_DAY" | "DAY_OFF";
+        /** @enum {string} */
+        AttendanceStatus: "PRESENT" | "WORKING" | "INCOMPLETE" | "NOT_CHECKED_IN" | "ABSENT" | "OFF";
+        AttendanceDayDto: {
+            /** Format: date */
+            date: string;
+            dayType: components["schemas"]["CalendarDayType"];
+            /** @description Name of the public holiday or make-up working day; null for a normal day. */
+            dayName: string | null;
+            /** @description Null when the employee has no shift. */
+            shiftName: string | null;
+            /**
+             * @description The shift times the day was judged by: as they were at check-in.
+             * @example 08:00
+             */
+            shiftStartTime: string | null;
+            /** @example 17:00 */
+            shiftEndTime: string | null;
+            /**
+             * Format: date-time
+             * @description First check-in.
+             */
+            checkInAt: string | null;
+            /**
+             * Format: date-time
+             * @description Last check-out.
+             */
+            checkOutAt: string | null;
+            status: components["schemas"]["AttendanceStatus"];
+            /** @description Checked in after the shift start, to the minute, on a working day. */
+            late: boolean;
+        };
+        AttendanceMonthDto: {
+            /** @example 2027-03 */
+            month: string;
+            days: components["schemas"]["AttendanceDayDto"][];
+        };
+        DailyAttendanceItemDto: {
+            /** Format: date */
+            date: string;
+            dayType: components["schemas"]["CalendarDayType"];
+            /** @description Name of the public holiday or make-up working day; null for a normal day. */
+            dayName: string | null;
+            /** @description Null when the employee has no shift. */
+            shiftName: string | null;
+            /**
+             * @description The shift times the day was judged by: as they were at check-in.
+             * @example 08:00
+             */
+            shiftStartTime: string | null;
+            /** @example 17:00 */
+            shiftEndTime: string | null;
+            /**
+             * Format: date-time
+             * @description First check-in.
+             */
+            checkInAt: string | null;
+            /**
+             * Format: date-time
+             * @description Last check-out.
+             */
+            checkOutAt: string | null;
+            status: components["schemas"]["AttendanceStatus"];
+            /** @description Checked in after the shift start, to the minute, on a working day. */
+            late: boolean;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            fullName: string;
+            departmentName: string;
+        };
     };
-    PaginationDto: {
-      page: number;
-      pageSize: number;
-      total: number;
-    };
-    ResponseMetaDto: {
-      requestId: string | null;
-      pagination?: components['schemas']['PaginationDto'];
-    };
-    ValidationErrorDetailDto: {
-      /** @example startDate */
-      field: string;
-      /** @example isDateString */
-      code: string;
-    };
-    ErrorBodyDto: {
-      /** @example VALIDATION_FAILED */
-      code: string;
-      /** @description English, for developers; never shown to users. */
-      message: string;
-      details: components['schemas']['ValidationErrorDetailDto'][];
-    };
-    ErrorResponseDto: {
-      error: components['schemas']['ErrorBodyDto'];
-      meta: components['schemas']['ResponseMetaDto'];
-    };
-    /** @enum {string} */
-    HealthStatus: 'UP' | 'DOWN';
-    DatabaseHealthDto: {
-      status: components['schemas']['HealthStatus'];
-      /**
-       * Format: date-time
-       * @description Current time read from the database; null when the database is down.
-       */
-      serverTime: string | null;
-    };
-    HealthDto: {
-      status: components['schemas']['HealthStatus'];
-      database: components['schemas']['DatabaseHealthDto'];
-    };
-    /** @enum {string} */
-    AccountStatus: 'ACTIVE' | 'DEACTIVATED' | 'CLOSED';
-    /**
-     * @description Language of the emails.
-     * @enum {string}
-     */
-    Language: 'VI' | 'EN';
-    UserAccountDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: email */
-      email: string;
-      role: components['schemas']['Role'];
-      status: components['schemas']['AccountStatus'];
-      /** @description Language of the emails. */
-      language: components['schemas']['Language'];
-      /**
-       * Format: uuid
-       * @description Null for Admin.
-       */
-      employeeId: string | null;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    InviteAdminDto: {
-      /** Format: email */
-      email: string;
-      language: components['schemas']['Language'];
-    };
-    /** @enum {string} */
-    StaffRole: 'HR' | 'EMPLOYEE';
-    ChangeRoleDto: {
-      role: components['schemas']['StaffRole'];
-    };
-    /** @enum {string} */
-    WorkingCalendarEntryType: 'DAY_OFF' | 'WORKING_DAY';
-    WorkingCalendarEntryDto: {
-      /** Format: uuid */
-      id: string;
-      /** @example Tết Nguyên đán */
-      name: string;
-      type: components['schemas']['WorkingCalendarEntryType'];
-      /** Format: date */
-      startDate: string;
-      /**
-       * Format: date
-       * @description The same as startDate for a WORKING_DAY.
-       */
-      endDate: string;
-    };
-    SaveWorkingCalendarEntryDto: {
-      name: string;
-      type: components['schemas']['WorkingCalendarEntryType'];
-      /** Format: date */
-      startDate: string;
-      /**
-       * Format: date
-       * @description On or after startDate; the same as startDate for a WORKING_DAY.
-       */
-      endDate: string;
-    };
-    /** @enum {string} */
-    AuditAction: 'CREATE' | 'UPDATE' | 'DELETE';
-    /** @enum {string} */
-    AuditEntityType:
-      | 'DEPARTMENT'
-      | 'POSITION'
-      | 'EMPLOYEE'
-      | 'USER_ACCOUNT'
-      | 'EMPLOYEE_DOCUMENT'
-      | 'PROFILE_CHANGE_REQUEST'
-      | 'SHIFT'
-      | 'SHIFT_ASSIGNMENT'
-      | 'WORKING_CALENDAR_ENTRY';
-    AuditChangeDto: {
-      /** @example positionId */
-      field: string;
-      /** @description Null when there was no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5). */
-      old: (string | number | boolean) | null;
-      /** @description Null when there is no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5). */
-      new: (string | number | boolean) | null;
-    };
-    AuditLogEntryDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: date-time */
-      createdAt: string;
-      /**
-       * Format: uuid
-       * @description Null for a scheduled job.
-       */
-      actorAccountId: string | null;
-      /**
-       * Format: email
-       * @description Null for a scheduled job or a deleted account.
-       */
-      actorEmail: string | null;
-      action: components['schemas']['AuditAction'];
-      entityType: components['schemas']['AuditEntityType'];
-      /** Format: uuid */
-      entityId: string;
-      /** Format: uuid */
-      employeeId: string | null;
-      changes: components['schemas']['AuditChangeDto'][];
-    };
-    DepartmentDto: {
-      /** Format: uuid */
-      id: string;
-      name: string;
-      /** @description Employees who belong to it, active or resigned. */
-      employeeCount: number;
-    };
-    SaveDepartmentDto: {
-      name: string;
-    };
-    PositionDto: {
-      /** Format: uuid */
-      id: string;
-      name: string;
-      /** @description Employees who hold it, active or resigned. */
-      employeeCount: number;
-    };
-    SavePositionDto: {
-      name: string;
-    };
-    ShiftDto: {
-      /** Format: uuid */
-      id: string;
-      /** @example Ca hành chính */
-      name: string;
-      /**
-       * @description HH:mm, Asia/Ho_Chi_Minh.
-       * @example 08:00
-       */
-      startTime: string;
-      /**
-       * @description HH:mm, after startTime.
-       * @example 17:00
-       */
-      endTime: string;
-      /** @description Employees on the shift today. */
-      employeeCount: number;
-    };
-    SaveShiftDto: {
-      name: string;
-      /** @example 08:00 */
-      startTime: string;
-      /** @example 17:00 */
-      endTime: string;
-    };
-    EmployeeAccountDto: {
-      /** Format: uuid */
-      id: string;
-      role: components['schemas']['Role'];
-      status: components['schemas']['AccountStatus'];
-    };
-    /**
-     * @description Null for Admin.
-     * @enum {string}
-     */
-    EmployeeStatus: 'ACTIVE' | 'RESIGNED';
-    EmployeeListItemDto: {
-      /** Format: uuid */
-      id: string;
-      fullName: string;
-      /** Format: email */
-      workEmail: string;
-      account: components['schemas']['EmployeeAccountDto'] | null;
-      /** @description Null for Admin. */
-      code: string | null;
-      /** @description Null for Admin. */
-      departmentName: string | null;
-      /** @description Null for Admin. */
-      positionName: string | null;
-      /** @description Null for Admin. */
-      status: components['schemas']['EmployeeStatus'] | null;
-    };
-    /** @enum {string} */
-    Gender: 'MALE' | 'FEMALE' | 'OTHER';
-    /** @enum {string} */
-    ContractType: 'PROBATION' | 'DEFINITE_TERM' | 'INDEFINITE_TERM';
-    EmployeeDto: {
-      /** Format: uuid */
-      id: string;
-      code: string;
-      fullName: string;
-      /** Format: email */
-      workEmail: string;
-      /** Format: date */
-      dateOfBirth: string | null;
-      gender: components['schemas']['Gender'] | null;
-      phone: string | null;
-      address: string | null;
-      /** Format: uuid */
-      departmentId: string;
-      departmentName: string;
-      /** Format: uuid */
-      positionId: string;
-      positionName: string;
-      /** Format: date */
-      startDate: string;
-      contractType: components['schemas']['ContractType'];
-      status: components['schemas']['EmployeeStatus'];
-      /** Format: date */
-      lastWorkingDay: string | null;
-      /** @description 12 digits. HR and the employee only. */
-      nationalIdNumber: string | null;
-      /** Format: date */
-      nationalIdIssueDate: string | null;
-      nationalIdIssuePlace: string | null;
-      bankName: string | null;
-      /** @description HR and the employee only. */
-      bankAccountNumber: string | null;
-      bankAccountHolder: string | null;
-      account: components['schemas']['EmployeeAccountDto'] | null;
-      /** @description True for the logged-in HR user, who cannot edit it. */
-      isOwnProfile: boolean;
-    };
-    CreateEmployeeDto: {
-      /** Format: date */
-      dateOfBirth?: string | null;
-      gender?: components['schemas']['Gender'] | null;
-      /** @example 0901234567 */
-      phone?: string | null;
-      address?: string | null;
-      /**
-       * @description National ID (CCCD) number; must fit the date of birth and gender.
-       * @example 001095012345
-       */
-      nationalIdNumber?: string | null;
-      /** Format: date */
-      nationalIdIssueDate?: string | null;
-      nationalIdIssuePlace?: string | null;
-      /** @example Vietcombank */
-      bankName?: string | null;
-      /** @example 0123456789 */
-      bankAccountNumber?: string | null;
-      bankAccountHolder?: string | null;
-      /** @example NV001 */
-      code: string;
-      fullName: string;
-      /** Format: email */
-      workEmail: string;
-      /** Format: uuid */
-      departmentId: string;
-      /** Format: uuid */
-      positionId: string;
-      /** Format: date */
-      startDate: string;
-      contractType: components['schemas']['ContractType'];
-      /**
-       * Format: uuid
-       * @description The shift from the start date (BRD 5.1).
-       */
-      shiftId: string;
-    };
-    UpdateEmployeeDto: {
-      /** Format: date */
-      dateOfBirth?: string | null;
-      gender?: components['schemas']['Gender'] | null;
-      /** @example 0901234567 */
-      phone?: string | null;
-      address?: string | null;
-      /**
-       * @description National ID (CCCD) number; must fit the date of birth and gender.
-       * @example 001095012345
-       */
-      nationalIdNumber?: string | null;
-      /** Format: date */
-      nationalIdIssueDate?: string | null;
-      nationalIdIssuePlace?: string | null;
-      /** @example Vietcombank */
-      bankName?: string | null;
-      /** @example 0123456789 */
-      bankAccountNumber?: string | null;
-      bankAccountHolder?: string | null;
-      /** @example NV001 */
-      code?: string;
-      fullName?: string;
-      /** Format: email */
-      workEmail?: string;
-      /** Format: uuid */
-      departmentId?: string;
-      /** Format: uuid */
-      positionId?: string;
-      /** Format: date */
-      startDate?: string;
-      contractType?: components['schemas']['ContractType'];
-    };
-    ResignEmployeeDto: {
-      /** Format: date */
-      lastWorkingDay: string;
-    };
-    InviteEmployeeDto: {
-      role: components['schemas']['StaffRole'];
-      language: components['schemas']['Language'];
-    };
-    ShiftAssignmentDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: date */
-      effectiveFrom: string;
-      /** Format: uuid */
-      shiftId: string;
-      shiftName: string;
-      /** @example 08:00 */
-      startTime: string;
-      /** @example 17:00 */
-      endTime: string;
-    };
-    AssignShiftDto: {
-      /** Format: uuid */
-      shiftId: string;
-      /**
-       * Format: date
-       * @description Today or later, in Asia/Ho_Chi_Minh.
-       */
-      effectiveFrom: string;
-    };
-    OwnProfileDto: {
-      /** Format: uuid */
-      id: string;
-      code: string;
-      fullName: string;
-      /** Format: email */
-      workEmail: string;
-      /** Format: date */
-      dateOfBirth: string | null;
-      gender: components['schemas']['Gender'] | null;
-      phone: string | null;
-      address: string | null;
-      /** Format: uuid */
-      departmentId: string;
-      departmentName: string;
-      /** Format: uuid */
-      positionId: string;
-      positionName: string;
-      /** Format: date */
-      startDate: string;
-      contractType: components['schemas']['ContractType'];
-      status: components['schemas']['EmployeeStatus'];
-      /** Format: date */
-      lastWorkingDay: string | null;
-      /** @description 12 digits. HR and the employee only. */
-      nationalIdNumber: string | null;
-      /** Format: date */
-      nationalIdIssueDate: string | null;
-      nationalIdIssuePlace: string | null;
-      bankName: string | null;
-      /** @description HR and the employee only. */
-      bankAccountNumber: string | null;
-      bankAccountHolder: string | null;
-      account: components['schemas']['EmployeeAccountDto'] | null;
-      /** @description True for the logged-in HR user, who cannot edit it. */
-      isOwnProfile: boolean;
-      /** @description True when the user uploads and deletes their own documents: the only active HR user. */
-      canManageDocuments: boolean;
-    };
-    /** @enum {string} */
-    DocumentType:
-      'LABOUR_CONTRACT' | 'CONTRACT_APPENDIX' | 'ID_CARD_COPY' | 'DEGREE_OR_CERTIFICATE' | 'OTHER';
-    EmployeeDocumentDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      employeeId: string;
-      type: components['schemas']['DocumentType'];
-      fileName: string;
-      contentType: string;
-      sizeBytes: number;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    DownloadLinkDto: {
-      /** Format: uri */
-      url: string;
-      /** Format: date-time */
-      expiresAt: string;
-    };
-    /** @enum {string} */
-    ProfileChangeRequestStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
-    /** @enum {string} */
-    PersonalField:
-      | 'dateOfBirth'
-      | 'gender'
-      | 'phone'
-      | 'address'
-      | 'nationalIdNumber'
-      | 'nationalIdIssueDate'
-      | 'nationalIdIssuePlace'
-      | 'bankName'
-      | 'bankAccountNumber'
-      | 'bankAccountHolder';
-    ProfileChangeDto: {
-      field: components['schemas']['PersonalField'];
-      /** @description The value on the profile now; null when the request is no longer pending. */
-      currentValue: string | null;
-      /** @description Null clears the value. */
-      proposedValue: string | null;
-    };
-    ProfileChangeRequestDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      employeeId: string;
-      employeeCode: string;
-      employeeName: string;
-      status: components['schemas']['ProfileChangeRequestStatus'];
-      changes: components['schemas']['ProfileChangeDto'][];
-      rejectionReason: string | null;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      decidedAt: string | null;
-      /** @description The only active HR user approved their own request (BRD 3). */
-      selfApproved: boolean;
-      /** @description True when the logged-in HR user may approve or reject it now (BRD 3). */
-      canDecide: boolean;
-    };
-    CreateProfileChangeRequestDto: {
-      /** Format: date */
-      dateOfBirth?: string | null;
-      gender?: components['schemas']['Gender'] | null;
-      /** @example 0901234567 */
-      phone?: string | null;
-      address?: string | null;
-      /**
-       * @description National ID (CCCD) number; must fit the date of birth and gender.
-       * @example 001095012345
-       */
-      nationalIdNumber?: string | null;
-      /** Format: date */
-      nationalIdIssueDate?: string | null;
-      nationalIdIssuePlace?: string | null;
-      /** @example Vietcombank */
-      bankName?: string | null;
-      /** @example 0123456789 */
-      bankAccountNumber?: string | null;
-      bankAccountHolder?: string | null;
-    };
-    RejectProfileChangeRequestDto: {
-      /** @example Số CCCD sai */
-      reason: string;
-    };
-    DocumentUploadDto: {
-      /** @example uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c */
-      uploadKey: string;
-      /** Format: uri */
-      url: string;
-      /** @description Form fields to post with the file, before it. */
-      fields: {
-        [key: string]: string;
-      };
-      /** Format: date-time */
-      expiresAt: string;
-    };
-    CreateDocumentUploadDto: {
-      /** @example hop-dong-NV001.pdf */
-      fileName: string;
-      /**
-       * @example application/pdf
-       * @enum {string}
-       */
-      contentType:
-        | 'application/pdf'
-        | 'application/msword'
-        | 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-        | 'image/jpeg'
-        | 'image/png';
-    };
-    CreateDocumentDto: {
-      uploadKey: string;
-      type: components['schemas']['DocumentType'];
-      fileName: string;
-    };
-    /** @enum {string} */
-    CalendarDayType: 'WORKING_DAY' | 'REST_DAY' | 'DAY_OFF';
-    /** @enum {string} */
-    AttendanceStatus: 'PRESENT' | 'WORKING' | 'INCOMPLETE' | 'NOT_CHECKED_IN' | 'ABSENT' | 'OFF';
-    AttendanceDayDto: {
-      /** Format: date */
-      date: string;
-      dayType: components['schemas']['CalendarDayType'];
-      /** @description Name of the public holiday or make-up working day; null for a normal day. */
-      dayName: string | null;
-      /** @description Null when the employee has no shift. */
-      shiftName: string | null;
-      /**
-       * @description The shift times the day was judged by: as they were at check-in.
-       * @example 08:00
-       */
-      shiftStartTime: string | null;
-      /** @example 17:00 */
-      shiftEndTime: string | null;
-      /**
-       * Format: date-time
-       * @description First check-in.
-       */
-      checkInAt: string | null;
-      /**
-       * Format: date-time
-       * @description Last check-out.
-       */
-      checkOutAt: string | null;
-      status: components['schemas']['AttendanceStatus'];
-      /** @description Checked in after the shift start, to the minute, on a working day. */
-      late: boolean;
-    };
-    AttendanceMonthDto: {
-      /** @example 2027-03 */
-      month: string;
-      days: components['schemas']['AttendanceDayDto'][];
-    };
-    DailyAttendanceItemDto: {
-      /** Format: date */
-      date: string;
-      dayType: components['schemas']['CalendarDayType'];
-      /** @description Name of the public holiday or make-up working day; null for a normal day. */
-      dayName: string | null;
-      /** @description Null when the employee has no shift. */
-      shiftName: string | null;
-      /**
-       * @description The shift times the day was judged by: as they were at check-in.
-       * @example 08:00
-       */
-      shiftStartTime: string | null;
-      /** @example 17:00 */
-      shiftEndTime: string | null;
-      /**
-       * Format: date-time
-       * @description First check-in.
-       */
-      checkInAt: string | null;
-      /**
-       * Format: date-time
-       * @description Last check-out.
-       */
-      checkOutAt: string | null;
-      status: components['schemas']['AttendanceStatus'];
-      /** @description Checked in after the shift start, to the minute, on a working day. */
-      late: boolean;
-      /** Format: uuid */
-      employeeId: string;
-      employeeCode: string;
-      fullName: string;
-      departmentName: string;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  MeController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['MeDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  HealthController_check: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['HealthDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_listAccounts: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-        role?: components['schemas']['Role'];
-        status?: components['schemas']['AccountStatus'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['UserAccountDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_inviteAdmin: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['InviteAdminDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['UserAccountDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_changeRole: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ChangeRoleDto'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['UserAccountDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_deactivate: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['UserAccountDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_activate: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['UserAccountDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_resendInvitation: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['UserAccountDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_listCalendarEntries: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-        from?: string;
-        to?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['WorkingCalendarEntryDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_createCalendarEntry: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SaveWorkingCalendarEntryDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['WorkingCalendarEntryDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_deleteCalendarEntry: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdministrationController_updateCalendarEntry: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SaveWorkingCalendarEntryDto'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['WorkingCalendarEntryDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AdministrationController_listAuditLog: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-        from?: string;
-        to?: string;
-        /** @description Only changes made by this account. */
-        actorAccountId?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['AuditLogEntryDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listDepartments: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['DepartmentDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_createDepartment: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SaveDepartmentDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['DepartmentDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_deleteDepartment: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  EmployeesController_renameDepartment: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SaveDepartmentDto'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['DepartmentDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listPositions: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['PositionDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_createPosition: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SavePositionDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['PositionDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_deletePosition: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  EmployeesController_renamePosition: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SavePositionDto'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['PositionDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listShifts: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ShiftDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_createShift: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SaveShiftDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ShiftDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_deleteShift: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  EmployeesController_updateShift: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SaveShiftDto'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ShiftDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listEmployees: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-        status?: components['schemas']['EmployeeStatus'];
-        departmentId?: string;
-        /** @description true: only profiles with an account; false: without. */
-        hasAccount?: boolean;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeListItemDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_createEmployee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateEmployeeDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_getEmployee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_deleteEmployee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  EmployeesController_updateEmployee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateEmployeeDto'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_resignEmployee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ResignEmployeeDto'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_inviteEmployee: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['InviteEmployeeDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeListItemDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listShiftAssignments: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-      };
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ShiftAssignmentDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_assignShift: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AssignShiftDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ShiftAssignmentDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_deleteShiftAssignment: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-        assignmentId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  EmployeesController_getOwnProfile: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['OwnProfileDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listOwnDocuments: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeDocumentDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_getOwnDownloadLink: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        documentId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['DownloadLinkDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listOwnRequests: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-        status?: components['schemas']['ProfileChangeRequestStatus'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ProfileChangeRequestDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_submitRequest: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateProfileChangeRequestDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ProfileChangeRequestDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_cancelRequest: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ProfileChangeRequestDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listAllRequests: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-        status?: components['schemas']['ProfileChangeRequestStatus'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ProfileChangeRequestDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_approveRequest: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ProfileChangeRequestDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_rejectRequest: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['RejectProfileChangeRequestDto'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['ProfileChangeRequestDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_createUpload: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateDocumentUploadDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['DocumentUploadDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_listDocuments: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-      };
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeDocumentDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_createDocument: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateDocumentDto'];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['EmployeeDocumentDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_getDownloadLink: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-        documentId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['DownloadLinkDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  EmployeesController_deleteDocument: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-        documentId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AttendanceController_checkIn: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['AttendanceDayDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AttendanceController_checkOut: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['AttendanceDayDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AttendanceController_getOwnToday: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['AttendanceDayDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AttendanceController_getOwnMonth: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        month: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['AttendanceMonthDto'];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
-  AttendanceController_listDay: {
-    parameters: {
-      query: {
-        page?: number;
-        pageSize?: number;
-        /** @description Free-text search. */
-        q?: string;
-        /** @description Today or earlier. */
-        date: string;
-        departmentId?: string;
-        status?: components['schemas']['AttendanceStatus'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: components['schemas']['DailyAttendanceItemDto'][];
-            meta: components['schemas']['ResponseMetaDto'];
-          };
-        };
-      };
-      /** @description Error */
-      default: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ErrorResponseDto'];
-        };
-      };
-    };
-  };
+    MeController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    HealthController_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HealthDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_listAccounts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                role?: components["schemas"]["Role"];
+                status?: components["schemas"]["AccountStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserAccountDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_inviteAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteAdminDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserAccountDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_changeRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeRoleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserAccountDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserAccountDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_activate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserAccountDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_resendInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserAccountDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_listCalendarEntries: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkingCalendarEntryDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_createCalendarEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWorkingCalendarEntryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkingCalendarEntryDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_deleteCalendarEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdministrationController_updateCalendarEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWorkingCalendarEntryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkingCalendarEntryDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_listAuditLog: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                from?: string;
+                to?: string;
+                /** @description Only changes made by this account. */
+                actorAccountId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AuditLogEntryDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listDepartments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DepartmentDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createDepartment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDepartmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DepartmentDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deleteDepartment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeesController_renameDepartment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDepartmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DepartmentDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listPositions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PositionDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createPosition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePositionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PositionDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deletePosition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeesController_renamePosition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePositionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PositionDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listShifts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveShiftDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deleteShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeesController_updateShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveShiftDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listEmployees: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                status?: components["schemas"]["EmployeeStatus"];
+                departmentId?: string;
+                /** @description true: only profiles with an account; false: without. */
+                hasAccount?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeListItemDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEmployeeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_getEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deleteEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeesController_updateEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEmployeeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_resignEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResignEmployeeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_inviteEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteEmployeeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeListItemDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listShiftAssignments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftAssignmentDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_assignShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignShiftDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftAssignmentDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deleteShiftAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeesController_getOwnProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OwnProfileDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listOwnDocuments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDocumentDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_getOwnDownloadLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listOwnRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                status?: components["schemas"]["ProfileChangeRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_submitRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProfileChangeRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_cancelRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listAllRequests: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                status?: components["schemas"]["ProfileChangeRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_approveRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_rejectRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectProfileChangeRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDocumentUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DocumentUploadDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_listDocuments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDocumentDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDocumentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeDocumentDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_getDownloadLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deleteDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AttendanceController_checkIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceDayDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_checkOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceDayDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_getOwnToday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceDayDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_getOwnMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceMonthDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_listDay: {
+        parameters: {
+            query: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                /** @description Today or earlier. */
+                date: string;
+                departmentId?: string;
+                status?: components["schemas"]["AttendanceStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DailyAttendanceItemDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
 }
