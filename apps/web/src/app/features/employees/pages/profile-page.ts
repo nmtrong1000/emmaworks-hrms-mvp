@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,23 +16,17 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, catchError, filter, map, of, switchMap, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { ApiError, getErrorKey } from '@app/core/api/api-error';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { EmptyState } from '@app/shared/components/empty-state';
-import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
-import { ChangeValue } from '@app/features/employees/components/change-value';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
 import {
   ProfileChangeDialog,
   type ProfileChangeDialogData,
 } from '@app/features/employees/components/profile-change-dialog';
-import type { OwnProfile } from '@app/features/employees/models/employee';
+import { ProfileValue } from '@app/features/employees/components/profile-value';
+import type { OwnProfile, PersonalField } from '@app/features/employees/models/employee';
 import { DocumentsSection } from '@app/features/employees/services/documents-section';
-import {
-  type ProfileChangeRequest,
-  REQUEST_STATUS_TONE,
-} from '@app/features/employees/models/profile-change-request';
+import type { ProfileChangeRequest } from '@app/features/employees/models/profile-change-request';
 
 type ProfileState =
   | { readonly kind: 'loading' }
@@ -41,24 +34,18 @@ type ProfileState =
   | { readonly kind: 'none' }
   | { readonly kind: 'failed'; readonly errorKey: string };
 
-/** The latest requests; older ones are rarely needed. */
-const REQUEST_PAGE_SIZE = 20;
-
 /**
  * "Hồ sơ của tôi" (BRD 4.1): the user's own profile and documents; they ask HR to change their
- * personal details and follow their requests (AC-4.05).
+ * personal details, see the pending change next to each value and can cancel it (AC-4.05).
  */
 @Component({
   selector: 'app-profile-page',
   imports: [
-    ChangeValue,
-    DatePipe,
     EmployeeDocuments,
-    EmptyState,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
-    StatusChip,
+    ProfileValue,
     TranslatePipe,
   ],
   templateUrl: './profile-page.html',
@@ -83,28 +70,19 @@ export class ProfilePage {
     { initialValue: { kind: 'loading' } satisfies ProfileState },
   );
 
-  protected readonly requests = toSignal(
-    toObservable(this.version).pipe(
-      switchMap(() =>
-        loadList<ProfileChangeRequest>(
-          this.api.getPage('/me/profile-change-requests', {
-            query: { page: 1, pageSize: REQUEST_PAGE_SIZE },
-          }),
-        ),
-      ),
-      keepRowsWhileLoading<ProfileChangeRequest>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<ProfileChangeRequest> },
+  /** The pending change request; an employee has at most one. */
+  protected readonly pending = toSignal(
+    toObservable(this.version).pipe(switchMap(() => this.loadPending())),
+    { initialValue: null },
   );
 
-  protected readonly hasPending = computed(() => {
-    const requests = this.requests();
-    return requests.kind === 'loaded' && requests.items.some(({ status }) => status === 'PENDING');
-  });
-
-  protected getTone(request: ProfileChangeRequest): StatusTone {
-    return REQUEST_STATUS_TONE[request.status];
-  }
+  /** The proposed value of each field in the pending request. */
+  protected readonly proposedValues = computed(
+    () =>
+      new Map<PersonalField, string | null>(
+        (this.pending()?.changes ?? []).map(({ field, proposedValue }) => [field, proposedValue]),
+      ),
+  );
 
   protected requestChange(profile: OwnProfile): void {
     const config = createDialogConfig<ProfileChangeDialogData>({ profile }, this.injector);
@@ -166,6 +144,20 @@ export class ProfilePage {
 
   private reload(): void {
     this.version.update((version) => version + 1);
+  }
+
+  private loadPending(): Observable<ProfileChangeRequest | null> {
+    return this.api
+      .getPage('/me/profile-change-requests', {
+        query: { page: 1, pageSize: 1, status: 'PENDING' },
+      })
+      .pipe(
+        map(({ items }) => items[0] ?? null),
+        catchError((error: unknown) => {
+          this.errorKey.set(getErrorKey(error));
+          return of(null);
+        }),
+      );
   }
 
   private loadProfile(): Observable<ProfileState> {

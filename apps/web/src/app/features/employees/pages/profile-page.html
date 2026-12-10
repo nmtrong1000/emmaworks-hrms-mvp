@@ -5,7 +5,7 @@
     <button
       mat-flat-button
       type="button"
-      [disabled]="busy() || hasPending()"
+      [disabled]="busy() || pending() !== null"
       (click)="requestChange(current.profile)"
     >
       <mat-icon>edit_note</mat-icon>
@@ -17,8 +17,13 @@
 @if (errorKey(); as key) {
   <p class="page-notice error" role="alert">{{ key | translate }}</p>
 }
-@if (hasPending()) {
-  <p class="page-notice" role="status">{{ 'employees.profile.pendingNotice' | translate }}</p>
+@if (pending(); as request) {
+  <div class="page-notice pending-notice" role="status">
+    <span>{{ 'employees.profile.pendingNotice' | translate }}</span>
+    <button mat-button type="button" [disabled]="busy()" (click)="cancel(request)">
+      {{ 'employees.profile.cancelRequest' | translate }}
+    </button>
+  </div>
 }
 
 @switch (current.kind) {
@@ -33,6 +38,7 @@
   }
   @case ('loaded') {
     @let profile = current.profile;
+    @let proposed = proposedValues();
     <section class="form-card">
       <h2 class="form-title">{{ profile.fullName }}</h2>
       <p class="form-lead">
@@ -43,21 +49,33 @@
       <dl class="details">
         <div>
           <dt>{{ 'employees.fields.dateOfBirth' | translate }}</dt>
-          <dd>{{ profile.dateOfBirth ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="dateOfBirth"
+              [value]="profile.dateOfBirth"
+              [proposedValue]="proposed.get('dateOfBirth')"
+            />
+          </dd>
         </div>
         <div>
           <dt>{{ 'employees.fields.gender' | translate }}</dt>
           <dd>
-            {{
-              profile.gender
-                ? ('enums.Gender.' + profile.gender | translate)
-                : ('employees.profile.notSet' | translate)
-            }}
+            <app-profile-value
+              field="gender"
+              [value]="profile.gender"
+              [proposedValue]="proposed.get('gender')"
+            />
           </dd>
         </div>
         <div>
           <dt>{{ 'employees.fields.phone' | translate }}</dt>
-          <dd>{{ profile.phone ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="phone"
+              [value]="profile.phone"
+              [proposedValue]="proposed.get('phone')"
+            />
+          </dd>
         </div>
         <div>
           <dt>{{ 'employees.fields.workEmail' | translate }}</dt>
@@ -65,7 +83,13 @@
         </div>
         <div class="span-2">
           <dt>{{ 'employees.fields.address' | translate }}</dt>
-          <dd>{{ profile.address ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="address"
+              [value]="profile.address"
+              [proposedValue]="proposed.get('address')"
+            />
+          </dd>
         </div>
       </dl>
 
@@ -73,15 +97,33 @@
       <dl class="details">
         <div>
           <dt>{{ 'employees.fields.nationalIdNumber' | translate }}</dt>
-          <dd>{{ profile.nationalIdNumber ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="nationalIdNumber"
+              [value]="profile.nationalIdNumber"
+              [proposedValue]="proposed.get('nationalIdNumber')"
+            />
+          </dd>
         </div>
         <div>
           <dt>{{ 'employees.fields.nationalIdIssueDate' | translate }}</dt>
-          <dd>{{ profile.nationalIdIssueDate ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="nationalIdIssueDate"
+              [value]="profile.nationalIdIssueDate"
+              [proposedValue]="proposed.get('nationalIdIssueDate')"
+            />
+          </dd>
         </div>
         <div>
           <dt>{{ 'employees.fields.nationalIdIssuePlace' | translate }}</dt>
-          <dd>{{ profile.nationalIdIssuePlace ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="nationalIdIssuePlace"
+              [value]="profile.nationalIdIssuePlace"
+              [proposedValue]="proposed.get('nationalIdIssuePlace')"
+            />
+          </dd>
         </div>
       </dl>
 
@@ -89,15 +131,33 @@
       <dl class="details">
         <div>
           <dt>{{ 'employees.fields.bankName' | translate }}</dt>
-          <dd>{{ profile.bankName ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="bankName"
+              [value]="profile.bankName"
+              [proposedValue]="proposed.get('bankName')"
+            />
+          </dd>
         </div>
         <div>
           <dt>{{ 'employees.fields.bankAccountNumber' | translate }}</dt>
-          <dd>{{ profile.bankAccountNumber ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="bankAccountNumber"
+              [value]="profile.bankAccountNumber"
+              [proposedValue]="proposed.get('bankAccountNumber')"
+            />
+          </dd>
         </div>
         <div>
           <dt>{{ 'employees.fields.bankAccountHolder' | translate }}</dt>
-          <dd>{{ profile.bankAccountHolder ?? ('employees.profile.notSet' | translate) }}</dd>
+          <dd>
+            <app-profile-value
+              field="bankAccountHolder"
+              [value]="profile.bankAccountHolder"
+              [proposedValue]="proposed.get('bankAccountHolder')"
+            />
+          </dd>
         </div>
       </dl>
 
@@ -124,66 +184,5 @@
       (downloadClick)="documents.download($event)"
       (deleteClick)="documents.delete($event)"
     />
-
-    <section class="form-card section-gap" aria-labelledby="requests-title">
-      <h2 class="form-title" id="requests-title">{{ 'employees.profile.requests' | translate }}</h2>
-      @let requests = this.requests();
-      @if (requests.kind === 'failed') {
-        <p class="page-notice error" role="alert">{{ requests.errorKey | translate }}</p>
-      } @else if (requests.kind === 'loading') {
-        <mat-progress-bar mode="indeterminate" />
-      } @else if (requests.items.length === 0) {
-        <app-empty-state
-          icon="edit_note"
-          [title]="'employees.profile.requestsEmpty' | translate"
-          [message]="'employees.profile.requestsEmptyHint' | translate"
-        />
-      } @else {
-        <ul class="requests">
-          @for (request of requests.items; track request.id) {
-            <li>
-              <div class="request-head">
-                <app-status-chip
-                  [tone]="getTone(request)"
-                  [label]="'enums.ProfileChangeRequestStatus.' + request.status | translate"
-                />
-                <span class="muted">{{
-                  'employees.profile.sentOn' | translate: { day: (request.createdAt | date) }
-                }}</span>
-                @if (request.status === 'PENDING') {
-                  <button
-                    mat-button
-                    class="request-action"
-                    type="button"
-                    [disabled]="busy()"
-                    (click)="cancel(request)"
-                  >
-                    {{ 'employees.profile.cancelRequest' | translate }}
-                  </button>
-                }
-              </div>
-              <dl class="changes">
-                @for (change of request.changes; track change.field) {
-                  <div>
-                    <dt>{{ 'enums.PersonalField.' + change.field | translate }}</dt>
-                    <dd>
-                      <app-change-value [field]="change.field" [value]="change.proposedValue" />
-                    </dd>
-                  </div>
-                }
-              </dl>
-              @if (request.rejectionReason) {
-                <p class="reason">
-                  {{
-                    'employees.profile.rejectionReason'
-                      | translate: { reason: request.rejectionReason }
-                  }}
-                </p>
-              }
-            </li>
-          }
-        </ul>
-      }
-    </section>
   }
 }
