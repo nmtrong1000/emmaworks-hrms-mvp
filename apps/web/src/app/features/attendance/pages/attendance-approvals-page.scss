@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.request-reason {
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+td app-person {
+  display: block;
+  min-width: 180px;
+}
+.note {
+  margin: 4px 0 0;
+  font: var(--mat-sys-body-small);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+.card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}

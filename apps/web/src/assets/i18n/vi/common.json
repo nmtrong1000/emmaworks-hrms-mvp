@@ -32,7 +32,23 @@
     },
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
-    "datepicker": "Chọn ngày"
+    "datepicker": "Chọn ngày",
+    "approvals": {
+      "title": "Duyệt yêu cầu",
+      "approve": "Duyệt",
+      "reject": "Từ chối",
+      "rejectTitle": "Từ chối yêu cầu của {name}",
+      "reason": "Lý do từ chối",
+      "approveTitle": "Duyệt yêu cầu của {name}?",
+      "selfApproved": "Tự duyệt (nhân sự duy nhất)",
+      "waitingOther": "Chờ nhân sự khác duyệt",
+      "rejected": "Đã từ chối yêu cầu.",
+      "tabs": {
+        "profileChanges": "Thay đổi hồ sơ",
+        "corrections": "Sửa công",
+        "overtime": "Tăng ca"
+      }
+    }
   },
   "enums": {
     "HealthStatus": {
@@ -81,7 +97,10 @@
       "PROFILE_CHANGE_REQUEST": "yêu cầu thay đổi hồ sơ",
       "SHIFT": "ca làm việc",
       "SHIFT_ASSIGNMENT": "ca của nhân viên",
-      "WORKING_CALENDAR_ENTRY": "lịch nghỉ lễ"
+      "WORKING_CALENDAR_ENTRY": "lịch nghỉ lễ",
+      "ATTENDANCE_RECORD": "bản ghi chấm công",
+      "CORRECTION_REQUEST": "yêu cầu sửa công",
+      "OVERTIME_REQUEST": "yêu cầu tăng ca"
     },
     "DocumentType": {
       "LABOUR_CONTRACT": "Hợp đồng lao động",
@@ -91,6 +110,18 @@
       "OTHER": "Khác"
     },
     "ProfileChangeRequestStatus": {
+      "PENDING": "Chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Từ chối",
+      "CANCELLED": "Đã huỷ"
+    },
+    "CorrectionRequestStatus": {
+      "PENDING": "Chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Từ chối",
+      "CANCELLED": "Đã huỷ"
+    },
+    "OvertimeRequestStatus": {
       "PENDING": "Chờ duyệt",
       "APPROVED": "Đã duyệt",
       "REJECTED": "Từ chối",
@@ -149,6 +180,13 @@
     "ATTENDANCE_ALREADY_CHECKED_IN": "Bạn đã check-in hôm nay.",
     "ATTENDANCE_NOT_CHECKED_IN": "Bạn cần check-in trước khi check-out.",
     "ATTENDANCE_DATE_IN_FUTURE": "Chỉ xem được hôm nay và các ngày trước.",
+    "ATTENDANCE_CORRECTION_PENDING_EXISTS": "Ngày này đã có một yêu cầu sửa công đang chờ duyệt.",
+    "ATTENDANCE_REQUEST_NOT_PENDING": "Yêu cầu này đã được xử lý.",
+    "ATTENDANCE_REQUEST_OWN": "Yêu cầu của bạn phải do nhân sự khác duyệt.",
+    "ATTENDANCE_REQUEST_INVALID_DATE": "Giờ chấm công phải thuộc ngày đã chọn.",
+    "ATTENDANCE_REQUEST_INVALID_TIME": "Giờ ra phải sau giờ vào và không được ở tương lai.",
+    "ATTENDANCE_REQUEST_OVERLAP": "Thời gian tăng ca bị trùng với một yêu cầu khác.",
+    "ATTENDANCE_REQUEST_NO_SHIFT": "Nhân viên chưa được gán ca trong ngày này.",
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "Khoảng ngày này trùng với một mục khác trong lịch.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
     "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "Ngày làm bù phải là một ngày thứ Bảy hoặc Chủ nhật."

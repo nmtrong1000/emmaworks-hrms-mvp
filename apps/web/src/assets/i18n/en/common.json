@@ -32,7 +32,23 @@
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "datepicker": "Pick a date"
+    "datepicker": "Pick a date",
+    "approvals": {
+      "title": "Approvals",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectTitle": "Reject {name}'s request",
+      "reason": "Reason for rejection",
+      "approveTitle": "Approve {name}'s request?",
+      "selfApproved": "Self-approved (only HR user)",
+      "waitingOther": "Waiting for another HR user",
+      "rejected": "Request rejected.",
+      "tabs": {
+        "profileChanges": "Profile changes",
+        "corrections": "Attendance corrections",
+        "overtime": "Overtime"
+      }
+    }
   },
   "enums": {
     "HealthStatus": {
@@ -81,7 +97,10 @@
       "PROFILE_CHANGE_REQUEST": "profile change request",
       "SHIFT": "shift",
       "SHIFT_ASSIGNMENT": "employee shift",
-      "WORKING_CALENDAR_ENTRY": "holiday calendar"
+      "WORKING_CALENDAR_ENTRY": "holiday calendar",
+      "ATTENDANCE_RECORD": "attendance record",
+      "CORRECTION_REQUEST": "correction request",
+      "OVERTIME_REQUEST": "overtime request"
     },
     "DocumentType": {
       "LABOUR_CONTRACT": "Labour contract",
@@ -91,6 +110,18 @@
       "OTHER": "Other"
     },
     "ProfileChangeRequestStatus": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "CorrectionRequestStatus": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "OvertimeRequestStatus": {
       "PENDING": "Pending",
       "APPROVED": "Approved",
       "REJECTED": "Rejected",
@@ -149,6 +180,13 @@
     "ATTENDANCE_ALREADY_CHECKED_IN": "You have already checked in today.",
     "ATTENDANCE_NOT_CHECKED_IN": "Check in before you check out.",
     "ATTENDANCE_DATE_IN_FUTURE": "Only today and earlier days can be shown.",
+    "ATTENDANCE_CORRECTION_PENDING_EXISTS": "A correction request is already pending for this date.",
+    "ATTENDANCE_REQUEST_NOT_PENDING": "This request has already been decided.",
+    "ATTENDANCE_REQUEST_OWN": "Another HR user must decide on your attendance.",
+    "ATTENDANCE_REQUEST_INVALID_DATE": "The attendance time must be on the selected date.",
+    "ATTENDANCE_REQUEST_INVALID_TIME": "The end time must follow the start time, and neither may be in the future.",
+    "ATTENDANCE_REQUEST_OVERLAP": "This overtime interval overlaps another request.",
+    "ATTENDANCE_REQUEST_NO_SHIFT": "The employee has no shift on this date.",
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "These dates overlap another calendar entry.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "The end date must be on or after the start date.",
     "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "A make-up working day must be one Saturday or Sunday."

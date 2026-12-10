@@ -1,0 +1,68 @@
+<section class="form-card section-gap" aria-labelledby="own-requests-title">
+  <h2 class="form-title" id="own-requests-title">{{ 'attendance.requests.mine' | translate }}</h2>
+  @if (errorKey(); as key) {
+    <p class="page-notice error" role="alert">{{ key | translate }}</p>
+  }
+  @let requests = this.requests();
+  @if (requests.kind === 'failed') {
+    <p class="page-notice error" role="alert">{{ requests.errorKey | translate }}</p>
+  } @else if (requests.kind === 'loading') {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (requests.items.length === 0) {
+    <app-empty-state
+      icon="fact_check"
+      [title]="'attendance.requests.emptyMine' | translate"
+      [message]="'attendance.requests.emptyMineHint' | translate"
+    />
+  } @else {
+    <ul class="requests">
+      @for (row of requests.items; track row.id) {
+        <li>
+          <div class="request-head">
+            <strong>
+              {{
+                (row.kind === 'overtime'
+                  ? 'common.approvals.tabs.overtime'
+                  : 'common.approvals.tabs.corrections'
+                ) | translate
+              }}
+            </strong>
+            <span class="time">
+              {{ row.workDate }} · {{ row.startAt | date: 'HH:mm' }}–{{
+                row.endAt === null ? '…' : (row.endAt | date: 'HH:mm')
+              }}
+            </span>
+            <app-status-chip
+              [tone]="getTone(row)"
+              [label]="'enums.CorrectionRequestStatus.' + row.status | translate"
+            />
+            @if (row.status === 'PENDING') {
+              <button
+                mat-button
+                class="request-action"
+                type="button"
+                [disabled]="busy()"
+                (click)="cancel(row)"
+              >
+                {{ 'attendance.requests.cancel' | translate }}
+              </button>
+            }
+          </div>
+          <p class="request-reason">{{ row.reason }}</p>
+          @if (row.status === 'APPROVED' && row.countedMinutes !== null) {
+            <p class="muted">
+              {{ 'attendance.requests.counted' | translate: { minutes: row.countedMinutes } }}
+            </p>
+          }
+          @if (row.rejectionReason) {
+            <p class="reason">
+              {{
+                'attendance.requests.rejectionReason' | translate: { reason: row.rejectionReason }
+              }}
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

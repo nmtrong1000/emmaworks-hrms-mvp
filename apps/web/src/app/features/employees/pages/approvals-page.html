@@ -1,8 +1,7 @@
 <div class="page-head">
-  <h1>{{ 'employees.approvals.title' | translate }}</h1>
+  <h1>{{ 'common.approvals.title' | translate }}</h1>
 </div>
-
-<h2 class="section-title">{{ 'employees.approvals.profileChanges' | translate }}</h2>
+<app-page-tabs [tabs]="approvalTabs" />
 
 <div class="toolbar compact-fields">
   <mat-form-field class="fixed" subscriptSizing="dynamic">
@@ -91,7 +90,7 @@
             </p>
           }
           @if (request.selfApproved) {
-            <p class="muted note">{{ 'employees.approvals.selfApproved' | translate }}</p>
+            <p class="muted note">{{ 'common.approvals.selfApproved' | translate }}</p>
           }
           @if (request.decidedAt) {
             <p class="muted note">
@@ -102,14 +101,14 @@
           @if (request.canDecide) {
             <div class="card-actions">
               <button mat-button type="button" [disabled]="busy()" (click)="reject(request)">
-                {{ 'employees.approvals.reject' | translate }}
+                {{ 'common.approvals.reject' | translate }}
               </button>
               <button mat-flat-button type="button" [disabled]="busy()" (click)="approve(request)">
-                {{ 'employees.approvals.approve' | translate }}
+                {{ 'common.approvals.approve' | translate }}
               </button>
             </div>
           } @else if (request.status === 'PENDING') {
-            <p class="muted note">{{ 'employees.approvals.waitingOther' | translate }}</p>
+            <p class="muted note">{{ 'common.approvals.waitingOther' | translate }}</p>
           }
         </li>
       }

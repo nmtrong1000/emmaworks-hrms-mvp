@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,19 +14,26 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, debounceTime, map, of, switchMap } from 'rxjs';
+import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
+import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { getCompanyToday } from '@app/core/i18n/date-format';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
 import { EmptyState } from '@app/shared/components/empty-state';
 import { Person } from '@app/shared/components/person';
 import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
+import {
+  AttendanceTimesDialog,
+  type AttendanceTimesDialogData,
+  toCompanyTime,
+} from '@app/features/attendance/components/attendance-times-dialog';
 import {
   ATTENDANCE_STATUSES,
   type AttendanceStatus as Status,
@@ -64,8 +78,19 @@ interface ListFilter {
 })
 export class TeamAttendancePage {
   private readonly api = inject(ApiClient);
+  private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
+  private readonly notifier = inject(Notifier);
 
-  protected readonly columns = ['person', 'department', 'shift', 'checkIn', 'checkOut', 'status'];
+  protected readonly columns = [
+    'person',
+    'department',
+    'shift',
+    'checkIn',
+    'checkOut',
+    'status',
+    'actions',
+  ];
   protected readonly statuses = ATTENDANCE_STATUSES;
   /** The list shows today and earlier days only. */
   protected readonly maxDate = fromDay(getCompanyToday());
@@ -126,6 +151,39 @@ export class TeamAttendancePage {
 
   protected clearFilters(): void {
     this.setFilter({ departmentId: '', status: '', q: '' });
+  }
+
+  protected correct(item: DailyAttendanceItem): void {
+    const data: AttendanceTimesDialogData = {
+      title: 'attendance.requests.correctTitle',
+      parameters: { name: item.fullName },
+      startLabel: 'attendance.fields.checkIn',
+      endLabel: 'attendance.fields.checkOut',
+      reasonLabel: 'attendance.requests.note',
+      workDate: item.date,
+      fixedDate: true,
+      maxDate: null,
+      start: toCompanyTime(item.checkInAt) || (item.shiftStartTime ?? ''),
+      end: toCompanyTime(item.checkOutAt),
+      endRequired: false,
+      save: (times) =>
+        this.api.put(
+          '/employees/{employeeId}/attendance-days/{date}',
+          { checkInAt: times.startAt, checkOutAt: times.endAt, note: times.reason },
+          { path: { employeeId: item.employeeId, date: item.date } },
+        ),
+    };
+    this.dialog
+      .open<AttendanceTimesDialog, AttendanceTimesDialogData, true>(
+        AttendanceTimesDialog,
+        createDialogConfig(data, this.injector),
+      )
+      .afterClosed()
+      .pipe(filter((saved) => saved === true))
+      .subscribe(() => {
+        this.notifier.show('attendance.requests.corrected', 3000);
+        this.filter.update((current) => ({ ...current }));
+      });
   }
 
   protected setPage(event: PageEvent): void {

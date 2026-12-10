@@ -682,6 +682,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/{employeeId}/attendance-days/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the check-in and check-out of an employee day, with a note for the audit log */
+        put: operations["AttendanceController_correctDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/correction-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your attendance correction requests */
+        get: operations["AttendanceController_listOwnCorrections"];
+        put?: never;
+        /** Ask HR to correct your attendance */
+        post: operations["AttendanceController_submitCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/correction-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel your pending attendance correction request */
+        post: operations["AttendanceController_cancelCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/correction-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List attendance correction requests for HR */
+        get: operations["AttendanceController_listCorrections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/correction-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve an attendance correction request */
+        post: operations["AttendanceController_approveCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/correction-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject an attendance correction request with a reason */
+        post: operations["AttendanceController_rejectCorrection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/overtime-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your overtime requests */
+        get: operations["AttendanceController_listOwnOvertime"];
+        put?: never;
+        /** Register overtime for HR approval */
+        post: operations["AttendanceController_submitOvertime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/overtime-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel your pending overtime request */
+        post: operations["AttendanceController_cancelOvertime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overtime-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List overtime requests for HR */
+        get: operations["AttendanceController_listOvertime"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overtime-requests/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve an overtime request */
+        post: operations["AttendanceController_approveOvertime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overtime-requests/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject an overtime request with a reason */
+        post: operations["AttendanceController_rejectOvertime"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -800,13 +989,13 @@ export interface components {
         /** @enum {string} */
         AuditAction: "CREATE" | "UPDATE" | "DELETE";
         /** @enum {string} */
-        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY";
+        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY" | "ATTENDANCE_RECORD" | "CORRECTION_REQUEST" | "OVERTIME_REQUEST";
         AuditChangeDto: {
             /** @example positionId */
             field: string;
-            /** @description Null when there was no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5). */
+            /** @description Null when there was no value, or for a change to an employee profile, document, profile change request or shift assignment. */
             old: (string | number | boolean) | null;
-            /** @description Null when there is no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5). */
+            /** @description Null when there is no value, or for a change to an employee profile, document, profile change request or shift assignment. */
             new: (string | number | boolean) | null;
         };
         AuditLogEntryDto: {
@@ -981,7 +1170,7 @@ export interface components {
             contractType: components["schemas"]["ContractType"];
             /**
              * Format: uuid
-             * @description The shift from the start date (BRD 5.1).
+             * @description The shift from the start date.
              */
             shiftId: string;
         };
@@ -1134,9 +1323,9 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             decidedAt: string | null;
-            /** @description The only active HR user approved their own request (BRD 3). */
+            /** @description The only active HR user approved their own request. */
             selfApproved: boolean;
-            /** @description True when the logged-in HR user may approve or reject it now (BRD 3). */
+            /** @description True when the logged-in HR user may approve or reject it now. */
             canDecide: boolean;
         };
         CreateProfileChangeRequestDto: {
@@ -1261,6 +1450,103 @@ export interface components {
             employeeCode: string;
             fullName: string;
             departmentName: string;
+            /** @description True when the logged-in HR user may correct the day: not their own, unless they are the only active HR user. */
+            canCorrect: boolean;
+        };
+        CorrectAttendanceDayDto: {
+            /**
+             * Format: date-time
+             * @example 2027-03-10T01:00:00.000Z
+             */
+            checkInAt: string;
+            /** Format: date-time */
+            checkOutAt?: string | null;
+            note: string;
+        };
+        /** @enum {string} */
+        CorrectionRequestStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+        CorrectionRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            employeeName: string;
+            /** Format: date */
+            workDate: string;
+            /** Format: date-time */
+            proposedCheckInAt: string;
+            /** Format: date-time */
+            proposedCheckOutAt: string | null;
+            reason: string;
+            status: components["schemas"]["CorrectionRequestStatus"];
+            rejectionReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            selfApproved: boolean;
+            canDecide: boolean;
+        };
+        CreateCorrectionRequestDto: {
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            workDate: string;
+            /**
+             * Format: date-time
+             * @example 2027-03-10T01:00:00.000Z
+             */
+            proposedCheckInAt: string;
+            /** Format: date-time */
+            proposedCheckOutAt?: string | null;
+            reason: string;
+        };
+        RejectRequestDto: {
+            reason: string;
+        };
+        /** @enum {string} */
+        OvertimeRequestStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+        /** @enum {string} */
+        OvertimeGroup: "WEEKDAY" | "REST_DAY" | "PUBLIC_HOLIDAY";
+        OvertimeRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            employeeName: string;
+            /** Format: date */
+            workDate: string;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            reason: string;
+            status: components["schemas"]["OvertimeRequestStatus"];
+            rejectionReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            selfApproved: boolean;
+            canDecide: boolean;
+            /** @description Whole minutes of approved OT between the check-in and the check-out. */
+            countedMinutes: number;
+            group: components["schemas"]["OvertimeGroup"];
+        };
+        CreateOvertimeRequestDto: {
+            /**
+             * Format: date
+             * @example 2027-03-10
+             */
+            workDate: string;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            reason: string;
         };
     };
     responses: never;
@@ -3054,6 +3340,476 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["DailyAttendanceItemDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_correctDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectAttendanceDayDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceDayDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_listOwnCorrections: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                from?: string;
+                to?: string;
+                status?: components["schemas"]["CorrectionRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorrectionRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_submitCorrection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCorrectionRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorrectionRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_cancelCorrection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorrectionRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_listCorrections: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                from?: string;
+                to?: string;
+                status?: components["schemas"]["CorrectionRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorrectionRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_approveCorrection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorrectionRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_rejectCorrection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorrectionRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_listOwnOvertime: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                from?: string;
+                to?: string;
+                status?: components["schemas"]["OvertimeRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OvertimeRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_submitOvertime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOvertimeRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OvertimeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_cancelOvertime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OvertimeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_listOvertime: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                from?: string;
+                to?: string;
+                status?: components["schemas"]["OvertimeRequestStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OvertimeRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_approveOvertime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OvertimeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_rejectOvertime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OvertimeRequestDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

@@ -3,24 +3,32 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Injector,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
-import { type Observable, catchError, map, of, scan, startWith, switchMap } from 'rxjs';
+import { type Observable, catchError, filter, map, of, scan, startWith, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { getCompanyToday } from '@app/core/i18n/date-format';
-import { Notifier } from '@app/core/ui/notifier';
+import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
+import {
+  type AttendanceTimes,
+  AttendanceTimesDialog,
+  type AttendanceTimesDialogData,
+} from '@app/features/attendance/components/attendance-times-dialog';
+import { OwnRequests } from '@app/features/attendance/components/own-requests';
 import {
   type AttendanceDay,
   type AttendanceMonth,
@@ -41,7 +49,10 @@ function request<T>(source: Observable<T>): Observable<Loaded<T>> {
   );
 }
 
-/** "Chấm công": check in and out, and the user's days of a month (AC-5.04, AC-5.09). */
+/**
+ * "Chấm công": check in and out, the user's days of a month (AC-5.04, AC-5.09), and their
+ * correction and overtime requests (BRD 4.2).
+ */
 @Component({
   selector: 'app-attendance-page',
   imports: [
@@ -52,6 +63,7 @@ function request<T>(source: Observable<T>): Observable<Loaded<T>> {
     MatIconModule,
     MatProgressBarModule,
     MatTableModule,
+    OwnRequests,
     TranslatePipe,
   ],
   templateUrl: './attendance-page.html',
@@ -61,6 +73,8 @@ function request<T>(source: Observable<T>): Observable<Loaded<T>> {
 export class AttendancePage {
   private readonly api = inject(ApiClient);
   private readonly notifier = inject(Notifier);
+  private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
   private readonly errorToast = inject(FormErrorToast);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -68,6 +82,8 @@ export class AttendancePage {
   protected readonly currentMonth = getCompanyToday().slice(0, 7);
   protected readonly month = signal(this.currentMonth);
   protected readonly busy = signal(false);
+  /** Raised after a request is sent, so "Yêu cầu của tôi" loads again. */
+  protected readonly requestsVersion = signal(0);
   /** Raised after a check-in or check-out, so the month loads again. */
   private readonly version = signal(0);
 
@@ -120,6 +136,64 @@ export class AttendancePage {
 
   protected checkOut(): void {
     this.send(this.api.post('/me/attendance/check-out', null), 'attendance.today.checkedOut');
+  }
+
+  /** A correction of a past day or today (Decisions). */
+  protected requestCorrection(): void {
+    this.openRequestDialog({
+      title: 'attendance.requests.newCorrection',
+      startLabel: 'attendance.fields.checkIn',
+      endLabel: 'attendance.fields.checkOut',
+      reasonLabel: 'attendance.requests.reason',
+      workDate: getCompanyToday(),
+      fixedDate: false,
+      maxDate: getCompanyToday(),
+      start: '08:30',
+      end: '17:30',
+      endRequired: false,
+      save: (times: AttendanceTimes) =>
+        this.api.post('/me/correction-requests', {
+          workDate: times.workDate,
+          proposedCheckInAt: times.startAt,
+          proposedCheckOutAt: times.endAt,
+          reason: times.reason,
+        }),
+    });
+  }
+
+  /** Overtime of any day, also in advance (Decisions). */
+  protected requestOvertime(): void {
+    this.openRequestDialog({
+      title: 'attendance.requests.newOvertime',
+      startLabel: 'attendance.requests.start',
+      endLabel: 'attendance.requests.end',
+      reasonLabel: 'attendance.requests.reason',
+      workDate: getCompanyToday(),
+      fixedDate: false,
+      maxDate: null,
+      start: '17:30',
+      end: '19:30',
+      endRequired: true,
+      save: (times: AttendanceTimes) =>
+        this.api.post('/me/overtime-requests', { ...times, endAt: times.endAt ?? times.startAt }),
+    });
+  }
+
+  private openRequestDialog(data: AttendanceTimesDialogData): void {
+    this.dialog
+      .open<AttendanceTimesDialog, AttendanceTimesDialogData, true>(
+        AttendanceTimesDialog,
+        createDialogConfig(data, this.injector),
+      )
+      .afterClosed()
+      .pipe(
+        filter((saved) => saved === true),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.notifier.show('attendance.requests.sent', 3000);
+        this.requestsVersion.update((version) => version + 1);
+      });
   }
 
   private send(request: Observable<AttendanceDay>, successKey: string): void {

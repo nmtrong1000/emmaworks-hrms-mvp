@@ -15,10 +15,56 @@ type Shift = Schemas['ShiftDto'];
 type ShiftAssignment = Schemas['ShiftAssignmentDto'] & { employeeId: string };
 type AttendanceDay = Schemas['AttendanceDayDto'];
 type CalendarEntry = Schemas['WorkingCalendarEntryDto'];
+type CorrectionRequest = Schemas['CorrectionRequestDto'];
+type OvertimeRequest = Schemas['OvertimeRequestDto'];
+type DailyAttendanceItem = Schemas['DailyAttendanceItemDto'];
+type AttendanceRequest = CorrectionRequest | OvertimeRequest;
 
 const API = 'http://localhost:3000';
 /** Where the fake API sends uploads and downloads; the fake S3 answers there. */
 export const S3 = 'https://documents.s3.test';
+
+const CORS = { 'access-control-allow-origin': '*' };
+
+function readBody(request: Request): Record<string, unknown> {
+  const value: unknown = request.postDataJSON();
+  return typeof value === 'object' && value !== null
+    ? Object.fromEntries(Object.entries(value))
+    : {};
+}
+
+function ok(route: Route, data: unknown, status = 200): Promise<void> {
+  return route.fulfill({
+    status,
+    headers: CORS,
+    contentType: 'application/json',
+    body: JSON.stringify({ data, meta: { requestId: randomUUID() } }),
+  });
+}
+
+function page(route: Route, items: readonly unknown[]): Promise<void> {
+  return route.fulfill({
+    status: 200,
+    headers: CORS,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      data: items,
+      meta: { requestId: randomUUID(), pagination: { page: 1, pageSize: 20, total: items.length } },
+    }),
+  });
+}
+
+function fail(route: Route, status: number, code: string): Promise<void> {
+  return route.fulfill({
+    status,
+    headers: CORS,
+    contentType: 'application/json',
+    body: JSON.stringify({
+      error: { code, message: code, details: [] },
+      meta: { requestId: randomUUID() },
+    }),
+  });
+}
 
 /**
  * Stands in for the API routes and S3 in end-to-end tests (phase 3 decision: the API's own rules
@@ -38,6 +84,12 @@ export class FakeApi {
   readonly shifts: Shift[] = [];
   readonly shiftAssignments: ShiftAssignment[] = [];
   readonly calendarEntries: CalendarEntry[] = [];
+  readonly correctionRequests: CorrectionRequest[] = [];
+  readonly overtimeRequests: OvertimeRequest[] = [];
+  /** The daily list HR sees on `/team-attendance`. */
+  readonly attendanceDays: DailyAttendanceItem[] = [];
+  /** HR's direct corrections: `PUT /employees/{id}/attendance-days/{date}`, with the path. */
+  readonly correctedDays: Record<string, unknown>[] = [];
   /** The logged-in user's day, as `/me/attendance/today` returns it. */
   today: AttendanceDay | null = null;
   /** Files the browser posted to S3, by key. */
@@ -170,6 +222,32 @@ export class FakeApi {
     return request;
   }
 
+  addCorrectionRequest(
+    employee: Employee,
+    fields: Pick<
+      CorrectionRequest,
+      'workDate' | 'proposedCheckInAt' | 'proposedCheckOutAt' | 'reason'
+    >,
+  ): CorrectionRequest {
+    const request: CorrectionRequest = { ...this.newRequest(employee), ...fields };
+    this.correctionRequests.unshift(request);
+    return request;
+  }
+
+  addOvertimeRequest(
+    employee: Employee,
+    fields: Pick<OvertimeRequest, 'workDate' | 'startAt' | 'endAt' | 'reason'>,
+  ): OvertimeRequest {
+    const request: OvertimeRequest = {
+      ...this.newRequest(employee),
+      ...fields,
+      countedMinutes: 0,
+      group: 'WEEKDAY',
+    };
+    this.overtimeRequests.unshift(request);
+    return request;
+  }
+
   async install(page: Page): Promise<void> {
     await page.route(`${API}/**`, (route) => this.handle(route));
     await page.route(`${S3}/**`, (route) => this.handleS3(route));
@@ -211,7 +289,7 @@ export class FakeApi {
         headers: {
           ...CORS,
           'access-control-allow-headers': 'authorization, content-type',
-          'access-control-allow-methods': 'GET, POST, PATCH, DELETE',
+          'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE',
         },
       });
     }
@@ -222,7 +300,7 @@ export class FakeApi {
 
     switch (resource) {
       case 'me':
-        return this.handleMe(route, method, id, action, subId, body);
+        return this.handleMe(route, method, url, id, action, subId, body);
       case 'profile-change-requests':
         return this.handleDecision(route, method, url, id, action, body);
       case 'departments':
@@ -234,8 +312,16 @@ export class FakeApi {
       case 'working-calendar-entries':
         return this.handleCalendar(route, method, id, body);
       case 'attendance-days':
-        return page(route, []);
+        return page(route, this.attendanceDays);
+      case 'correction-requests':
+        return this.handleRequests(route, method, url, this.correctionRequests, id, action, body);
+      case 'overtime-requests':
+        return this.handleRequests(route, method, url, this.overtimeRequests, id, action, body);
       case 'employees':
+        if (action === 'attendance-days' && method === 'PUT') {
+          this.correctedDays.push({ employeeId: id, date: subId, ...body });
+          return ok(route, { date: subId, ...body });
+        }
         return this.handleEmployees(route, method, url, [id, action, subId, subAction], body);
       case 'user-accounts':
         return this.handleAccounts(route, method, id, action, body);
@@ -474,6 +560,7 @@ export class FakeApi {
   private handleMe(
     route: Route,
     method: string,
+    url: URL,
     resource: string | undefined,
     id: string | undefined,
     action: string | undefined,
@@ -495,6 +582,21 @@ export class FakeApi {
     }
     if (resource === 'attendance') {
       return this.handleOwnAttendance(route, method, id);
+    }
+    if (resource === 'correction-requests') {
+      return this.handleRequests(
+        route,
+        method,
+        url,
+        this.correctionRequests,
+        id,
+        action,
+        body,
+        own,
+      );
+    }
+    if (resource === 'overtime-requests') {
+      return this.handleRequests(route, method, url, this.overtimeRequests, id, action, body, own);
     }
     if (resource === 'attendance-months') {
       return ok(route, { month: id, days: this.today === null ? [] : [this.today] });
@@ -559,6 +661,81 @@ export class FakeApi {
       request.rejectionReason = String(body['reason']);
     }
     return ok(route, request);
+  }
+
+  /**
+   * Correction or overtime requests: the user's own under `/me` (send, cancel), or every request
+   * for HR (approve, reject).
+   */
+  private handleRequests(
+    route: Route,
+    method: string,
+    url: URL,
+    requests: AttendanceRequest[],
+    id: string | undefined,
+    action: string | undefined,
+    body: Record<string, unknown>,
+    own?: Employee,
+  ): Promise<void> {
+    if (method === 'GET') {
+      const status = url.searchParams.get('status');
+      return page(
+        route,
+        requests.filter(
+          (item) =>
+            (status === null || item.status === status) &&
+            (own === undefined || item.employeeId === own.id),
+        ),
+      );
+    }
+    if (id === undefined && own !== undefined) {
+      const fields = body as Parameters<FakeApi['addCorrectionRequest']>[1] &
+        Parameters<FakeApi['addOvertimeRequest']>[1];
+      const created =
+        requests === this.overtimeRequests
+          ? this.addOvertimeRequest(own, fields)
+          : this.addCorrectionRequest(own, fields);
+      return ok(route, created, 201);
+    }
+    const request = requests.find((item) => item.id === id);
+    if (request === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (request.status !== 'PENDING') {
+      return fail(route, 422, 'ATTENDANCE_REQUEST_NOT_PENDING');
+    }
+    request.canDecide = false;
+    if (action === 'cancel') {
+      request.status = 'CANCELLED';
+    } else if (action === 'approve') {
+      request.status = 'APPROVED';
+      request.selfApproved = request.employeeId === this.ownEmployeeId;
+      request.decidedAt = new Date().toISOString();
+      if ('countedMinutes' in request) {
+        // As if the employee worked the whole window.
+        request.countedMinutes = (Date.parse(request.endAt) - Date.parse(request.startAt)) / 60_000;
+      }
+    } else {
+      request.status = 'REJECTED';
+      request.rejectionReason = String(body['reason']);
+      request.decidedAt = new Date().toISOString();
+    }
+    return ok(route, request);
+  }
+
+  private newRequest(employee: Employee) {
+    return {
+      id: randomUUID(),
+      employeeId: employee.id,
+      employeeCode: employee.code,
+      employeeName: employee.fullName,
+      status: 'PENDING' as const,
+      rejectionReason: null,
+      createdAt: new Date().toISOString(),
+      decidedAt: null,
+      selfApproved: false,
+      canDecide: employee.id !== this.ownEmployeeId || this.isOnlyActiveHr,
+    };
   }
 
   /** HR's `/shifts`. */
@@ -689,46 +866,4 @@ export class FakeApi {
       positionName: position?.name ?? '',
     };
   }
-}
-
-const CORS = { 'access-control-allow-origin': '*' };
-
-function readBody(request: Request): Record<string, unknown> {
-  const value: unknown = request.postDataJSON();
-  return typeof value === 'object' && value !== null
-    ? Object.fromEntries(Object.entries(value))
-    : {};
-}
-
-function ok(route: Route, data: unknown, status = 200): Promise<void> {
-  return route.fulfill({
-    status,
-    headers: CORS,
-    contentType: 'application/json',
-    body: JSON.stringify({ data, meta: { requestId: randomUUID() } }),
-  });
-}
-
-function page(route: Route, items: readonly unknown[]): Promise<void> {
-  return route.fulfill({
-    status: 200,
-    headers: CORS,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      data: items,
-      meta: { requestId: randomUUID(), pagination: { page: 1, pageSize: 20, total: items.length } },
-    }),
-  });
-}
-
-function fail(route: Route, status: number, code: string): Promise<void> {
-  return route.fulfill({
-    status,
-    headers: CORS,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      error: { code, message: code, details: [] },
-      meta: { requestId: randomUUID() },
-    }),
-  });
 }

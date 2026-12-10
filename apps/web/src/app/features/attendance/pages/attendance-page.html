@@ -1,5 +1,13 @@
 <div class="page-head">
   <h1>{{ 'attendance.title' | translate }}</h1>
+  <button mat-stroked-button type="button" (click)="requestCorrection()">
+    <mat-icon>edit_calendar</mat-icon>
+    {{ 'attendance.requests.newCorrection' | translate }}
+  </button>
+  <button mat-flat-button type="button" (click)="requestOvertime()">
+    <mat-icon>more_time</mat-icon>
+    {{ 'attendance.requests.newOvertime' | translate }}
+  </button>
 </div>
 
 @let current = today();
@@ -151,3 +159,5 @@
     }
   </div>
 }
+
+<app-own-requests [version]="requestsVersion()" />
