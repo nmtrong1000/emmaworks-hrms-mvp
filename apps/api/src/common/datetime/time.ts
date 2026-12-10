@@ -1,4 +1,4 @@
-import { COMPANY_TIME_ZONE } from './dates';
+import { COMPANY_TIME_ZONE } from './date';
 
 /** A time of day as `HH:mm`, 00:00 to 23:59. */
 export const TIME_OF_DAY_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;

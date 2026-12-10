@@ -1,4 +1,4 @@
-import { getMinuteOfDay, toMinutes, toTimeOfDay } from './time-of-day';
+import { getMinuteOfDay, toMinutes, toTimeOfDay } from './time';
 
 describe('time of day', () => {
   it('turns HH:mm into minutes and back', () => {

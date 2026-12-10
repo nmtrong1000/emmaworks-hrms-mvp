@@ -7,9 +7,9 @@ import {
   isWeekend,
   listDays,
   subtractYears,
-} from './dates';
+} from './date';
 
-describe('dates', () => {
+describe('date', () => {
   it('reads today in Asia/Ho_Chi_Minh, not UTC', () => {
     expect(getToday(new Date('2032-06-30T17:30:00.000Z'))).toBe('2032-07-01');
     expect(getToday(new Date('2032-06-30T16:59:59.000Z'))).toBe('2032-06-30');

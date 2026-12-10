@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsDateString, IsNotEmpty, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
-import { TIME_OF_DAY_PATTERN } from '@api/common/http/time-of-day';
+import { TIME_OF_DAY_PATTERN } from '@api/common/datetime/time';
 
 /** A working shift (BRD 5.1). */
 export class ShiftDto {

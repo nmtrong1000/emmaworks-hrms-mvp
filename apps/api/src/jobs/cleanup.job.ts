@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AuditLogService } from '@api/common/audit-log/audit-log.service';
-import { getStartOfDay, getToday, subtractYears } from '@api/common/http/dates';
+import { getStartOfDay, getToday, subtractYears } from '@api/common/datetime/date';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { EmployeesService } from '@api/modules/employees/employees.service';
 
