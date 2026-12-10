@@ -40,7 +40,7 @@ export interface CalendarDay {
 // Serializes changes to the calendar, so two requests cannot both pass the overlap check.
 const CALENDAR_LOCK_KEY = 5_010_001;
 
-function toDto(entry: WorkingCalendarEntry): WorkingCalendarEntryDto {
+function toWorkingCalendarEntryDto(entry: WorkingCalendarEntry): WorkingCalendarEntryDto {
   return {
     id: entry.id,
     name: entry.name,
@@ -65,6 +65,34 @@ function overlapping(from: string, to: string): Prisma.WorkingCalendarEntryWhere
   return { startDate: { lte: parseDay(to) }, endDate: { gte: parseDay(from) } };
 }
 
+function toData(input: SaveWorkingCalendarEntryDto) {
+  return {
+    name: input.name,
+    type: input.type,
+    startDate: parseDay(input.startDate),
+    endDate: parseDay(input.endDate),
+  };
+}
+
+/** An entry does not end before it starts; a make-up working day is one Saturday or Sunday. */
+function checkDates(input: SaveWorkingCalendarEntryDto): void {
+  if (input.endDate < input.startDate) {
+    throw new BusinessException(
+      AdministrationErrorCode.CALENDAR_ENTRY_ENDS_BEFORE_START,
+      'The end date is before the start date',
+    );
+  }
+  if (
+    input.type === WorkingCalendarEntryType.WORKING_DAY &&
+    (input.endDate !== input.startDate || !isWeekend(input.startDate))
+  ) {
+    throw new BusinessException(
+      AdministrationErrorCode.WORKING_DAY_NOT_WEEKEND,
+      'A make-up working day is one Saturday or Sunday',
+    );
+  }
+}
+
 /**
  * Public holidays and make-up working days (BRD 4.4, 5.1): Admin keeps them, other modules ask
  * which days are working days. Part of HLD C3 "Administration".
@@ -87,7 +115,7 @@ export class WorkingCalendarService {
       }),
       this.prisma.workingCalendarEntry.count({ where }),
     ]);
-    return Paged.of(entries.map(toDto), total, query);
+    return Paged.of(entries.map(toWorkingCalendarEntryDto), total, query);
   }
 
   async create(
@@ -106,7 +134,7 @@ export class WorkingCalendarService {
         entityId: created.id,
         changes: listChanges(null, toSnapshot(input)),
       });
-      return toDto(created);
+      return toWorkingCalendarEntryDto(created);
     });
   }
 
@@ -133,9 +161,9 @@ export class WorkingCalendarService {
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.WORKING_CALENDAR_ENTRY,
         entityId: id,
-        changes: listChanges(toSnapshot(toDto(before)), toSnapshot(input)),
+        changes: listChanges(toSnapshot(toWorkingCalendarEntryDto(before)), toSnapshot(input)),
       });
-      return toDto(updated);
+      return toWorkingCalendarEntryDto(updated);
     });
   }
 
@@ -152,7 +180,7 @@ export class WorkingCalendarService {
         action: AuditAction.DELETE,
         entityType: AuditEntityType.WORKING_CALENDAR_ENTRY,
         entityId: id,
-        changes: listChanges(toSnapshot(toDto(entry)), null),
+        changes: listChanges(toSnapshot(toWorkingCalendarEntryDto(entry)), null),
       });
     });
   }
@@ -202,33 +230,5 @@ export class WorkingCalendarService {
         'The dates overlap another working calendar entry',
       );
     }
-  }
-}
-
-function toData(input: SaveWorkingCalendarEntryDto) {
-  return {
-    name: input.name,
-    type: input.type,
-    startDate: parseDay(input.startDate),
-    endDate: parseDay(input.endDate),
-  };
-}
-
-/** An entry does not end before it starts; a make-up working day is one Saturday or Sunday. */
-function checkDates(input: SaveWorkingCalendarEntryDto): void {
-  if (input.endDate < input.startDate) {
-    throw new BusinessException(
-      AdministrationErrorCode.CALENDAR_ENTRY_ENDS_BEFORE_START,
-      'The end date is before the start date',
-    );
-  }
-  if (
-    input.type === WorkingCalendarEntryType.WORKING_DAY &&
-    (input.endDate !== input.startDate || !isWeekend(input.startDate))
-  ) {
-    throw new BusinessException(
-      AdministrationErrorCode.WORKING_DAY_NOT_WEEKEND,
-      'A make-up working day is one Saturday or Sunday',
-    );
   }
 }

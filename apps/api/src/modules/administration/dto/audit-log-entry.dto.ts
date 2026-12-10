@@ -11,7 +11,7 @@ export class AuditChangeDto {
     nullable: true,
     oneOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }],
     description:
-      'Null when there was no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5).',
+      'Null when there was no value, or for a change to an employee profile, document, profile change request or shift assignment.',
   })
   readonly old!: string | number | boolean | null;
 
@@ -19,7 +19,7 @@ export class AuditChangeDto {
     nullable: true,
     oneOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }],
     description:
-      'Null when there is no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5).',
+      'Null when there is no value, or for a change to an employee profile, document, profile change request or shift assignment.',
   })
   readonly new!: string | number | boolean | null;
 }

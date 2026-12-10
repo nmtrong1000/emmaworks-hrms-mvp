@@ -19,6 +19,9 @@ import {
 import {
   type AccountContact,
   AdministrationService,
+  type Approver,
+  canApprove,
+  isSelfApproval,
 } from '@api/modules/administration/administration.service';
 import type {
   CreateProfileChangeRequestDto,
@@ -50,40 +53,8 @@ type RequestWithEmployee = Prisma.ProfileChangeRequestGetPayload<{
   include: typeof WITH_EMPLOYEE;
 }>;
 
-/** Who is asking, and what they may do (BRD 3). */
-interface Decider {
-  readonly accountId: string | null;
-  readonly employeeId: string | null;
-  readonly isOnlyActiveHr: boolean;
-}
-
-function notPending(): BusinessException {
-  return new BusinessException(
-    EmployeesErrorCode.CHANGE_REQUEST_NOT_PENDING,
-    'The request is no longer pending',
-  );
-}
-
-function pendingExists(): BusinessException {
-  return new BusinessException(
-    EmployeesErrorCode.CHANGE_REQUEST_PENDING_EXISTS,
-    'You already have a pending profile change request',
-  );
-}
-
-function nationalIdTaken(): BusinessException {
-  return new BusinessException(
-    EmployeesErrorCode.NATIONAL_ID_TAKEN,
-    'Another employee has this national ID number',
-  );
-}
-
 function isGender(value: string): value is Gender {
   return Object.values<string>(Gender).includes(value);
-}
-
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : 'UnknownError';
 }
 
 /**
@@ -121,7 +92,10 @@ export class ProfileChangeRequestService {
       select: { id: true },
     });
     if (pending !== null) {
-      throw pendingExists();
+      throw new BusinessException(
+        EmployeesErrorCode.CHANGE_REQUEST_PENDING_EXISTS,
+        'You already have a pending profile change request',
+      );
     }
     await this.employees.checkNationalId(employeeId, current, { ...current, ...change });
     const actorAccountId = await this.administration.getActorAccountId(user);
@@ -147,12 +121,15 @@ export class ProfileChangeRequestService {
       .catch((error: unknown) => {
         // Another submit by the same employee won the race (the partial unique index).
         if (isUniqueViolation(error)) {
-          throw pendingExists();
+          throw new BusinessException(
+            EmployeesErrorCode.CHANGE_REQUEST_PENDING_EXISTS,
+            'You already have a pending profile change request',
+          );
         }
         throw error;
       });
-    await this.notifyApprovers(request, Object.keys(change), actorAccountId);
-    return this.toDto(request, current, false);
+    await this.notifyApprovers(request, Object.keys(change));
+    return this.toProfileChangeRequestDto(request, current, false);
   }
 
   async listOwnRequests(
@@ -177,7 +154,7 @@ export class ProfileChangeRequestService {
       await this.recordStatusChange(client, request, updated, actorAccountId, []);
       return updated;
     });
-    return this.toDto(cancelled, null, false);
+    return this.toProfileChangeRequestDto(cancelled, null, false);
   }
 
   /** Every request, for HR, the pending ones first. */
@@ -198,24 +175,24 @@ export class ProfileChangeRequestService {
             },
           }),
     };
-    return this.listRequests(where, query, await this.getDecider(user));
+    return this.listRequests(where, query, await this.administration.getApprover(user));
   }
 
   async approveRequest(id: string, user: CurrentUser): Promise<ProfileChangeRequestDto> {
-    const decider = await this.getDecider(user);
+    const approver = await this.administration.getApprover(user);
     const request = await this.findRequest(id);
-    this.refuseUndecidable(request, decider);
+    this.refuseUndecidable(request, approver);
     const current = readPersonalDetails(request.employee, this.cipher);
     const change = this.readStoredValues(request.proposedValues);
     const after = { ...current, ...change };
     // The profile may have changed since the request was sent.
     await this.employees.checkNationalId(request.employeeId, current, after);
-    const selfApproved = request.employeeId === decider.employeeId;
+    const selfApproved = isSelfApproval(approver, request.employeeId);
     const approved = await this.prisma
       .$transaction(async (client) => {
         const updated = await this.closeRequest(client, request, {
           status: ProfileChangeRequestStatus.APPROVED,
-          decidedByAccountId: decider.accountId,
+          decidedByAccountId: approver.accountId,
           decidedAt: new Date(),
           selfApproved,
         });
@@ -224,28 +201,31 @@ export class ProfileChangeRequestService {
           data: toEmployeeColumns(change, this.cipher),
         });
         await this.auditLog.record(client, {
-          actorAccountId: decider.accountId,
+          actorAccountId: approver.accountId,
           action: AuditAction.UPDATE,
           entityType: AuditEntityType.EMPLOYEE,
           entityId: request.employeeId,
           employeeId: request.employeeId,
           changes: this.listProposedChanges(current, change),
         });
-        await this.recordStatusChange(client, request, updated, decider.accountId, [
+        await this.recordStatusChange(client, request, updated, approver.accountId, [
           { field: 'selfApproved', old: false, new: selfApproved },
         ]);
         return updated;
       })
       .catch((error: unknown) => {
         if (isUniqueViolationOn(error, 'national_id_index')) {
-          throw nationalIdTaken();
+          throw new BusinessException(
+            EmployeesErrorCode.NATIONAL_ID_TAKEN,
+            'Another employee has this national ID number',
+          );
         }
         throw error;
       });
     if (!selfApproved) {
       await this.notifyRequester(approved, null);
     }
-    return this.toDto(approved, null, decider);
+    return this.toProfileChangeRequestDto(approved, null, approver);
   }
 
   async rejectRequest(
@@ -253,31 +233,31 @@ export class ProfileChangeRequestService {
     input: RejectProfileChangeRequestDto,
     user: CurrentUser,
   ): Promise<ProfileChangeRequestDto> {
-    const decider = await this.getDecider(user);
+    const approver = await this.administration.getApprover(user);
     const request = await this.findRequest(id);
-    this.refuseUndecidable(request, decider);
+    this.refuseUndecidable(request, approver);
     const rejected = await this.prisma.$transaction(async (client) => {
       const updated = await this.closeRequest(client, request, {
         status: ProfileChangeRequestStatus.REJECTED,
         rejectionReason: input.reason,
-        decidedByAccountId: decider.accountId,
+        decidedByAccountId: approver.accountId,
         decidedAt: new Date(),
       });
-      await this.recordStatusChange(client, request, updated, decider.accountId, [
+      await this.recordStatusChange(client, request, updated, approver.accountId, [
         { field: 'rejectionReason', old: null, new: input.reason },
       ]);
       return updated;
     });
-    if (request.employeeId !== decider.employeeId) {
+    if (!isSelfApproval(approver, request.employeeId)) {
       await this.notifyRequester(rejected, input.reason);
     }
-    return this.toDto(rejected, null, decider);
+    return this.toProfileChangeRequestDto(rejected, null, approver);
   }
 
   private async listRequests(
     where: Prisma.ProfileChangeRequestWhereInput,
     query: ListProfileChangeRequestsQueryDto,
-    decider: Decider | false,
+    approver: Approver | false,
   ): Promise<Paged<ProfileChangeRequestDto>> {
     const [requests, total] = await Promise.all([
       this.prisma.profileChangeRequest.findMany({
@@ -290,12 +270,12 @@ export class ProfileChangeRequestService {
       this.prisma.profileChangeRequest.count({ where }),
     ]);
     const items = requests.map((request) =>
-      this.toDto(
+      this.toProfileChangeRequestDto(
         request,
         request.status === ProfileChangeRequestStatus.PENDING
           ? readPersonalDetails(request.employee, this.cipher)
           : null,
-        decider,
+        approver,
       ),
     );
     return Paged.of(items, total, query);
@@ -312,7 +292,10 @@ export class ProfileChangeRequestService {
       data,
     });
     if (count === 0) {
-      throw notPending();
+      throw new BusinessException(
+        EmployeesErrorCode.CHANGE_REQUEST_NOT_PENDING,
+        'The request is no longer pending',
+      );
     }
     return client.profileChangeRequest.findUniqueOrThrow({
       where: { id: request.id },
@@ -338,25 +321,19 @@ export class ProfileChangeRequestService {
   }
 
   /** HR decides on a pending request; on their own only as the only active HR user (BRD 3). */
-  private refuseUndecidable(request: ProfileChangeRequest, decider: Decider): void {
+  private refuseUndecidable(request: ProfileChangeRequest, approver: Approver): void {
     if (request.status !== ProfileChangeRequestStatus.PENDING) {
-      throw notPending();
+      throw new BusinessException(
+        EmployeesErrorCode.CHANGE_REQUEST_NOT_PENDING,
+        'The request is no longer pending',
+      );
     }
-    if (request.employeeId === decider.employeeId && !decider.isOnlyActiveHr) {
+    if (!canApprove(approver, request.employeeId)) {
       throw new BusinessException(
         EmployeesErrorCode.CHANGE_REQUEST_OWN,
         'Another active HR user decides on your request',
       );
     }
-  }
-
-  private async getDecider(user: CurrentUser): Promise<Decider> {
-    const [accountId, employeeId, isOnlyActiveHr] = await Promise.all([
-      this.administration.getActorAccountId(user),
-      this.administration.getEmployeeIdOf(user),
-      this.administration.isOnlyActiveHr(user),
-    ]);
-    return { accountId, employeeId, isOnlyActiveHr };
   }
 
   private async requireOwnEmployeeId(user: CurrentUser): Promise<string> {
@@ -436,12 +413,12 @@ export class ProfileChangeRequestService {
 
   /**
    * @param current the profile values now, shown next to the proposed ones; null once decided.
-   * @param decider the HR user looking, to say whether they may decide; false for the requester.
+   * @param approver the HR user looking, to say whether they may decide; false for the requester.
    */
-  private toDto(
+  private toProfileChangeRequestDto(
     request: RequestWithEmployee,
     current: PersonalDetails | null,
-    decider: Decider | false,
+    approver: Approver | false,
   ): ProfileChangeRequestDto {
     const proposed = this.readStoredValues(request.proposedValues);
     const changes = listGivenFields(proposed).map((field): ProfileChangeDto => ({
@@ -461,25 +438,19 @@ export class ProfileChangeRequestService {
       createdAt: request.createdAt.toISOString(),
       decidedAt: request.decidedAt?.toISOString() ?? null,
       selfApproved: request.selfApproved,
-      canDecide:
-        decider !== false &&
-        isPending &&
-        (request.employeeId !== decider.employeeId || decider.isOnlyActiveHr),
+      canDecide: approver !== false && isPending && canApprove(approver, request.employeeId),
     };
   }
 
   /**
-   * Emails the HR users who can approve (BRD 5.5): not the requester, so the only HR user gets
-   * no email about their own request. A failed email is logged; the request stays.
+   * Emails the users who can approve (BRD 5.5), as `listApproverContacts` picks them. A failed
+   * email is logged; the request stays.
    */
   private async notifyApprovers(
     request: RequestWithEmployee,
     fields: readonly string[],
-    requesterAccountId: string | null,
   ): Promise<void> {
-    const approvers = (await this.administration.listActiveHrContacts()).filter(
-      (contact) => contact.accountId !== requesterAccountId,
-    );
+    const approvers = await this.administration.listApproverContacts(request.employeeId);
     for (const approver of approvers) {
       await this.sendSafely(approver, 'profile_change.submitted_mail_failed', () =>
         this.mail.sendProfileChangeSubmitted({
@@ -522,7 +493,10 @@ export class ProfileChangeRequestService {
         module: 'employees',
         event,
         message: 'A profile change email could not be sent',
-        fields: { accountId: recipient.accountId, errorName: errorName(error) },
+        fields: {
+          accountId: recipient.accountId,
+          errorName: error instanceof Error ? error.name : 'UnknownError',
+        },
       });
     }
   }

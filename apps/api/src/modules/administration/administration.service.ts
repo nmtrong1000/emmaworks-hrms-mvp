@@ -117,6 +117,29 @@ function readChanges(value: Prisma.JsonValue): AuditChange[] {
   });
 }
 
+/** The logged-in HR user as the one who approves requests and changes employee records (BRD 3). */
+export interface Approver {
+  /** For the audit log; null without an account. */
+  readonly accountId: string | null;
+  /** Their own employee profile; null for Admin. */
+  readonly employeeId: string | null;
+  readonly isOnlyActiveHr: boolean;
+}
+
+/**
+ * BRD 3, the one place that says whose records an HR user may act on: approving a request, or
+ * changing attendance, a shift or documents. Another employee's always; their own only as the only
+ * active HR user, which the audit log marks as self-approved.
+ */
+export function canApprove(approver: Approver, employeeId: string): boolean {
+  return !isSelfApproval(approver, employeeId) || approver.isOnlyActiveHr;
+}
+
+/** True when the approver acts on their own record; the audit log marks it as self-approved. */
+export function isSelfApproval(approver: Approver, employeeId: string): boolean {
+  return employeeId === approver.employeeId;
+}
+
 /**
  * HLD C3 "Administration": user accounts and roles, and the audit log view (BRD 4.4).
  * Cognito is changed first, then the database: a failure in between leaves the user no more
@@ -332,24 +355,41 @@ export class AdministrationService {
     return accounts.flatMap(({ employeeId }) => employeeId ?? []);
   }
 
-  /** The active HR users, who approve requests (BRD 3). */
-  async listActiveHrContacts(): Promise<AccountContact[]> {
+  /**
+   * Who to tell about a new request of an employee (BRD 5.5): the users who may approve it by
+   * `canApprove`, except the requester, who knows already.
+   */
+  async listApproverContacts(employeeId: string): Promise<AccountContact[]> {
     const accounts = await this.prisma.userAccount.findMany({
       where: { role: Role.HR, status: AccountStatus.ACTIVE },
       select: { id: true, email: true, language: true, employeeId: true },
       orderBy: { email: 'asc' },
     });
-    return accounts.map(({ id, ...contact }) => ({ accountId: id, ...contact }));
+    return accounts
+      .map(({ id, ...contact }) => ({ accountId: id, ...contact }))
+      .filter((contact) => {
+        const approver: Approver = { ...contact, isOnlyActiveHr: accounts.length === 1 };
+        return canApprove(approver, employeeId) && !isSelfApproval(approver, employeeId);
+      });
   }
 
   /** True when the logged-in user is the only active HR user (BRD 3: they approve their own requests). */
-  async isOnlyActiveHr(user: CurrentUser): Promise<boolean> {
+  private async isOnlyActiveHr(user: CurrentUser): Promise<boolean> {
     const hrUsers = await this.prisma.userAccount.findMany({
       where: { role: Role.HR, status: AccountStatus.ACTIVE },
       select: { cognitoSub: true },
       take: 2,
     });
     return hrUsers.length === 1 && hrUsers[0]?.cognitoSub === user.id;
+  }
+
+  async getApprover(user: CurrentUser): Promise<Approver> {
+    const [accountId, employeeId, isOnlyActiveHr] = await Promise.all([
+      this.getActorAccountId(user),
+      this.getEmployeeIdOf(user),
+      this.isOnlyActiveHr(user),
+    ]);
+    return { accountId, employeeId, isOnlyActiveHr };
   }
 
   /** The active account of an employee, to email them; null without one. */

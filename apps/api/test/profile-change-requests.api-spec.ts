@@ -173,6 +173,7 @@ describe('profile change requests', () => {
 
     const dung = await world.addActor('dung@emmaworks.store', 'HR');
     const next = await submitted(hr, { phone: '0908888888' });
+    expect(world.mail.sent.map(({ to }) => to)).toEqual(['dung@emmaworks.store']);
     const refused = await decide(hr, next.id, 'approve').expect(422);
     expect(readError(refused).code).toBe('EMPLOYEES_CHANGE_REQUEST_OWN');
     const list = await world
@@ -226,7 +227,7 @@ describe('profile change requests', () => {
     expect(await world.prisma.profileChangeRequest.count()).toBe(1);
   });
 
-  it('BRD 4.5 Admin has no profile and does not decide', async () => {
+  it('Admin has no profile and does not decide', async () => {
     const admin = await world.addActor('admin@emmaworks.store', 'ADMIN');
     const request = await submitted(an, { phone: '0901234567' });
 

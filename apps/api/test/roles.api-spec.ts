@@ -54,13 +54,13 @@ const CASES = ROUTES.flatMap((route) =>
 );
 
 // Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
-describe('roles on every route (BRD 4.5)', () => {
+describe('roles on every route', () => {
   const world = new TestWorld();
 
   beforeAll(() => world.start());
   afterAll(() => world.stop());
 
-  it.each(CASES)('BRD 4.5 %s as %s', async (_name, role, route) => {
+  it.each(CASES)('%s as %s', async (_name, role, route) => {
     const response = await world
       .http()
       [route.method](route.path)

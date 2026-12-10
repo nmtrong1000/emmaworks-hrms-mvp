@@ -76,11 +76,11 @@ export class ProfileChangeRequestDto {
   @ApiProperty({ format: 'date-time', nullable: true, type: String })
   readonly decidedAt!: string | null;
 
-  @ApiProperty({ description: 'The only active HR user approved their own request (BRD 3).' })
+  @ApiProperty({ description: 'The only active HR user approved their own request.' })
   readonly selfApproved!: boolean;
 
   @ApiProperty({
-    description: 'True when the logged-in HR user may approve or reject it now (BRD 3).',
+    description: 'True when the logged-in HR user may approve or reject it now.',
   })
   readonly canDecide!: boolean;
 }

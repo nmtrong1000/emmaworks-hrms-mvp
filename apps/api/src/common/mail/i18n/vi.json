@@ -31,6 +31,12 @@
       "intro": "Bộ phận nhân sự đã từ chối yêu cầu của bạn. Hồ sơ của bạn giữ nguyên.",
       "reasonLabel": "Lý do",
       "action": "Xem hồ sơ của tôi"
+    },
+    "missingCheckoutReminder": {
+      "subject": "Nhắc chấm công ra ngày {date}",
+      "heading": "Bạn chưa chấm công ra",
+      "intro": "Hệ thống ghi nhận bạn đã chấm công vào ngày {date} nhưng chưa có giờ chấm công ra.",
+      "action": "Mở trang chấm công"
     }
   },
   "enums": {

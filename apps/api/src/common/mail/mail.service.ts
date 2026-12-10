@@ -14,6 +14,38 @@ export interface Mail {
   readonly text: string;
 }
 
+export interface InvitationMail {
+  readonly to: string;
+  readonly language: MailLanguage;
+  readonly role: Role;
+  readonly temporaryPassword: string;
+  /** Days the temporary password is valid (infra/lib/auth.ts). */
+  readonly validDays: number;
+}
+
+export interface ProfileChangeSubmittedMail {
+  readonly to: string;
+  readonly language: MailLanguage;
+  readonly employeeName: string;
+  readonly employeeCode: string;
+  /** Keys of `enums.PersonalField`. */
+  readonly fields: readonly string[];
+}
+
+export interface ProfileChangeDecidedMail {
+  readonly to: string;
+  readonly language: MailLanguage;
+  /** Null when approved. */
+  readonly rejectionReason: string | null;
+}
+
+export interface MissingCheckoutReminderMail {
+  readonly to: string;
+  readonly language: MailLanguage;
+  readonly employeeName: string;
+  readonly workDate: string;
+}
+
 /** Sends a finished email. SES in the app; a fake in tests. */
 export abstract class MailSender {
   abstract send(mail: Mail): Promise<void>;
@@ -44,31 +76,6 @@ export class SesMailSender extends MailSender {
       }),
     );
   }
-}
-
-export interface InvitationMail {
-  readonly to: string;
-  readonly language: MailLanguage;
-  readonly role: Role;
-  readonly temporaryPassword: string;
-  /** Days the temporary password is valid (infra/lib/auth.ts). */
-  readonly validDays: number;
-}
-
-export interface ProfileChangeSubmittedMail {
-  readonly to: string;
-  readonly language: MailLanguage;
-  readonly employeeName: string;
-  readonly employeeCode: string;
-  /** Keys of `enums.PersonalField`. */
-  readonly fields: readonly string[];
-}
-
-export interface ProfileChangeDecidedMail {
-  readonly to: string;
-  readonly language: MailLanguage;
-  /** Null when approved. */
-  readonly rejectionReason: string | null;
 }
 
 /** HLD C3 "Mail Service": emails in the recipient's language (NFR-23), sent through SES. */
@@ -114,6 +121,16 @@ export class MailService {
             reason: mail.rejectionReason,
             url,
           });
+    await this.sender.send({ to: mail.to, ...rendered });
+  }
+
+  /** Daily reminder for an employee who checked in but has not checked out (BRD 5.2, 5.5). */
+  async sendMissingCheckoutReminder(mail: MissingCheckoutReminderMail): Promise<void> {
+    const rendered = renderMail('missing-checkout-reminder', mail.language, {
+      employee: mail.employeeName,
+      date: mail.workDate,
+      url: `${this.config.webUrl}/attendance`,
+    });
     await this.sender.send({ to: mail.to, ...rendered });
   }
 }

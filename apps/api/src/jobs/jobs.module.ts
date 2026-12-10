@@ -8,6 +8,7 @@ import { LoggingModule } from '@api/common/logging/logging.module';
 import { MailModule } from '@api/common/mail/mail.module';
 import { EmployeesModule } from '@api/modules/employees/employees.module';
 import { CleanupJob } from './cleanup.job';
+import { CheckoutReminderJob } from './checkout-reminder.job';
 
 /** HLD C2 "Scheduled Jobs": the modules the jobs use, without HTTP. */
 @Module({
@@ -21,6 +22,6 @@ import { CleanupJob } from './cleanup.job';
     MailModule,
     EmployeesModule,
   ],
-  providers: [CleanupJob],
+  providers: [CleanupJob, CheckoutReminderJob],
 })
 export class JobsModule {}

@@ -77,7 +77,7 @@ describe('departments', () => {
     expect(await world.prisma.department.count()).toBe(1);
   });
 
-  it.each(['ADMIN', 'EMPLOYEE'] as const)('BRD 4.5 refuses %s', async (role) => {
+  it.each(['ADMIN', 'EMPLOYEE'] as const)('refuses %s', async (role) => {
     const other = await world.addActor('other@emmaworks.store', role);
 
     await world.http().get('/departments').set('Authorization', other.token).expect(403);

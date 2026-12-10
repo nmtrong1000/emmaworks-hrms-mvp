@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { requestContext } from '@api/common/logging/request-context';
 import { CleanupJob } from './cleanup.job';
+import { CheckoutReminderJob } from './checkout-reminder.job';
 import { JobsModule } from './jobs.module';
 
 /** The event EventBridge Scheduler sends (infra/lib/scheduled-jobs.ts). */
@@ -16,6 +17,7 @@ const JOBS: Readonly<
   Partial<Record<string, (context: INestApplicationContext) => Promise<unknown>>>
 > = {
   cleanup: (context) => context.get(CleanupJob).run(),
+  'checkout-reminder': (context) => context.get(CheckoutReminderJob).run(),
 };
 
 // Created once per Lambda instance and reused by every run.

@@ -31,6 +31,12 @@
       "intro": "HR rejected your request. Your profile stays as it was.",
       "reasonLabel": "Reason",
       "action": "View my profile"
+    },
+    "missingCheckoutReminder": {
+      "subject": "Remember to check out for {date}",
+      "heading": "You have not checked out",
+      "intro": "Our records show that you checked in on {date} but have no check-out time.",
+      "action": "Open attendance"
     }
   },
   "enums": {

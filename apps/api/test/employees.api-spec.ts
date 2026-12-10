@@ -236,7 +236,7 @@ describe('employee profiles', () => {
     expect(account.email).toBe('binh.le@gmail.com');
   });
 
-  it('BRD 4.5 refuses an Employee', async () => {
+  it('refuses an Employee', async () => {
     const employee = await world.addActor('emp@emmaworks.store', 'EMPLOYEE');
 
     await world.http().get('/employees').set('Authorization', employee.token).expect(403);

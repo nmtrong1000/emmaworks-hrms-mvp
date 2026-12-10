@@ -92,12 +92,14 @@ model Employee {
   bankAccountNumber    String?   @map("bank_account_number")
   bankAccountHolder    String?   @map("bank_account_holder")
 
-  documents         EmployeeDocument[]
-  changeRequests    ProfileChangeRequest[]
-  shiftAssignments  ShiftAssignment[]
-  attendanceRecords AttendanceRecord[]
-  createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  documents          EmployeeDocument[]
+  changeRequests     ProfileChangeRequest[]
+  shiftAssignments   ShiftAssignment[]
+  attendanceRecords  AttendanceRecord[]
+  correctionRequests CorrectionRequest[]
+  overtimeRequests   OvertimeRequest[]
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([status, lastWorkingDay])
   @@index([fullName])
@@ -210,23 +212,88 @@ model ShiftAssignment {
 // row; its status is worked out when read. The foreign key deletes the rows with the employee
 // (BRD 5.6), so the Employees module never calls Attendance.
 model AttendanceRecord {
-  id               String    @id @default(uuid()) @db.Uuid
-  employee         Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  employeeId       String    @map("employee_id") @db.Uuid
+  id                     String    @id @default(uuid()) @db.Uuid
+  employee               Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId             String    @map("employee_id") @db.Uuid
   // The day in Asia/Ho_Chi_Minh.
-  workDate         DateTime  @map("work_date") @db.Date
-  checkInAt        DateTime  @map("check_in_at") @db.Timestamptz(3)
-  checkOutAt       DateTime? @map("check_out_at") @db.Timestamptz(3)
+  workDate               DateTime  @map("work_date") @db.Date
+  checkInAt              DateTime  @map("check_in_at") @db.Timestamptz(3)
+  checkOutAt             DateTime? @map("check_out_at") @db.Timestamptz(3)
+  checkoutReminderSentAt DateTime? @map("checkout_reminder_sent_at") @db.Timestamptz(3)
   // The shift times of the day when the employee checked in, so changing a shift later does not
   // change past days.
-  shiftStartMinute Int       @map("shift_start_minute")
-  shiftEndMinute   Int       @map("shift_end_minute")
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  shiftStartMinute       Int       @map("shift_start_minute")
+  shiftEndMinute         Int       @map("shift_end_minute")
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([employeeId, workDate])
   @@index([workDate])
   @@map("attendance_records")
+  @@schema("hrms")
+}
+
+enum CorrectionRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+
+  @@map("correction_request_status")
+  @@schema("hrms")
+}
+
+model CorrectionRequest {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  employee           Employee                @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId         String                  @map("employee_id") @db.Uuid
+  workDate           DateTime                @map("work_date") @db.Date
+  proposedCheckInAt  DateTime                @map("proposed_check_in_at") @db.Timestamptz(3)
+  proposedCheckOutAt DateTime?               @map("proposed_check_out_at") @db.Timestamptz(3)
+  reason             String
+  status             CorrectionRequestStatus @default(PENDING)
+  rejectionReason    String?                 @map("rejection_reason")
+  decidedByAccountId String?                 @map("decided_by_account_id") @db.Uuid
+  decidedAt          DateTime?               @map("decided_at") @db.Timestamptz(3)
+  selfApproved       Boolean                 @default(false) @map("self_approved")
+  createdAt          DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([employeeId, workDate, createdAt])
+  @@map("correction_requests")
+  @@schema("hrms")
+}
+
+enum OvertimeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+
+  @@map("overtime_request_status")
+  @@schema("hrms")
+}
+
+model OvertimeRequest {
+  id                 String                @id @default(uuid()) @db.Uuid
+  employee           Employee              @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId         String                @map("employee_id") @db.Uuid
+  workDate           DateTime              @map("work_date") @db.Date
+  startAt            DateTime              @map("start_at") @db.Timestamptz(3)
+  endAt              DateTime              @map("end_at") @db.Timestamptz(3)
+  reason             String
+  status             OvertimeRequestStatus @default(PENDING)
+  rejectionReason    String?               @map("rejection_reason")
+  decidedByAccountId String?               @map("decided_by_account_id") @db.Uuid
+  decidedAt          DateTime?             @map("decided_at") @db.Timestamptz(3)
+  selfApproved       Boolean               @default(false) @map("self_approved")
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([employeeId, workDate, startAt])
+  @@map("overtime_requests")
   @@schema("hrms")
 }
 
@@ -323,6 +390,9 @@ enum AuditEntityType {
   SHIFT
   SHIFT_ASSIGNMENT
   WORKING_CALENDAR_ENTRY
+  ATTENDANCE_RECORD
+  CORRECTION_REQUEST
+  OVERTIME_REQUEST
 
   @@map("audit_entity_type")
   @@schema("hrms")

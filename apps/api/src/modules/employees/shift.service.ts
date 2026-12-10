@@ -14,7 +14,10 @@ import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type ListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma, type Shift } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, EmployeeStatus } from '@api/generated/prisma/enums';
-import { AdministrationService } from '@api/modules/administration/administration.service';
+import {
+  AdministrationService,
+  canApprove,
+} from '@api/modules/administration/administration.service';
 import type { AssignShiftDto, SaveShiftDto, ShiftAssignmentDto, ShiftDto } from './dto/shift.dto';
 import { EmployeesErrorCode } from './employees.errors';
 
@@ -485,12 +488,9 @@ export class ShiftService {
     return employees.length;
   }
 
-  /** Like documents: HR sets their own shift only as the only active HR user. */
+  /** Like documents: HR sets their own shift only as the only active HR user (BRD 3). */
   private async refuseOwnShift(employeeId: string, actor: CurrentUser): Promise<void> {
-    if ((await this.administration.getEmployeeIdOf(actor)) !== employeeId) {
-      return;
-    }
-    if (!(await this.administration.isOnlyActiveHr(actor))) {
+    if (!canApprove(await this.administration.getApprover(actor), employeeId)) {
       throw new BusinessException(
         EmployeesErrorCode.OWN_PROFILE,
         'Another active HR user sets your shift',
