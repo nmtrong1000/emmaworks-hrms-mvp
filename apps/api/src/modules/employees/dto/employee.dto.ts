@@ -302,7 +302,7 @@ export class CreateEmployeeDto extends PersonalDetailsDto {
   @IsIn(Object.values(ContractType))
   readonly contractType!: ContractType;
 
-  @ApiProperty({ format: 'uuid', description: 'The shift from the start date (BRD 5.1).' })
+  @ApiProperty({ format: 'uuid', description: 'The shift from the start date.' })
   @IsUUID()
   readonly shiftId!: string;
 }

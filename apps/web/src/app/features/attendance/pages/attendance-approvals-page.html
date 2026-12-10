@@ -1,0 +1,177 @@
+<div class="page-head">
+  <h1>{{ 'common.approvals.title' | translate }}</h1>
+</div>
+<app-page-tabs [tabs]="tabs" />
+
+<div class="toolbar compact-fields">
+  <mat-form-field class="fixed" subscriptSizing="dynamic">
+    <mat-label>{{ 'attendance.fields.status' | translate }}</mat-label>
+    <mat-select [ngModel]="filter().status" (ngModelChange)="setStatus($event)">
+      <mat-option value="">{{ 'attendance.team.all' | translate }}</mat-option>
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">
+          {{ 'enums.CorrectionRequestStatus.' + status | translate }}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field class="grow" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [placeholder]="'attendance.team.search' | translate"
+      [attr.aria-label]="'attendance.team.search' | translate"
+      [ngModel]="filter().q"
+      (ngModelChange)="setSearch($event)"
+    />
+  </mat-form-field>
+</div>
+
+@if (errorKey(); as key) {
+  <p class="page-notice error" role="alert">{{ key | translate }}</p>
+}
+
+<ng-template #times let-row>
+  {{ row.startAt | date: 'HH:mm' }}–{{ row.endAt === null ? '…' : (row.endAt | date: 'HH:mm') }}
+  @if (row.status === 'APPROVED' && row.countedMinutes !== null) {
+    <p class="muted note">
+      {{ 'attendance.requests.counted' | translate: { minutes: row.countedMinutes } }}
+    </p>
+  }
+</ng-template>
+
+<ng-template #statusCell let-row>
+  <app-status-chip
+    [tone]="getTone(row)"
+    [label]="'enums.CorrectionRequestStatus.' + row.status | translate"
+  />
+  @if (row.selfApproved) {
+    <p class="muted note">{{ 'common.approvals.selfApproved' | translate }}</p>
+  }
+  @if (row.status === 'PENDING' && !row.canDecide) {
+    <p class="muted note">{{ 'common.approvals.waitingOther' | translate }}</p>
+  }
+</ng-template>
+
+<ng-template #actions let-row>
+  <div class="actions">
+    @if (row.canDecide) {
+      <button mat-button type="button" [disabled]="busy()" (click)="reject(row)">
+        {{ 'common.approvals.reject' | translate }}
+      </button>
+      <button mat-flat-button type="button" [disabled]="busy()" (click)="approve(row)">
+        {{ 'common.approvals.approve' | translate }}
+      </button>
+    }
+  </div>
+</ng-template>
+
+@let current = state();
+@if (current.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+} @else {
+  @let items = current.kind === 'loaded' ? current.items : [];
+  <div class="table-card" [class.first-load]="current.kind === 'loading'">
+    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    <div class="table-scroll">
+      <table mat-table [dataSource]="items">
+        <ng-container matColumnDef="person">
+          <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.employee' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <app-person [name]="row.employeeName" [detail]="row.employeeCode" />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="workDate">
+          <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.date' | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="time">{{ row.workDate }}</td>
+        </ng-container>
+        <ng-container matColumnDef="times">
+          <th mat-header-cell *matHeaderCellDef>
+            {{
+              (kind() === 'overtime' ? 'attendance.requests.time' : 'attendance.requests.proposed')
+                | translate
+            }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="time">
+            <ng-container *ngTemplateOutlet="times; context: { $implicit: row }" />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="reason">
+          <th mat-header-cell *matHeaderCellDef class="hide-narrow">
+            {{ 'attendance.requests.reason' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="hide-narrow request-reason">
+            {{ row.reason }}
+            @if (row.rejectionReason) {
+              <p class="muted note">
+                {{
+                  'attendance.requests.rejectionReason' | translate: { reason: row.rejectionReason }
+                }}
+              </p>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.status' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container *ngTemplateOutlet="statusCell; context: { $implicit: row }" />
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>{{ 'common.actions.label' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+
+    <ul class="card-list">
+      @for (row of items; track row.id) {
+        <li>
+          <div class="card-top">
+            <app-person [name]="row.employeeName" [detail]="row.workDate" />
+          </div>
+          <div class="card-bottom">
+            <span class="muted time">
+              <ng-container *ngTemplateOutlet="times; context: { $implicit: row }" />
+            </span>
+            <span>
+              <ng-container *ngTemplateOutlet="statusCell; context: { $implicit: row }" />
+            </span>
+          </div>
+          <p class="muted note">{{ row.reason }}</p>
+          <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
+        </li>
+      }
+    </ul>
+
+    @if (current.kind === 'loaded' && items.length === 0) {
+      @let message = emptyMessage();
+      <app-empty-state
+        icon="fact_check"
+        [title]="'attendance.requests.empty' | translate"
+        [message]="message === null ? null : (message | translate)"
+      >
+        @if (isFiltered()) {
+          <button mat-stroked-button type="button" (click)="clearFilters()">
+            {{ 'attendance.team.clearFilters' | translate }}
+          </button>
+        }
+      </app-empty-state>
+    }
+
+    <mat-paginator
+      [length]="current.kind === 'loaded' ? current.total : 0"
+      [pageIndex]="filter().page - 1"
+      [pageSize]="filter().pageSize"
+      [pageSizeOptions]="[20, 50, 100]"
+      (page)="setPage($event)"
+    />
+  </div>
+}

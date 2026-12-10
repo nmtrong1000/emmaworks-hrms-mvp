@@ -22,7 +22,8 @@
       "empty": "Không có nhân viên nào",
       "emptyAll": "Không có nhân viên nào đang làm việc vào ngày này.",
       "emptyFiltered": "Không có nhân viên nào khớp bộ lọc.",
-      "clearFilters": "Xoá bộ lọc"
+      "clearFilters": "Xoá bộ lọc",
+      "correct": "Sửa công"
     },
     "fields": {
       "date": "Ngày",
@@ -46,6 +47,34 @@
       "WORKING_DAY": "Ngày làm việc",
       "REST_DAY": "Cuối tuần",
       "DAY_OFF": "Ngày nghỉ"
+    },
+    "requests": {
+      "newCorrection": "Đề nghị sửa công",
+      "newOvertime": "Đăng ký tăng ca",
+      "mine": "Yêu cầu của tôi",
+      "correctTitle": "Sửa công cho {name}",
+      "note": "Ghi chú sửa công",
+      "reason": "Lý do",
+      "proposed": "Giờ đề nghị",
+      "time": "Thời gian",
+      "start": "Từ giờ",
+      "end": "Đến giờ",
+      "counted": "Tính {minutes} phút",
+      "rejectionReason": "Lý do từ chối: {reason}",
+      "cancel": "Huỷ yêu cầu",
+      "cancelTitle": "Huỷ yêu cầu ngày {date}?",
+      "confirmMessage": "Yêu cầu của {name} cho ngày {date}.",
+      "endsBeforeStart": "Giờ kết thúc phải sau giờ bắt đầu.",
+      "notInFuture": "Không chọn ngày trong tương lai.",
+      "empty": "Không có yêu cầu nào",
+      "emptyMine": "Bạn chưa gửi yêu cầu nào.",
+      "emptyMineHint": "Quên chấm công hoặc làm thêm giờ? Bấm Đề nghị sửa công hoặc Đăng ký tăng ca.",
+      "emptyReview": "Không còn yêu cầu nào chờ duyệt.",
+      "emptyFiltered": "Không có yêu cầu nào khớp bộ lọc.",
+      "sent": "Đã gửi yêu cầu.",
+      "cancelled": "Đã huỷ yêu cầu.",
+      "approved": "Đã duyệt yêu cầu.",
+      "corrected": "Đã cập nhật giờ công."
     }
   }
 }

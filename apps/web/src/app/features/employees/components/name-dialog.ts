@@ -49,7 +49,7 @@ export interface NameDialogData {
         </mat-form-field>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close [disabled]="busy()">
+        <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
           {{ 'common.actions.cancel' | translate }}
         </button>
         <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">

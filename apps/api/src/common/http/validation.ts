@@ -1,13 +1,6 @@
 import { BadRequestException, ValidationError, ValidationPipe } from '@nestjs/common';
 import { ValidationErrorDetailDto } from './response-envelope';
 
-/** Raised by the global ValidationPipe; the exception filter turns it into VALIDATION_FAILED. */
-export class RequestValidationException extends BadRequestException {
-  constructor(readonly details: readonly ValidationErrorDetailDto[]) {
-    super('The request is not valid');
-  }
-}
-
 function flatten(
   errors: readonly ValidationError[],
   parent: string | null,
@@ -26,4 +19,11 @@ export function createValidationPipe(): ValidationPipe {
     transform: true,
     exceptionFactory: (errors) => new RequestValidationException(flatten(errors, null)),
   });
+}
+
+/** Raised by the global ValidationPipe; the exception filter turns it into VALIDATION_FAILED. */
+export class RequestValidationException extends BadRequestException {
+  constructor(readonly details: readonly ValidationErrorDetailDto[]) {
+    super('The request is not valid');
+  }
 }

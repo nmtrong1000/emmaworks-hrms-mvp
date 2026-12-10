@@ -102,12 +102,30 @@ test('AC-3.08 Admin sees who changed an employee profile and which fields, witho
     employeeId: an.id,
     changes: [{ field: 'positionId', old: null, new: null }],
   });
+  api.auditLog.push({
+    id: 'entry-2',
+    createdAt: '2027-03-05T02:00:00.000Z',
+    actorAccountId: hr.id,
+    actorEmail: hr.email,
+    action: 'UPDATE',
+    entityType: 'ATTENDANCE_RECORD',
+    entityId: 'record-1',
+    employeeId: an.id,
+    changes: [
+      { field: 'checkOutAt', old: null, new: '2027-03-04T10:00:00.000Z' },
+      { field: 'note', old: null, new: 'Quên check-out' },
+    ],
+  });
   await page.goto('/audit-log');
 
-  const row = getRecord(page, isMobile, USERS.hr.email);
-  await expect(row).toContainText('2027-03-05 08:00:00');
+  const row = getRecord(page, isMobile, '2027-03-05 08:00:00');
+  await expect(row).toContainText(USERS.hr.email);
   await expect(row).toContainText('Sửa hồ sơ nhân viên');
   await expect(row).toContainText('Nguyễn Văn An');
   await expect(row).toContainText('Chức vụ');
   await expect(row).not.toContainText('→');
+
+  const correction = getRecord(page, isMobile, '2027-03-05 09:00:00');
+  await expect(correction).toContainText('Giờ ra: — → 2027-03-04 17:00:00');
+  await expect(correction).toContainText('Ghi chú: — → Quên check-out');
 });

@@ -1,5 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+export interface SuccessResponse<T> {
+  readonly data: T;
+  readonly meta: ResponseMetaDto;
+}
+
 export class ValidationErrorDetailDto {
   @ApiProperty({ example: 'startDate' })
   readonly field!: string;
@@ -44,9 +49,4 @@ export class ErrorResponseDto {
 
   @ApiProperty({ type: ResponseMetaDto })
   readonly meta!: ResponseMetaDto;
-}
-
-export interface SuccessResponse<T> {
-  readonly data: T;
-  readonly meta: ResponseMetaDto;
 }

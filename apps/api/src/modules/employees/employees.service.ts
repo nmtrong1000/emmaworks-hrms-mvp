@@ -17,6 +17,8 @@ import { AuditAction, AuditEntityType, EmployeeStatus } from '@api/generated/pri
 import {
   AdministrationService,
   type EmployeeAccount,
+  canApprove,
+  isSelfApproval,
 } from '@api/modules/administration/administration.service';
 import type {
   CreateEmployeeDto,
@@ -39,13 +41,6 @@ import {
   readPersonalDetails,
   toEmployeeColumns,
 } from '@api/modules/employees/helpers/personal-details';
-
-function nationalIdTaken(): BusinessException {
-  return new BusinessException(
-    EmployeesErrorCode.NATIONAL_ID_TAKEN,
-    'Another employee has this national ID number',
-  );
-}
 
 /** Years a resigned employee's data is kept after the last working day (BRD 5.6, NFR-20). */
 export const RESIGNED_RETENTION_YEARS = 5;
@@ -101,7 +96,8 @@ export function toEmployeeDto(
   details: PersonalDetails,
   account: EmployeeAccount | undefined,
   isOwnProfile: boolean,
-  isOnlyActiveHr = false,
+  /** `canApprove` of the logged-in HR user for this employee (BRD 3). */
+  canApproveEmployee = true,
 ): EmployeeDto {
   return {
     id: employee.id,
@@ -120,8 +116,7 @@ export function toEmployeeDto(
     account: account ?? null,
     isOwnProfile,
     // The same rule as ShiftService.assign.
-    canChangeShift:
-      employee.status !== EmployeeStatus.RESIGNED && (!isOwnProfile || isOnlyActiveHr),
+    canChangeShift: employee.status !== EmployeeStatus.RESIGNED && canApproveEmployee,
   };
 }
 
@@ -189,18 +184,17 @@ export class EmployeesService {
   }
 
   async getEmployee(id: string, user: CurrentUser): Promise<EmployeeDto> {
-    const [employee, accounts, ownId, isOnlyActiveHr] = await Promise.all([
+    const [employee, accounts, approver] = await Promise.all([
       this.findEmployee(id),
       this.administration.findByEmployeeIds([id]),
-      this.administration.getEmployeeIdOf(user),
-      this.administration.isOnlyActiveHr(user),
+      this.administration.getApprover(user),
     ]);
     return toEmployeeDto(
       employee,
       readPersonalDetails(employee, this.cipher),
       accounts.get(id),
-      ownId === id,
-      isOnlyActiveHr,
+      isSelfApproval(approver, id),
+      canApprove(approver, id),
     );
   }
 
@@ -210,11 +204,12 @@ export class EmployeesService {
     if (id === null) {
       throw new NotFoundException('You have no employee profile');
     }
-    const [employee, accounts, canManageDocuments] = await Promise.all([
+    const [employee, accounts, approver] = await Promise.all([
       this.findEmployee(id),
       this.administration.findByEmployeeIds([id]),
-      this.administration.isOnlyActiveHr(user),
+      this.administration.getApprover(user),
     ]);
+    const canManageDocuments = canApprove(approver, id);
     const profile = toEmployeeDto(
       employee,
       readPersonalDetails(employee, this.cipher),
@@ -482,7 +477,10 @@ export class EmployeesService {
       select: { id: true },
     });
     if (holder !== null && holder.id !== exceptId) {
-      throw nationalIdTaken();
+      throw new BusinessException(
+        EmployeesErrorCode.NATIONAL_ID_TAKEN,
+        'Another employee has this national ID number',
+      );
     }
   }
 
@@ -510,7 +508,10 @@ export class EmployeesService {
   private readonly rethrowWriteError = (error: unknown): never => {
     // Another save took the number between the check and the write.
     if (isUniqueViolationOn(error, 'national_id_index')) {
-      throw nationalIdTaken();
+      throw new BusinessException(
+        EmployeesErrorCode.NATIONAL_ID_TAKEN,
+        'Another employee has this national ID number',
+      );
     }
     if (isUniqueViolation(error)) {
       throw new ConflictException('The employee code or work email is taken');

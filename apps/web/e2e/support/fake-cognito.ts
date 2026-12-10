@@ -77,6 +77,25 @@ function readText(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+export const USERS = {
+  admin: { email: 'admin@emmaworks.store', groups: ['Admin'] },
+  hr: { email: 'hr@emmaworks.store', groups: ['HR'] },
+  employee: { email: 'employee@emmaworks.store', groups: ['Employee'] },
+  newcomer: {
+    email: 'newcomer@emmaworks.store',
+    groups: ['Employee'],
+    login: 'newPasswordRequired',
+  },
+  wrongPassword: { email: 'wrong@emmaworks.store', groups: ['HR'], login: 'wrongPassword' },
+} as const satisfies Record<string, FakeUser>;
+
+/** Fakes Cognito for the page and logs in as `user` from the login page. */
+export async function logIn(page: Page, user: FakeUser, password = 'Abc12345'): Promise<void> {
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel(/^(Mật khẩu|Password)$/).fill(password);
+  await page.getByRole('button', { name: /^(Đăng nhập|Log in)$/ }).click();
+}
+
 export class FakeCognito {
   /** Calls Amplify made, by operation name. */
   readonly calls: string[] = [];
@@ -165,23 +184,4 @@ export class FakeCognito {
         return reply(route, {}, 'InvalidParameterException');
     }
   }
-}
-
-export const USERS = {
-  admin: { email: 'admin@emmaworks.store', groups: ['Admin'] },
-  hr: { email: 'hr@emmaworks.store', groups: ['HR'] },
-  employee: { email: 'employee@emmaworks.store', groups: ['Employee'] },
-  newcomer: {
-    email: 'newcomer@emmaworks.store',
-    groups: ['Employee'],
-    login: 'newPasswordRequired',
-  },
-  wrongPassword: { email: 'wrong@emmaworks.store', groups: ['HR'], login: 'wrongPassword' },
-} as const satisfies Record<string, FakeUser>;
-
-/** Fakes Cognito for the page and logs in as `user` from the login page. */
-export async function logIn(page: Page, user: FakeUser, password = 'Abc12345'): Promise<void> {
-  await page.getByLabel('Email').fill(user.email);
-  await page.getByLabel(/^(Mật khẩu|Password)$/).fill(password);
-  await page.getByRole('button', { name: /^(Đăng nhập|Log in)$/ }).click();
 }

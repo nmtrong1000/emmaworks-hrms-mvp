@@ -32,6 +32,9 @@ interface Lookups {
 
 const NO_LOOKUPS: Lookups = { accounts: [], names: new Map() };
 
+/** A date and time as the API sends it, such as a check-in: shown in Vietnam time (ADR 0016). */
+const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+
 /** Admin views who changed what and when, filtered by date and by user (AC-3.08). */
 @Component({
   selector: 'app-audit-log-page',
@@ -51,10 +54,12 @@ const NO_LOOKUPS: Lookups = { accounts: [], names: new Map() };
   ],
   templateUrl: './audit-log-page.html',
   styleUrl: './audit-log-page.scss',
+  providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuditLogPage {
   private readonly api = inject(ApiClient);
+  private readonly datePipe = inject(DatePipe);
 
   protected readonly columns = ['createdAt', 'actor', 'action', 'subject', 'changes'];
   protected readonly filter = signal<LogFilter>({
@@ -134,7 +139,13 @@ export class AuditLogPage {
 
   /** ": old → new"; values of employee profile changes come as null and are not shown (BRD 4.5). */
   protected formatValues(change: AuditLogEntry['changes'][number]): string {
-    const show = (value: typeof change.old) => (value === null ? '—' : String(value));
+    const show = (value: typeof change.old): string => {
+      if (value === null) return '—';
+      if (typeof value === 'string' && DATE_TIME.test(value)) {
+        return this.datePipe.transform(value) ?? value;
+      }
+      return String(value);
+    };
     return `: ${show(change.old)} → ${show(change.new)}`;
   }
 }

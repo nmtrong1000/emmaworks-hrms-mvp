@@ -5,6 +5,11 @@ import { IsDateString, IsInt, IsOptional, IsString, Max, MaxLength, Min } from '
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 
+/** Prisma skip and take for a list query. */
+export function getPageWindow(query: ListQueryDto): { skip: number; take: number } {
+  return { skip: (query.page - 1) * query.pageSize, take: query.pageSize };
+}
+
 /** Query parameters every list route takes (docs/conventions/API_DESIGN.md). */
 export class ListQueryDto {
   @ApiPropertyOptional({ minimum: 1, default: 1 })
@@ -54,9 +59,4 @@ export class Paged<T> {
   static of<T>(items: readonly T[], total: number, query: ListQueryDto): Paged<T> {
     return new Paged(items, total, query.page, query.pageSize);
   }
-}
-
-/** Prisma skip and take for a list query. */
-export function getPageWindow(query: ListQueryDto): { skip: number; take: number } {
-  return { skip: (query.page - 1) * query.pageSize, take: query.pageSize };
 }

@@ -17,7 +17,15 @@ docker compose up -d --wait       # PostgreSQL on localhost:5432
 
 ## Run
 
-In two terminals:
+Apply the migrations the local database does not have yet, after the first run and after every pull that adds one to `apps/api/prisma/migrations/`:
+
+```sh
+(cd apps/api && set -a && . ./.env && set +a && pnpm exec prisma migrate deploy)
+```
+
+Without them, the API fails with "The column … does not exist in the current database".
+
+Then, in two terminals:
 
 ```sh
 pnpm --filter @emmaworks/api start   # API on http://localhost:3000, Swagger UI on /docs

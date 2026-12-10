@@ -97,7 +97,16 @@
         "shiftId": "Ca làm việc",
         "effectiveFrom": "Áp dụng từ ngày",
         "entryType": "Loại ngày",
-        "endDate": "Ngày kết thúc"
+        "endDate": "Ngày kết thúc",
+        "workDate": "Ngày công",
+        "checkInAt": "Giờ vào",
+        "checkOutAt": "Giờ ra",
+        "proposedCheckInAt": "Giờ vào đề nghị",
+        "proposedCheckOutAt": "Giờ ra đề nghị",
+        "startAt": "Tăng ca từ",
+        "endAt": "Tăng ca đến",
+        "reason": "Lý do",
+        "note": "Ghi chú"
       }
     },
     "calendar": {

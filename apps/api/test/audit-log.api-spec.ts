@@ -126,7 +126,7 @@ describe('audit log', () => {
     expect(readData<{ createdAt: unknown }[]>(byDay)[0].createdAt).toBe('2027-03-05T01:00:00.000Z');
   });
 
-  it('BRD 4.5 only Admin views the audit log', async () => {
+  it('only Admin views the audit log', async () => {
     await world.http().get('/audit-log').set('Authorization', hr.token).expect(403);
   });
 });

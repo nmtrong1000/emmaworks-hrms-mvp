@@ -173,6 +173,12 @@ test.describe('Employee', () => {
     await expect(page.getByText('hop-dong.pdf')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tải lên tài liệu' })).toHaveCount(0);
 
+    // Closing the dialog with "Huỷ" sends nothing.
+    await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Huỷ', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('Đã gửi yêu cầu. Nhân sự sẽ duyệt sớm.')).toHaveCount(0);
+
     await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();

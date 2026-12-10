@@ -14,14 +14,13 @@ import { required } from '@app/shared/validators';
 
 export interface RejectDialogData {
   readonly name: string;
+  /** Translation key of a hint under the reason, such as who gets it. */
+  readonly hint?: string;
   /** Rejects the request with this reason. */
   readonly save: (reason: string) => Observable<unknown>;
 }
 
-/**
- * Asks for the reason of a rejection, which the employee gets by email, and rejects the request
- * (AC-4.06); closes with `true` once rejected.
- */
+/** Asks for the reason of a rejection and rejects the request; closes with `true` once rejected. */
 @Component({
   selector: 'app-reject-dialog',
   imports: [
@@ -36,12 +35,14 @@ export interface RejectDialogData {
   ],
   template: `
     <form [formGroup]="form" (ngSubmit)="save()">
-      <h2 mat-dialog-title>{{ 'employees.approvals.rejectTitle' | translate: data }}</h2>
+      <h2 mat-dialog-title>{{ 'common.approvals.rejectTitle' | translate: data }}</h2>
       <mat-dialog-content>
         <mat-form-field class="field">
-          <mat-label>{{ 'employees.approvals.reason' | translate }}</mat-label>
+          <mat-label>{{ 'common.approvals.reason' | translate }}</mat-label>
           <textarea matInput formControlName="reason" rows="3" maxlength="500"></textarea>
-          <mat-hint>{{ 'employees.approvals.reasonHint' | translate }}</mat-hint>
+          @if (data.hint) {
+            <mat-hint>{{ data.hint | translate }}</mat-hint>
+          }
           @if (form.controls.reason.hasError('required')) {
             <mat-error>{{ 'validation.required' | translate }}</mat-error>
           }
@@ -49,11 +50,11 @@ export interface RejectDialogData {
         </mat-form-field>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close [disabled]="busy()">
+        <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
           {{ 'common.actions.cancel' | translate }}
         </button>
         <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
-          {{ 'employees.approvals.reject' | translate }}
+          {{ 'common.approvals.reject' | translate }}
         </button>
       </mat-dialog-actions>
     </form>

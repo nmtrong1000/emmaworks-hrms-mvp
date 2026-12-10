@@ -8,7 +8,10 @@ import { BusinessException } from '@api/common/http/http-exception.filter';
 import { ListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
 import type { EmployeeDocument } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
-import { AdministrationService } from '@api/modules/administration/administration.service';
+import {
+  AdministrationService,
+  canApprove,
+} from '@api/modules/administration/administration.service';
 import {
   type CreateDocumentDto,
   type CreateDocumentUploadDto,
@@ -57,10 +60,6 @@ function toDocumentDto(document: EmployeeDocument): EmployeeDocumentDto {
   };
 }
 
-function invalidDocument(message: string): BusinessException {
-  return new BusinessException(EmployeesErrorCode.DOCUMENT_INVALID, message);
-}
-
 /**
  * Documents on an employee profile (BRD 4.1): HR uploads and deletes them; HR and the employee
  * download them. Files go straight between the browser and S3 (NFR-12, NFR-13).
@@ -83,7 +82,10 @@ export class EmployeeDocumentService {
     await this.findEmployeeId(employeeId);
     await this.refuseOwnDocuments(employeeId, actor);
     if (!fitsContentType(input.fileName, input.contentType)) {
-      throw invalidDocument('The file name does not fit the content type');
+      throw new BusinessException(
+        EmployeesErrorCode.DOCUMENT_INVALID,
+        'The file name does not fit the content type',
+      );
     }
     const uploadKey = `uploads/${randomUUID()}`;
     const form = await this.files.createUploadForm(
@@ -104,7 +106,10 @@ export class EmployeeDocumentService {
     await this.refuseOwnDocuments(employeeId, actor);
     const file = await this.files.findFile(input.uploadKey);
     if (file === null) {
-      throw invalidDocument('No file was uploaded with this key');
+      throw new BusinessException(
+        EmployeesErrorCode.DOCUMENT_INVALID,
+        'No file was uploaded with this key',
+      );
     }
     if (
       file.sizeBytes < 1 ||
@@ -113,7 +118,10 @@ export class EmployeeDocumentService {
       !fitsContentType(input.fileName, file.contentType)
     ) {
       await this.files.deleteFile(input.uploadKey);
-      throw invalidDocument('The file is too large or of a type that is not allowed');
+      throw new BusinessException(
+        EmployeesErrorCode.DOCUMENT_INVALID,
+        'The file is too large or of a type that is not allowed',
+      );
     }
     const id = randomUUID();
     const key = getDocumentKey(employeeId, id);
@@ -229,17 +237,9 @@ export class EmployeeDocumentService {
     }
   }
 
-  /** True when the user may upload and delete documents on their own profile. */
-  canManageOwnDocuments(user: CurrentUser): Promise<boolean> {
-    return this.administration.isOnlyActiveHr(user);
-  }
-
-  /** HR manages their own documents only as the only active HR user (Open question 6). */
+  /** HR manages their own documents only as the only active HR user (Open question 6, BRD 3). */
   private async refuseOwnDocuments(employeeId: string, actor: CurrentUser): Promise<void> {
-    if ((await this.administration.getEmployeeIdOf(actor)) !== employeeId) {
-      return;
-    }
-    if (!(await this.administration.isOnlyActiveHr(actor))) {
+    if (!canApprove(await this.administration.getApprover(actor), employeeId)) {
       throw new BusinessException(
         EmployeesErrorCode.OWN_DOCUMENTS,
         'Another active HR user manages your documents',

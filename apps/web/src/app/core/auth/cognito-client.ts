@@ -27,6 +27,30 @@ function toStep(step: string): SignInStep {
   return step === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED' ? 'NEW_PASSWORD_REQUIRED' : 'OTHER';
 }
 
+async function loadAmplify(): Promise<AmplifyAuth> {
+  const [{ Amplify }, auth, { cognitoUserPoolsTokenProvider }, { CookieStorage }] =
+    await Promise.all([
+      import('aws-amplify'),
+      import('aws-amplify/auth'),
+      import('aws-amplify/auth/cognito'),
+      import('aws-amplify/utils'),
+    ]);
+  Amplify.configure({
+    Auth: {
+      Cognito: {
+        userPoolId: environment.cognito.userPoolId,
+        userPoolClientId: environment.cognito.userPoolClientId,
+        loginWith: { email: true },
+      },
+    },
+  });
+  // Cookies, not localStorage: the ID token holds the email (ADR 0011).
+  cognitoUserPoolsTokenProvider.setKeyValueStorage(
+    new CookieStorage({ secure: true, sameSite: 'strict', expires: COOKIE_DAYS }),
+  );
+  return auth;
+}
+
 /**
  * The only code that calls Amplify (ADR 0011). The Auth Service uses it; tests replace it.
  * Amplify is loaded on first use, outside the initial bundle.
@@ -89,28 +113,4 @@ export class CognitoClient {
     });
     return this.amplify;
   }
-}
-
-async function loadAmplify(): Promise<AmplifyAuth> {
-  const [{ Amplify }, auth, { cognitoUserPoolsTokenProvider }, { CookieStorage }] =
-    await Promise.all([
-      import('aws-amplify'),
-      import('aws-amplify/auth'),
-      import('aws-amplify/auth/cognito'),
-      import('aws-amplify/utils'),
-    ]);
-  Amplify.configure({
-    Auth: {
-      Cognito: {
-        userPoolId: environment.cognito.userPoolId,
-        userPoolClientId: environment.cognito.userPoolClientId,
-        loginWith: { email: true },
-      },
-    },
-  });
-  // Cookies, not localStorage: the ID token holds the email (ADR 0011).
-  cognitoUserPoolsTokenProvider.setKeyValueStorage(
-    new CookieStorage({ secure: true, sameSite: 'strict', expires: COOKIE_DAYS }),
-  );
-  return auth;
 }

@@ -22,7 +22,8 @@
       "empty": "No employees",
       "emptyAll": "No employees work on this day.",
       "emptyFiltered": "No employees match the filters.",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "correct": "Correct"
     },
     "fields": {
       "date": "Date",
@@ -46,6 +47,34 @@
       "WORKING_DAY": "Working day",
       "REST_DAY": "Weekend",
       "DAY_OFF": "Day off"
+    },
+    "requests": {
+      "newCorrection": "Request a correction",
+      "newOvertime": "Register overtime",
+      "mine": "My requests",
+      "correctTitle": "Correct {name}'s attendance",
+      "note": "Correction note",
+      "reason": "Reason",
+      "proposed": "Proposed times",
+      "time": "Time",
+      "start": "From",
+      "end": "To",
+      "counted": "{minutes} min counted",
+      "rejectionReason": "Rejection reason: {reason}",
+      "cancel": "Cancel request",
+      "cancelTitle": "Cancel the request for {date}?",
+      "confirmMessage": "{name}'s request for {date}.",
+      "endsBeforeStart": "The end time must be after the start time.",
+      "notInFuture": "Choose today or an earlier day.",
+      "empty": "No requests",
+      "emptyMine": "You have not sent any requests.",
+      "emptyMineHint": "Forgot to check in or worked late? Choose Request a correction or Register overtime.",
+      "emptyReview": "No requests are waiting for approval.",
+      "emptyFiltered": "No requests match the filters.",
+      "sent": "Request sent.",
+      "cancelled": "Request cancelled.",
+      "approved": "Request approved.",
+      "corrected": "Attendance updated."
     }
   }
 }

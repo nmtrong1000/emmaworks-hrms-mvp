@@ -232,7 +232,7 @@ describe('user accounts', () => {
     expect(world.directory.findByEmail('binh@emmaworks.store')).toBeUndefined();
   });
 
-  it('BRD 4.5 refuses HR and Employee', async () => {
+  it('refuses HR and Employee', async () => {
     const hr = await world.addActor('hr@emmaworks.store', 'HR');
 
     await world.http().get('/user-accounts').set('Authorization', hr.token).expect(403);

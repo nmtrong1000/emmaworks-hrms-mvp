@@ -17,17 +17,6 @@ export interface ApiErrorDetail {
   readonly code: string;
 }
 
-export class ApiError extends Error {
-  constructor(
-    readonly code: string,
-    readonly status: number,
-    readonly details: readonly ApiErrorDetail[] = [],
-  ) {
-    super(code);
-    this.name = 'ApiError';
-  }
-}
-
 /** Codes with a message in `errors.<code>` (assets/i18n/<language>/common.json). */
 const TRANSLATED_CODES: ReadonlySet<string> = new Set([
   'CONFLICT',
@@ -70,6 +59,13 @@ const TRANSLATED_CODES: ReadonlySet<string> = new Set([
   'ATTENDANCE_ALREADY_CHECKED_IN',
   'ATTENDANCE_NOT_CHECKED_IN',
   'ATTENDANCE_DATE_IN_FUTURE',
+  'ATTENDANCE_CORRECTION_PENDING_EXISTS',
+  'ATTENDANCE_REQUEST_NOT_PENDING',
+  'ATTENDANCE_REQUEST_OWN',
+  'ATTENDANCE_REQUEST_INVALID_DATE',
+  'ATTENDANCE_REQUEST_INVALID_TIME',
+  'ATTENDANCE_REQUEST_OVERLAP',
+  'ATTENDANCE_REQUEST_NO_SHIFT',
 ]);
 
 /** Translation key of the message for an error; `errors.UNKNOWN` for anything else. */
@@ -77,4 +73,15 @@ export function getErrorKey(error: unknown): string {
   return error instanceof ApiError && TRANSLATED_CODES.has(error.code)
     ? `errors.${error.code}`
     : 'errors.UNKNOWN';
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status: number,
+    readonly details: readonly ApiErrorDetail[] = [],
+  ) {
+    super(code);
+    this.name = 'ApiError';
+  }
 }

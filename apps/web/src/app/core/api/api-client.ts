@@ -5,7 +5,7 @@ import { environment } from '@env/environment';
 import { ApiError, type ApiErrorDetail, ClientErrorCode } from './api-error';
 import type { paths } from './schema';
 
-type Method = 'get' | 'post' | 'patch' | 'delete';
+type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
 /** Paths that have an operation for this method. */
 export type PathOf<M extends Method> = {
@@ -204,6 +204,17 @@ export class ApiClient {
   ): Observable<ResponseData<P, 'post'>> {
     return this.http.post<unknown>(buildUrl(path, options.path), body ?? {}).pipe(
       map((response) => this.readData<ResponseData<P, 'post'>>(response)),
+      catchError(rethrowAsApiError),
+    );
+  }
+
+  put<P extends PathOf<'put'>>(
+    path: P,
+    body: RequestBody<P, 'put'>,
+    options: RequestOptions<P, 'put'> = {},
+  ): Observable<ResponseData<P, 'put'>> {
+    return this.http.put<unknown>(buildUrl(path, options.path), body).pipe(
+      map((response) => this.readData<ResponseData<P, 'put'>>(response)),
       catchError(rethrowAsApiError),
     );
   }

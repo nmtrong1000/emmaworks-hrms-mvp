@@ -162,12 +162,12 @@ describe('EnvironmentStack', () => {
   });
 
   it('needs a Cognito token on every API route except the health route', () => {
-    staging.resourceCountIs('AWS::ApiGatewayV2::Route', 5);
+    staging.resourceCountIs('AWS::ApiGatewayV2::Route', 6);
     staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
       RouteKey: 'GET /health',
       AuthorizationType: 'NONE',
     });
-    for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
+    for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
       staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
         RouteKey: `${method} /{proxy+}`,
         AuthorizationType: 'JWT',
@@ -428,7 +428,8 @@ describe('EnvironmentStack', () => {
       },
     });
     staging.hasResourceProperties('AWS::Lambda::Function', {
-      Description: 'Daily data clean-up job (BRD 5.6), run by EventBridge Scheduler',
+      Description:
+        'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler',
       Environment: {
         Variables: Match.objectLike({
           COLUMN_KEY_PARAM: Match.absent(),
@@ -445,7 +446,8 @@ describe('EnvironmentStack', () => {
 
   it('runs the clean-up job daily at 01:00 Asia/Ho_Chi_Minh', () => {
     staging.hasResourceProperties('AWS::Lambda::Function', {
-      Description: 'Daily data clean-up job (BRD 5.6), run by EventBridge Scheduler',
+      Description:
+        'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler',
       Timeout: 300,
       VpcConfig: Match.absent(),
       Environment: {
@@ -457,5 +459,32 @@ describe('EnvironmentStack', () => {
       ScheduleExpressionTimezone: 'Asia/Ho_Chi_Minh',
       Target: Match.objectLike({ Input: JSON.stringify({ job: 'cleanup' }) }),
     });
+  });
+
+  it('runs the missing-check-out reminder daily at 20:00 Asia/Ho_Chi_Minh', () => {
+    staging.hasResourceProperties('AWS::Scheduler::Schedule', {
+      ScheduleExpression: 'cron(0 20 * * ? *)',
+      ScheduleExpressionTimezone: 'Asia/Ho_Chi_Minh',
+      Target: Match.objectLike({ Input: JSON.stringify({ job: 'checkout-reminder' }) }),
+    });
+  });
+
+  it('lets the scheduled jobs function send email from the verified SES identity', () => {
+    const job = Object.values(staging.findResources('AWS::Lambda::Function')).find((resource) =>
+      JSON.stringify(resource).includes(
+        'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler',
+      ),
+    );
+    expect(job).toBeDefined();
+    const jobRoleId = Object.keys(staging.findResources('AWS::IAM::Role')).find((id) =>
+      id.includes('ScheduledJobs'),
+    );
+    expect(jobRoleId).toBeDefined();
+    const hasSesGrant = Object.values(staging.findResources('AWS::IAM::Policy')).some(
+      (policy) =>
+        JSON.stringify(policy).includes(jobRoleId ?? '') &&
+        JSON.stringify(policy).includes('ses:SendEmail'),
+    );
+    expect(hasSesGrant).toBe(true);
   });
 });

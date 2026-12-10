@@ -19,6 +19,35 @@ export interface Actor {
 
 const TEN_YEARS = 10 * 365 * 24 * 60 * 60;
 
+export { FakeFileService, FakeMailSender, FakeUserDirectory };
+
+/** A response as the API envelope types it (docs/conventions/API_DESIGN.md). */
+interface ResponseLike {
+  readonly body: unknown;
+}
+
+export interface ErrorBody {
+  readonly code: string;
+  readonly details: readonly { field: string; code: string }[];
+}
+
+/** `data` of a success response, typed by the test. */
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- the test names the shape it expects.
+export function readData<T = unknown>(response: ResponseLike): T {
+  return (response.body as { data: T }).data;
+}
+
+export function readMeta(response: ResponseLike): {
+  requestId: string;
+  pagination?: { page: number; pageSize: number; total: number };
+} {
+  return (response.body as { meta: ReturnType<typeof readMeta> }).meta;
+}
+
+export function readError(response: ResponseLike): ErrorBody {
+  return (response.body as { error: ErrorBody }).error;
+}
+
 /** The app with its fakes, and helpers to set up users and data for one test file. */
 export class TestWorld {
   readonly directory = new FakeUserDirectory();
@@ -129,33 +158,4 @@ export class TestWorld {
     });
     return employee.id;
   }
-}
-
-export { FakeFileService, FakeMailSender, FakeUserDirectory };
-
-/** A response as the API envelope types it (docs/conventions/API_DESIGN.md). */
-interface ResponseLike {
-  readonly body: unknown;
-}
-
-export interface ErrorBody {
-  readonly code: string;
-  readonly details: readonly { field: string; code: string }[];
-}
-
-/** `data` of a success response, typed by the test. */
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- the test names the shape it expects.
-export function readData<T = unknown>(response: ResponseLike): T {
-  return (response.body as { data: T }).data;
-}
-
-export function readMeta(response: ResponseLike): {
-  requestId: string;
-  pagination?: { page: number; pageSize: number; total: number };
-} {
-  return (response.body as { meta: ReturnType<typeof readMeta> }).meta;
-}
-
-export function readError(response: ResponseLike): ErrorBody {
-  return (response.body as { error: ErrorBody }).error;
 }

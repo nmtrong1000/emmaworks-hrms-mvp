@@ -67,7 +67,7 @@ export const PROFILE_ROUTES: Routes = [
   },
 ];
 
-/** `/approvals`: "Duyệt đơn", HR decides on profile change requests (BRD 4.1). */
+/** `/approvals`: "Duyệt yêu cầu", HR decides on profile change requests (BRD 4.1). */
 export const APPROVALS_ROUTES: Routes = [
   {
     path: '',

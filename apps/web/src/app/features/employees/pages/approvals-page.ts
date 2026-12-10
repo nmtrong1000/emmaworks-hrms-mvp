@@ -26,13 +26,11 @@ import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/li
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
 import { EmptyState } from '@app/shared/components/empty-state';
+import { APPROVAL_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { Person } from '@app/shared/components/person';
 import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
 import { ChangeValue } from '@app/features/employees/components/change-value';
-import {
-  RejectDialog,
-  type RejectDialogData,
-} from '@app/features/employees/components/reject-dialog';
+import { RejectDialog, type RejectDialogData } from '@app/shared/components/reject-dialog';
 import {
   type ProfileChangeRequest,
   type ProfileChangeRequestStatus,
@@ -51,7 +49,7 @@ interface ListFilter {
 }
 
 /**
- * "Duyệt đơn" (BRD 4.1): HR approves profile change requests, which go on the profile at once,
+ * "Duyệt yêu cầu" (BRD 4.1): HR approves profile change requests, which go on the profile at once,
  * or rejects them with a reason (AC-4.06); their own only as the only active HR user (AC-4.07).
  */
 @Component({
@@ -68,6 +66,7 @@ interface ListFilter {
     MatPaginatorModule,
     MatProgressBarModule,
     MatSelectModule,
+    PageTabs,
     Person,
     StatusChip,
     TranslatePipe,
@@ -83,6 +82,7 @@ export class ApprovalsPage {
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly approvalTabs = APPROVAL_TABS;
   protected readonly statuses = REQUEST_STATUSES;
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
@@ -146,9 +146,9 @@ export class ApprovalsPage {
           ConfirmDialog,
           createDialogConfig(
             {
-              title: 'employees.approvals.approveTitle',
+              title: 'common.approvals.approveTitle',
               message: 'employees.approvals.approveConfirm',
-              confirm: 'employees.approvals.approve',
+              confirm: 'common.approvals.approve',
               parameters: { name: request.employeeName },
             },
             this.injector,
@@ -176,6 +176,7 @@ export class ApprovalsPage {
           createDialogConfig(
             {
               name: request.employeeName,
+              hint: 'employees.approvals.reasonHint',
               save: (reason) =>
                 this.api.post(
                   '/profile-change-requests/{id}/reject',
@@ -188,7 +189,7 @@ export class ApprovalsPage {
         )
         .afterClosed()
         .pipe(filter((rejected) => rejected === true)),
-      'employees.approvals.rejected',
+      'common.approvals.rejected',
     );
   }
 
