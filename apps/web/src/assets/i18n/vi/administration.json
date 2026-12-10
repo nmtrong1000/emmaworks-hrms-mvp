@@ -91,8 +91,41 @@
         "type": "Loại tài liệu",
         "fileName": "Tên tệp",
         "selfApproved": "Tự duyệt (nhân sự duy nhất)",
-        "rejectionReason": "Lý do từ chối"
+        "rejectionReason": "Lý do từ chối",
+        "startTime": "Giờ vào",
+        "endTime": "Giờ ra",
+        "shiftId": "Ca làm việc",
+        "effectiveFrom": "Áp dụng từ ngày",
+        "entryType": "Loại ngày",
+        "endDate": "Ngày kết thúc"
       }
+    },
+    "calendar": {
+      "title": "Lịch nghỉ lễ",
+      "add": "Thêm",
+      "edit": "Sửa mục lịch",
+      "delete": "Xoá mục lịch",
+      "intro": "Thứ Hai đến thứ Sáu là ngày làm việc. Ngày nghỉ (lễ, Tết, nghỉ bù) không tính vắng; ngày làm bù là thứ Bảy hoặc Chủ nhật phải đi làm.",
+      "name": "Tên",
+      "type": "Loại",
+      "types": {
+        "DAY_OFF": "Nghỉ",
+        "WORKING_DAY": "Đi làm bù"
+      },
+      "dates": "Ngày",
+      "date": "Ngày",
+      "startDate": "Từ ngày",
+      "endDate": "Đến ngày",
+      "days": "Số ngày",
+      "endBeforeStart": "Đến ngày phải từ Từ ngày trở đi.",
+      "weekendOnly": "Ngày làm bù phải là thứ Bảy hoặc Chủ nhật.",
+      "previousYear": "Năm trước",
+      "nextYear": "Năm sau",
+      "empty": "Chưa có ngày nghỉ hay ngày làm bù nào năm {year}",
+      "emptyAll": "Thêm ngày lễ, Tết và ngày làm bù của năm bằng nút Thêm.",
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "deleteConfirm": "Xoá \"{name}\"?"
     }
   }
 }

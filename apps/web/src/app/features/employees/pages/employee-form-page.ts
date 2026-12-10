@@ -32,6 +32,7 @@ import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { email, required } from '@app/shared/validators';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
+import { EmployeeShifts } from '@app/features/employees/components/employee-shifts';
 import {
   IdentityBankFields,
   createIdentityBankGroup,
@@ -55,6 +56,8 @@ import {
 import { DepartmentsStore } from '@app/features/employees/services/departments-store';
 import { DocumentsSection } from '@app/features/employees/services/documents-section';
 import { PositionsStore } from '@app/features/employees/services/positions-store';
+import { ShiftSection } from '@app/features/employees/services/shift-section';
+import { ShiftsStore } from '@app/features/employees/services/shifts-store';
 
 /** The same rule as CreateEmployeeDto in the API. */
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
@@ -66,6 +69,7 @@ const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
 @Component({
   selector: 'app-employee-form-page',
   imports: [
+    EmployeeShifts,
     Busy,
     ServerError,
     EmployeeDocuments,
@@ -83,7 +87,7 @@ const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
   ],
   templateUrl: './employee-form-page.html',
   styleUrl: './employee-form-page.scss',
-  providers: [DocumentsSection],
+  providers: [DocumentsSection, ShiftSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeFormPage implements OnInit {
@@ -96,6 +100,8 @@ export class EmployeeFormPage implements OnInit {
   protected readonly departments = inject(DepartmentsStore);
   protected readonly positions = inject(PositionsStore);
   protected readonly documents = inject(DocumentsSection);
+  protected readonly shifts = inject(ShiftsStore);
+  protected readonly shiftSection = inject(ShiftSection);
 
   /** Route parameter; absent for a new profile. */
   readonly id = input<string>();
@@ -128,11 +134,12 @@ export class EmployeeFormPage implements OnInit {
     positionId: ['', required],
     startDate: this.formBuilder.control<Date | null>(null, required),
     contractType: this.formBuilder.control<ContractType | ''>('', required),
+    shiftId: ['', required],
     identityBank: createIdentityBankGroup(this.formBuilder),
   });
 
   ngOnInit(): void {
-    forkJoin([this.departments.load(), this.positions.load()])
+    forkJoin([this.departments.load(), this.positions.load(), this.shifts.load()])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: (error: unknown) => {
@@ -168,7 +175,7 @@ export class EmployeeFormPage implements OnInit {
       return;
     }
     const value = this.form.getRawValue();
-    const body: SaveEmployee = {
+    const body: Omit<SaveEmployee, 'shiftId'> = {
       code: value.code.trim(),
       fullName: value.fullName.trim(),
       workEmail: value.workEmail.trim().toLowerCase(),
@@ -187,7 +194,7 @@ export class EmployeeFormPage implements OnInit {
     this.saving.set(true);
     const request =
       id === undefined
-        ? this.api.post('/employees', body)
+        ? this.api.post('/employees', { ...body, shiftId: value.shiftId })
         : this.api.patch('/employees/{id}', body, { path: { id } });
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (employee) => {
@@ -282,6 +289,7 @@ export class EmployeeFormPage implements OnInit {
   private show(employee: Employee): void {
     if (this.employee()?.id !== employee.id) {
       this.documents.setSource({ kind: 'employee', employeeId: employee.id });
+      this.shiftSection.setEmployee(employee);
     }
     this.employee.set(employee);
     this.form.setValue({
@@ -296,6 +304,7 @@ export class EmployeeFormPage implements OnInit {
       positionId: employee.positionId,
       startDate: fromDay(employee.startDate),
       contractType: employee.contractType,
+      shiftId: '',
       identityBank: writeIdentityBank(employee),
     });
     if (employee.isOwnProfile || employee.status === 'RESIGNED') {
@@ -303,6 +312,7 @@ export class EmployeeFormPage implements OnInit {
     } else {
       this.form.enable();
     }
+    this.form.controls.shiftId.disable();
   }
 
   private notify(key: string): void {

@@ -11,6 +11,10 @@ type AuditEntry = Schemas['AuditLogEntryDto'];
 type Document = Schemas['EmployeeDocumentDto'];
 type ChangeRequest = Schemas['ProfileChangeRequestDto'];
 type PersonalField = Schemas['PersonalField'];
+type Shift = Schemas['ShiftDto'];
+type ShiftAssignment = Schemas['ShiftAssignmentDto'] & { employeeId: string };
+type AttendanceDay = Schemas['AttendanceDayDto'];
+type CalendarEntry = Schemas['WorkingCalendarEntryDto'];
 
 const API = 'http://localhost:3000';
 /** Where the fake API sends uploads and downloads; the fake S3 answers there. */
@@ -31,6 +35,11 @@ export class FakeApi {
   readonly calls: string[] = [];
   readonly documents: Document[] = [];
   readonly changeRequests: ChangeRequest[] = [];
+  readonly shifts: Shift[] = [];
+  readonly shiftAssignments: ShiftAssignment[] = [];
+  readonly calendarEntries: CalendarEntry[] = [];
+  /** The logged-in user's day, as `/me/attendance/today` returns it. */
+  today: AttendanceDay | null = null;
   /** Files the browser posted to S3, by key. */
   readonly uploadedFiles = new Map<string, number>();
   /** Employee id of the logged-in user, for "own profile" and "Hồ sơ của tôi". */
@@ -48,6 +57,26 @@ export class FakeApi {
     const position = { id: randomUUID(), name, employeeCount };
     this.positions.push(position);
     return position;
+  }
+
+  addShift(name: string, startTime: string, endTime: string): Shift {
+    const shift = { id: randomUUID(), name, startTime, endTime, employeeCount: 0 };
+    this.shifts.push(shift);
+    return shift;
+  }
+
+  addShiftAssignment(employeeId: string, shift: Shift, effectiveFrom: string): ShiftAssignment {
+    const assignment: ShiftAssignment = {
+      id: randomUUID(),
+      employeeId,
+      effectiveFrom,
+      shiftId: shift.id,
+      shiftName: shift.name,
+      startTime: shift.startTime,
+      endTime: shift.endTime,
+    };
+    this.shiftAssignments.unshift(assignment);
+    return assignment;
   }
 
   addEmployee(
@@ -199,6 +228,12 @@ export class FakeApi {
         return this.handleDepartments(route, method, id, body);
       case 'positions':
         return this.handlePositions(route, method, id, body);
+      case 'shifts':
+        return this.handleShifts(route, method, id, body);
+      case 'working-calendar-entries':
+        return this.handleCalendar(route, method, id, body);
+      case 'attendance-days':
+        return page(route, []);
       case 'employees':
         return this.handleEmployees(route, method, url, [id, action, subId, subAction], body);
       case 'user-accounts':
@@ -318,6 +353,9 @@ export class FakeApi {
         },
         201,
       );
+    }
+    if (action === 'shift-assignments') {
+      return this.handleShiftAssignments(route, method, employee.id, subId, body);
     }
     if (action === 'documents') {
       return this.handleDocuments(route, method, employee.id, subId, subAction, body);
@@ -449,6 +487,12 @@ export class FakeApi {
     if (resource === 'documents') {
       return this.handleDocuments(route, method, own.id, id, action, body);
     }
+    if (resource === 'attendance') {
+      return this.handleOwnAttendance(route, method, id);
+    }
+    if (resource === 'attendance-months') {
+      return ok(route, { month: id, days: this.today === null ? [] : [this.today] });
+    }
     if (method === 'GET') {
       return page(
         route,
@@ -509,6 +553,125 @@ export class FakeApi {
       request.rejectionReason = String(body['reason']);
     }
     return ok(route, request);
+  }
+
+  /** HR's `/shifts`. */
+  private handleShifts(
+    route: Route,
+    method: string,
+    id: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (method === 'GET') {
+      return page(route, this.shifts);
+    }
+    const name = String(body['name']);
+    const startTime = String(body['startTime']);
+    const endTime = String(body['endTime']);
+    if (method === 'POST') {
+      return ok(route, this.addShift(name, startTime, endTime), 201);
+    }
+    const shift = this.shifts.find((item) => item.id === id);
+    if (shift === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (method === 'PATCH') {
+      Object.assign(shift, { name, startTime, endTime });
+      return ok(route, shift);
+    }
+    if (this.shiftAssignments.some((item) => item.shiftId === shift.id)) {
+      return fail(route, 422, 'EMPLOYEES_SHIFT_IN_USE');
+    }
+    this.shifts.splice(this.shifts.indexOf(shift), 1);
+    return route.fulfill({ status: 204, headers: CORS });
+  }
+
+  /** `/employees/{id}/shift-assignments`. */
+  private handleShiftAssignments(
+    route: Route,
+    method: string,
+    employeeId: string,
+    assignmentId: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (method === 'GET') {
+      return page(
+        route,
+        this.shiftAssignments.filter((item) => item.employeeId === employeeId),
+      );
+    }
+    if (method === 'POST') {
+      const shift = this.shifts.find((item) => item.id === body['shiftId']);
+      if (shift === undefined) {
+        return fail(route, 404, 'NOT_FOUND');
+      }
+      return ok(
+        route,
+        this.addShiftAssignment(employeeId, shift, String(body['effectiveFrom'])),
+        201,
+      );
+    }
+    const index = this.shiftAssignments.findIndex((item) => item.id === assignmentId);
+    this.shiftAssignments.splice(index, 1);
+    return route.fulfill({ status: 204, headers: CORS });
+  }
+
+  /** `/me/attendance/...`: today, check-in and check-out. */
+  private handleOwnAttendance(
+    route: Route,
+    method: string,
+    action: string | undefined,
+  ): Promise<void> {
+    const today = this.today;
+    if (today === null) {
+      return fail(route, 422, 'ATTENDANCE_NO_SHIFT');
+    }
+    if (method === 'GET') {
+      return ok(route, today);
+    }
+    const now = new Date().toISOString();
+    if (action === 'check-in') {
+      if (today.checkInAt !== null) {
+        return fail(route, 422, 'ATTENDANCE_ALREADY_CHECKED_IN');
+      }
+      Object.assign(today, { checkInAt: now, status: 'WORKING' });
+    } else {
+      Object.assign(today, { checkOutAt: now, status: 'PRESENT' });
+    }
+    return ok(route, today);
+  }
+
+  /** Admin's `/working-calendar-entries`. */
+  private handleCalendar(
+    route: Route,
+    method: string,
+    id: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (method === 'GET') {
+      return page(route, this.calendarEntries);
+    }
+    const fields = {
+      name: String(body['name']),
+      type: body['type'] as CalendarEntry['type'],
+      startDate: String(body['startDate']),
+      endDate: String(body['endDate']),
+    };
+    if (method === 'POST') {
+      const entry = { id: randomUUID(), ...fields };
+      this.calendarEntries.push(entry);
+      return ok(route, entry, 201);
+    }
+    const entry = this.calendarEntries.find((item) => item.id === id);
+    if (entry === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (method === 'PATCH') {
+      Object.assign(entry, fields);
+      return ok(route, entry);
+    }
+    this.calendarEntries.splice(this.calendarEntries.indexOf(entry), 1);
+    return route.fulfill({ status: 204, headers: CORS });
   }
 
   private toEmployeeFields(body: Record<string, unknown>): Employee {

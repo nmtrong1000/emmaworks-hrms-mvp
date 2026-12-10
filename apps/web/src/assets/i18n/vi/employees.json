@@ -33,7 +33,8 @@
       "nationalIdIssuePlace": "Nơi cấp",
       "bankName": "Ngân hàng",
       "bankAccountNumber": "Số tài khoản",
-      "bankAccountHolder": "Chủ tài khoản"
+      "bankAccountHolder": "Chủ tài khoản",
+      "shift": "Ca làm việc"
     },
     "form": {
       "newTitle": "Thêm nhân viên",
@@ -51,7 +52,8 @@
       "work": "Công việc",
       "delete": "Xoá hồ sơ",
       "identity": "Căn cước công dân",
-      "bank": "Tài khoản ngân hàng"
+      "bank": "Tài khoản ngân hàng",
+      "noShiftYet": "Chưa có ca nào. Hãy tạo ca ở trang Ca làm việc trước."
     },
     "resign": {
       "action": "Cho nghỉ việc",
@@ -154,6 +156,41 @@
       "emptyValue": "(trống)",
       "sentOn": "Gửi ngày {day}",
       "decidedOn": "Xử lý ngày {day}"
+    },
+    "shifts": {
+      "title": "Ca làm việc",
+      "add": "Thêm ca",
+      "edit": "Sửa ca",
+      "delete": "Xoá ca",
+      "empty": "Chưa có ca nào",
+      "emptyAll": "Thêm ca đầu tiên bằng nút Thêm ca. Ca đầu tiên được gán cho mọi nhân viên chưa có ca.",
+      "name": "Tên ca",
+      "startTime": "Giờ vào",
+      "endTime": "Giờ ra",
+      "time": "Giờ làm",
+      "endsBeforeStart": "Giờ ra phải sau giờ vào.",
+      "employeeCount": "{count} nhân viên",
+      "employeeCountHeader": "Số nhân viên hôm nay",
+      "search": "Tìm theo tên",
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "deleteConfirm": "Xoá ca \"{name}\"?"
+    },
+    "employeeShifts": {
+      "title": "Ca làm việc",
+      "change": "Đổi ca",
+      "changeTitle": "Đổi ca cho {fullName}",
+      "effectiveFrom": "Áp dụng từ ngày",
+      "effectiveFromHint": "Từ hôm nay trở đi; các ngày trước giữ ca cũ.",
+      "notInPast": "Chọn hôm nay hoặc ngày sau.",
+      "from": "Từ {date}",
+      "current": "đang áp dụng",
+      "upcoming": "sắp áp dụng",
+      "none": "Chưa có ca.",
+      "saved": "Đã đổi ca.",
+      "deleted": "Đã xoá.",
+      "deleteTitle": "Xoá ca sắp áp dụng",
+      "deleteConfirm": "Xoá ca \"{name}\" áp dụng từ {date}?"
     }
   }
 }

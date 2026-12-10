@@ -91,8 +91,41 @@
         "type": "Document type",
         "fileName": "File name",
         "selfApproved": "Self-approved (only HR user)",
-        "rejectionReason": "Rejection reason"
+        "rejectionReason": "Rejection reason",
+        "startTime": "Start",
+        "endTime": "End",
+        "shiftId": "Shift",
+        "effectiveFrom": "From",
+        "entryType": "Day type",
+        "endDate": "End date"
       }
+    },
+    "calendar": {
+      "title": "Holiday calendar",
+      "add": "Add",
+      "edit": "Edit calendar entry",
+      "delete": "Delete calendar entry",
+      "intro": "Monday to Friday are working days. Days off (public holidays, Tết, days in lieu) are never absences; a make-up working day is a Saturday or Sunday that is worked.",
+      "name": "Name",
+      "type": "Type",
+      "types": {
+        "DAY_OFF": "Day off",
+        "WORKING_DAY": "Make-up working day"
+      },
+      "dates": "Dates",
+      "date": "Date",
+      "startDate": "From",
+      "endDate": "To",
+      "days": "Days",
+      "endBeforeStart": "To must be on or after From.",
+      "weekendOnly": "A make-up working day must be a Saturday or Sunday.",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
+      "empty": "No days off or make-up working days in {year}",
+      "emptyAll": "Add the public holidays, Tết and make-up working days of the year with Add.",
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "deleteConfirm": "Delete \"{name}\"?"
     }
   }
 }

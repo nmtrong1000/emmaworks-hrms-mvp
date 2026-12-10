@@ -97,9 +97,9 @@ test('AC-2.04 a user who is not logged in sees only the login page, then returns
 
 test('AC-2.05 a user logs out and Back does not show the app again', async ({ page }) => {
   await page.goto('/login');
-  await logIn(page, USERS.admin);
+  await logIn(page, USERS.employee);
   await expect(page).toHaveURL('/');
-  await page.goto('/settings');
+  await page.goto('/leave');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đang xây dựng');
 
   await page.getByRole('button', { name: 'Tài khoản của tôi' }).click();

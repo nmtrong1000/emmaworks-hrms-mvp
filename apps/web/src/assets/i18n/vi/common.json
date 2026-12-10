@@ -20,7 +20,8 @@
       "label": "Thao tác",
       "download": "Tải xuống",
       "upload": "Tải lên",
-      "close": "Đóng"
+      "close": "Đóng",
+      "edit": "Sửa"
     },
     "paginator": {
       "pageSize": "Số dòng:",
@@ -77,7 +78,10 @@
       "EMPLOYEE": "hồ sơ nhân viên",
       "USER_ACCOUNT": "tài khoản",
       "EMPLOYEE_DOCUMENT": "tài liệu nhân viên",
-      "PROFILE_CHANGE_REQUEST": "yêu cầu thay đổi hồ sơ"
+      "PROFILE_CHANGE_REQUEST": "yêu cầu thay đổi hồ sơ",
+      "SHIFT": "ca làm việc",
+      "SHIFT_ASSIGNMENT": "ca của nhân viên",
+      "WORKING_CALENDAR_ENTRY": "lịch nghỉ lễ"
     },
     "DocumentType": {
       "LABOUR_CONTRACT": "Hợp đồng lao động",
@@ -135,7 +139,19 @@
     "EMPLOYEES_CHANGE_REQUEST_EMPTY": "Yêu cầu chưa thay đổi thông tin nào.",
     "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "Yêu cầu này đã được xử lý.",
     "EMPLOYEES_CHANGE_REQUEST_OWN": "Yêu cầu của bạn do một nhân sự khác duyệt.",
-    "UPLOAD_FAILED": "Không tải được tệp lên. Vui lòng thử lại."
+    "UPLOAD_FAILED": "Không tải được tệp lên. Vui lòng thử lại.",
+    "EMPLOYEES_SHIFT_ENDS_BEFORE_START": "Giờ kết thúc ca phải sau giờ bắt đầu, trong cùng một ngày.",
+    "EMPLOYEES_SHIFT_IN_USE": "Ca này đang hoặc đã được gán cho nhân viên nên không xoá được.",
+    "EMPLOYEES_SHIFT_DATE_IN_PAST": "Ca mới chỉ áp dụng từ hôm nay trở đi.",
+    "EMPLOYEES_SHIFT_ASSIGNMENT_STARTED": "Ca này đã bắt đầu áp dụng nên không xoá được.",
+    "ATTENDANCE_NO_SHIFT": "Bạn chưa được gán ca làm việc. Hãy liên hệ nhân sự.",
+    "ATTENDANCE_NOT_EMPLOYED": "Hôm nay nằm ngoài thời gian làm việc của bạn.",
+    "ATTENDANCE_ALREADY_CHECKED_IN": "Bạn đã check-in hôm nay.",
+    "ATTENDANCE_NOT_CHECKED_IN": "Bạn cần check-in trước khi check-out.",
+    "ATTENDANCE_DATE_IN_FUTURE": "Chỉ xem được hôm nay và các ngày trước.",
+    "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "Khoảng ngày này trùng với một mục khác trong lịch.",
+    "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "Ngày làm bù phải là một ngày thứ Bảy hoặc Chủ nhật."
   },
   "validation": {
     "invalid": "Giá trị không hợp lệ.",

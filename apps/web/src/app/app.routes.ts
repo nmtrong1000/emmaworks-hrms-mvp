@@ -20,6 +20,21 @@ const FEATURE_ROUTES: Routes = [
       import('./features/employees/employees.routes').then((m) => m.POSITIONS_ROUTES),
   },
   {
+    path: 'shifts',
+    loadChildren: () =>
+      import('./features/employees/employees.routes').then((m) => m.SHIFTS_ROUTES),
+  },
+  {
+    path: 'attendance',
+    loadChildren: () =>
+      import('./features/attendance/attendance.routes').then((m) => m.ATTENDANCE_ROUTES),
+  },
+  {
+    path: 'team-attendance',
+    loadChildren: () =>
+      import('./features/attendance/attendance.routes').then((m) => m.TEAM_ATTENDANCE_ROUTES),
+  },
+  {
     path: 'profile',
     loadChildren: () =>
       import('./features/employees/employees.routes').then((m) => m.PROFILE_ROUTES),
@@ -33,6 +48,11 @@ const FEATURE_ROUTES: Routes = [
     path: 'accounts',
     loadChildren: () =>
       import('./features/administration/administration.routes').then((m) => m.ACCOUNTS_ROUTES),
+  },
+  {
+    path: 'settings',
+    loadChildren: () =>
+      import('./features/administration/administration.routes').then((m) => m.SETTINGS_ROUTES),
   },
   {
     path: 'audit-log',

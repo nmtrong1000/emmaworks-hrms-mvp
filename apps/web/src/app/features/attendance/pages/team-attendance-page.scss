@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+}
+.card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (max-width: 1099px) {
+  .wide-only {
+    display: none;
+  }
+}

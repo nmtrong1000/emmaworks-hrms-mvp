@@ -1,0 +1,138 @@
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { TranslatePipe } from '@ngx-translate/core';
+import { catchError, debounceTime, map, of, switchMap } from 'rxjs';
+import { ApiClient } from '@app/core/api/api-client';
+import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
+import { getCompanyToday } from '@app/core/i18n/date-format';
+import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
+import { EmptyState } from '@app/shared/components/empty-state';
+import { Person } from '@app/shared/components/person';
+import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
+import {
+  ATTENDANCE_STATUSES,
+  type AttendanceStatus as Status,
+  type DailyAttendanceItem,
+} from '@app/features/attendance/models/attendance';
+
+/** Most departments one company has; one page holds them all. */
+const DEPARTMENT_PAGE_SIZE = 100;
+
+interface ListFilter {
+  readonly date: string;
+  readonly departmentId: string;
+  readonly status: Status | '';
+  readonly q: string;
+  readonly page: number;
+  readonly pageSize: number;
+}
+
+/** HR's daily attendance list: one date, all employees or one department (AC-5.08). */
+@Component({
+  selector: 'app-team-attendance-page',
+  imports: [
+    AttendanceStatus,
+    DatePipe,
+    EmptyState,
+    FormsModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatPaginatorModule,
+    MatProgressBarModule,
+    MatSelectModule,
+    MatTableModule,
+    Person,
+    TranslatePipe,
+  ],
+  templateUrl: './team-attendance-page.html',
+  styleUrl: './team-attendance-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TeamAttendancePage {
+  private readonly api = inject(ApiClient);
+
+  protected readonly columns = ['person', 'department', 'shift', 'checkIn', 'checkOut', 'status'];
+  protected readonly statuses = ATTENDANCE_STATUSES;
+  /** The list shows today and earlier days only. */
+  protected readonly maxDate = fromDay(getCompanyToday());
+  protected readonly filter = signal<ListFilter>({
+    date: getCompanyToday(),
+    departmentId: '',
+    status: '',
+    q: '',
+    page: 1,
+    pageSize: 50,
+  });
+  protected readonly selectedDate = computed(() => fromDay(this.filter().date));
+  protected readonly isFiltered = computed(() => {
+    const current = this.filter();
+    return current.departmentId !== '' || current.status !== '' || current.q.trim() !== '';
+  });
+
+  // Without departments the filter offers only "All"; the list itself still loads.
+  protected readonly departments = toSignal(
+    this.api.getPage('/departments', { query: { pageSize: DEPARTMENT_PAGE_SIZE } }).pipe(
+      map((page) => page.items),
+      catchError(() => of([])),
+    ),
+    { initialValue: [] },
+  );
+
+  protected readonly state = toSignal(
+    toObservable(this.filter).pipe(
+      debounceTime(250),
+      switchMap((current) =>
+        loadList<DailyAttendanceItem>(
+          this.api.getPage('/attendance-days', {
+            query: {
+              date: current.date,
+              departmentId: current.departmentId === '' ? undefined : current.departmentId,
+              status: current.status === '' ? undefined : current.status,
+              q: current.q.trim() === '' ? undefined : current.q.trim(),
+              page: current.page,
+              pageSize: current.pageSize,
+            },
+          }),
+        ),
+      ),
+      keepRowsWhileLoading<DailyAttendanceItem>(),
+    ),
+    { initialValue: { kind: 'loading' } satisfies ListState<DailyAttendanceItem> },
+  );
+
+  protected setFilter(change: Partial<Omit<ListFilter, 'page' | 'pageSize'>>): void {
+    this.filter.update((current) => ({ ...current, ...change, page: 1 }));
+  }
+
+  protected setDate(date: Date | null): void {
+    if (date !== null) {
+      this.setFilter({ date: toDay(date) });
+    }
+  }
+
+  protected clearFilters(): void {
+    this.setFilter({ departmentId: '', status: '', q: '' });
+  }
+
+  protected setPage(event: PageEvent): void {
+    this.filter.update((current) => ({
+      ...current,
+      page: event.pageIndex + 1,
+      pageSize: event.pageSize,
+    }));
+  }
+}

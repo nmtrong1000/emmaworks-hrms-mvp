@@ -22,3 +22,14 @@ export const AUDIT_LOG_ROUTES: Routes = [
     loadComponent: () => import('./pages/audit-log-page').then((m) => m.AuditLogPage),
   },
 ];
+
+/** `/settings`: company settings for Admin, the working calendar first (BRD 4.4). */
+export const SETTINGS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.settings',
+    canActivate: [roleGuard],
+    data: allowRoles('ADMIN'),
+    loadComponent: () => import('./pages/settings-page').then((m) => m.SettingsPage),
+  },
+];

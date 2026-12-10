@@ -33,7 +33,8 @@
       "nationalIdIssuePlace": "Place of issue",
       "bankName": "Bank",
       "bankAccountNumber": "Account number",
-      "bankAccountHolder": "Account holder"
+      "bankAccountHolder": "Account holder",
+      "shift": "Shift"
     },
     "form": {
       "newTitle": "Add employee",
@@ -51,7 +52,8 @@
       "work": "Work",
       "delete": "Delete profile",
       "identity": "National ID card",
-      "bank": "Bank account"
+      "bank": "Bank account",
+      "noShiftYet": "No shifts yet. Create one on the Shifts page first."
     },
     "resign": {
       "action": "Set resigned",
@@ -154,6 +156,41 @@
       "emptyValue": "(empty)",
       "sentOn": "Sent on {day}",
       "decidedOn": "Decided on {day}"
+    },
+    "shifts": {
+      "title": "Shifts",
+      "add": "Add shift",
+      "edit": "Edit shift",
+      "delete": "Delete shift",
+      "empty": "No shifts yet",
+      "emptyAll": "Add the first shift with Add shift. It is given to every employee without a shift.",
+      "name": "Shift name",
+      "startTime": "Start",
+      "endTime": "End",
+      "time": "Hours",
+      "endsBeforeStart": "The end must be after the start.",
+      "employeeCount": "{count} employees",
+      "employeeCountHeader": "Employees today",
+      "search": "Search by name",
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "deleteConfirm": "Delete the shift \"{name}\"?"
+    },
+    "employeeShifts": {
+      "title": "Shift",
+      "change": "Change shift",
+      "changeTitle": "Change the shift of {fullName}",
+      "effectiveFrom": "From",
+      "effectiveFromHint": "Today or later; earlier days keep the old shift.",
+      "notInPast": "Choose today or a later day.",
+      "from": "From {date}",
+      "current": "current",
+      "upcoming": "upcoming",
+      "none": "No shift yet.",
+      "saved": "Shift changed.",
+      "deleted": "Deleted.",
+      "deleteTitle": "Delete an upcoming shift",
+      "deleteConfirm": "Delete the shift \"{name}\" from {date}?"
     }
   }
 }

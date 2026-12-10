@@ -1,0 +1,153 @@
+<div class="page-head">
+  <h1>{{ 'attendance.title' | translate }}</h1>
+</div>
+
+@let current = today();
+<section
+  class="form-card today"
+  [class.first-load]="current.kind === 'loading'"
+  aria-labelledby="today-heading"
+>
+  @if (current.kind === 'failed') {
+    <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+  } @else if (current.kind === 'loading') {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    @let day = current.value;
+    <div class="today-head">
+      <div>
+        <h2 class="form-title" id="today-heading">
+          {{ 'attendance.today.title' | translate: { date: day.date } }}
+        </h2>
+        <p class="muted">
+          @if (day.shiftName !== null) {
+            {{ day.shiftName }} · {{ day.shiftStartTime }}–{{ day.shiftEndTime }}
+          } @else {
+            {{ 'attendance.today.noShift' | translate }}
+          }
+        </p>
+      </div>
+      <app-attendance-status [day]="day" />
+    </div>
+    <dl class="times">
+      <div>
+        <dt>{{ 'attendance.fields.checkIn' | translate }}</dt>
+        <dd>{{ day.checkInAt === null ? '–' : (day.checkInAt | date: 'HH:mm') }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'attendance.fields.checkOut' | translate }}</dt>
+        <dd>{{ day.checkOutAt === null ? '–' : (day.checkOutAt | date: 'HH:mm') }}</dd>
+      </div>
+    </dl>
+    <div class="form-actions">
+      @if (day.checkInAt === null) {
+        <button
+          mat-flat-button
+          type="button"
+          [appBusy]="busy()"
+          [disabled]="busy() || day.shiftName === null"
+          (click)="checkIn()"
+        >
+          <mat-icon>login</mat-icon>
+          {{ 'attendance.today.checkIn' | translate }}
+        </button>
+      } @else {
+        <button
+          mat-flat-button
+          type="button"
+          [appBusy]="busy()"
+          [disabled]="busy()"
+          (click)="checkOut()"
+        >
+          <mat-icon>logout</mat-icon>
+          {{
+            (day.checkOutAt === null
+              ? 'attendance.today.checkOut'
+              : 'attendance.today.checkOutAgain'
+            ) | translate
+          }}
+        </button>
+      }
+    </div>
+  }
+</section>
+
+<div class="toolbar month-bar">
+  <button
+    mat-icon-button
+    type="button"
+    [attr.aria-label]="'attendance.month.previous' | translate"
+    (click)="previousMonth()"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <h2 class="month">{{ month() }}</h2>
+  <button
+    mat-icon-button
+    type="button"
+    [disabled]="isCurrentMonth()"
+    [attr.aria-label]="'attendance.month.next' | translate"
+    (click)="nextMonth()"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>
+
+@let list = days();
+@if (list.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ list.errorKey | translate }}</p>
+} @else {
+  @let items = list.kind === 'loaded' ? list.value : [];
+  <div class="table-card" [class.first-load]="list.kind === 'loading'">
+    @if (list.kind === 'loading' || (list.kind === 'loaded' && list.isLoading)) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    <div class="table-scroll">
+      <table mat-table [dataSource]="items">
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.date' | translate }}</th>
+          <td mat-cell *matCellDef="let day" class="time">{{ day.date }}</td>
+        </ng-container>
+        <ng-container matColumnDef="checkIn">
+          <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.checkIn' | translate }}</th>
+          <td mat-cell *matCellDef="let day" class="time">
+            {{ day.checkInAt === null ? '–' : (day.checkInAt | date: 'HH:mm') }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="checkOut">
+          <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.checkOut' | translate }}</th>
+          <td mat-cell *matCellDef="let day" class="time">
+            {{ day.checkOutAt === null ? '–' : (day.checkOutAt | date: 'HH:mm') }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.status' | translate }}</th>
+          <td mat-cell *matCellDef="let day"><app-attendance-status [day]="day" /></td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let day; columns: columns"></tr>
+      </table>
+    </div>
+
+    <ul class="card-list">
+      @for (day of items; track day.date) {
+        <li>
+          <div class="card-top row-card">
+            <span class="row-text">
+              <span class="row-name time">{{ day.date }}</span>
+              <span class="muted time">
+                {{ day.checkInAt === null ? '–' : (day.checkInAt | date: 'HH:mm') }} →
+                {{ day.checkOutAt === null ? '–' : (day.checkOutAt | date: 'HH:mm') }}
+              </span>
+            </span>
+            <app-attendance-status [day]="day" />
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (list.kind === 'loaded' && items.length === 0) {
+      <p class="muted empty">{{ 'attendance.month.empty' | translate }}</p>
+    }
+  </div>
+}
