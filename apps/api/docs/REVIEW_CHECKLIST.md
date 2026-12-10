@@ -33,7 +33,7 @@
 - [ ] An object whose shape depends on a `kind` or `status` field is a discriminated union on that field.
 - [ ] Data that must not change is `readonly`.
 - [ ] Function and method names start with a verb, except the cases `docs/conventions/NAMING.md` lists.
-- [ ] In a file, functions, constants and types come before classes; a test file ends with its `describe`.
+- [ ] Functions, constants and types come before classes.
 - [ ] A fixed set of values (roles, statuses) is defined once as a union type or `as const` object.
 - [ ] An existing type is imported, not written again.
 

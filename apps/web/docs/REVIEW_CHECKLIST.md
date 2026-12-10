@@ -27,6 +27,7 @@
 - [ ] An object whose shape depends on a `kind` or `status` field is a discriminated union on that field.
 - [ ] Data that must not change is `readonly`.
 - [ ] Function and method names start with a verb, except the cases `docs/conventions/NAMING.md` lists.
+- [ ] Functions, constants and types come before classes.
 - [ ] A fixed set of values (roles, statuses) is defined once as a union type or `as const` object.
 - [ ] An existing type is imported, not written again.
 
@@ -92,6 +93,7 @@
 - [ ] Every action works with the keyboard, and focus is always visible.
 - [ ] Tables of employees, attendance or leave requests use `mat-paginator` with paging done by the API.
 - [ ] Dialogs return their result through `afterClosed()`.
+- [ ] Dialog cancel buttons close with `undefined`; the result is checked with `=== true` or a type check, never `!== undefined`.
 
 ## Testing
 
