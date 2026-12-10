@@ -12,6 +12,17 @@ function pad(value: number): string {
   return String(value).padStart(2, '0');
 }
 
+/** A picked date as the API's calendar day `YYYY-MM-DD`. */
+export function toDay(date: Date): string {
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** The API's calendar day `YYYY-MM-DD` as a local date for a picker. */
+export function fromDay(day: string): Date {
+  const [year, month, date] = day.split('-').map(Number);
+  return new Date(year, month - 1, date);
+}
+
 /**
  * Dates in pickers are typed and shown as yyyy-MM-dd (ADR 0016), whatever the UI language.
  * Values are local dates at midnight. Month and weekday names follow the UI language.
@@ -55,15 +66,4 @@ export class DayDateAdapter extends NativeDateAdapter {
       this.setLocale(locale);
     }
   }
-}
-
-/** A picked date as the API's calendar day `YYYY-MM-DD`. */
-export function toDay(date: Date): string {
-  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/** The API's calendar day `YYYY-MM-DD` as a local date for a picker. */
-export function fromDay(day: string): Date {
-  const [year, month, date] = day.split('-').map(Number);
-  return new Date(year, month - 1, date);
 }

@@ -21,6 +21,13 @@ export interface EnvironmentStackProps extends StackProps {
   readonly jobsBundlePath: string;
 }
 
+/** Tags every resource of a stack (docs/conventions/NAMING.md). */
+export function tagStack(stack: Stack, settings: EnvironmentSettings): void {
+  Tags.of(stack).add('project', 'emmaworks-hrms');
+  Tags.of(stack).add('environment', settings.name);
+  Tags.of(stack).add('managed-by', 'cdk');
+}
+
 /** The stack of one environment (web app and API). Staging and production are built from this class. */
 export class EnvironmentStack extends Stack {
   constructor(scope: Construct, id: string, props: EnvironmentStackProps) {
@@ -65,11 +72,4 @@ export class EnvironmentStack extends Stack {
     new CfnOutput(this, 'UserPoolId', { value: auth.userPool.userPoolId });
     new CfnOutput(this, 'UserPoolClientId', { value: auth.webClient.userPoolClientId });
   }
-}
-
-/** Tags every resource of a stack (docs/conventions/NAMING.md). */
-export function tagStack(stack: Stack, settings: EnvironmentSettings): void {
-  Tags.of(stack).add('project', 'emmaworks-hrms');
-  Tags.of(stack).add('environment', settings.name);
-  Tags.of(stack).add('managed-by', 'cdk');
 }

@@ -27,17 +27,17 @@ const CODE_BY_COGNITO_ERROR: Readonly<Record<string, AuthErrorCode>> = {
   NetworkError: AuthErrorCode.NETWORK_ERROR,
 };
 
-export class AuthError extends Error {
-  constructor(readonly code: AuthErrorCode) {
-    super(code);
-    this.name = 'AuthError';
-  }
-}
-
 export function toAuthError(error: unknown): AuthError {
   if (error instanceof AuthError) {
     return error;
   }
   const name = error instanceof Error ? error.name : '';
   return new AuthError(CODE_BY_COGNITO_ERROR[name] ?? AuthErrorCode.UNKNOWN);
+}
+
+export class AuthError extends Error {
+  constructor(readonly code: AuthErrorCode) {
+    super(code);
+    this.name = 'AuthError';
+  }
 }

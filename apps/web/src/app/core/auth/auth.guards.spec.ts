@@ -126,7 +126,7 @@ describe('auth guards', () => {
     await expect(getOpenedPage('/employees', ADMIN)).resolves.toBe(AdminPage);
   });
 
-  it('BRD 4.5 sends an Employee away from the employee pages', async () => {
+  it('sends an Employee away from the employee pages', async () => {
     await expect(navigate('/employees', EMPLOYEE)).resolves.toBe('/');
   });
 });
