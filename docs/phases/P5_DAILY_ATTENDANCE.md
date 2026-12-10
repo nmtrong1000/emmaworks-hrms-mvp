@@ -1,6 +1,6 @@
 ---
 phase: 5
-status: in-progress
+status: done
 ---
 
 # Phase 5: Daily attendance
@@ -96,4 +96,8 @@ None.
 
 ## Verification
 
-None.
+Staging, 2026-12-10, `main` at `374cc50` (PR #15 included).
+
+| Check | Result |
+| --- | --- |
+| AC-5.01–AC-5.10 smoke checks | Pass: deployed and checked on staging by the user; all acceptance criteria met. |
