@@ -1,0 +1,23 @@
+<ng-template #shown let-shownValue>
+  @if (shownValue === null) {
+    {{ 'employees.profile.notSet' | translate }}
+  } @else if (field() === 'gender') {
+    {{ 'enums.Gender.' + shownValue | translate }}
+  } @else {
+    {{ shownValue }}
+  }
+</ng-template>
+
+@let proposed = proposedValue();
+@if (proposed === undefined) {
+  <ng-container *ngTemplateOutlet="shown; context: { $implicit: value() }" />
+} @else {
+  <del class="old">
+    <ng-container *ngTemplateOutlet="shown; context: { $implicit: value() }" />
+  </del>
+  <mat-icon class="arrow" aria-hidden="true">arrow_forward</mat-icon>
+  <ins class="new">
+    <ng-container *ngTemplateOutlet="shown; context: { $implicit: proposed }" />
+    <span class="pending">({{ 'employees.profile.pending' | translate }})</span>
+  </ins>
+}

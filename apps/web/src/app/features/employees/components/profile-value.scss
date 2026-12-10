@@ -1,0 +1,27 @@
+:host {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+}
+
+.old {
+  color: var(--mat-sys-error);
+}
+
+.arrow {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.new {
+  color: light-dark(#0b5121, #a6e8b4);
+  text-decoration: none;
+}
+
+.pending {
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+}

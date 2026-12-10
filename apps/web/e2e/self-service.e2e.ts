@@ -194,10 +194,18 @@ test.describe('Employee', () => {
     ]);
     await expect(page.getByText('Bạn có một yêu cầu thay đổi đang chờ duyệt.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Yêu cầu thay đổi' })).toBeDisabled();
+    // The value now is struck out, followed by the proposed one.
+    const phone = page.getByRole('definition').filter({ hasText: '0901234567' });
+    await expect(phone.getByRole('deletion')).toHaveText('0900000000');
+    await expect(phone.getByRole('insertion')).toHaveText('0901234567 (Chờ duyệt)');
 
     await page.getByRole('button', { name: 'Huỷ yêu cầu' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Huỷ yêu cầu' }).click();
     await expect(page.getByText('Đã huỷ yêu cầu.')).toBeVisible();
-    await expect(page.getByText('Đã huỷ', { exact: true })).toBeVisible();
+    await expect(page.getByText('Bạn có một yêu cầu thay đổi đang chờ duyệt.')).toHaveCount(0);
+    await expect(page.getByRole('definition').filter({ hasText: '0900000000' })).toHaveText(
+      '0900000000',
+    );
+    await expect(page.getByRole('button', { name: 'Yêu cầu thay đổi' })).toBeEnabled();
   });
 });

@@ -602,9 +602,12 @@ export class FakeApi {
       return ok(route, { month: id, days: this.today === null ? [] : [this.today] });
     }
     if (method === 'GET') {
+      const status = url.searchParams.get('status');
       return page(
         route,
-        this.changeRequests.filter((item) => item.employeeId === own.id),
+        this.changeRequests.filter(
+          (item) => item.employeeId === own.id && (status === null || item.status === status),
+        ),
       );
     }
     if (id === undefined) {
