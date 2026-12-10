@@ -1,0 +1,51 @@
+{
+  "attendance": {
+    "title": "Chấm công",
+    "today": {
+      "title": "Hôm nay, {date}",
+      "noShift": "Bạn chưa được gán ca làm việc.",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "checkOutAgain": "Check-out lại",
+      "checkedIn": "Đã check-in.",
+      "checkedOut": "Đã check-out."
+    },
+    "month": {
+      "previous": "Tháng trước",
+      "next": "Tháng sau",
+      "empty": "Không có ngày nào trong tháng này."
+    },
+    "team": {
+      "title": "Chấm công nhân viên",
+      "search": "Tìm theo tên hoặc mã",
+      "all": "Tất cả",
+      "empty": "Không có nhân viên nào",
+      "emptyAll": "Không có nhân viên nào đang làm việc vào ngày này.",
+      "emptyFiltered": "Không có nhân viên nào khớp bộ lọc.",
+      "clearFilters": "Xoá bộ lọc"
+    },
+    "fields": {
+      "date": "Ngày",
+      "employee": "Nhân viên",
+      "department": "Phòng ban",
+      "shift": "Ca",
+      "checkIn": "Giờ vào",
+      "checkOut": "Giờ ra",
+      "status": "Trạng thái"
+    },
+    "status": {
+      "PRESENT": "Có mặt",
+      "WORKING": "Đang làm",
+      "INCOMPLETE": "Thiếu check-out",
+      "NOT_CHECKED_IN": "Chưa vào",
+      "ABSENT": "Vắng",
+      "OFF": "Nghỉ",
+      "LATE": "Đi muộn"
+    },
+    "dayType": {
+      "WORKING_DAY": "Ngày làm việc",
+      "REST_DAY": "Cuối tuần",
+      "DAY_OFF": "Ngày nghỉ"
+    }
+  }
+}

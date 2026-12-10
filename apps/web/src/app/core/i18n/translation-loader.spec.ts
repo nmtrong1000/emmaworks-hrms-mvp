@@ -19,6 +19,7 @@ describe('ModuleTranslationLoader', () => {
       dashboard: { page: { greeting: 'Hello' } },
     });
     http.expectOne('/assets/i18n/en/employees.json').flush({ employees: {} });
+    http.expectOne('/assets/i18n/en/attendance.json').flush({ attendance: {} });
     http.expectOne('/assets/i18n/en/administration.json').flush({ administration: {} });
 
     await expect(result).resolves.toEqual({
@@ -27,6 +28,7 @@ describe('ModuleTranslationLoader', () => {
       login: {},
       dashboard: { page: { greeting: 'Hello' } },
       employees: {},
+      attendance: {},
       administration: {},
     });
   });

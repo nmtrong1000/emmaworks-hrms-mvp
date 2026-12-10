@@ -162,6 +162,26 @@
       }
       <mat-error [appServerError]="form.controls.contractType" />
     </mat-form-field>
+
+    @if (isNew()) {
+      <mat-form-field>
+        <mat-label>{{ 'employees.fields.shift' | translate }}</mat-label>
+        <mat-select formControlName="shiftId">
+          @for (shift of shifts.items(); track shift.id) {
+            <mat-option [value]="shift.id">
+              {{ shift.name }} ({{ shift.startTime }}–{{ shift.endTime }})
+            </mat-option>
+          }
+        </mat-select>
+        @if (shifts.items().length === 0) {
+          <mat-hint>{{ 'employees.form.noShiftYet' | translate }}</mat-hint>
+        }
+        @if (form.controls.shiftId.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.shiftId" />
+      </mat-form-field>
+    }
   </div>
 
   <app-identity-bank-fields [group]="form.controls.identityBank" />
@@ -186,6 +206,16 @@
 </form>
 
 @if (employee(); as current) {
+  <app-employee-shifts
+    class="section-gap"
+    [state]="shiftSection.state()"
+    [today]="shiftSection.today()"
+    [canManage]="!current.isOwnProfile && current.status !== 'RESIGNED'"
+    [busy]="shiftSection.busy()"
+    [errorKey]="shiftSection.errorKey()"
+    (changeClick)="shiftSection.change()"
+    (deleteClick)="shiftSection.delete($event)"
+  />
   <app-employee-documents
     class="section-gap"
     [state]="documents.state()"

@@ -1,0 +1,152 @@
+import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { TranslatePipe } from '@ngx-translate/core';
+import { type Observable, catchError, map, of, scan, startWith, switchMap } from 'rxjs';
+import { ApiClient } from '@app/core/api/api-client';
+import { getErrorKey } from '@app/core/api/api-error';
+import { getCompanyToday } from '@app/core/i18n/date-format';
+import { Notifier } from '@app/core/ui/notifier';
+import { Busy } from '@app/shared/directives/busy';
+import { FormErrorToast } from '@app/shared/form-error-toast';
+import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
+import {
+  type AttendanceDay,
+  type AttendanceMonth,
+  shiftMonth,
+} from '@app/features/attendance/models/attendance';
+
+/** `isLoading` is true while a newer value is on its way and the older one stays on screen. */
+type Loaded<T> =
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'loaded'; readonly value: T; readonly isLoading: boolean }
+  | { readonly kind: 'failed'; readonly errorKey: string };
+
+/** One request as states: loaded or failed, without the loading state. */
+function request<T>(source: Observable<T>): Observable<Loaded<T>> {
+  return source.pipe(
+    map((value): Loaded<T> => ({ kind: 'loaded', value, isLoading: false })),
+    catchError((error: unknown) => of<Loaded<T>>({ kind: 'failed', errorKey: getErrorKey(error) })),
+  );
+}
+
+/** "Chấm công": check in and out, and the user's days of a month (AC-5.04, AC-5.09). */
+@Component({
+  selector: 'app-attendance-page',
+  imports: [
+    AttendanceStatus,
+    Busy,
+    DatePipe,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+    MatTableModule,
+    TranslatePipe,
+  ],
+  templateUrl: './attendance-page.html',
+  styleUrl: './attendance-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AttendancePage {
+  private readonly api = inject(ApiClient);
+  private readonly notifier = inject(Notifier);
+  private readonly errorToast = inject(FormErrorToast);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly columns = ['date', 'checkIn', 'checkOut', 'status'];
+  protected readonly currentMonth = getCompanyToday().slice(0, 7);
+  protected readonly month = signal(this.currentMonth);
+  protected readonly busy = signal(false);
+  /** Raised after a check-in or check-out, so the month loads again. */
+  private readonly version = signal(0);
+
+  /** Set from the answer of a check-in or check-out, so the card changes without a reload. */
+  protected readonly today = signal<Loaded<AttendanceDay>>({ kind: 'loading' });
+
+  // The rows stay on screen while the month loads again, so the page does not jump.
+  protected readonly days = toSignal(
+    toObservable(computed(() => ({ month: this.month(), version: this.version() }))).pipe(
+      switchMap(({ month }) =>
+        request(
+          this.api
+            .get('/me/attendance-months/{month}', { path: { month } })
+            .pipe(map((value: AttendanceMonth) => [...value.days].reverse())),
+        ).pipe(startWith<Loaded<AttendanceDay[]>>({ kind: 'loading' })),
+      ),
+      scan(
+        (
+          previous: Loaded<AttendanceDay[]>,
+          next: Loaded<AttendanceDay[]>,
+        ): Loaded<AttendanceDay[]> =>
+          next.kind === 'loading' && previous.kind === 'loaded'
+            ? { ...previous, isLoading: true }
+            : next,
+        { kind: 'loading' },
+      ),
+    ),
+    { initialValue: { kind: 'loading' } satisfies Loaded<AttendanceDay[]> },
+  );
+
+  constructor() {
+    this.loadToday();
+  }
+
+  protected readonly isCurrentMonth = computed(() => this.month() === this.currentMonth);
+
+  protected previousMonth(): void {
+    this.month.update((month) => shiftMonth(month, -1));
+  }
+
+  protected nextMonth(): void {
+    if (!this.isCurrentMonth()) {
+      this.month.update((month) => shiftMonth(month, 1));
+    }
+  }
+
+  protected checkIn(): void {
+    this.send(this.api.post('/me/attendance/check-in', null), 'attendance.today.checkedIn');
+  }
+
+  protected checkOut(): void {
+    this.send(this.api.post('/me/attendance/check-out', null), 'attendance.today.checkedOut');
+  }
+
+  private send(request: Observable<AttendanceDay>, successKey: string): void {
+    this.busy.set(true);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (day) => {
+        this.busy.set(false);
+        this.today.set({ kind: 'loaded', value: day, isLoading: false });
+        this.notifier.show(successKey, 3000);
+        this.version.update((version) => version + 1);
+      },
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.errorToast.show(error);
+        // The day may have changed meanwhile, such as a check-in from another tab.
+        this.loadToday();
+        this.version.update((version) => version + 1);
+      },
+    });
+  }
+
+  /** Loads today; the card on screen stays until the answer arrives. */
+  private loadToday(): void {
+    request(this.api.get('/me/attendance/today'))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((state) => {
+        this.today.set(state);
+      });
+  }
+}

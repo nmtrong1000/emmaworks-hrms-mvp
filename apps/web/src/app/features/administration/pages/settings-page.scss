@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+.intro {
+  margin: 0 0 16px;
+}
+.year-bar {
+  align-items: center;
+  gap: 4px;
+}
+.year {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+  font-variant-numeric: tabular-nums;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+}
+.actions-cell {
+  width: 112px;
+  text-align: right;
+}

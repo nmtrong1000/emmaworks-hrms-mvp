@@ -85,6 +85,7 @@ test('a save button shows that it is busy until the API answers', async ({ page 
 test('AC-3.02 HR creates an employee profile and edits it later', async ({ page }) => {
   api.addDepartment('Kỹ thuật');
   api.addPosition('Lập trình viên');
+  api.addShift('Hành chính', '08:30', '17:30');
   await page.goto('/employees');
 
   await page.getByRole('link', { name: 'Thêm nhân viên' }).click();
@@ -98,6 +99,8 @@ test('AC-3.02 HR creates an employee profile and edits it later', async ({ page 
   await page.getByLabel('Ngày bắt đầu').fill('2027-03-01');
   await page.getByRole('combobox', { name: 'Loại hợp đồng' }).click();
   await page.getByRole('option', { name: 'Thử việc', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Ca làm việc' }).click();
+  await page.getByRole('option', { name: /Hành chính/ }).click();
   await page.getByRole('button', { name: 'Lưu' }).click();
 
   // The profile page loads the saved profile; edit only once it is shown.
@@ -115,6 +118,7 @@ test('AC-3.02 HR creates an employee profile and edits it later', async ({ page 
 test('AC-3.02 HR sees which fields are wrong, from the form or from the API', async ({ page }) => {
   api.addDepartment('Kỹ thuật');
   api.addPosition('Lập trình viên');
+  api.addShift('Hành chính', '08:30', '17:30');
   await page.route('http://localhost:3000/employees', (route) =>
     route.request().method() === 'POST'
       ? route.fulfill({
@@ -138,6 +142,8 @@ test('AC-3.02 HR sees which fields are wrong, from the form or from the API', as
   await page.getByLabel('Ngày bắt đầu').fill('2027-03-01');
   await page.getByRole('combobox', { name: 'Loại hợp đồng' }).click();
   await page.getByRole('option', { name: 'Thử việc', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Ca làm việc' }).click();
+  await page.getByRole('option', { name: /Hành chính/ }).click();
   await page.getByLabel('Số CCCD').fill('001195012345');
   await page.getByRole('button', { name: 'Lưu' }).click();
   await expect(page.getByText('Email không hợp lệ.')).toBeVisible();

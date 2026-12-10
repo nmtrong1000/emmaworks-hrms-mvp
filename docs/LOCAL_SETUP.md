@@ -49,7 +49,7 @@ The same checks as CI (`.github/workflows/ci.yml`):
 | Types | `pnpm typecheck` |
 | Build | `pnpm build` |
 | Unit tests | `pnpm test` |
-| API tests (needs the database) | `pnpm --filter @emmaworks/api test:api` with the settings of `.env` in the environment |
+| API tests (needs the database) | `pnpm --filter @emmaworks/api test:api` with the settings of `.env` in the environment. They create, migrate and empty their own database `emmaworks_test` (or `DB_TEST_URL`), and refuse a database whose name does not end in `_test` |
 | End-to-end tests (needs the database) | `pnpm --filter @emmaworks/web e2e` (first time: `pnpm --filter @emmaworks/web exec playwright install chromium`) |
 
 ## After changing a DTO

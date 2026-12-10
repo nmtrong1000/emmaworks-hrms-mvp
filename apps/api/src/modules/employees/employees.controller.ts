@@ -46,15 +46,17 @@ import {
 } from './dto/profile-change-request.dto';
 import { DepartmentDto, SaveDepartmentDto } from './dto/department.dto';
 import { PositionDto, SavePositionDto } from './dto/position.dto';
+import { AssignShiftDto, SaveShiftDto, ShiftAssignmentDto, ShiftDto } from './dto/shift.dto';
 import { DepartmentService } from './department.service';
 import { EmployeeDocumentService } from './employee-document.service';
 import { EmployeesService } from './employees.service';
 import { PositionService } from './position.service';
 import { ProfileChangeRequestService } from './profile-change-request.service';
+import { ShiftService } from './shift.service';
 
 /**
- * Departments, positions, employee profiles, their documents and profile change requests
- * (BRD 4.1, 4.5).
+ * Departments, positions, shifts, employee profiles, their shifts, documents and profile change
+ * requests (BRD 4.1, 4.5, 5.1).
  */
 @ApiTags('employees')
 @ApiBearerAuth()
@@ -66,6 +68,7 @@ export class EmployeesController {
     private readonly positions: PositionService,
     private readonly documents: EmployeeDocumentService,
     private readonly requests: ProfileChangeRequestService,
+    private readonly shifts: ShiftService,
   ) {}
 
   @Get('departments')
@@ -154,6 +157,46 @@ export class EmployeesController {
     return this.positions.delete(id, user);
   }
 
+  @Get('shifts')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'List shifts' })
+  @ApiPagedEnvelope(ShiftDto)
+  listShifts(@Query() query: ListQueryDto): Promise<Paged<ShiftDto>> {
+    return this.shifts.list(query);
+  }
+
+  @Post('shifts')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'Add a shift; employees without a shift get it from their start date' })
+  @ApiCreatedEnvelope(ShiftDto)
+  createShift(@Body() body: SaveShiftDto, @LoggedInUser() user: CurrentUser): Promise<ShiftDto> {
+    return this.shifts.create(body, user);
+  }
+
+  @Patch('shifts/:id')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'Change a shift; past days keep the times they had' })
+  @ApiOkEnvelope(ShiftDto)
+  updateShift(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: SaveShiftDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ShiftDto> {
+    return this.shifts.update(id, body, user);
+  }
+
+  @Delete('shifts/:id')
+  @Roles(Role.HR)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a shift that no employee has or had' })
+  @ApiNoContentResponse()
+  deleteShift(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<void> {
+    return this.shifts.delete(id, user);
+  }
+
   @Get('employees')
   @Roles(Role.HR, Role.ADMIN)
   @ApiOperation({ summary: 'List employees; Admin gets only names, work emails and accounts' })
@@ -234,6 +277,42 @@ export class EmployeesController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<EmployeeListItemDto> {
     return this.employees.inviteEmployee(id, body, user);
+  }
+
+  @Get('employees/:id/shift-assignments')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: "List an employee's shifts, newest first" })
+  @ApiPagedEnvelope(ShiftAssignmentDto)
+  listShiftAssignments(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: ListQueryDto,
+  ): Promise<Paged<ShiftAssignmentDto>> {
+    return this.shifts.listAssignments(id, query);
+  }
+
+  @Post('employees/:id/shift-assignments')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'Give an employee a shift from today or a later date' })
+  @ApiCreatedEnvelope(ShiftAssignmentDto)
+  assignShift(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AssignShiftDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ShiftAssignmentDto> {
+    return this.shifts.assign(id, body, user);
+  }
+
+  @Delete('employees/:id/shift-assignments/:assignmentId')
+  @Roles(Role.HR)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a shift of an employee that has not started yet' })
+  @ApiNoContentResponse()
+  deleteShiftAssignment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<void> {
+    return this.shifts.deleteAssignment(id, assignmentId, user);
   }
 
   @Get('me/profile')

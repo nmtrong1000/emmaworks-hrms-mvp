@@ -20,7 +20,8 @@
       "label": "Actions",
       "download": "Download",
       "upload": "Upload",
-      "close": "Close"
+      "close": "Close",
+      "edit": "Edit"
     },
     "paginator": {
       "pageSize": "Rows:",
@@ -77,7 +78,10 @@
       "EMPLOYEE": "employee profile",
       "USER_ACCOUNT": "account",
       "EMPLOYEE_DOCUMENT": "employee document",
-      "PROFILE_CHANGE_REQUEST": "profile change request"
+      "PROFILE_CHANGE_REQUEST": "profile change request",
+      "SHIFT": "shift",
+      "SHIFT_ASSIGNMENT": "employee shift",
+      "WORKING_CALENDAR_ENTRY": "holiday calendar"
     },
     "DocumentType": {
       "LABOUR_CONTRACT": "Labour contract",
@@ -135,7 +139,19 @@
     "EMPLOYEES_CHANGE_REQUEST_EMPTY": "The request does not change anything.",
     "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "This request has already been decided.",
     "EMPLOYEES_CHANGE_REQUEST_OWN": "Another HR user decides on your request.",
-    "UPLOAD_FAILED": "The file could not be uploaded. Please try again."
+    "UPLOAD_FAILED": "The file could not be uploaded. Please try again.",
+    "EMPLOYEES_SHIFT_ENDS_BEFORE_START": "A shift must end after it starts, on the same day.",
+    "EMPLOYEES_SHIFT_IN_USE": "Employees have or had this shift, so it cannot be deleted.",
+    "EMPLOYEES_SHIFT_DATE_IN_PAST": "A new shift starts today or later.",
+    "EMPLOYEES_SHIFT_ASSIGNMENT_STARTED": "This shift has started, so it cannot be deleted.",
+    "ATTENDANCE_NO_SHIFT": "You have no shift yet. Please contact HR.",
+    "ATTENDANCE_NOT_EMPLOYED": "Today is outside your working period.",
+    "ATTENDANCE_ALREADY_CHECKED_IN": "You have already checked in today.",
+    "ATTENDANCE_NOT_CHECKED_IN": "Check in before you check out.",
+    "ATTENDANCE_DATE_IN_FUTURE": "Only today and earlier days can be shown.",
+    "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "These dates overlap another calendar entry.",
+    "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "The end date must be on or after the start date.",
+    "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "A make-up working day must be one Saturday or Sunday."
   },
   "validation": {
     "invalid": "Invalid value.",

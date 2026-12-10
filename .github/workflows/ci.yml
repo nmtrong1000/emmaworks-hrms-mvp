@@ -77,7 +77,8 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      - name: Apply migrations to the test database
+      # The API tests migrate their own database, emmaworks_test; this one is for the end-to-end tests.
+      - name: Apply migrations to the end-to-end tests' database
         run: pnpm --filter @emmaworks/api exec prisma migrate deploy
 
       - name: API tests

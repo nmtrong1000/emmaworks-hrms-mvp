@@ -9,6 +9,7 @@ import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailSender } from '@api/common/mail/mail.service';
 import { UserDirectory } from '@api/modules/administration/adapter/user-directory';
 import { FakeFileService, FakeMailSender, FakeUserDirectory } from './fakes';
+import { getTestDatabaseUrl } from './test-database';
 
 const USER_POOL_ID = 'ap-southeast-1_TestPool1';
 const CLIENT_ID = 'test-web-client';
@@ -70,9 +71,10 @@ export const TEST_COLUMN_KEY = Buffer.alloc(32, 7).toString('base64');
 
 /**
  * Settings of the test user pool, as tests sign their own tokens (ADR 0012), the test column key,
- * and a bucket name the fake S3 ignores.
+ * a bucket name the fake S3 ignores, and the tests' own database.
  */
 export function setTestSettings(): void {
+  process.env['DB_URL'] = getTestDatabaseUrl();
   process.env['COGNITO_USER_POOL_ID'] = USER_POOL_ID;
   process.env['COGNITO_CLIENT_ID'] = CLIENT_ID;
   process.env['COLUMN_KEY'] = TEST_COLUMN_KEY;
@@ -116,6 +118,6 @@ export async function clearDatabase(app: { get: INestApplication['get'] }): Prom
   await app
     .get(PrismaService)
     .$executeRawUnsafe(
-      'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.employees, hrms.departments, hrms.positions CASCADE',
+      'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.attendance_records, hrms.shift_assignments, hrms.employees, hrms.departments, hrms.positions, hrms.shifts, hrms.working_calendar_entries CASCADE',
     );
 }

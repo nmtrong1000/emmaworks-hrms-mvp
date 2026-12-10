@@ -124,6 +124,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/working-calendar-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List public holidays and make-up working days in a date range */
+        get: operations["AdministrationController_listCalendarEntries"];
+        put?: never;
+        /** Add a public holiday or a make-up working day */
+        post: operations["AdministrationController_createCalendarEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/working-calendar-entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a public holiday or a make-up working day */
+        delete: operations["AdministrationController_deleteCalendarEntry"];
+        options?: never;
+        head?: never;
+        /** Change a public holiday or a make-up working day */
+        patch: operations["AdministrationController_updateCalendarEntry"];
+        trace?: never;
+    };
     "/audit-log": {
         parameters: {
             query?: never;
@@ -213,6 +249,42 @@ export interface paths {
         patch: operations["EmployeesController_renamePosition"];
         trace?: never;
     };
+    "/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List shifts */
+        get: operations["EmployeesController_listShifts"];
+        put?: never;
+        /** Add a shift; employees without a shift get it from their start date */
+        post: operations["EmployeesController_createShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shifts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a shift that no employee has or had */
+        delete: operations["EmployeesController_deleteShift"];
+        options?: never;
+        head?: never;
+        /** Change a shift; past days keep the times they had */
+        patch: operations["EmployeesController_updateShift"];
+        trace?: never;
+    };
     "/employees": {
         parameters: {
             query?: never;
@@ -279,6 +351,41 @@ export interface paths {
         /** Invite the employee with an HR or Employee account */
         post: operations["EmployeesController_inviteEmployee"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/shift-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List an employee's shifts, newest first */
+        get: operations["EmployeesController_listShiftAssignments"];
+        put?: never;
+        /** Give an employee a shift from today or a later date */
+        post: operations["EmployeesController_assignShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/shift-assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a shift of an employee that has not started yet */
+        delete: operations["EmployeesController_deleteShiftAssignment"];
         options?: never;
         head?: never;
         patch?: never;
@@ -490,6 +597,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/attendance/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check in now; the first check-in of the day counts */
+        post: operations["AttendanceController_checkIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/attendance/check-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check out now; the last check-out of the day counts */
+        post: operations["AttendanceController_checkOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/attendance/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your attendance today */
+        get: operations["AttendanceController_getOwnToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/attendance-months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your attendance for each day of a month, up to today */
+        get: operations["AttendanceController_getOwnMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attendance-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the attendance of every employee on one day */
+        get: operations["AttendanceController_listDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -579,15 +771,42 @@ export interface components {
             role: components["schemas"]["StaffRole"];
         };
         /** @enum {string} */
+        WorkingCalendarEntryType: "DAY_OFF" | "WORKING_DAY";
+        WorkingCalendarEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Tết Nguyên đán */
+            name: string;
+            type: components["schemas"]["WorkingCalendarEntryType"];
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description The same as startDate for a WORKING_DAY.
+             */
+            endDate: string;
+        };
+        SaveWorkingCalendarEntryDto: {
+            name: string;
+            type: components["schemas"]["WorkingCalendarEntryType"];
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description On or after startDate; the same as startDate for a WORKING_DAY.
+             */
+            endDate: string;
+        };
+        /** @enum {string} */
         AuditAction: "CREATE" | "UPDATE" | "DELETE";
         /** @enum {string} */
-        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST";
+        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY";
         AuditChangeDto: {
             /** @example positionId */
             field: string;
-            /** @description Null when there was no value, or for a change to an employee profile, document or profile change request (BRD 4.5). */
+            /** @description Null when there was no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5). */
             old: (string | number | boolean) | null;
-            /** @description Null when there is no value, or for a change to an employee profile, document or profile change request (BRD 4.5). */
+            /** @description Null when there is no value, or for a change to an employee profile, document, profile change request or shift assignment (BRD 4.5). */
             new: (string | number | boolean) | null;
         };
         AuditLogEntryDto: {
@@ -632,6 +851,31 @@ export interface components {
         };
         SavePositionDto: {
             name: string;
+        };
+        ShiftDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ca hành chính */
+            name: string;
+            /**
+             * @description HH:mm, Asia/Ho_Chi_Minh.
+             * @example 08:00
+             */
+            startTime: string;
+            /**
+             * @description HH:mm, after startTime.
+             * @example 17:00
+             */
+            endTime: string;
+            /** @description Employees on the shift today. */
+            employeeCount: number;
+        };
+        SaveShiftDto: {
+            name: string;
+            /** @example 08:00 */
+            startTime: string;
+            /** @example 17:00 */
+            endTime: string;
         };
         EmployeeAccountDto: {
             /** Format: uuid */
@@ -733,6 +977,11 @@ export interface components {
             /** Format: date */
             startDate: string;
             contractType: components["schemas"]["ContractType"];
+            /**
+             * Format: uuid
+             * @description The shift from the start date (BRD 5.1).
+             */
+            shiftId: string;
         };
         UpdateEmployeeDto: {
             /** Format: date */
@@ -774,6 +1023,28 @@ export interface components {
         InviteEmployeeDto: {
             role: components["schemas"]["StaffRole"];
             language: components["schemas"]["Language"];
+        };
+        ShiftAssignmentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            effectiveFrom: string;
+            /** Format: uuid */
+            shiftId: string;
+            shiftName: string;
+            /** @example 08:00 */
+            startTime: string;
+            /** @example 17:00 */
+            endTime: string;
+        };
+        AssignShiftDto: {
+            /** Format: uuid */
+            shiftId: string;
+            /**
+             * Format: date
+             * @description Today or later, in Asia/Ho_Chi_Minh.
+             */
+            effectiveFrom: string;
         };
         OwnProfileDto: {
             /** Format: uuid */
@@ -914,6 +1185,78 @@ export interface components {
             uploadKey: string;
             type: components["schemas"]["DocumentType"];
             fileName: string;
+        };
+        /** @enum {string} */
+        CalendarDayType: "WORKING_DAY" | "REST_DAY" | "DAY_OFF";
+        /** @enum {string} */
+        AttendanceStatus: "PRESENT" | "WORKING" | "INCOMPLETE" | "NOT_CHECKED_IN" | "ABSENT" | "OFF";
+        AttendanceDayDto: {
+            /** Format: date */
+            date: string;
+            dayType: components["schemas"]["CalendarDayType"];
+            /** @description Name of the public holiday or make-up working day; null for a normal day. */
+            dayName: string | null;
+            /** @description Null when the employee has no shift. */
+            shiftName: string | null;
+            /**
+             * @description The shift times the day was judged by: as they were at check-in.
+             * @example 08:00
+             */
+            shiftStartTime: string | null;
+            /** @example 17:00 */
+            shiftEndTime: string | null;
+            /**
+             * Format: date-time
+             * @description First check-in.
+             */
+            checkInAt: string | null;
+            /**
+             * Format: date-time
+             * @description Last check-out.
+             */
+            checkOutAt: string | null;
+            status: components["schemas"]["AttendanceStatus"];
+            /** @description Checked in after the shift start, to the minute, on a working day. */
+            late: boolean;
+        };
+        AttendanceMonthDto: {
+            /** @example 2027-03 */
+            month: string;
+            days: components["schemas"]["AttendanceDayDto"][];
+        };
+        DailyAttendanceItemDto: {
+            /** Format: date */
+            date: string;
+            dayType: components["schemas"]["CalendarDayType"];
+            /** @description Name of the public holiday or make-up working day; null for a normal day. */
+            dayName: string | null;
+            /** @description Null when the employee has no shift. */
+            shiftName: string | null;
+            /**
+             * @description The shift times the day was judged by: as they were at check-in.
+             * @example 08:00
+             */
+            shiftStartTime: string | null;
+            /** @example 17:00 */
+            shiftEndTime: string | null;
+            /**
+             * Format: date-time
+             * @description First check-in.
+             */
+            checkInAt: string | null;
+            /**
+             * Format: date-time
+             * @description Last check-out.
+             */
+            checkOutAt: string | null;
+            status: components["schemas"]["AttendanceStatus"];
+            /** @description Checked in after the shift start, to the minute, on a working day. */
+            late: boolean;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            fullName: string;
+            departmentName: string;
         };
     };
     responses: never;
@@ -1180,6 +1523,135 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["UserAccountDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_listCalendarEntries: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkingCalendarEntryDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_createCalendarEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWorkingCalendarEntryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkingCalendarEntryDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_deleteCalendarEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdministrationController_updateCalendarEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveWorkingCalendarEntryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["WorkingCalendarEntryDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };
@@ -1489,6 +1961,133 @@ export interface operations {
             };
         };
     };
+    EmployeesController_listShifts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_createShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveShiftDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deleteShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeesController_updateShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveShiftDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     EmployeesController_listEmployees: {
         parameters: {
             query?: {
@@ -1724,6 +2323,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorResponseDto"];
                 };
+            };
+        };
+    };
+    EmployeesController_listShiftAssignments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftAssignmentDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_assignShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignShiftDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShiftAssignmentDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_deleteShiftAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2202,6 +2896,172 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AttendanceController_checkIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceDayDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_checkOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceDayDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_getOwnToday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceDayDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_getOwnMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AttendanceMonthDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_listDay: {
+        parameters: {
+            query: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                /** @description Today or earlier. */
+                date: string;
+                departmentId?: string;
+                status?: components["schemas"]["AttendanceStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DailyAttendanceItemDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
             };
         };
     };

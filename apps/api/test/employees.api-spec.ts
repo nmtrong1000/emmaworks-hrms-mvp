@@ -18,6 +18,7 @@ describe('employee profiles', () => {
   let hr: Actor;
   let departmentId: string;
   let positionId: string;
+  let shiftId: string;
 
   beforeAll(() => world.start());
   afterAll(() => world.stop());
@@ -27,6 +28,7 @@ describe('employee profiles', () => {
     hr = await world.addActor('hr@emmaworks.store', 'HR');
     departmentId = await world.addDepartment('Kỹ thuật');
     positionId = await world.addPosition('Lập trình viên');
+    shiftId = await world.addShift();
   });
 
   async function createEmployee(): Promise<string> {
@@ -34,7 +36,7 @@ describe('employee profiles', () => {
       .http()
       .post('/employees')
       .set('Authorization', hr.token)
-      .send({ ...NEW_EMPLOYEE, departmentId, positionId })
+      .send({ ...NEW_EMPLOYEE, departmentId, positionId, shiftId })
       .expect(201);
     return readData<{ id: string }>(response).id;
   }
@@ -84,7 +86,13 @@ describe('employee profiles', () => {
       .http()
       .post('/employees')
       .set('Authorization', hr.token)
-      .send({ ...NEW_EMPLOYEE, workEmail: 'binh@emmaworks.store', departmentId, positionId })
+      .send({
+        ...NEW_EMPLOYEE,
+        workEmail: 'binh@emmaworks.store',
+        departmentId,
+        positionId,
+        shiftId,
+      })
       .expect(409);
     expect(readError(response).code).toBe('CONFLICT');
   });

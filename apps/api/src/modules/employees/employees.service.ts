@@ -30,6 +30,7 @@ import type {
 import { EmployeesErrorCode } from './employees.errors';
 import { isUniqueViolation, isUniqueViolationOn } from '@api/common/database/prisma-errors';
 import { EmployeeDocumentService } from './employee-document.service';
+import { ShiftService } from './shift.service';
 import {
   type PersonalDetails,
   checkNationalIdFits,
@@ -129,6 +130,7 @@ export class EmployeesService {
     private readonly administration: AdministrationService,
     private readonly cipher: ColumnCipher,
     private readonly documents: EmployeeDocumentService,
+    private readonly shifts: ShiftService,
   ) {}
 
   // Employee profiles
@@ -239,6 +241,7 @@ export class EmployeesService {
           },
           include: UNIT_NAMES,
         });
+        await this.shifts.assignFirstShift(client, created, input.shiftId, actorAccountId);
         await this.auditLog.record(client, {
           actorAccountId,
           action: AuditAction.CREATE,
@@ -496,7 +499,7 @@ export class EmployeesService {
     }
   }
 
-  /** Unique values give 409; a department or position that does not exist gives 404. */
+  /** Unique values give 409; a department, position or shift that does not exist gives 404. */
   private readonly rethrowWriteError = (error: unknown): never => {
     // Another save took the number between the check and the write.
     if (isUniqueViolationOn(error, 'national_id_index')) {
@@ -506,7 +509,7 @@ export class EmployeesService {
       throw new ConflictException('The employee code or work email is taken');
     }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
-      throw new NotFoundException('No such department or position');
+      throw new NotFoundException('No such department, position or shift');
     }
     throw error;
   };

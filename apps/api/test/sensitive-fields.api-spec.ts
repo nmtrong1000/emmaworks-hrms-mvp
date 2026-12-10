@@ -27,7 +27,7 @@ interface Profile {
 describe('national ID and bank account', () => {
   const world = new TestWorld();
   let hr: Actor;
-  let units: { departmentId: string; positionId: string };
+  let units: { departmentId: string; positionId: string; shiftId: string };
 
   beforeAll(() => world.start());
   afterAll(() => world.stop());
@@ -38,6 +38,7 @@ describe('national ID and bank account', () => {
     units = {
       departmentId: await world.addDepartment('Kỹ thuật'),
       positionId: await world.addPosition('Lập trình viên'),
+      shiftId: await world.addShift(),
     };
   });
 

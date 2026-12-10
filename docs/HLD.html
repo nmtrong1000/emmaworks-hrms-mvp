@@ -684,12 +684,12 @@
           <tr>
             <td>Employees</td>
             <td>Angular, Reactive Forms</td>
-            <td>Manages employee profiles, departments, positions and documents; shows the own profile and its change requests</td>
+            <td>Manages employee profiles, departments, positions, shifts and documents; shows the own profile and its change requests</td>
           </tr>
           <tr>
             <td>Attendance</td>
             <td>Angular, Reactive Forms</td>
-            <td>Handles shifts, check-in and check-out, the daily list, correction requests, overtime, the monthly timesheet and its Excel export</td>
+            <td>Handles check-in and check-out, the daily list, correction requests, overtime, the monthly timesheet and its Excel export</td>
           </tr>
           <tr>
             <td>Leave</td>
@@ -731,7 +731,7 @@
       <svg
         viewBox="0 0 1575 1010"
         role="img"
-        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Employees, Attendance, Reports, Leave and Administration modules. Reports uses Attendance and Leave; Leave reads working days and holidays from Administration; Attendance reads working days from Administration; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports uses the database. Audit Log writes to the database, File Service to S3, Mail Service to SES."
+        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Employees, Attendance, Reports, Leave and Administration modules. Reports uses Attendance and Leave; Leave reads working days and holidays from Administration; Attendance reads working days from Administration and employees with their shifts from Employees; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports uses the database. Audit Log writes to the database, File Service to S3, Mail Service to SES."
       >
         <rect class="bd" x="230" y="30" width="1095" height="800" rx="12" />
         <text class="bl" x="248" y="54">API Function [AWS Lambda, Node.js / NestJS]</text>
@@ -800,8 +800,8 @@
         <rect class="b" x="1070" y="480" width="180" height="110" rx="8" />
         <text class="t" x="1084" y="506">Employees</text>
         <text class="k" x="1084" y="524">[Component: NestJS module]</text>
-        <text class="s" x="1084" y="544">Keeps profiles and</text>
-        <text class="s" x="1084" y="560">documents; handles</text>
+        <text class="s" x="1084" y="544">Keeps profiles, shifts</text>
+        <text class="s" x="1084" y="560">and documents; handles</text>
         <text class="s" x="1084" y="576">change requests</text>
 
         <path class="e" d="M395,300 V270 H1160 V298" />
@@ -815,6 +815,8 @@
         <line class="e" x1="995" y1="355" x2="1068" y2="355" />
         <text class="l" x="1032" y="333" text-anchor="middle">Reads</text>
         <text class="l" x="1032" y="347" text-anchor="middle">holidays</text>
+        <path class="e" d="M395,410 V535 H1068" />
+        <text class="l" x="730" y="527" text-anchor="middle">Reads employees and their shifts from</text>
         <line class="e" x1="1160" y1="480" x2="1160" y2="412" />
         <text class="l" x="1150" y="450" text-anchor="end">Asks to disable the account of a resigned employee</text>
 
@@ -908,12 +910,12 @@
           <tr>
             <td>Employees</td>
             <td>NestJS module, Prisma</td>
-            <td>Keeps profiles, departments, positions and documents; handles profile change requests; encrypts national ID numbers and bank accounts; asks the Administration module to disable the account when an employee resigns</td>
+            <td>Keeps profiles, departments, positions, shifts with each employee's shift from a date, and documents; handles profile change requests; encrypts national ID numbers and bank accounts; asks the Administration module to disable the account when an employee resigns</td>
           </tr>
           <tr>
             <td>Attendance</td>
             <td>NestJS module, Prisma</td>
-            <td>Keeps shifts, check-ins and check-outs; handles correction requests and overtime; builds the monthly timesheet; reads public holidays and make-up working days from the Administration module</td>
+            <td>Keeps check-ins and check-outs; handles correction requests and overtime; builds the monthly timesheet; reads public holidays and make-up working days from the Administration module, and employees with their shifts from the Employees module</td>
           </tr>
           <tr>
             <td>Leave</td>

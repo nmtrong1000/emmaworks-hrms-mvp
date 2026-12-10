@@ -17,6 +17,8 @@ export interface Actor {
   readonly token: string;
 }
 
+const TEN_YEARS = 10 * 365 * 24 * 60 * 60;
+
 /** The app with its fakes, and helpers to set up users and data for one test file. */
 export class TestWorld {
   readonly directory = new FakeUserDirectory();
@@ -37,6 +39,33 @@ export class TestWorld {
     this.directory.reset();
     this.mail.reset();
     this.files.reset();
+    jest.useRealTimers();
+  }
+
+  /**
+   * Sets the time the app reads with `new Date()`: `2027-03-10T08:01:00+07:00`. Only `Date` is
+   * faked; timers stay real, so the database driver and Supertest keep working.
+   */
+  setNow(moment: string): void {
+    jest.useFakeTimers({
+      now: new Date(moment),
+      doNotFake: [
+        'hrtime',
+        'nextTick',
+        'performance',
+        'queueMicrotask',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+        'requestIdleCallback',
+        'cancelIdleCallback',
+        'setImmediate',
+        'clearImmediate',
+        'setInterval',
+        'clearInterval',
+        'setTimeout',
+        'clearTimeout',
+      ],
+    });
   }
 
   async stop(): Promise<void> {
@@ -56,8 +85,9 @@ export class TestWorld {
     return { accountId: account.id, sub: user.sub, token: this.tokenFor(user.sub, role) };
   }
 
+  /** Valid for 10 years, as a test may set the time years ahead with `setNow`. */
   tokenFor(sub: string, role: Role): string {
-    return `Bearer ${signToken({ sub, groups: [GROUP_BY_ROLE[role]] })}`;
+    return `Bearer ${signToken({ sub, groups: [GROUP_BY_ROLE[role]], expiresIn: TEN_YEARS })}`;
   }
 
   http(): ReturnType<typeof request> {
@@ -70,6 +100,15 @@ export class TestWorld {
 
   async addPosition(name: string): Promise<string> {
     return (await this.prisma.position.create({ data: { name } })).id;
+  }
+
+  /** A shift written straight to the database; times are `HH:mm`. */
+  async addShift(name = 'Ca hành chính', startTime = '08:00', endTime = '17:00'): Promise<string> {
+    const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+    const shift = await this.prisma.shift.create({
+      data: { name, startMinute: toMinutes(startTime), endMinute: toMinutes(endTime) },
+    });
+    return shift.id;
   }
 
   /** An employee profile written straight to the database. */

@@ -40,15 +40,25 @@ How the web app looks and behaves. The values live in the Angular Material theme
 
 Status colors are fixed and do not follow the primary or tertiary color. A status is always shown as a filled chip with a dot and the translated label, never by color alone.
 
-| Status                                    | Light (background / text) | Dark (background / text) |
-| ----------------------------------------- | ------------------------- | ------------------------ |
-| `PENDING`                                 | `#ffefc2` / `#5c4300`     | `#4a3a00` / `#ffdf8a`    |
-| `APPROVED`                                | `#c8f0d0` / `#0b5121`     | `#0f3d1c` / `#a6e8b4`    |
-| `REJECTED`                                | `#ffdad6` / `#93000a`     | `#690005` / `#ffdad6`    |
-| `CANCELLED`                               | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
-| `ACTIVE` (employee, account)              | `#c8f0d0` / `#0b5121`     | `#0f3d1c` / `#a6e8b4`    |
-| `DEACTIVATED` (account)                   | `#ffdad6` / `#93000a`     | `#690005` / `#ffdad6`    |
-| `RESIGNED` (employee), `CLOSED` (account) | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
+| Status           | Light (background / text) | Dark (background / text) |
+| ---------------- | ------------------------- | ------------------------ |
+| `PENDING`        | `#ffefc2` / `#5c4300`     | `#4a3a00` / `#ffdf8a`    |
+| `APPROVED`       | `#c8f0d0` / `#0b5121`     | `#0f3d1c` / `#a6e8b4`    |
+| `REJECTED`       | `#ffdad6` / `#93000a`     | `#690005` / `#ffdad6`    |
+| `CANCELLED`      | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
+| `ACTIVE`         | `#c8f0d0` / `#0b5121`     | `#0f3d1c` / `#a6e8b4`    |
+| `DEACTIVATED`    | `#ffdad6` / `#93000a`     | `#690005` / `#ffdad6`    |
+| `RESIGNED`       | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
+| `CLOSED`         | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
+| `PRESENT`        | `#c8f0d0` / `#0b5121`     | `#0f3d1c` / `#a6e8b4`    |
+| `WORKING`        | `#c8f0d0` / `#0b5121`     | `#0f3d1c` / `#a6e8b4`    |
+| `WORKING_DAY`    | `#c8f0d0` / `#0b5121`     | `#0f3d1c` / `#a6e8b4`    |
+| `INCOMPLETE`     | `#ffefc2` / `#5c4300`     | `#4a3a00` / `#ffdf8a`    |
+| `LATE`           | `#ffefc2` / `#5c4300`     | `#4a3a00` / `#ffdf8a`    |
+| `ABSENT`         | `#ffdad6` / `#93000a`     | `#690005` / `#ffdad6`    |
+| `NOT_CHECKED_IN` | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
+| `OFF`            | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
+| `DAY_OFF`        | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
 
 ## Layout
 

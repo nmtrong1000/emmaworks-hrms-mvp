@@ -1,0 +1,112 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsDateString, IsIn, IsOptional, IsUUID, Matches } from 'class-validator';
+import { ListQueryDto } from '@api/common/http/paged';
+import { CalendarDayType } from '@api/modules/administration/working-calendar.service';
+import { AttendanceStatus } from '@api/modules/attendance/helpers/day-status';
+
+/** One day of an employee's attendance (BRD 5.2). */
+export class AttendanceDayDto {
+  @ApiProperty({ format: 'date' })
+  readonly date!: string;
+
+  @ApiProperty({ enum: CalendarDayType, enumName: 'CalendarDayType' })
+  readonly dayType!: CalendarDayType;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'Name of the public holiday or make-up working day; null for a normal day.',
+  })
+  readonly dayName!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'Null when the employee has no shift.',
+  })
+  readonly shiftName!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: '08:00',
+    description: 'The shift times the day was judged by: as they were at check-in.',
+  })
+  readonly shiftStartTime!: string | null;
+
+  @ApiProperty({ nullable: true, type: String, example: '17:00' })
+  readonly shiftEndTime!: string | null;
+
+  @ApiProperty({
+    format: 'date-time',
+    nullable: true,
+    type: String,
+    description: 'First check-in.',
+  })
+  readonly checkInAt!: string | null;
+
+  @ApiProperty({
+    format: 'date-time',
+    nullable: true,
+    type: String,
+    description: 'Last check-out.',
+  })
+  readonly checkOutAt!: string | null;
+
+  @ApiProperty({ enum: AttendanceStatus, enumName: 'AttendanceStatus' })
+  readonly status!: AttendanceStatus;
+
+  @ApiProperty({
+    description: 'Checked in after the shift start, to the minute, on a working day.',
+  })
+  readonly late!: boolean;
+}
+
+/** The days of one month of the logged-in employee, from the start date to today. */
+export class AttendanceMonthDto {
+  @ApiProperty({ example: '2027-03' })
+  readonly month!: string;
+
+  @ApiProperty({ type: [AttendanceDayDto] })
+  readonly days!: AttendanceDayDto[];
+}
+
+/** One employee in the daily attendance list for HR. */
+export class DailyAttendanceItemDto extends AttendanceDayDto {
+  @ApiProperty({ format: 'uuid' })
+  readonly employeeId!: string;
+
+  @ApiProperty()
+  readonly employeeCode!: string;
+
+  @ApiProperty()
+  readonly fullName!: string;
+
+  @ApiProperty()
+  readonly departmentName!: string;
+}
+
+export class ListDailyAttendanceQueryDto extends ListQueryDto {
+  @ApiProperty({ format: 'date', description: 'Today or earlier.' })
+  @IsDateString({ strict: true })
+  readonly date!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  readonly departmentId?: string;
+
+  @ApiPropertyOptional({ enum: AttendanceStatus, enumName: 'AttendanceStatus' })
+  @IsOptional()
+  @IsIn(Object.values(AttendanceStatus))
+  readonly status?: AttendanceStatus;
+}
+
+/** A month as `YYYY-MM`. */
+export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export class MonthParamDto {
+  @ApiProperty({ example: '2027-03', pattern: MONTH_PATTERN.source })
+  @Matches(MONTH_PATTERN)
+  readonly month!: string;
+}

@@ -1,0 +1,51 @@
+{
+  "attendance": {
+    "title": "Attendance",
+    "today": {
+      "title": "Today, {date}",
+      "noShift": "You have no shift yet.",
+      "checkIn": "Check in",
+      "checkOut": "Check out",
+      "checkOutAgain": "Check out again",
+      "checkedIn": "Checked in.",
+      "checkedOut": "Checked out."
+    },
+    "month": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "empty": "No days in this month."
+    },
+    "team": {
+      "title": "Team attendance",
+      "search": "Search by name or code",
+      "all": "All",
+      "empty": "No employees",
+      "emptyAll": "No employees work on this day.",
+      "emptyFiltered": "No employees match the filters.",
+      "clearFilters": "Clear filters"
+    },
+    "fields": {
+      "date": "Date",
+      "employee": "Employee",
+      "department": "Department",
+      "shift": "Shift",
+      "checkIn": "In",
+      "checkOut": "Out",
+      "status": "Status"
+    },
+    "status": {
+      "PRESENT": "Present",
+      "WORKING": "Working",
+      "INCOMPLETE": "No check-out",
+      "NOT_CHECKED_IN": "Not in yet",
+      "ABSENT": "Absent",
+      "OFF": "Off",
+      "LATE": "Late"
+    },
+    "dayType": {
+      "WORKING_DAY": "Working day",
+      "REST_DAY": "Weekend",
+      "DAY_OFF": "Day off"
+    }
+  }
+}

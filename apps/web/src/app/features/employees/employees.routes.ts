@@ -77,3 +77,14 @@ export const APPROVALS_ROUTES: Routes = [
     loadComponent: () => import('./pages/approvals-page').then((m) => m.ApprovalsPage),
   },
 ];
+
+/** `/shifts`: HR's list of shifts (BRD 5.1). */
+export const SHIFTS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.shifts',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/shifts-page').then((m) => m.ShiftsPage),
+  },
+];
