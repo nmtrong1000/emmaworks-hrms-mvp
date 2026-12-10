@@ -90,7 +90,22 @@ None.
 ## Deviations
 
 - T-4.02 lets only the API read the column encryption key, not the jobs: the clean-up job deletes rows and files and decrypts nothing. Decided at DESIGN.
+- The first staging check failed: saving any change to an employee profile answered `400` with `whitelistValidation` on every field. Cause: `@nestjs/mapped-types` loads `class-validator` through `createRequire`, which esbuild left out of the Lambda bundle, so `UpdateEmployeeDto` (a `PartialType`) had no validation rules on Lambda. Local runs and the API tests use the unbundled code and did not show it. Fixed in #11 with an esbuild plugin in `apps/api/scripts/bundle-lambda.mjs`.
+- After the phase was merged, the web stylesheets were reorganised to one `.scss` per component, shared styles in `src/_page.scss` and no CSS in `.ts` files, and form fields keep one line for their message on every screen width (#12, user request).
 
 ## Verification
 
-None.
+Staging, 2026-12-10, `main` at `d1087ee` (#11 and #12 included): https://hrms-staging.emmaworks.store, API https://api.hrms-staging.emmaworks.store.
+
+| Check | Result |
+| --- | --- |
+| E1 `GET /health` | Pass: database `UP` |
+| CORS preflight `OPTIONS /employees/me/documents` from the web origin | Pass: `204`; `GET /employees/me` without a token still `401` |
+| HR edits an employee profile and saves it | Pass after #11: checked by hand by the user |
+| AC-4.01 HR uploads a document to an employee profile | Pass: checked by hand by the user |
+| AC-4.01 to AC-4.09 | Pass in the API tests (189) and the end-to-end tests against a faked API (62); not checked by hand on staging apart from the upload |
+
+Findings:
+
+- The documents bucket's versioning, lifecycle rules and CORS were not read on staging: the agent's AWS credentials were not valid.
+- AC-4.02 (link expires after 5 minutes), AC-4.03 (values stored encrypted), AC-4.07 (self-approval), AC-4.08 (clean-up job) and AC-4.09 (emails) are not checked on staging yet.
