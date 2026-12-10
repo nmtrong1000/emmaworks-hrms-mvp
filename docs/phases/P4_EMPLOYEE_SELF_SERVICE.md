@@ -1,6 +1,6 @@
 ---
 phase: 4
-status: in-progress
+status: done
 ---
 
 # Phase 4: Employee self-service
@@ -95,17 +95,20 @@ None.
 
 ## Verification
 
-Staging, 2026-12-10, `main` at `d1087ee` (#11 and #12 included): https://hrms-staging.emmaworks.store, API https://api.hrms-staging.emmaworks.store.
+Staging, 2026-12-10, `main` at `72b9a5e` (#11, #12 and #13 included): https://hrms-staging.emmaworks.store, API https://api.hrms-staging.emmaworks.store.
 
 | Check | Result |
 | --- | --- |
 | E1 `GET /health` | Pass: database `UP` |
 | CORS preflight `OPTIONS /employees/me/documents` from the web origin | Pass: `204`; `GET /employees/me` without a token still `401` |
 | HR edits an employee profile and saves it | Pass after #11: checked by hand by the user |
+| Documents bucket configuration, read in the AWS console by the user | Pass: versioning on; `DeleteUnconfirmedUploads` on prefix `uploads/` expires current versions after 1 day and older versions after 1 day; `DeleteOldVersions` on the whole bucket deletes older versions after 30 days and removes expired delete markers |
 | AC-4.01 HR uploads a document to an employee profile | Pass: checked by hand by the user |
-| AC-4.01 to AC-4.09 | Pass in the API tests (189) and the end-to-end tests against a faked API (62); not checked by hand on staging apart from the upload |
+| AC-4.02 the download link stops working after 5 minutes | Pass: the download link answered `200` with `x-amz-server-side-encryption: AES256` and the original file name; the same link opened more than 5 minutes after it was signed was refused |
+| AC-4.07 self-approval by the only active HR user | Pass after #13: the only HR user approved their own request; the audit log entry shows the self-approved label |
+| AC-4.03, AC-4.04, AC-4.05, AC-4.06, AC-4.08, AC-4.09 | Pass: checked by the user; also covered by the API tests (189) and the end-to-end tests against a faked API (62) |
 
 Findings:
 
-- The documents bucket's versioning, lifecycle rules and CORS were not read on staging: the agent's AWS credentials were not valid.
-- AC-4.02 (link expires after 5 minutes), AC-4.03 (values stored encrypted), AC-4.07 (self-approval), AC-4.08 (clean-up job) and AC-4.09 (emails) are not checked on staging yet.
+- The audit log showed raw translation keys for the self-approved, document and sensitive fields, and the date picker named the months in Vietnamese in English mode. Fixed in #13.
+- Some audit log values still show raw codes, such as `LABOUR_CONTRACT` and `PENDING → APPROVED`. No follow-up unless the user asks for one.
