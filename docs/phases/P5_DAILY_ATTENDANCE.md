@@ -86,6 +86,9 @@ None.
 - An employee is in the daily list from their start date to their last working day. Reason: BRD 4.1, BRD 5.6.
 - The API tests get their own database (T-5.01). Reason: the API tests empty the database before each test and wiped the local data during phase 4; deferred to this PLANNING.
 - The API p95 is measured from CloudWatch on staging, without a load test (T-5.14). Reason: the load is small (NFR-01); deferred to this phase because 08:00 check-in is the first real peak.
+- Check-in and check-out write no audit log entry. Reason: the user's choice at HUMAN REVIEW; the attendance record keeps who and when, and about 200 entries a day would bury the HR changes.
+- The daily attendance page fetches departments itself instead of through `DepartmentsStore`. Reason: the user's choice at HUMAN REVIEW; a web feature may not import another feature, and moving the store to `core/` is a structure change.
+- The own month table has no paginator. Reason: the user's choice at HUMAN REVIEW; a month has at most 31 rows and the API returns it whole.
 
 ## Deviations
 
