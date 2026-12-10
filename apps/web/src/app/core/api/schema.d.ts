@@ -944,6 +944,8 @@ export interface components {
             account: components["schemas"]["EmployeeAccountDto"] | null;
             /** @description True for the logged-in HR user, who cannot edit it. */
             isOwnProfile: boolean;
+            /** @description True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user. */
+            canChangeShift: boolean;
         };
         CreateEmployeeDto: {
             /** Format: date */
@@ -1082,6 +1084,8 @@ export interface components {
             account: components["schemas"]["EmployeeAccountDto"] | null;
             /** @description True for the logged-in HR user, who cannot edit it. */
             isOwnProfile: boolean;
+            /** @description True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user. */
+            canChangeShift: boolean;
             /** @description True when the user uploads and deletes their own documents: the only active HR user. */
             canManageDocuments: boolean;
         };

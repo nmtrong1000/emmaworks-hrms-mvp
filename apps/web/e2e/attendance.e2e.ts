@@ -60,6 +60,30 @@ test.describe('HR', () => {
     expect(api.shiftAssignments[0]).toMatchObject({ employeeId: an.id, shiftName: 'Ca sớm' });
   });
 
+  test('AC-5.03 the only active HR user changes their own shift', async ({ page }) => {
+    const office = api.addShift('Hành chính', '08:30', '17:30');
+    const own = api.addEmployee({
+      code: 'NV900',
+      fullName: 'Trần Thị Chi',
+      workEmail: USERS.hr.email,
+    });
+    api.ownEmployeeId = own.id;
+    await page.goto(`/employees/${own.id}`);
+    await expect(page.getByText('Chưa có ca.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Đổi ca' })).toHaveCount(0);
+
+    api.isOnlyActiveHr = true;
+    await page.reload();
+    await page.getByRole('button', { name: 'Đổi ca' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('combobox', { name: 'Ca làm việc' }).click();
+    await page.getByRole('option', { name: /Hành chính/ }).click();
+    await dialog.getByRole('button', { name: 'Lưu' }).click();
+
+    await expect(page.getByText('Đã đổi ca.')).toBeVisible();
+    expect(api.shiftAssignments[0]).toMatchObject({ employeeId: own.id, shiftId: office.id });
+  });
+
   test('AC-5.08 HR opens the daily attendance list', async ({ page }) => {
     await page.goto('/team-attendance');
 

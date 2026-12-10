@@ -101,6 +101,7 @@ export function toEmployeeDto(
   details: PersonalDetails,
   account: EmployeeAccount | undefined,
   isOwnProfile: boolean,
+  isOnlyActiveHr = false,
 ): EmployeeDto {
   return {
     id: employee.id,
@@ -118,6 +119,9 @@ export function toEmployeeDto(
     lastWorkingDay: employee.lastWorkingDay === null ? null : formatDay(employee.lastWorkingDay),
     account: account ?? null,
     isOwnProfile,
+    // The same rule as ShiftService.assign.
+    canChangeShift:
+      employee.status !== EmployeeStatus.RESIGNED && (!isOwnProfile || isOnlyActiveHr),
   };
 }
 
@@ -185,16 +189,18 @@ export class EmployeesService {
   }
 
   async getEmployee(id: string, user: CurrentUser): Promise<EmployeeDto> {
-    const [employee, accounts, ownId] = await Promise.all([
+    const [employee, accounts, ownId, isOnlyActiveHr] = await Promise.all([
       this.findEmployee(id),
       this.administration.findByEmployeeIds([id]),
       this.administration.getEmployeeIdOf(user),
+      this.administration.isOnlyActiveHr(user),
     ]);
     return toEmployeeDto(
       employee,
       readPersonalDetails(employee, this.cipher),
       accounts.get(id),
       ownId === id,
+      isOnlyActiveHr,
     );
   }
 
@@ -214,6 +220,7 @@ export class EmployeesService {
       readPersonalDetails(employee, this.cipher),
       accounts.get(id),
       true,
+      canManageDocuments,
     );
     return Object.assign(profile, { canManageDocuments });
   }
