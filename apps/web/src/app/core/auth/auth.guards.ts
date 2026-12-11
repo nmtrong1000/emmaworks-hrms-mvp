@@ -3,7 +3,7 @@ import { type CanActivateFn, type CanMatchFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import type { Role } from './role';
 
-/** Route data key holding the roles allowed to open a route (BRD 4.5). */
+/** Route data key holding the roles allowed to open a route. */
 export const ROUTE_ROLES = 'roles';
 
 /** Opens the login page for users not logged in, then brings them back (AC-2.04). */
@@ -26,7 +26,7 @@ export const roleGuard: CanActivateFn = (route) => {
 
 /**
  * Matches a route only for the roles in its data, so one path can open a different page per
- * role (BRD 4.5). Without a match the router tries the next route.
+ * role. Without a match the router tries the next route.
  */
 export const roleMatch: CanMatchFn = (route) => {
   const roles: unknown = route.data?.[ROUTE_ROLES];

@@ -13,7 +13,7 @@ export function provideDateFormat(): Provider {
   return { provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: options };
 }
 
-/** Today in Asia/Ho_Chi_Minh as `YYYY-MM-DD`, whatever the time zone of the browser (BRD 2). */
+/** Today in Asia/Ho_Chi_Minh as `YYYY-MM-DD`, whatever the time zone of the browser. */
 export function getCompanyToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now);
 }

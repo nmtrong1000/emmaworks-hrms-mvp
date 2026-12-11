@@ -35,7 +35,7 @@ type ProfileState =
   | { readonly kind: 'failed'; readonly errorKey: string };
 
 /**
- * "Hồ sơ của tôi" (BRD 4.1): the user's own profile and documents; they ask HR to change their
+ * "Hồ sơ của tôi": the user's own profile and documents; they ask HR to change their
  * personal details, see the pending change next to each value and can cancel it (AC-4.05).
  */
 @Component({

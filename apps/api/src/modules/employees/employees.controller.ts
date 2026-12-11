@@ -56,7 +56,7 @@ import { ShiftService } from './shift.service';
 
 /**
  * Departments, positions, shifts, employee profiles, their shifts, documents and profile change
- * requests (BRD 4.1, 4.5, 5.1).
+ * requests.
  */
 @ApiTags('employees')
 @ApiBearerAuth()

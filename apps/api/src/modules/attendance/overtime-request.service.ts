@@ -38,7 +38,7 @@ const GROUP_OF_DAY: Readonly<Record<CalendarDayType, OvertimeGroup>> = {
   [CalendarDayType.DAY_OFF]: 'PUBLIC_HOLIDAY',
 };
 
-/** The worked minutes of approved OT: its overlap with check-in to check-out (BRD 5.3). */
+/** The worked minutes of approved OT: its overlap with check-in to check-out. */
 function getCountedMinutes(request: RequestWithEmployee, record: CheckTimes | undefined): number {
   if (request.status !== OvertimeRequestStatus.APPROVED || !record?.checkOutAt) return 0;
   const start = Math.max(request.startAt.getTime(), record.checkInAt.getTime());
@@ -74,7 +74,7 @@ function toOvertimeRequestDto(
   };
 }
 
-/** Overtime registration, HR decisions and counted overtime (BRD 4.2, 5.3). */
+/** Overtime registration, HR decisions and counted overtime. */
 @Injectable()
 export class OvertimeRequestService {
   constructor(

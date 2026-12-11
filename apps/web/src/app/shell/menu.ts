@@ -8,7 +8,7 @@ export interface MenuItem {
   readonly label: string;
   /** Material Symbols name. */
   readonly icon: string;
-  /** Roles that see the item and may open the page (BRD 4.5). */
+  /** Roles that see the item and may open the page. */
   readonly roles: readonly Role[];
   /** Items of one group are shown together under the group's heading. */
   readonly group: 'own' | 'manage' | 'admin';

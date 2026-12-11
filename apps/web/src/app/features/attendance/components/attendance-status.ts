@@ -7,7 +7,7 @@ import {
 } from '@app/features/attendance/models/attendance';
 
 /**
- * The status of a day as chips (BRD 5.2): the status, and "late" beside it when the check-in was
+ * The status of a day as chips: the status, and "late" beside it when the check-in was
  * after the shift start. A day off with no check-in shows its name.
  */
 @Component({

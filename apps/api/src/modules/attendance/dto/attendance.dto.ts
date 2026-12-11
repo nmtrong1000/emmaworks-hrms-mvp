@@ -17,7 +17,7 @@ import { AttendanceStatus } from '@api/modules/attendance/helpers/day-status';
 /** A month as `YYYY-MM`. */
 export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** One day of an employee's attendance (BRD 5.2). */
+/** One day of an employee's attendance. */
 export class AttendanceDayDto {
   @ApiProperty({ format: 'date' })
   readonly date!: string;
@@ -131,7 +131,7 @@ export class AttendanceDayParamDto {
   readonly date!: string;
 }
 
-/** HR's direct correction of a day (BRD 4.2); the note goes to the audit log (BRD 5.2). */
+/** HR's direct correction of a day; the note goes to the audit log. */
 export class CorrectAttendanceDayDto {
   @ApiProperty({ format: 'date-time', example: '2027-03-10T01:00:00.000Z' })
   @IsDateString()

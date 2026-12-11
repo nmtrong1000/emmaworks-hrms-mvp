@@ -9,7 +9,7 @@ import type { ShiftAssignment } from '@app/features/employees/models/shift';
 let nextId = 0;
 
 /**
- * The shift section of a profile (BRD 4.1, 5.1): the current shift, the shifts to come and the
+ * The shift section of a profile: the current shift, the shifts to come and the
  * past ones, with a change of shift and the deletion of one that has not started. The page loads
  * the list and runs the actions.
  */

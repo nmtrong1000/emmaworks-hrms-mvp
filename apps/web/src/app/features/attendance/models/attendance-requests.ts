@@ -9,7 +9,7 @@ export type OvertimeRequest = Schemas['OvertimeRequestDto'];
 export type RequestStatus = Schemas['CorrectionRequestStatus'];
 export type OvertimeGroup = Schemas['OvertimeGroup'];
 
-/** A correction of a day's check-in and check-out, or overtime (BRD 4.2). */
+/** A correction of a day's check-in and check-out, or overtime. */
 export type RequestKind = 'corrections' | 'overtime';
 
 export const REQUEST_STATUSES: readonly RequestStatus[] = [

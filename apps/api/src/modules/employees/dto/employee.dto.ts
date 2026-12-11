@@ -39,7 +39,7 @@ export class EmployeeAccountDto {
   readonly status!: AccountStatus;
 }
 
-/** A row of the employee list. Admin gets only id, name, work email and account (BRD 4.5). */
+/** A row of the employee list. Admin gets only id, name, work email and account. */
 export class EmployeeListItemDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
@@ -176,7 +176,7 @@ export class ListEmployeesQueryDto extends ListQueryDto {
 }
 
 /**
- * The fields an employee may ask to change (BRD 4.1); HR sets them on the profile too. Null
+ * The fields an employee may ask to change; HR sets them on the profile too. Null
  * clears a value; a field left out stays as it is.
  */
 export class PersonalDetailsDto {
@@ -316,7 +316,7 @@ export class ResignEmployeeDto {
   readonly lastWorkingDay!: string;
 }
 
-/** Invites the employee with an HR or Employee account (BRD 4.4). */
+/** Invites the employee with an HR or Employee account. */
 export class InviteEmployeeDto {
   @ApiProperty({ enum: STAFF_ROLES, enumName: 'StaffRole' })
   @IsIn(STAFF_ROLES)

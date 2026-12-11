@@ -7,7 +7,7 @@ import type { Position } from '@app/features/employees/models/position';
 const PAGE_SIZE = 100;
 
 /**
- * Positions, fetched once per session for the employee form (BRD 4.1).
+ * Positions, fetched once per session for the employee form.
  * A change on the positions page reloads them.
  */
 @Injectable({ providedIn: 'root' })

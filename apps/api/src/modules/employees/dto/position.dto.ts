@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
-/** A position that employees hold (BRD 4.1). */
+/** A position that employees hold. */
 export class PositionDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;

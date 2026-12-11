@@ -75,7 +75,7 @@ export function writeIdentityBank(details: {
   };
 }
 
-/** The "National ID card" and "Bank account" groups of a profile form (BRD 5.6). */
+/** The "National ID card" and "Bank account" groups of a profile form. */
 @Component({
   selector: 'app-identity-bank-fields',
   imports: [

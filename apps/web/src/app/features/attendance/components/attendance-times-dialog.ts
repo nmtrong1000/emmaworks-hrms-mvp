@@ -74,7 +74,7 @@ function endsBeforeStart(group: AbstractControl): ValidationErrors | null {
 
 /**
  * Asks for a day, two times and a reason: a correction request, overtime or HR's direct
- * correction (BRD 4.2); closes with `true` once saved.
+ * correction; closes with `true` once saved.
  */
 @Component({
   selector: 'app-attendance-times-dialog',

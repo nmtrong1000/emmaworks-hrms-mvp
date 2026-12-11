@@ -115,7 +115,7 @@ function pickShiftOn<T extends { effectiveFrom: Date }>(
   return assignments.find((assignment) => formatDay(assignment.effectiveFrom) <= day);
 }
 
-/** A shift ends after it starts, on the same day (BRD 5.1). */
+/** A shift ends after it starts, on the same day. */
 function checkTimes(input: SaveShiftDto): void {
   if (toMinutes(input.endTime) <= toMinutes(input.startTime)) {
     throw new BusinessException(
@@ -126,7 +126,7 @@ function checkTimes(input: SaveShiftDto): void {
 }
 
 /**
- * Shifts and each employee's shift from a date (BRD 4.1, 5.1); part of HLD C3 "Employees". The
+ * Shifts and each employee's shift from a date. The
  * Attendance module reads employees and their shifts through it.
  */
 @Injectable()
@@ -488,7 +488,7 @@ export class ShiftService {
     return employees.length;
   }
 
-  /** Like documents: HR sets their own shift only as the only active HR user (BRD 3). */
+  /** Like documents: HR sets their own shift only as the only active HR user. */
   private async refuseOwnShift(employeeId: string, actor: CurrentUser): Promise<void> {
     if (!canApprove(await this.administration.getApprover(actor), employeeId)) {
       throw new BusinessException(

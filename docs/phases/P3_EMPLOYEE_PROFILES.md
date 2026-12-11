@@ -18,55 +18,55 @@ HR keeps employee profiles, departments and positions; Admin invites each person
 ## Tasks
 
 - [x] **T-3.01** `infra` Add the SES identity of the company domain and let the API and the jobs send email through it
-  - Rule: BRD 5.5, ADR 0006 · Depends on: —
+  - Rule: BRD v1.5.5, ADR 0006 · Depends on: —
 - [x] **T-3.02** `infra` Send Cognito's own emails, such as the forgotten password code, through SES
   - Rule: ADR 0006 · Depends on: T-3.01
 - [x] **T-3.03** `infra` Let the API create, change, disable and delete users and their groups in the user pool
-  - Rule: BRD 4.4, ADR 0006 · Depends on: —
+  - Rule: BRD v1.4.4, ADR 0006 · Depends on: —
 - [x] **T-3.04** `infra` Add the Scheduled Jobs function and its daily schedule
-  - Rule: BRD 5.6, NFR-19, NFR-20 · Depends on: —
+  - Rule: BRD v1.5.6, NFR-19, NFR-20 · Depends on: —
 - [x] **T-3.05** `api` Add the Audit Log service that records who changed what and when
-  - Rule: BRD 4.4, NFR-18 · Depends on: —
+  - Rule: BRD v1.4.4, NFR-18 · Depends on: —
 - [x] **T-3.06** `api` Add the Mail Service and the invitation email
-  - Rule: BRD 5.5, NFR-23, ADR 0006 · Depends on: T-3.01
+  - Rule: BRD v1.5.5, NFR-23, ADR 0006 · Depends on: T-3.01
 - [x] **T-3.07** `api` Add departments and positions with their HR routes
-  - Rule: BRD 4.1, BRD 4.5 · Depends on: T-3.05
+  - Rule: BRD v1.4.1, BRD v1.4.5 · Depends on: T-3.05
 - [x] **T-3.08** `api` Add employee profiles: create, edit, list, view, and delete a profile without an account
-  - Rule: BRD 4.1, BRD 4.5 · Depends on: T-3.07
+  - Rule: BRD v1.4.1, BRD v1.4.5 · Depends on: T-3.07
 - [x] **T-3.09** `api` Add user accounts: invite with a role and an email language, change the role, deactivate, activate again
-  - Rule: BRD 3, BRD 4.4, NFR-09 · Depends on: T-3.03, T-3.05, T-3.06, T-3.08
+  - Rule: BRD v1.3, BRD v1.4.4, NFR-09 · Depends on: T-3.03, T-3.05, T-3.06, T-3.08
 - [x] **T-3.10** `api` Deactivate the account when HR sets an employee to resigned, and change the login email when HR changes the work email
-  - Rule: BRD 5.6 · Depends on: T-3.09
+  - Rule: BRD v1.5.6 · Depends on: T-3.09
 - [x] **T-3.11** `api` Add the audit log route for Admin
-  - Rule: BRD 4.4, BRD 4.5 · Depends on: T-3.05
+  - Rule: BRD v1.4.4, BRD v1.4.5 · Depends on: T-3.05
 - [x] **T-3.12** `api` Add the clean-up job: resigned employees 5 years after the last working day, audit log entries after 2 years
-  - Rule: BRD 5.6, NFR-19, NFR-20 · Depends on: T-3.04, T-3.09
+  - Rule: BRD v1.5.6, NFR-19, NFR-20 · Depends on: T-3.04, T-3.09
 - [x] **T-3.13** `web` Build the departments screen and the positions screen for HR, each with its menu item
-  - Rule: BRD 4.1 · Depends on: T-3.07
+  - Rule: BRD v1.4.1 · Depends on: T-3.07
 - [x] **T-3.14** `web` Build the employee list and the employee profile form
-  - Rule: BRD 4.1, BRD 4.5, BRD 5.6 · Depends on: T-3.08, T-3.10
+  - Rule: BRD v1.4.1, BRD v1.4.5, BRD v1.5.6 · Depends on: T-3.08, T-3.10
 - [x] **T-3.15** `web` Build the user accounts screen for Admin: invite, change the role, deactivate, activate again
-  - Rule: BRD 3, BRD 4.4 · Depends on: T-3.09
+  - Rule: BRD v1.3, BRD v1.4.4 · Depends on: T-3.09
 - [x] **T-3.16** `web` Build the audit log screen for Admin
-  - Rule: BRD 4.4 · Depends on: T-3.11
+  - Rule: BRD v1.4.4 · Depends on: T-3.11
 - [x] **T-3.17** `docs` Add SES domain verification and SES production access for staging and production to the deploy runbook
-  - Rule: BRD 5.5 · Depends on: T-3.01
+  - Rule: BRD v1.5.5 · Depends on: T-3.01
 - [x] **T-3.18** `api` Let Admin resend an invitation with a new temporary password
-  - Rule: BRD 4.4, ADR 0006 · Depends on: T-3.09
+  - Rule: BRD v1.4.4, ADR 0006 · Depends on: T-3.09
 
 ## Acceptance criteria
 
 | ID | Rule | Criterion | Example |
 | --- | --- | --- | --- |
-| AC-3.01 | BRD 4.1 | HR adds and renames departments and positions; one that an employee still uses cannot be deleted. | HR adds department "Kế toán"; deleting "Kỹ thuật", which 3 employees belong to, is refused with a message. |
-| AC-3.02 | BRD 4.1 | HR creates an employee profile with employee code, full name, work email, date of birth, gender, phone, address, department, position, start date and contract type, and edits it later; the employee code is unique; HR cannot edit their own profile; a profile without an account can be deleted; Admin sees only names and work emails. | HR creates NV001 Nguyễn Văn An, Kỹ thuật, Lập trình viên, start date 01/03/2027, probation; later changes the contract type to definite term; a second NV001 is refused; HR Chi cannot open their own profile for editing. |
-| AC-3.03 | BRD 4.4, BRD 5.5, NFR-23 | Admin invites a person by email with a role and picks the email language; the person gets an invitation email in that language with a temporary password and logs in with it. | Admin invites `an@emmaworks.store` as Employee in Vietnamese; An receives the email in Vietnamese, logs in and sets a new password. |
-| AC-3.04 | BRD 3 | An HR or Employee account is linked to exactly one employee profile; an Admin account to none; an email that already has an account cannot be invited again; when HR changes the work email of a profile with an account, the user logs in with the new email. | Inviting An a second time is refused; Admin `owner@emmaworks.store` is invited without a profile; HR changes An's work email to `an.nguyen@gmail.com` and An logs in with it. |
-| AC-3.05 | BRD 3, NFR-09 | Admin changes a user's role between HR and Employee; the user has the new role's menu within 1 hour. | Admin changes An from Employee to HR at 10:00; by 11:00 An sees "Nhân viên" in the menu. |
-| AC-3.06 | BRD 4.4, NFR-09 | Admin deactivates an account; the user cannot log in again and loses access within 1 hour. Admin can activate it again, except the account of a resigned employee. Admin cannot deactivate or change the role of their own account. | Admin deactivates Bình at 14:00; Bình's login at 14:05 fails; Bình's open session ends by 15:00; Admin activates Bình again and Bình logs in. Admin cannot deactivate their own account. |
-| AC-3.07 | BRD 5.6 | HR sets an employee to resigned with a last working day, and the account is deactivated at once. | HR sets An resigned, last working day 30/06/2027, and saves; An cannot log in from then on. |
-| AC-3.08 | BRD 4.4, NFR-18 | Each change to departments, positions, employee profiles and user accounts is in the audit log with who made it, when, and the old and new values; Admin views it filtered by date and by user, and for an employee profile sees which fields changed but not their values. | HR changes An's position on 05/03/2027; Admin filters the log to that day and sees that HR changed An's position, without the old and new position. |
-| AC-3.09 | BRD 5.6, NFR-19, NFR-20 | A daily job deletes the data and account of employees whose last working day was more than 5 years ago, and audit log entries older than 2 years. | On 01/07/2032 the job deletes An (last working day 30/06/2027); an entry from 01/07/2030 is deleted on 02/07/2032. |
+| AC-3.01 | BRD v1.4.1 | HR adds and renames departments and positions; one that an employee still uses cannot be deleted. | HR adds department "Kế toán"; deleting "Kỹ thuật", which 3 employees belong to, is refused with a message. |
+| AC-3.02 | BRD v1.4.1 | HR creates an employee profile with employee code, full name, work email, date of birth, gender, phone, address, department, position, start date and contract type, and edits it later; the employee code is unique; HR cannot edit their own profile; a profile without an account can be deleted; Admin sees only names and work emails. | HR creates NV001 Nguyễn Văn An, Kỹ thuật, Lập trình viên, start date 01/03/2027, probation; later changes the contract type to definite term; a second NV001 is refused; HR Chi cannot open their own profile for editing. |
+| AC-3.03 | BRD v1.4.4, BRD v1.5.5, NFR-23 | Admin invites a person by email with a role and picks the email language; the person gets an invitation email in that language with a temporary password and logs in with it. | Admin invites `an@emmaworks.store` as Employee in Vietnamese; An receives the email in Vietnamese, logs in and sets a new password. |
+| AC-3.04 | BRD v1.3 | An HR or Employee account is linked to exactly one employee profile; an Admin account to none; an email that already has an account cannot be invited again; when HR changes the work email of a profile with an account, the user logs in with the new email. | Inviting An a second time is refused; Admin `owner@emmaworks.store` is invited without a profile; HR changes An's work email to `an.nguyen@gmail.com` and An logs in with it. |
+| AC-3.05 | BRD v1.3, NFR-09 | Admin changes a user's role between HR and Employee; the user has the new role's menu within 1 hour. | Admin changes An from Employee to HR at 10:00; by 11:00 An sees "Nhân viên" in the menu. |
+| AC-3.06 | BRD v1.4.4, NFR-09 | Admin deactivates an account; the user cannot log in again and loses access within 1 hour. Admin can activate it again, except the account of a resigned employee. Admin cannot deactivate or change the role of their own account. | Admin deactivates Bình at 14:00; Bình's login at 14:05 fails; Bình's open session ends by 15:00; Admin activates Bình again and Bình logs in. Admin cannot deactivate their own account. |
+| AC-3.07 | BRD v1.5.6 | HR sets an employee to resigned with a last working day, and the account is deactivated at once. | HR sets An resigned, last working day 30/06/2027, and saves; An cannot log in from then on. |
+| AC-3.08 | BRD v1.4.4, NFR-18 | Each change to departments, positions, employee profiles and user accounts is in the audit log with who made it, when, and the old and new values; Admin views it filtered by date and by user, and for an employee profile sees which fields changed but not their values. | HR changes An's position on 05/03/2027; Admin filters the log to that day and sees that HR changed An's position, without the old and new position. |
+| AC-3.09 | BRD v1.5.6, NFR-19, NFR-20 | A daily job deletes the data and account of employees whose last working day was more than 5 years ago, and audit log entries older than 2 years. | On 01/07/2032 the job deletes An (last working day 30/06/2027); an entry from 01/07/2030 is deleted on 02/07/2032. |
 
 ## Open questions
 
@@ -87,7 +87,7 @@ None.
 - Departments and positions each have their own menu item and list page for HR, laid out like the employee list. Reason: the user's choice. (Open question 9, HUMAN REVIEW round 2)
 - When HR changes the work email of a profile that has an account, the login email changes with it in Cognito. Reason: the login email is the profile's work email. (Open question 10)
 - HR cannot edit their own profile; an HR user changes it through a profile change request, like an Employee (phase 4). Reason: the user's choice. (Open question 11)
-- For an employee profile change, Admin sees in the audit log who, when, which employee and which fields changed, without the values; the values are still recorded. Reason: Admin sees only names and work emails of employees (BRD 4.5). (Open question 12)
+- For an employee profile change, Admin sees in the audit log who, when, which employee and which fields changed, without the values; the values are still recorded. Reason: Admin sees only names and work emails of employees (BRD v1.4.5). (Open question 12)
 - HR can delete a profile that has no account yet; a profile with an account only ends by resignation. Reason: a profile created by mistake can be removed. (Open question 13)
 - End-to-end tests of the phase 3 screens answer the API routes with a fake in the browser (`apps/web/e2e/support/fake-api.ts`); the API's rules are covered by its API tests against the database. Reason: the end-to-end tests fake Cognito, so the real API refuses their tokens; no test-only code in the API. (Asked during IMPLEMENTATION)
 - The SES identity is in its own stack, `Emmaworks-<Environment>-Email`, deployed and verified before the environment stack. Reason: Cognito takes only a verified SES identity, and a failed deploy would roll back an identity created in the same stack. (DESIGN)
@@ -98,7 +98,7 @@ None.
 - End-to-end tests may import the generated API types (`core/api/schema.d.ts`) and nothing else of the web app (`eslint.boundaries.mjs`). Reason: the fake API uses the real DTO types instead of copies. (HUMAN REVIEW round 1)
 - Sending an invitation again writes an audit log entry, without the password. Reason: Admin sees who sent it and when. (HUMAN REVIEW round 1)
 - The invitation dialog only collects the form; the accounts page sends the invitation. Reason: components in `components/` do not call the API (web review checklist). (HUMAN REVIEW round 1)
-- The first HR user of an environment is created by hand like the first Admin: the user in Cognito, then a department, a position, the profile and the account in the database ([DEPLOY_RUNBOOK.md H2](../DEPLOY_RUNBOOK.md#h2-create-the-first-hr-user)). Reason: only HR creates profiles and Admin invites only people with a profile, so without an HR user nobody can start; BRD 4.5 stays as it is. (HUMAN REVIEW round 2)
+- The first HR user of an environment is created by hand like the first Admin: the user in Cognito, then a department, a position, the profile and the account in the database ([DEPLOY_RUNBOOK.md H2](../DEPLOY_RUNBOOK.md#h2-create-the-first-hr-user)). Reason: only HR creates profiles and Admin invites only people with a profile, so without an HR user nobody can start; BRD v1.4.5 stays as it is. (HUMAN REVIEW round 2)
 - The approved UI mockup of 29/11/2026 is kept as [apps/web/docs/ui-mockup.html](../../apps/web/docs/ui-mockup.html) and linked from DESIGN.md; the web app follows it: sidebar with brand and logout, top bar with the page title and theme toggle, footer, outlined fields, people with initials avatars, lists as cards under 600px, empty states, translated paging and `dd/MM/yyyy` date pickers. Reason: the phase 3 screens, and the shell and login pages of phase 2, did not match the approved design. (HUMAN REVIEW round 2)
 - Each kind of email has its own template, an HTML file and a plain text file with the same placeholders in `apps/api/src/common/mail/templates/` (phase 3: `invitation.html`, `invitation.txt`); its texts stay in `mail/i18n/<language>.json`. Later phases add a template for each new email. Reason: the user's choice; [ADR 0013](../decisions/0013_EMAIL_TEMPLATES.md). (HUMAN REVIEW round 2)
 

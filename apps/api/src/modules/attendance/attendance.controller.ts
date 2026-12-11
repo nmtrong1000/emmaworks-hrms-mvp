@@ -42,7 +42,7 @@ import {
   RejectRequestDto,
 } from './dto/requests.dto';
 
-/** Check-in, check-out, own attendance, the daily list, corrections and overtime (BRD 4.2, 4.5). */
+/** Check-in, check-out, own attendance, the daily list, corrections and overtime. */
 @ApiTags('attendance')
 @ApiBearerAuth()
 @Controller()

@@ -78,7 +78,7 @@ export class SesMailSender extends MailSender {
   }
 }
 
-/** HLD C3 "Mail Service": emails in the recipient's language (NFR-23), sent through SES. */
+/** Emails in the recipient's language (NFR-23), sent through SES. */
 @Injectable()
 export class MailService {
   constructor(
@@ -86,7 +86,7 @@ export class MailService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
-  /** The invitation to a new user (BRD 5.5). */
+  /** The invitation to a new user. */
   async sendInvitation(mail: InvitationMail): Promise<void> {
     const rendered = renderMail('invitation', mail.language, {
       role: translate(mail.language, `enums.Role.${mail.role}`),
@@ -98,7 +98,7 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  /** A profile change request waits for this HR user (BRD 5.5). */
+  /** A profile change request waits for this HR user. */
   async sendProfileChangeSubmitted(mail: ProfileChangeSubmittedMail): Promise<void> {
     const rendered = renderMail('profile-change-submitted', mail.language, {
       employee: mail.employeeName,
@@ -111,7 +111,7 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  /** The decision on the requester's profile change request (BRD 5.5). */
+  /** The decision on the requester's profile change request. */
   async sendProfileChangeDecided(mail: ProfileChangeDecidedMail): Promise<void> {
     const url = `${this.config.webUrl}/profile`;
     const rendered =
@@ -124,7 +124,7 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  /** Daily reminder for an employee who checked in but has not checked out (BRD 5.2, 5.5). */
+  /** Daily reminder for an employee who checked in but has not checked out. */
   async sendMissingCheckoutReminder(mail: MissingCheckoutReminderMail): Promise<void> {
     const rendered = renderMail('missing-checkout-reminder', mail.language, {
       employee: mail.employeeName,

@@ -24,38 +24,38 @@ Users log in with email and password, see the menu for their role and switch bet
 - [x] **T-2.03** `infra` Give the web app the user pool settings of its environment
   - Rule: ADR 0006 · Depends on: T-2.01
 - [x] **T-2.04** `api` Add the role guard that reads the role from the token and rejects roles a route does not allow
-  - Rule: BRD 3, BRD 4.5, NFR-08 · Depends on: —
+  - Rule: BRD v1.3, BRD v1.4.5, NFR-08 · Depends on: —
 - [x] **T-2.05** `api` Add the route that returns the logged-in user's email and role
-  - Rule: BRD 3 · Depends on: T-2.04
+  - Rule: BRD v1.3 · Depends on: T-2.04
 - [x] **T-2.06** `web` Add the auth service: log in, set a new password, reset a forgotten password, log out, renew the token
-  - Rule: BRD 3, ADR 0006 · Depends on: T-2.03
+  - Rule: BRD v1.3, ADR 0006 · Depends on: T-2.03
 - [x] **T-2.07** `web` Send the token with every API request and go to login when the API rejects it
   - Rule: NFR-08 · Depends on: T-2.06
 - [x] **T-2.08** `web` Build the login, set new password and forgotten password screens
-  - Rule: BRD 3, NFR-15 · Depends on: T-2.06
+  - Rule: BRD v1.3, NFR-15 · Depends on: T-2.06
 - [x] **T-2.09** `web` Add route guards: open login for users not logged in, block routes the role may not open
-  - Rule: BRD 4.5 · Depends on: T-2.06
+  - Rule: BRD v1.4.5 · Depends on: T-2.06
 - [x] **T-2.10** `web` Build the app layout with the side menu by role, the user's email and logout
-  - Rule: BRD 4.5, DESIGN Layout · Depends on: T-2.05, T-2.09
+  - Rule: BRD v1.4.5, DESIGN Layout · Depends on: T-2.05, T-2.09
 - [x] **T-2.11** `web` Add the language switch and keep the chosen language in a cookie
-  - Rule: BRD 2, NFR-22 · Depends on: T-2.10
+  - Rule: BRD v1.2, NFR-22 · Depends on: T-2.10
 - [x] **T-2.12** `web` Sign the user out after 30 minutes without activity
   - Rule: NFR-16 · Depends on: T-2.06
 - [x] **T-2.13** `docs` Add creating the first Admin and HR users to the deploy runbook
-  - Rule: BRD 3 · Depends on: T-2.01
+  - Rule: BRD v1.3 · Depends on: T-2.01
 
 ## Acceptance criteria
 
 | ID | Rule | Criterion | Example |
 | --- | --- | --- | --- |
-| AC-2.01 | BRD 3 | A user logs in with email and password and lands on the home page; a wrong email or password shows one message that does not say which one is wrong. | HR `hr@emmaworks.store` with the right password sees the home page; with a wrong password sees "Email hoặc mật khẩu không đúng". |
-| AC-2.02 | BRD 3, NFR-15 | On first login with a temporary password, the user must set a new password of at least 8 characters with upper case, lower case and a number before going on. | `abc12345` is refused; `Abc12345` is accepted and the user lands on the home page. |
-| AC-2.03 | BRD 3 | A user who forgot the password gets a code by email and sets a new password with it. | Employee enters their email, receives a 6-digit code, sets `Newpass1`, then logs in with it. |
+| AC-2.01 | BRD v1.3 | A user logs in with email and password and lands on the home page; a wrong email or password shows one message that does not say which one is wrong. | HR `hr@emmaworks.store` with the right password sees the home page; with a wrong password sees "Email hoặc mật khẩu không đúng". |
+| AC-2.02 | BRD v1.3, NFR-15 | On first login with a temporary password, the user must set a new password of at least 8 characters with upper case, lower case and a number before going on. | `abc12345` is refused; `Abc12345` is accepted and the user lands on the home page. |
+| AC-2.03 | BRD v1.3 | A user who forgot the password gets a code by email and sets a new password with it. | Employee enters their email, receives a 6-digit code, sets `Newpass1`, then logs in with it. |
 | AC-2.04 | NFR-08 | A user who is not logged in sees only the login page; after login they return to the page they opened. | Opening `/` without login shows the login page; after login, the home page opens. |
-| AC-2.05 | BRD 3 | A user logs out from the top bar and returns to the login page; Back in the browser does not show the app again. | Admin logs out, presses Back, still sees the login page. |
+| AC-2.05 | BRD v1.3 | A user logs out from the top bar and returns to the login page; Back in the browser does not show the app again. | Admin logs out, presses Back, still sees the login page. |
 | AC-2.06 | NFR-16 | A user who does nothing for 30 minutes is signed out and sees why on the login page. | HR leaves the app open at 09:00 without touching it; at 09:30 the login page says the session ended. |
-| AC-2.07 | BRD 4.5 | The menu shows only the screens of the user's role, and the user's email and role are shown in the layout. | Admin sees "Tài khoản", "Cài đặt công ty", "Nhật ký"; Employee sees "Chấm công", "Nghỉ phép", "Hồ sơ của tôi" and no Admin items. |
-| AC-2.08 | BRD 2, NFR-22 | The app opens in Vietnamese; the user switches to English and the choice is kept in that browser after logging out and in again. | Employee switches to English, logs out, logs in again in the same browser: the menu is in English. |
+| AC-2.07 | BRD v1.4.5 | The menu shows only the screens of the user's role, and the user's email and role are shown in the layout. | Admin sees "Tài khoản", "Cài đặt công ty", "Nhật ký"; Employee sees "Chấm công", "Nghỉ phép", "Hồ sơ của tôi" and no Admin items. |
+| AC-2.08 | BRD v1.2, NFR-22 | The app opens in Vietnamese; the user switches to English and the choice is kept in that browser after logging out and in again. | Employee switches to English, logs out, logs in again in the same browser: the menu is in English. |
 
 ## Open questions
 

@@ -14,7 +14,7 @@ import {
 let nextId = 0;
 
 /**
- * The documents section of a profile (BRD 4.1): the list with download, and upload and delete
+ * The documents section of a profile: the list with download, and upload and delete
  * when the user manages the documents. The page loads the list and runs the actions.
  */
 @Component({

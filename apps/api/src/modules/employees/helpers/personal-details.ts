@@ -22,7 +22,7 @@ export const PERSONAL_FIELDS = [
 ] as const;
 export type PersonalField = (typeof PERSONAL_FIELDS)[number];
 
-/** Encrypted in the database (BRD 5.6, ADR 0017) and masked in the audit log. */
+/** Encrypted in the database (ADR 0017) and masked in the audit log. */
 export const ENCRYPTED_FIELDS: ReadonlySet<string> = new Set<PersonalField>([
   'nationalIdNumber',
   'bankAccountNumber',
@@ -144,7 +144,7 @@ export function toEmployeeColumns(
   };
 }
 
-/** Audit log changes with the encrypted fields masked to their last 4 digits (BRD 5.6). */
+/** Audit log changes with the encrypted fields masked to their last 4 digits. */
 export function maskAuditChanges(changes: readonly AuditChange[]): AuditChange[] {
   return changes.map((change) =>
     ENCRYPTED_FIELDS.has(change.field)

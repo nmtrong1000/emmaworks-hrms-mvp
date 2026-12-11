@@ -8,7 +8,7 @@ date: 2026-12-08
 
 ## Context
 
-The web app shows dates in Vietnamese and English (BRD 2). `docs/conventions/I18N.md` gave each language its own date format (`dd/MM/yyyy` and `dd MMM yyyy`), while the code and `apps/web/docs/DESIGN.md` used `dd/MM/yyyy` in both. A format per language needs code that follows the UI language for every date shown. The API already sends a calendar day as `YYYY-MM-DD` and a moment as an ISO 8601 timestamp.
+The web app shows dates in Vietnamese and English (BRD v1.2). `docs/conventions/I18N.md` gave each language its own date format (`dd/MM/yyyy` and `dd MMM yyyy`), while the code and `apps/web/docs/DESIGN.md` used `dd/MM/yyyy` in both. A format per language needs code that follows the UI language for every date shown. The API already sends a calendar day as `YYYY-MM-DD` and a moment as an ISO 8601 timestamp.
 
 ## Decision
 

@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsDateString, IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { WorkingCalendarEntryType } from '@api/generated/prisma/enums';
 
-/** A public holiday or day off (DAY_OFF), or a make-up working day (WORKING_DAY) (BRD 5.1). */
+/** A public holiday or day off (DAY_OFF), or a make-up working day (WORKING_DAY). */
 export class WorkingCalendarEntryDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;

@@ -41,7 +41,7 @@ export function isNationalIdOfHolder(number: string, holder: NationalIdHolder): 
   return true;
 }
 
-/** `******2345`: only the last 4 characters, for the audit log (BRD 5.6). */
+/** `******2345`: only the last 4 characters, for the audit log. */
 export function maskLastFour(value: string | null): string | null {
   if (value === null) {
     return null;

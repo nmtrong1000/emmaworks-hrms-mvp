@@ -13,7 +13,7 @@ datasource db {
   schemas  = ["hrms"]
 }
 
-// Employees module (BRD 4.1).
+// Employees module.
 
 model Department {
   id        String     @id @default(uuid()) @db.Uuid
@@ -82,7 +82,7 @@ model Employee {
   status         EmployeeStatus @default(ACTIVE)
   lastWorkingDay DateTime?      @map("last_working_day") @db.Date
 
-  // Sensitive fields (BRD 5.6): the numbers are encrypted by the API, never stored in clear (ADR 0017).
+  // Sensitive fields: the numbers are encrypted by the API, never stored in clear (ADR 0017).
   nationalIdNumber     String?   @map("national_id_number")
   // HMAC of the national ID number, so two employees cannot have the same one (ADR 0017).
   nationalIdIndex      String?   @unique @map("national_id_index")
@@ -120,7 +120,7 @@ enum DocumentType {
   @@schema("hrms")
 }
 
-// A file on the profile (BRD 4.1). The file is in S3 at employees/<employeeId>/<id>.
+// A file on the profile. The file is in S3 at employees/<employeeId>/<id>.
 model EmployeeDocument {
   id                  String       @id @default(uuid()) @db.Uuid
   employee            Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -149,7 +149,7 @@ enum ProfileChangeRequestStatus {
   @@schema("hrms")
 }
 
-// An employee's proposal to change some profile fields (BRD 4.1). At most one PENDING per employee,
+// An employee's proposal to change some profile fields. At most one PENDING per employee,
 // by a partial unique index in the migration.
 model ProfileChangeRequest {
   id                 String                     @id @default(uuid()) @db.Uuid
@@ -162,7 +162,7 @@ model ProfileChangeRequest {
   // Not a foreign key: accounts belong to another module.
   decidedByAccountId String?                    @map("decided_by_account_id") @db.Uuid
   decidedAt          DateTime?                  @map("decided_at") @db.Timestamptz(3)
-  // The only active HR user approved their own request (BRD 3).
+  // The only active HR user approved their own request.
   selfApproved       Boolean                    @default(false) @map("self_approved")
   createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -173,7 +173,7 @@ model ProfileChangeRequest {
   @@schema("hrms")
 }
 
-// A working shift (BRD 5.1). Times are minutes after midnight; shifts do not cross midnight.
+// A working shift. Times are minutes after midnight; shifts do not cross midnight.
 model Shift {
   id          String            @id @default(uuid()) @db.Uuid
   name        String            @unique
@@ -188,7 +188,7 @@ model Shift {
   @@schema("hrms")
 }
 
-// The shift of an employee from a date (BRD 5.1). The shift of a day is the assignment with the
+// The shift of an employee from a date. The shift of a day is the assignment with the
 // latest effectiveFrom on or before it, so earlier days keep the old shift.
 model ShiftAssignment {
   id            String   @id @default(uuid()) @db.Uuid
@@ -206,11 +206,11 @@ model ShiftAssignment {
   @@schema("hrms")
 }
 
-// Attendance module (BRD 4.2, 5.2).
+// Attendance module.
 
 // The first check-in and last check-out of an employee on one day. A day without a check-in has no
-// row; its status is worked out when read. The foreign key deletes the rows with the employee
-// (BRD 5.6), so the Employees module never calls Attendance.
+// row; its status is worked out when read. The foreign key deletes the rows with the employee,
+// so the Employees module never calls Attendance.
 model AttendanceRecord {
   id                     String    @id @default(uuid()) @db.Uuid
   employee               Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -297,7 +297,7 @@ model OvertimeRequest {
   @@schema("hrms")
 }
 
-// Administration module (BRD 3, 4.4).
+// Administration module.
 
 enum Role {
   ADMIN
@@ -334,7 +334,7 @@ model UserAccount {
   status     AccountStatus @default(ACTIVE)
   // Language of the emails the user receives (NFR-23).
   language   Language
-  // Null for Admin accounts (BRD 3). Not a foreign key: employees belong to another module.
+  // Null for Admin accounts. Not a foreign key: employees belong to another module.
   employeeId String?       @unique @map("employee_id") @db.Uuid
   createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -353,7 +353,7 @@ enum WorkingCalendarEntryType {
   @@schema("hrms")
 }
 
-// A change to the Monday to Friday work week (BRD 5.1). Entries never overlap; a WORKING_DAY entry
+// A change to the Monday to Friday work week. Entries never overlap; a WORKING_DAY entry
 // is one Saturday or Sunday.
 model WorkingCalendarEntry {
   id        String                   @id @default(uuid()) @db.Uuid
@@ -369,7 +369,7 @@ model WorkingCalendarEntry {
   @@schema("hrms")
 }
 
-// Audit Log (BRD 4.4, NFR-18, NFR-19).
+// Audit Log (NFR-18, NFR-19).
 
 enum AuditAction {
   CREATE

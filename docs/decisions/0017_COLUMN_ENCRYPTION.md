@@ -8,7 +8,7 @@ date: 2026-12-08
 
 ## Context
 
-BRD 5.6 and NFR-11 require the national ID number and the bank account number to be encrypted at column level; only HR and the employee see them. The database is Supabase PostgreSQL in Singapore (ADR 0003, ADR 0005), run by a third party; its backups and logs are out of our hands. Two employees must not have the same national ID number, so the API has to find a duplicate without storing the number in clear. The API runs on Lambda and reads its secrets from Parameter Store when it starts (HLD C2).
+BRD v1.5.6 and NFR-11 require the national ID number and the bank account number to be encrypted at column level; only HR and the employee see them. The database is Supabase PostgreSQL in Singapore (ADR 0003, ADR 0005), run by a third party; its backups and logs are out of our hands. Two employees must not have the same national ID number, so the API has to find a duplicate without storing the number in clear. The API runs on Lambda and reads its secrets from Parameter Store when it starts (HLD C2).
 
 ## Decision
 

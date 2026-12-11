@@ -9,14 +9,14 @@ import {
 import { Construct } from 'constructs';
 import { EnvironmentSettings } from './config';
 
-/** The three roles of BRD 3. A user belongs to exactly one of these groups. */
+/** The three roles. A user belongs to exactly one of these groups. */
 export const ROLE_GROUPS = ['Admin', 'HR', 'Employee'] as const;
 
 export interface AuthProps {
   readonly settings: EnvironmentSettings;
 }
 
-/** HLD C2 "Amazon Cognito": login, user accounts and role groups (ADR 0006). */
+/** Login, user accounts and role groups (ADR 0006). */
 export class Auth extends Construct {
   readonly userPool: UserPool;
   readonly webClient: UserPoolClient;
@@ -27,7 +27,7 @@ export class Auth extends Construct {
     this.userPool = new UserPool(this, 'UserPool', {
       // Essentials for refresh token rotation, which Lite lacks (ADR 0015).
       featurePlan: FeaturePlan.ESSENTIALS,
-      // Accounts are created by Admin only (BRD 4.4).
+      // Accounts are created by Admin only.
       selfSignUpEnabled: false,
       signInAliases: { email: true },
       signInCaseSensitive: false,

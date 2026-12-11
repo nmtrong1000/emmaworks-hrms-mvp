@@ -20,7 +20,7 @@ The team opens the staging home page, sees "Hello", and sees that the web app, t
 - [x] **T-1.01** `docs` Set up the pnpm workspace and package structure
   - Rule: — · Depends on: —
 - [x] **T-1.02** `web` Scaffold the web app with shared lint and format configuration
-  - Rule: BRD 2 · Depends on: T-1.01
+  - Rule: BRD v1.2 · Depends on: T-1.01
 - [x] **T-1.03** `api` Scaffold the API with shared lint and format configuration
   - Rule: NFR-08, NFR-14 · Depends on: T-1.01
 - [x] **T-1.04** `infra` Scaffold the infrastructure project with shared lint and format configuration

@@ -4,7 +4,7 @@ import { Role } from './role';
 export const ROLES_KEY = 'roles';
 export const PUBLIC_KEY = 'public';
 
-/** Roles allowed to call a route or every route of a controller (BRD 4.5). */
+/** Roles allowed to call a route or every route of a controller. */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 
 /** A route reachable without a token. Only the health check (NFR-08). */

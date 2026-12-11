@@ -37,7 +37,7 @@ function toContentDisposition(fileName: string): string {
 }
 
 /**
- * HLD C3 "File Service": files go straight between the browser and S3 with pre-signed URLs;
+ * Files go straight between the browser and S3 with pre-signed URLs;
  * the API only signs, checks, moves and deletes them. S3 in the app; a fake in tests.
  */
 export abstract class FileService {

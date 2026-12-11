@@ -49,7 +49,7 @@ interface ListFilter {
 }
 
 /**
- * "Duyệt yêu cầu" (BRD 4.1): HR approves profile change requests, which go on the profile at once,
+ * "Duyệt yêu cầu": HR approves profile change requests, which go on the profile at once,
  * or rejects them with a reason (AC-4.06); their own only as the only active HR user (AC-4.07).
  */
 @Component({

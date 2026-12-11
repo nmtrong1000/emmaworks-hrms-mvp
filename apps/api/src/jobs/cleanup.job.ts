@@ -4,11 +4,11 @@ import { getStartOfDay, getToday, subtractYears } from '@api/common/datetime/dat
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { EmployeesService } from '@api/modules/employees/employees.service';
 
-/** Years an audit log entry is kept (BRD 5.6, NFR-19). */
+/** Years an audit log entry is kept (NFR-19). */
 export const AUDIT_LOG_RETENTION_YEARS = 2;
 
 /**
- * Daily data clean-up (BRD 5.6): resigned employees, with their document files, 5 years after the
+ * Daily data clean-up: resigned employees, with their document files, 5 years after the
  * last working day, and audit log entries after 2 years. Day boundaries are in Asia/Ho_Chi_Minh;
  * running it twice on the same day gives the same result.
  */

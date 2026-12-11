@@ -10,7 +10,7 @@ import { EmployeesModule } from '@api/modules/employees/employees.module';
 import { CleanupJob } from './cleanup.job';
 import { CheckoutReminderJob } from './checkout-reminder.job';
 
-/** HLD C2 "Scheduled Jobs": the modules the jobs use, without HTTP. */
+/** The modules the jobs use, without HTTP. */
 @Module({
   imports: [
     ConfigModule,

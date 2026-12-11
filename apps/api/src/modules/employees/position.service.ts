@@ -11,7 +11,7 @@ import type { PositionDto } from './dto/position.dto';
 import { EmployeesErrorCode } from './employees.errors';
 import { rethrowConflict } from '@api/common/database/prisma-errors';
 
-/** Positions that employees hold (BRD 4.1); part of HLD C3 "Employees". */
+/** Positions that employees hold. */
 @Injectable()
 export class PositionService {
   constructor(

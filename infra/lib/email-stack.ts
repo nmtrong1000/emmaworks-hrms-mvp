@@ -8,7 +8,7 @@ export interface EmailStackProps extends StackProps {
 }
 
 /**
- * HLD C2 "Amazon SES": the identity of the company domain, with Easy DKIM. Its own stack, because
+ * The identity of the company domain, with Easy DKIM. Its own stack, because
  * Cognito only takes an identity that is already verified: this stack is deployed first, the DKIM
  * records are added in GoDaddy, and the environment stack follows (docs/DEPLOY_RUNBOOK.md).
  */

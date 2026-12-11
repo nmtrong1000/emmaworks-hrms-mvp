@@ -58,7 +58,7 @@ function isGender(value: string): value is Gender {
 }
 
 /**
- * Profile change requests (BRD 4.1): an employee asks to change their personal details; an HR
+ * Profile change requests: an employee asks to change their personal details; an HR
  * user approves, and the values go on the profile at once, or rejects with a reason.
  */
 @Injectable()
@@ -320,7 +320,7 @@ export class ProfileChangeRequestService {
     });
   }
 
-  /** HR decides on a pending request; on their own only as the only active HR user (BRD 3). */
+  /** HR decides on a pending request; on their own only as the only active HR user. */
   private refuseUndecidable(request: ProfileChangeRequest, approver: Approver): void {
     if (request.status !== ProfileChangeRequestStatus.PENDING) {
       throw new BusinessException(
@@ -397,7 +397,7 @@ export class ProfileChangeRequestService {
     });
   }
 
-  /** The proposed changes for the audit log, the numbers masked (BRD 5.6). */
+  /** The proposed changes for the audit log, the numbers masked. */
   private listProposedChanges(
     current: PersonalDetails,
     change: PersonalDetailsChange,
@@ -443,7 +443,7 @@ export class ProfileChangeRequestService {
   }
 
   /**
-   * Emails the users who can approve (BRD 5.5), as `listApproverContacts` picks them. A failed
+   * Emails the users who can approve, as `listApproverContacts` picks them. A failed
    * email is logged; the request stays.
    */
   private async notifyApprovers(

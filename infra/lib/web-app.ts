@@ -24,7 +24,7 @@ export interface WebAppProps {
   readonly fileStorageDomainName: string;
 }
 
-/** HLD C2 "Web App": the Angular build in a private S3 bucket, served by CloudFront. */
+/** The Angular build in a private S3 bucket, served by CloudFront. */
 export class WebApp extends Construct {
   readonly bucket: Bucket;
   readonly distribution: Distribution;

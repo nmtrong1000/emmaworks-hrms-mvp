@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard } from '@app/core/auth/auth.guards';
 
-/** `/attendance`: "Chấm công", check-in, check-out, the user's own days and requests (BRD 4.2). */
+/** `/attendance`: "Chấm công", check-in, check-out, the user's own days and requests. */
 export const ATTENDANCE_ROUTES: Routes = [
   {
     path: '',
@@ -12,7 +12,7 @@ export const ATTENDANCE_ROUTES: Routes = [
   },
 ];
 
-/** `/team-attendance`: the daily attendance list for HR (BRD 4.2). */
+/** `/team-attendance`: the daily attendance list for HR. */
 export const TEAM_ATTENDANCE_ROUTES: Routes = [
   {
     path: '',
@@ -26,7 +26,7 @@ export const TEAM_ATTENDANCE_ROUTES: Routes = [
 const approvalsPage = () =>
   import('./pages/attendance-approvals-page').then((m) => m.AttendanceApprovalsPage);
 
-/** `/approvals/corrections`: HR decides on correction requests (BRD 4.2, 4.5). */
+/** `/approvals/corrections`: HR decides on correction requests. */
 export const CORRECTION_APPROVALS_ROUTES: Routes = [
   {
     path: '',
@@ -37,7 +37,7 @@ export const CORRECTION_APPROVALS_ROUTES: Routes = [
   },
 ];
 
-/** `/approvals/overtime`: HR decides on overtime (BRD 4.2, 4.5). */
+/** `/approvals/overtime`: HR decides on overtime. */
 export const OVERTIME_APPROVALS_ROUTES: Routes = [
   {
     path: '',

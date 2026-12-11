@@ -3,7 +3,7 @@ import { TestWorld } from './support/world';
 
 const ID = '00000000-0000-4000-8000-000000000001';
 
-/** Every route with the roles BRD 4.5 allows. */
+/** Every route with the roles allowed to call it. */
 const ROUTES: readonly {
   method: 'get' | 'post' | 'patch' | 'delete';
   path: string;

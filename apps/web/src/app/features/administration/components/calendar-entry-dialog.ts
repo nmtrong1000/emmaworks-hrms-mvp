@@ -34,7 +34,7 @@ export interface CalendarEntryDialogData {
   readonly save: (entry: SaveWorkingCalendarEntry) => Observable<unknown>;
 }
 
-/** A make-up working day is one Saturday or Sunday (BRD 5.1). */
+/** A make-up working day is one Saturday or Sunday. */
 function isWeekend(date: Date | null): boolean {
   return date === null || date.getDay() === 0 || date.getDay() === 6;
 }

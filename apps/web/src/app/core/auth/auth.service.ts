@@ -21,7 +21,7 @@ function toUser(session: Session | null): AuthUser | null {
 }
 
 /**
- * HLD C3 "Auth Service": login and password reset with Cognito; holds the user and the role.
+ * Login and password reset with Cognito; holds the user and the role.
  * Every error it throws is an AuthError.
  */
 @Injectable({ providedIn: 'root' })
@@ -115,7 +115,7 @@ export class AuthService {
     }
     const user = toUser(await this.cognito.fetchSession().catch(() => null));
     if (user === null) {
-      // BRD 3: every user has exactly one role. Without one, the account cannot be used.
+      // Every user has exactly one role. Without one, the account cannot be used.
       await this.signOut();
       throw new AuthError(AuthErrorCode.NO_ROLE);
     }
