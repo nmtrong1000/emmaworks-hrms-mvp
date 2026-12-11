@@ -26,7 +26,7 @@ export interface ShiftDialogData {
   readonly save: (shift: SaveShift) => Observable<unknown>;
 }
 
-/** A shift ends after it starts, on the same day (BRD 5.1). `HH:mm` strings compare in order. */
+/** A shift ends after it starts, on the same day. `HH:mm` strings compare in order. */
 function endsAfterStart(group: AbstractControl): ValidationErrors | null {
   const startTime: unknown = group.get('startTime')?.value;
   const endTime: unknown = group.get('endTime')?.value;

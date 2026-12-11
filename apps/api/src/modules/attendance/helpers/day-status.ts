@@ -1,6 +1,6 @@
 import { getMinuteOfDay } from '@api/common/datetime/time';
 
-/** The status of an employee's day (BRD 5.2), worked out when read and never stored. */
+/** The status of an employee's day, worked out when read and never stored. */
 export const AttendanceStatus = {
   /** Checked in and out. */
   PRESENT: 'PRESENT',
@@ -28,7 +28,7 @@ export interface DayFacts {
   } | null;
 }
 
-/** Status and late arrival of one day (BRD 5.2; Open questions 6, 8, 9). */
+/** Status and late arrival of one day (Open questions 6, 8, 9). */
 export function getDayStatus(facts: DayFacts): { status: AttendanceStatus; late: boolean } {
   const { record } = facts;
   if (record === null) {

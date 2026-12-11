@@ -24,7 +24,7 @@ export const EmployeesErrorCode = {
   CHANGE_REQUEST_EMPTY: 'EMPLOYEES_CHANGE_REQUEST_EMPTY',
   /** The request was already approved, rejected or cancelled. */
   CHANGE_REQUEST_NOT_PENDING: 'EMPLOYEES_CHANGE_REQUEST_NOT_PENDING',
-  /** HR approves their own request only when they are the only active HR user (BRD 3). */
+  /** HR approves their own request only when they are the only active HR user. */
   CHANGE_REQUEST_OWN: 'EMPLOYEES_CHANGE_REQUEST_OWN',
   /** A shift ends after it starts, on the same day. */
   SHIFT_ENDS_BEFORE_START: 'EMPLOYEES_SHIFT_ENDS_BEFORE_START',

@@ -35,7 +35,7 @@ import {
 } from './dto/working-calendar-entry.dto';
 import { WorkingCalendarService } from './working-calendar.service';
 
-/** User accounts, the working calendar and the audit log, for Admin only (BRD 4.5). */
+/** User accounts, the working calendar and the audit log, for Admin only. */
 @ApiTags('administration')
 @ApiBearerAuth()
 @Roles(Role.ADMIN)

@@ -21,7 +21,7 @@ export interface ResignDialogData {
   readonly save: (lastWorkingDay: string) => Observable<Employee>;
 }
 
-/** Asks for the last working day and saves it; closes with the updated profile (BRD 5.6). */
+/** Asks for the last working day and saves it; closes with the updated profile. */
 @Component({
   selector: 'app-resign-dialog',
   imports: [

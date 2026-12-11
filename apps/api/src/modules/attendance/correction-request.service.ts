@@ -59,7 +59,7 @@ function toCorrectionRequestDto(
 }
 
 /**
- * Correction requests (BRD 4.2): an employee asks for the times of a day, and HR approves them,
+ * Correction requests: an employee asks for the times of a day, and HR approves them,
  * which sets the day like HR's direct correction, or rejects them with a reason.
  */
 @Injectable()

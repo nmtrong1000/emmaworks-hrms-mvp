@@ -3,7 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { DEFAULT_LANGUAGE, LANGUAGES, type Language } from './translation-loader';
 
-/** Cookie holding the chosen language, kept in the browser (BRD 2, phase 2 decision). */
+/** Cookie holding the chosen language, kept in the browser (phase 2 decision). */
 export const LANGUAGE_COOKIE = 'lang';
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 

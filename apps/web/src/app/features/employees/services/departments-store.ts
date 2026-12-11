@@ -7,7 +7,7 @@ import type { Department } from '@app/features/employees/models/department';
 const PAGE_SIZE = 100;
 
 /**
- * Departments, fetched once per session for the employee form and filter (BRD 4.1).
+ * Departments, fetched once per session for the employee form and filter.
  * A change on the departments page reloads them.
  */
 @Injectable({ providedIn: 'root' })

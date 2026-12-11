@@ -34,7 +34,7 @@ const REQUEST_PAGE_SIZE = 20;
 
 /**
  * "Yêu cầu của tôi" on "Chấm công": the user's correction and overtime requests, newest first,
- * and cancelling a pending one (BRD 4.2). Like the requests on "Hồ sơ của tôi".
+ * and cancelling a pending one. Like the requests on "Hồ sơ của tôi".
  */
 @Component({
   selector: 'app-own-requests',

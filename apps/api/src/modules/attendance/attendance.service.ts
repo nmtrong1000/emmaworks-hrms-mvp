@@ -32,7 +32,7 @@ import type {
 import { getDayStatus } from './helpers/day-status';
 import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
 
-/** The check-in and check-out a correction sets on a day, with its note (BRD 5.2). */
+/** The check-in and check-out a correction sets on a day, with its note. */
 export interface Correction {
   readonly employeeId: string;
   readonly workDate: string;
@@ -70,9 +70,8 @@ function toDayDto(
 }
 
 /**
- * Check-in and check-out, the employee's own days and the daily list for HR (BRD 4.2, 5.2). Part
- * of HLD C3 "Attendance": it reads working days from Administration and employees with their
- * shifts from Employees.
+ * Check-in and check-out, the employee's own days and the daily list for HR. It reads working days
+ * from Administration and employees with their shifts from Employees.
  */
 @Injectable()
 export class AttendanceService {
@@ -175,7 +174,7 @@ export class AttendanceService {
   }
 
   /**
-   * Every employee who works on the day, with their status (BRD 4.2). Statuses are worked out
+   * Every employee who works on the day, with their status. Statuses are worked out
    * here, so the status filter and paging run in memory: at most 100 employees (NFR-01).
    */
   async listDay(
@@ -215,7 +214,7 @@ export class AttendanceService {
 
   /**
    * HR sets the check-in and check-out of a day with a note, creating the day when there was no
-   * check-in (BRD 4.2, 5.2); their own day only as the only active HR user (BRD 3).
+   * check-in; their own day only as the only active HR user.
    */
   async correctDay(
     employeeId: string,
@@ -236,7 +235,7 @@ export class AttendanceService {
 
   /**
    * Sets the times of a day, creating it with the shift of the day if there was no check-in, and
-   * keeps the old and new times, who changed them and the note in the audit log (BRD 5.2).
+   * keeps the old and new times, who changed them and the note in the audit log.
    */
   async saveCorrection(
     client: Prisma.TransactionClient,

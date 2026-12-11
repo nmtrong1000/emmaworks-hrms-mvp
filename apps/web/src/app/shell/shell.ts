@@ -33,7 +33,7 @@ interface MenuGroup {
   readonly items: readonly MenuItem[];
 }
 
-/** HLD C3 "App Shell": layout of every page after login, with the menu of the user's role. */
+/** Layout of every page after login, with the menu of the user's role. */
 @Component({
   selector: 'app-shell',
   imports: [

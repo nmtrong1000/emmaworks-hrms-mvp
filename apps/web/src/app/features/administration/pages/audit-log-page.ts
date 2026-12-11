@@ -137,7 +137,7 @@ export class AuditLogPage {
     return this.lookups().names.get(entry.employeeId) ?? 'administration.auditLog.deletedEmployee';
   }
 
-  /** ": old → new"; values of employee profile changes come as null and are not shown (BRD 4.5). */
+  /** ": old → new"; values of employee profile changes come as null and are not shown. */
   protected formatValues(change: AuditLogEntry['changes'][number]): string {
     const show = (value: typeof change.old): string => {
       if (value === null) return '—';

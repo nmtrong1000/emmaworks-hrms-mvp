@@ -27,7 +27,7 @@ export interface ApiGatewayProps {
 /** NFR-17: 50 requests / s steady, 100 burst. */
 export const API_THROTTLE = { rateLimit: 50, burstLimit: 100 } as const;
 
-/** HLD C2 "API Gateway": the HTTP API in front of the API Function. */
+/** The HTTP API in front of the API Function. */
 export class ApiGateway extends Construct {
   readonly httpApi: HttpApi;
   readonly domainName: DomainName;

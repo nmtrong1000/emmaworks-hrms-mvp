@@ -6,7 +6,7 @@ import { environment } from '@env/environment';
 import { AuthService } from './auth.service';
 
 /**
- * HLD C3 "HTTP Interceptor": adds the access token to every API request. When the API
+ * Adds the access token to every API request. When the API
  * rejects the token, the user is logged out and sent to the login page.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

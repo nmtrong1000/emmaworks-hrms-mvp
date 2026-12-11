@@ -57,7 +57,7 @@ export interface InvitationInput {
   readonly email: string;
   readonly role: Role;
   readonly language: Language;
-  /** Required for HR and Employee, null for Admin (BRD 3). */
+  /** Required for HR and Employee, null for Admin. */
   readonly employeeId: string | null;
 }
 
@@ -117,7 +117,7 @@ function readChanges(value: Prisma.JsonValue): AuditChange[] {
   });
 }
 
-/** The logged-in HR user as the one who approves requests and changes employee records (BRD 3). */
+/** The logged-in HR user as the one who approves requests and changes employee records. */
 export interface Approver {
   /** For the audit log; null without an account. */
   readonly accountId: string | null;
@@ -127,7 +127,7 @@ export interface Approver {
 }
 
 /**
- * BRD 3, the one place that says whose records an HR user may act on: approving a request, or
+ * The one place that says whose records an HR user may act on: approving a request, or
  * changing attendance, a shift or documents. Another employee's always; their own only as the only
  * active HR user, which the audit log marks as self-approved.
  */
@@ -141,7 +141,7 @@ export function isSelfApproval(approver: Approver, employeeId: string): boolean 
 }
 
 /**
- * HLD C3 "Administration": user accounts and roles, and the audit log view (BRD 4.4).
+ * User accounts and roles, and the audit log view.
  * Cognito is changed first, then the database: a failure in between leaves the user no more
  * access than the database says, and repeating the action completes it.
  */
@@ -190,7 +190,7 @@ export class AdministrationService {
     return Paged.of(accounts.map(toUserAccountDto), total, query);
   }
 
-  /** Creates the Cognito user and the account, then emails the invitation (BRD 4.4, 5.5). */
+  /** Creates the Cognito user and the account, then emails the invitation. */
   async invite(input: InvitationInput, actor: CurrentUser): Promise<UserAccountDto> {
     const email = input.email.trim().toLowerCase();
     if ((input.role === Role.ADMIN) !== (input.employeeId === null)) {
@@ -298,7 +298,7 @@ export class AdministrationService {
     return this.update(account, { role }, await this.getActorAccountId(actor));
   }
 
-  /** The user cannot log in again and loses access within 1 hour (BRD 4.4, NFR-09). */
+  /** The user cannot log in again and loses access within 1 hour (NFR-09). */
   async deactivate(id: string, actor: CurrentUser): Promise<UserAccountDto> {
     const account = await this.findAccount(id);
     this.refuseOwnAccount(account, actor);
@@ -356,7 +356,7 @@ export class AdministrationService {
   }
 
   /**
-   * Who to tell about a new request of an employee (BRD 5.5): the users who may approve it by
+   * Who to tell about a new request of an employee: the users who may approve it by
    * `canApprove`, except the requester, who knows already.
    */
   async listApproverContacts(employeeId: string): Promise<AccountContact[]> {
@@ -373,7 +373,7 @@ export class AdministrationService {
       });
   }
 
-  /** True when the logged-in user is the only active HR user (BRD 3: they approve their own requests). */
+  /** True when the logged-in user is the only active HR user: they approve their own requests. */
   private async isOnlyActiveHr(user: CurrentUser): Promise<boolean> {
     const hrUsers = await this.prisma.userAccount.findMany({
       where: { role: Role.HR, status: AccountStatus.ACTIVE },
@@ -417,7 +417,7 @@ export class AdministrationService {
     );
   }
 
-  /** Called by Employees when the employee resigns: the account is deactivated for good (BRD 5.6). */
+  /** Called by Employees when the employee resigns: the account is deactivated for good. */
   async closeForEmployee(employeeId: string, actorAccountId: string | null): Promise<void> {
     const account = await this.prisma.userAccount.findUnique({ where: { employeeId } });
     if (account === null || account.status === AccountStatus.CLOSED) {
@@ -442,7 +442,7 @@ export class AdministrationService {
     await this.update(account, { email: normalized }, actorAccountId);
   }
 
-  /** Called by the clean-up job: deletes the Cognito users and the accounts (BRD 5.6). */
+  /** Called by the clean-up job: deletes the Cognito users and the accounts. */
   async deleteForEmployees(employeeIds: readonly string[]): Promise<void> {
     const accounts = await this.prisma.userAccount.findMany({
       where: { employeeId: { in: [...employeeIds] } },
@@ -468,7 +468,7 @@ export class AdministrationService {
     });
   }
 
-  /** The audit log for Admin; employee profile values are left out (BRD 4.5). */
+  /** The audit log for Admin; employee profile values are left out. */
   async listAuditLog(query: ListAuditLogQueryDto): Promise<Paged<AuditLogEntryDto>> {
     const where: Prisma.AuditLogEntryWhereInput = {
       actorAccountId: query.actorAccountId,
@@ -492,7 +492,7 @@ export class AdministrationService {
     });
     const emailById = new Map(actors.map(({ id, email }) => [id, email]));
     const items = entries.map((entry): AuditLogEntryDto => {
-      // Admin sees names and work emails only (BRD 4.5): not profile values or file names.
+      // Admin sees names and work emails only: not profile values or file names.
       const hideValues =
         entry.entityType === AuditEntityType.EMPLOYEE ||
         entry.entityType === AuditEntityType.EMPLOYEE_DOCUMENT ||

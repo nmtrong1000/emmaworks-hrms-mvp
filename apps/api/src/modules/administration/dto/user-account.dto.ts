@@ -39,7 +39,7 @@ export class ListUserAccountsQueryDto extends ListQueryDto {
   readonly status?: AccountStatus;
 }
 
-/** Invites an Admin, who has no employee profile (BRD 3). */
+/** Invites an Admin, who has no employee profile. */
 export class InviteAdminDto {
   @ApiProperty({ format: 'email' })
   @IsEmail()

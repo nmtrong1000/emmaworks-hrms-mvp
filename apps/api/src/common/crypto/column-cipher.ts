@@ -33,7 +33,7 @@ export function deriveKeys(masterKeyBase64: string): DerivedKeys {
 }
 
 /**
- * Encrypts sensitive columns (BRD 5.6, NFR-11) and gives a blind index to find duplicates,
+ * Encrypts sensitive columns (NFR-11) and gives a blind index to find duplicates,
  * with keys derived from the master key in Parameter Store (ADR 0017).
  */
 @Injectable()

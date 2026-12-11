@@ -11,7 +11,7 @@ export interface UploadTarget {
 }
 
 /**
- * HLD C3 "File Transfer": moves files straight between the browser and S3 with pre-signed URLs
+ * Moves files straight between the browser and S3 with pre-signed URLs
  * the API gives (NFR-12, NFR-13). The requests go to S3, not to the API, so they carry no token.
  */
 @Injectable({ providedIn: 'root' })

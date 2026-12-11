@@ -33,6 +33,7 @@ export default tseslint.config(
       '@typescript-eslint/no-extraneous-class': 'off',
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       'no-console': 'error',
+      'no-warning-comments': ['error', { terms: ['BRD', 'HLD'], location: 'anywhere' }],
       'no-restricted-imports': [
         'error',
         {

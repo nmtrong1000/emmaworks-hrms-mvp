@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
-/** A department of the company (BRD 4.1). */
+/** A department of the company. */
 export class DepartmentDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;

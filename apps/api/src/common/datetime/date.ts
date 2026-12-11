@@ -1,4 +1,4 @@
-/** Company time zone for every day boundary (BRD 2). */
+/** Company time zone for every day boundary. */
 export const COMPANY_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 
 /** A calendar day `YYYY-MM-DD` as Prisma stores a `@db.Date`: midnight UTC of that day. */

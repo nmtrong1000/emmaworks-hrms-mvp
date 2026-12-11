@@ -7,7 +7,7 @@ import type { Shift } from '@app/features/employees/models/shift';
 const PAGE_SIZE = 100;
 
 /**
- * Shifts, fetched once per session for the employee form and the change of shift (BRD 5.1).
+ * Shifts, fetched once per session for the employee form and the change of shift.
  * A change on the shifts page reloads them.
  */
 @Injectable({ providedIn: 'root' })

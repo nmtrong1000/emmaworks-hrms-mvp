@@ -58,7 +58,7 @@ type RowPage = Observable<Page<readonly RequestRow[]>>;
 
 /**
  * The "Sửa công" and "Tăng ca" tabs of "Duyệt yêu cầu": HR approves or rejects correction and
- * overtime requests (BRD 4.2), their own only as the only active HR user (BRD 3). The route data
+ * overtime requests, their own only as the only active HR user. The route data
  * sets the kind. Staff send and follow theirs on "Chấm công".
  */
 @Component({

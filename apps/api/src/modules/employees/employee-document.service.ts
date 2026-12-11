@@ -61,7 +61,7 @@ function toDocumentDto(document: EmployeeDocument): EmployeeDocumentDto {
 }
 
 /**
- * Documents on an employee profile (BRD 4.1): HR uploads and deletes them; HR and the employee
+ * Documents on an employee profile: HR uploads and deletes them; HR and the employee
  * download them. Files go straight between the browser and S3 (NFR-12, NFR-13).
  */
 @Injectable()
@@ -237,7 +237,7 @@ export class EmployeeDocumentService {
     }
   }
 
-  /** HR manages their own documents only as the only active HR user (Open question 6, BRD 3). */
+  /** HR manages their own documents only as the only active HR user (Open question 6). */
   private async refuseOwnDocuments(employeeId: string, actor: CurrentUser): Promise<void> {
     if (!canApprove(await this.administration.getApprover(actor), employeeId)) {
       throw new BusinessException(

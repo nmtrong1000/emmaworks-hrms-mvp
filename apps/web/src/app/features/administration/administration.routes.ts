@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard } from '@app/core/auth/auth.guards';
 
-/** `/accounts`: user accounts, for Admin (BRD 4.4). */
+/** `/accounts`: user accounts, for Admin. */
 export const ACCOUNTS_ROUTES: Routes = [
   {
     path: '',
@@ -12,7 +12,7 @@ export const ACCOUNTS_ROUTES: Routes = [
   },
 ];
 
-/** `/audit-log`: the audit log, for Admin (BRD 4.4). */
+/** `/audit-log`: the audit log, for Admin. */
 export const AUDIT_LOG_ROUTES: Routes = [
   {
     path: '',
@@ -23,7 +23,7 @@ export const AUDIT_LOG_ROUTES: Routes = [
   },
 ];
 
-/** `/settings`: company settings for Admin, the working calendar first (BRD 4.4). */
+/** `/settings`: company settings for Admin, the working calendar first. */
 export const SETTINGS_ROUTES: Routes = [
   {
     path: '',

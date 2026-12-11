@@ -38,7 +38,7 @@ export function listChanges<T extends Readonly<Record<string, AuditValue>>>(
   });
 }
 
-/** HLD C3 "Audit Log": who changed what and when (BRD 4.4, NFR-18). */
+/** Who changed what and when (NFR-18). */
 @Injectable()
 export class AuditLogService {
   constructor(private readonly prisma: PrismaService) {}

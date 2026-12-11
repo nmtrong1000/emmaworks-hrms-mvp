@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsDateString, IsNotEmpty, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { TIME_OF_DAY_PATTERN } from '@api/common/datetime/time';
 
-/** A working shift (BRD 5.1). */
+/** A working shift. */
 export class ShiftDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
@@ -39,7 +39,7 @@ export class SaveShiftDto {
   readonly endTime!: string;
 }
 
-/** The shift of an employee from a date (BRD 5.1). */
+/** The shift of an employee from a date. */
 export class ShiftAssignmentDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;

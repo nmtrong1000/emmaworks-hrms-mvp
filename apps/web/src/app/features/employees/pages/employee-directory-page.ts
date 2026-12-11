@@ -20,7 +20,7 @@ import {
   type EmployeeListItem,
 } from '@app/features/employees/models/employee';
 
-/** Admin's list of employees: names, work emails and accounts only (BRD 4.5). */
+/** Admin's list of employees: names, work emails and accounts only. */
 @Component({
   selector: 'app-employee-directory-page',
   imports: [

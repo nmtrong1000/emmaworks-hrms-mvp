@@ -1,8 +1,8 @@
-/** The three roles of BRD 3. Each user has exactly one. */
+/** The three roles. Each user has exactly one. */
 export const Role = { ADMIN: 'ADMIN', HR: 'HR', EMPLOYEE: 'EMPLOYEE' } as const;
 export type Role = (typeof Role)[keyof typeof Role];
 
-/** Roles a user can be moved between; an Admin has no employee profile (BRD 3). */
+/** Roles a user can be moved between; an Admin has no employee profile. */
 export const STAFF_ROLES = [Role.HR, Role.EMPLOYEE] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 

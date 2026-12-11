@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard, roleMatch } from '@app/core/auth/auth.guards';
 
-/** `/employees`: HR's profiles; Admin's list of names and work emails (BRD 4.5). */
+/** `/employees`: HR's profiles; Admin's list of names and work emails. */
 export const EMPLOYEES_ROUTES: Routes = [
   {
     path: '',
@@ -34,7 +34,7 @@ export const EMPLOYEES_ROUTES: Routes = [
   },
 ];
 
-/** `/departments`: HR's list of departments (BRD 4.1). */
+/** `/departments`: HR's list of departments. */
 export const DEPARTMENTS_ROUTES: Routes = [
   {
     path: '',
@@ -45,7 +45,7 @@ export const DEPARTMENTS_ROUTES: Routes = [
   },
 ];
 
-/** `/positions`: HR's list of positions (BRD 4.1). */
+/** `/positions`: HR's list of positions. */
 export const POSITIONS_ROUTES: Routes = [
   {
     path: '',
@@ -56,7 +56,7 @@ export const POSITIONS_ROUTES: Routes = [
   },
 ];
 
-/** `/profile`: "Hồ sơ của tôi", the user's own profile and change requests (BRD 4.1). */
+/** `/profile`: "Hồ sơ của tôi", the user's own profile and change requests. */
 export const PROFILE_ROUTES: Routes = [
   {
     path: '',
@@ -67,7 +67,7 @@ export const PROFILE_ROUTES: Routes = [
   },
 ];
 
-/** `/approvals`: "Duyệt yêu cầu", HR decides on profile change requests (BRD 4.1). */
+/** `/approvals`: "Duyệt yêu cầu", HR decides on profile change requests. */
 export const APPROVALS_ROUTES: Routes = [
   {
     path: '',
@@ -78,7 +78,7 @@ export const APPROVALS_ROUTES: Routes = [
   },
 ];
 
-/** `/shifts`: HR's list of shifts (BRD 5.1). */
+/** `/shifts`: HR's list of shifts. */
 export const SHIFTS_ROUTES: Routes = [
   {
     path: '',

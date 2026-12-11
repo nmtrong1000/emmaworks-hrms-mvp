@@ -4,9 +4,9 @@ import type { Prisma } from '@api/generated/prisma/client';
 import { type Approver, canApprove } from '@api/modules/administration/administration.service';
 import { AttendanceErrorCode } from '@api/modules/attendance/attendance.errors';
 
-/** Rules shared by correction requests, overtime requests and HR's own corrections (BRD 3, 4.2). */
+/** Rules shared by correction requests, overtime requests and HR's own corrections. */
 
-/** HR decides on, or corrects, their own attendance only as the only active HR user (BRD 3). */
+/** HR decides on, or corrects, their own attendance only as the only active HR user. */
 export function refuseOwnRequest(approver: Approver, employeeId: string): void {
   if (!canApprove(approver, employeeId)) {
     throw new BusinessException(

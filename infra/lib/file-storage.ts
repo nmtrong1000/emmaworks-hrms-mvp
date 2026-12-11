@@ -15,7 +15,7 @@ export const UPLOADS_PREFIX = 'uploads/';
 export const DELETED_FILE_DAYS = 30;
 
 /**
- * HLD C2 "File Storage": employee documents in a private, encrypted, versioned bucket (NFR-12).
+ * Employee documents in a private, encrypted, versioned bucket (NFR-12).
  * The browser uploads and downloads with pre-signed URLs; only the API signs them.
  */
 export class FileStorage extends Construct {

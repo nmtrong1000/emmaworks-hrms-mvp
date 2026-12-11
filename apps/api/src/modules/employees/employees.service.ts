@@ -42,7 +42,7 @@ import {
   toEmployeeColumns,
 } from '@api/modules/employees/helpers/personal-details';
 
-/** Years a resigned employee's data is kept after the last working day (BRD 5.6, NFR-20). */
+/** Years a resigned employee's data is kept after the last working day (NFR-20). */
 export const RESIGNED_RETENTION_YEARS = 5;
 
 export type EmployeeWithUnits = Employee & {
@@ -96,7 +96,7 @@ export function toEmployeeDto(
   details: PersonalDetails,
   account: EmployeeAccount | undefined,
   isOwnProfile: boolean,
-  /** `canApprove` of the logged-in HR user for this employee (BRD 3). */
+  /** `canApprove` of the logged-in HR user for this employee. */
   canApproveEmployee = true,
 ): EmployeeDto {
   return {
@@ -120,7 +120,7 @@ export function toEmployeeDto(
   };
 }
 
-/** HLD C3 "Employees": employee profiles (BRD 4.1); departments and positions have their own services. */
+/** Employee profiles; departments and positions have their own services. */
 @Injectable()
 export class EmployeesService {
   constructor(
@@ -134,7 +134,7 @@ export class EmployeesService {
 
   // Employee profiles
 
-  /** HR sees every column; Admin sees only name, work email and account (BRD 4.5). */
+  /** HR sees every column; Admin sees only name, work email and account. */
   async listEmployees(
     query: ListEmployeesQueryDto,
     user: CurrentUser,
@@ -198,7 +198,7 @@ export class EmployeesService {
     );
   }
 
-  /** The logged-in user's own profile (BRD 4.1); 404 for Admin, who has none. */
+  /** The logged-in user's own profile; 404 for Admin, who has none. */
   async getOwnProfile(user: CurrentUser): Promise<OwnProfileDto> {
     const id = await this.administration.getEmployeeIdOf(user);
     if (id === null) {
@@ -313,7 +313,7 @@ export class EmployeesService {
     return toEmployeeDto(employee, detailsAfter, accounts.get(id), false);
   }
 
-  /** Resignation deactivates the account at once (BRD 5.6). */
+  /** Resignation deactivates the account at once. */
   async resignEmployee(
     id: string,
     lastWorkingDay: string,
@@ -382,7 +382,7 @@ export class EmployeesService {
     });
   }
 
-  /** Admin invites the employee to an account at the profile's work email (BRD 4.4). */
+  /** Admin invites the employee to an account at the profile's work email. */
   async inviteEmployee(
     id: string,
     input: InviteEmployeeDto,
@@ -400,7 +400,7 @@ export class EmployeesService {
       actor,
     );
     const accounts = await this.administration.findByEmployeeIds([id]);
-    // Admin sees only name, work email and account (BRD 4.5).
+    // Admin sees only name, work email and account.
     return {
       id: employee.id,
       fullName: employee.fullName,
@@ -415,7 +415,7 @@ export class EmployeesService {
 
   /**
    * Clean-up job: deletes employees whose last working day is more than 5 years ago, with
-   * their accounts (BRD 5.6, NFR-20). Running it twice gives the same result.
+   * their accounts (NFR-20). Running it twice gives the same result.
    */
   async deleteExpiredEmployees(today: string = getToday()): Promise<number> {
     const cutoff = parseDay(subtractYears(today, RESIGNED_RETENTION_YEARS));

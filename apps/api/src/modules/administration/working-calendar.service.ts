@@ -19,7 +19,7 @@ import type {
   WorkingCalendarEntryDto,
 } from './dto/working-calendar-entry.dto';
 
-/** What a day is in the working calendar (BRD 5.1). */
+/** What a day is in the working calendar. */
 export const CalendarDayType = {
   /** Monday to Friday, or a make-up working day. */
   WORKING_DAY: 'WORKING_DAY',
@@ -94,8 +94,8 @@ function checkDates(input: SaveWorkingCalendarEntryDto): void {
 }
 
 /**
- * Public holidays and make-up working days (BRD 4.4, 5.1): Admin keeps them, other modules ask
- * which days are working days. Part of HLD C3 "Administration".
+ * Public holidays and make-up working days: Admin keeps them, other modules ask
+ * which days are working days.
  */
 @Injectable()
 export class WorkingCalendarService {
@@ -186,7 +186,7 @@ export class WorkingCalendarService {
   }
 
   /**
-   * Every day from `from` to `to` with its type (BRD 5.1): Monday to Friday is a working day,
+   * Every day from `from` to `to` with its type: Monday to Friday is a working day,
    * except in a DAY_OFF entry; a WORKING_DAY entry makes its weekend day a working day.
    */
   async getDays(from: string, to: string): Promise<CalendarDay[]> {

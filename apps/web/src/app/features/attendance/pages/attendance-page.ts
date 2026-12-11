@@ -51,7 +51,7 @@ function request<T>(source: Observable<T>): Observable<Loaded<T>> {
 
 /**
  * "Chấm công": check in and out, the user's days of a month (AC-5.04, AC-5.09), and their
- * correction and overtime requests (BRD 4.2).
+ * correction and overtime requests.
  */
 @Component({
   selector: 'app-attendance-page',

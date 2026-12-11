@@ -35,7 +35,7 @@ export const USER_ADMIN_ACTIONS = [
   'cognito-idp:AdminDeleteUser',
 ];
 
-/** HLD C2 "API Function": the NestJS API on Lambda, outside any VPC (ADR 0004). */
+/** The NestJS API on Lambda, outside any VPC (ADR 0004). */
 export class ApiFunction extends Construct {
   readonly function: Function;
   readonly logGroup: LogGroup;

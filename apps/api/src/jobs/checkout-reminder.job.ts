@@ -6,7 +6,7 @@ import { MailService } from '@api/common/mail/mail.service';
 import { AccountStatus } from '@api/generated/prisma/enums';
 
 /**
- * Emails today's check-ins with no check-out (BRD 5.2), to employees with an active account, in
+ * Emails today's check-ins with no check-out, to employees with an active account, in
  * their language (NFR-23). A day is reminded once, so a retried run does not send it again.
  */
 @Injectable()

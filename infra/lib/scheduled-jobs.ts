@@ -21,8 +21,8 @@ export interface ScheduledJobsProps {
 }
 
 /**
- * HLD C2 "Scheduled Jobs" and "Scheduler": a Lambda function run by EventBridge Scheduler.
- * Days are in Asia/Ho_Chi_Minh (BRD 2).
+ * A Lambda function run by EventBridge Scheduler.
+ * Days are in Asia/Ho_Chi_Minh.
  */
 export class ScheduledJobs extends Construct {
   readonly function: Function;
@@ -63,7 +63,7 @@ export class ScheduledJobs extends Construct {
     StringParameter.fromSecureStringParameterAttributes(this, 'DatabaseUrl', {
       parameterName: databaseUrlParam,
     }).grantRead(this.function);
-    // The clean-up job deletes the users of employees it deletes (BRD 5.6).
+    // The clean-up job deletes the users of employees it deletes.
     props.userPool.grant(this.function, 'cognito-idp:AdminDeleteUser');
     props.fileStorage.grantCleanup(this.function);
     EmailIdentity.fromEmailIdentityName(
