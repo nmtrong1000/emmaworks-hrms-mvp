@@ -1,3 +1,9 @@
+---
+version: 1
+status: active
+date: 2026-11-29
+---
+
 # Emmaworks — Business Requirements (BRD)
 
 > What Emmaworks must do and the business rules it follows.

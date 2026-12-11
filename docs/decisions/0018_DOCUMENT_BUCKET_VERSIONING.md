@@ -8,7 +8,7 @@ date: 2026-12-09
 
 ## Context
 
-Employee documents (contracts, ID copies) are in the File Storage bucket (HLD C2, NFR-12). HR deletes a document from the app, and the daily clean-up job deletes the documents of employees whose retention has ended (BRD 5.6, NFR-20). Without versioning, an S3 delete is final: a document HR deletes by mistake, or a bug in the clean-up job, loses the file for good, and these files often exist nowhere else. The retention rule still requires deleted personal data to be gone.
+Employee documents (contracts, ID copies) are in the File Storage bucket (HLD C2, NFR-12). HR deletes a document from the app, and the daily clean-up job deletes the documents of employees whose retention has ended (BRD v1.5.6, NFR-20). Without versioning, an S3 delete is final: a document HR deletes by mistake, or a bug in the clean-up job, loses the file for good, and these files often exist nowhere else. The retention rule still requires deleted personal data to be gone.
 
 ## Decision
 
@@ -21,7 +21,7 @@ Employee documents (contracts, ID copies) are in the File Storage bucket (HLD C2
 ## Alternatives
 
 - **No versioning:** rejected by the user. A deleted file cannot be recovered, which is too risky for documents that often exist nowhere else.
-- **Versioning without a lifecycle rule:** rejected. Deleted personal data would stay forever, against BRD 5.6 and NFR-20, and storage would keep growing.
+- **Versioning without a lifecycle rule:** rejected. Deleted personal data would stay forever, against BRD v1.5.6 and NFR-20, and storage would keep growing.
 - **A soft delete in the database, deleting the file later:** rejected. It needs a new column, a filter in every document query and another clean-up, and does not protect against a bug that deletes files directly.
 - **AWS Backup for S3:** rejected. It costs more and adds a backup vault and plan to run, for a bucket under 10 GB (NFR-01).
 

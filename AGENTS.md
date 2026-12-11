@@ -8,6 +8,7 @@ HR management for one company in Vietnam with fewer than 100 employees: employee
 | --- | --- |
 | Tech stack and cost | [README.md](README.md) |
 | Business rules, roles, permissions | [docs/BRD.md](docs/BRD.md) |
+| Requirements for the next BRD version | [docs/BACKLOG.md](docs/BACKLOG.md) |
 | Non-functional targets | [docs/NFR.md](docs/NFR.md) |
 | Architecture: containers and components | [docs/HLD.html](docs/HLD.html) |
 | Why a technology or design was chosen | [docs/decisions/](docs/decisions/) |
@@ -29,6 +30,8 @@ Read only the files the task needs. When two files disagree, say so instead of p
 - Change only what the user asked for. Point out other problems you find; do not fix them unasked.
 - A new decision about technology or architecture gets an ADR in [docs/decisions/](docs/decisions/).
 - Each fact lives in one file. Link to it instead of copying it; convention files say what to name, which rule to follow and where to put it, not how the technology works.
+- A new requirement outside the current BRD goes in `docs/BACKLOG.md`. When the next BRD version is approved, the old one moves to `docs/brd/BRD_V<n>.md` with `status: superseded` and `superseded_by: <n+1>`, the new one becomes `docs/BRD.md`, and the requirements it took leave the backlog.
+- Docs cite a BRD rule with its version: `BRD v1.4.5` is section 4.5 of version 1. Code comments do not cite the BRD or the HLD; phase files trace rules to tasks.
 
 ## Writing
 

@@ -43,13 +43,13 @@ Filled at PLANNING. One list, ordered so a task comes after the tasks it depends
 - ID: T-<phase>.<two digits>, e.g. T-4.01. Never renumber or reuse an ID.
 - App: web, api, infra, ci or docs.
 - Task: one line that starts with a verb. One task is one piece of work that can be tested on its own. No description: details are in the rule and the acceptance criteria.
-- Rule: the requirement it implements: BRD <section>, NFR-<nn> or ADR <nnnn>; several separated by commas. "—" only for setup work.
+- Rule: the requirement it implements: BRD v<version>.<section>, NFR-<nn> or ADR <nnnn>; several separated by commas. "—" only for setup work.
 - A task the user moves at HUMAN REVIEW keeps its line and ends the second line with " · Moved to phase <n>".
 Example:
 - [ ] **T-7.01** `api` Add leave types and their Admin routes
-  - Rule: BRD 4.3, 5.4 · Depends on: —
+  - Rule: BRD v1.4.3, v1.5.4 · Depends on: —
 - [ ] **T-7.02** `web` Build the leave types screen for Admin
-  - Rule: BRD 4.3 · Depends on: T-7.01
+  - Rule: BRD v1.4.3 · Depends on: T-7.01
 -->
 
 ## Acceptance criteria
@@ -57,13 +57,13 @@ Example:
 <!--
 Filled at PLANNING and approved with the plan. The phase is done when every criterion is met.
 - ID: AC-<phase>.<two digits>, e.g. AC-4.01. Never renumber or reuse an ID.
-- Rule: the requirement it comes from: BRD <section> or NFR-<nn>.
+- Rule: the requirement it comes from: BRD v<version>.<section> or NFR-<nn>.
 - Criterion: one sentence in the BRD's words on what a user can or cannot do, or what the system does. No status codes, routes or other technical terms.
 - Example: one or two cases with real values: role, dates as yyyy-MM-dd, numbers, then the result.
 Limits:
 - At most 10 criteria. More means the phase is too big: propose a split under Open questions instead.
 - One criterion per outcome a user can see; rules that lead to the same outcome share one criterion.
-- No criterion for what the review checklists check on every change: role permissions from BRD 4.5, screen width, translations.
+- No criterion for what the review checklists check on every change: role permissions from BRD v1.4.5, screen width, translations.
 The agent writes the unit, API and end-to-end tests itself; each test name starts with the AC ID it covers.
 A criterion changed after approval is listed under Deviations.
 -->
