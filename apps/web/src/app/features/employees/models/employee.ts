@@ -11,7 +11,7 @@ export type Gender = Schemas['Gender'];
 export type AccountStatus = Schemas['AccountStatus'];
 export type SaveEmployee = Schemas['CreateEmployeeDto'];
 export type OwnProfile = Schemas['OwnProfileDto'];
-export type PersonalField = Schemas['PersonalField'];
+export type ProfileChangeField = Schemas['ProfileChangeField'];
 export type PersonalDetails = Schemas['CreateProfileChangeRequestDto'];
 
 export const CONTRACT_TYPES: readonly ContractType[] = [

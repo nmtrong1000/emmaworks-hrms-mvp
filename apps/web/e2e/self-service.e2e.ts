@@ -151,6 +151,30 @@ test.describe('HR', () => {
     await expect(request.getByText('Chờ nhân sự khác duyệt')).toBeVisible();
     await expect(request.getByRole('button', { name: 'Duyệt' })).toHaveCount(0);
   });
+
+  test('AC-4.07 HR asks to change the contract of their own profile', async ({ page }) => {
+    const own = api.addEmployee({
+      code: 'NV900',
+      fullName: 'Trần Thị Chi',
+      workEmail: USERS.hr.email,
+    });
+    api.ownEmployeeId = own.id;
+    await page.goto('/profile');
+
+    await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: 'Hợp đồng' })).toBeVisible();
+    await dialog.getByLabel('Loại hợp đồng').click();
+    await page.getByRole('option', { name: 'Không xác định thời hạn' }).click();
+    await dialog.getByLabel('Ngày ký hợp đồng chính thức').fill(own.startDate);
+    await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+    await expect(page.getByText('Đã gửi yêu cầu. Nhân sự sẽ duyệt sớm.')).toBeVisible();
+    expect(api.changeRequests[0].changes).toEqual([
+      { field: 'contractType', currentValue: own.contractType, proposedValue: 'INDEFINITE_TERM' },
+      { field: 'officialStartDate', currentValue: null, proposedValue: own.startDate },
+    ]);
+  });
 });
 
 test.describe('Employee', () => {
@@ -181,6 +205,7 @@ test.describe('Employee', () => {
 
     await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
     const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: 'Hợp đồng' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
     const toast = page.locator('mat-snack-bar-container');
     await expect(toast).toContainText('Yêu cầu chưa thay đổi thông tin nào.');

@@ -130,7 +130,7 @@
       "REJECTED": "Rejected",
       "CANCELLED": "Cancelled"
     },
-    "PersonalField": {
+    "ProfileChangeField": {
       "dateOfBirth": "Date of birth",
       "gender": "Gender",
       "phone": "Phone",
@@ -140,7 +140,10 @@
       "nationalIdIssuePlace": "National ID place of issue",
       "bankName": "Bank",
       "bankAccountNumber": "Bank account number",
-      "bankAccountHolder": "Account holder"
+      "bankAccountHolder": "Account holder",
+      "startDate": "Start date",
+      "contractType": "Contract type",
+      "officialStartDate": "Official contract date"
     },
     "LeaveRequestStatus": {
       "PENDING": "Pending",
@@ -193,6 +196,7 @@
     "EMPLOYEES_CHANGE_REQUEST_EMPTY": "The request does not change anything.",
     "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "This request has already been decided.",
     "EMPLOYEES_CHANGE_REQUEST_OWN": "Another HR user decides on your request.",
+    "EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY": "Only HR asks to change their own contract.",
     "UPLOAD_FAILED": "The file could not be uploaded. Please try again.",
     "EMPLOYEES_SHIFT_ENDS_BEFORE_START": "A shift must end after it starts, on the same day.",
     "EMPLOYEES_SHIFT_IN_USE": "Employees have or had this shift, so it cannot be deleted.",

@@ -130,7 +130,7 @@
       "REJECTED": "Từ chối",
       "CANCELLED": "Đã huỷ"
     },
-    "PersonalField": {
+    "ProfileChangeField": {
       "dateOfBirth": "Ngày sinh",
       "gender": "Giới tính",
       "phone": "Số điện thoại",
@@ -140,7 +140,10 @@
       "nationalIdIssuePlace": "Nơi cấp CCCD",
       "bankName": "Ngân hàng",
       "bankAccountNumber": "Số tài khoản",
-      "bankAccountHolder": "Chủ tài khoản"
+      "bankAccountHolder": "Chủ tài khoản",
+      "startDate": "Ngày bắt đầu",
+      "contractType": "Loại hợp đồng",
+      "officialStartDate": "Ngày ký hợp đồng chính thức"
     },
     "LeaveRequestStatus": {
       "PENDING": "Chờ duyệt",
@@ -193,6 +196,7 @@
     "EMPLOYEES_CHANGE_REQUEST_EMPTY": "Yêu cầu chưa thay đổi thông tin nào.",
     "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "Yêu cầu này đã được xử lý.",
     "EMPLOYEES_CHANGE_REQUEST_OWN": "Yêu cầu của bạn do một nhân sự khác duyệt.",
+    "EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY": "Chỉ nhân sự mới gửi yêu cầu đổi hợp đồng của mình.",
     "UPLOAD_FAILED": "Không tải được tệp lên. Vui lòng thử lại.",
     "EMPLOYEES_SHIFT_ENDS_BEFORE_START": "Giờ kết thúc ca phải sau giờ bắt đầu, trong cùng một ngày.",
     "EMPLOYEES_SHIFT_IN_USE": "Ca này đang hoặc đã được gán cho nhân viên nên không xoá được.",

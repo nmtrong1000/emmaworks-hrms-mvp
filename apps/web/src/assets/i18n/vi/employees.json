@@ -55,7 +55,8 @@
       "identity": "Căn cước công dân",
       "bank": "Tài khoản ngân hàng",
       "noShiftYet": "Chưa có ca nào. Hãy tạo ca ở trang Ca làm việc trước.",
-      "officialStartHint": "Để trống nếu trùng ngày bắt đầu."
+      "officialStartHint": "Để trống nếu trùng ngày bắt đầu.",
+      "contract": "Hợp đồng"
     },
     "resign": {
       "action": "Cho nghỉ việc",

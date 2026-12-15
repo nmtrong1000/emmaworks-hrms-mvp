@@ -1665,9 +1665,9 @@ export interface components {
         /** @enum {string} */
         ProfileChangeRequestStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
         /** @enum {string} */
-        PersonalField: "dateOfBirth" | "gender" | "phone" | "address" | "nationalIdNumber" | "nationalIdIssueDate" | "nationalIdIssuePlace" | "bankName" | "bankAccountNumber" | "bankAccountHolder";
+        ProfileChangeField: "dateOfBirth" | "gender" | "phone" | "address" | "nationalIdNumber" | "nationalIdIssueDate" | "nationalIdIssuePlace" | "bankName" | "bankAccountNumber" | "bankAccountHolder" | "startDate" | "contractType" | "officialStartDate";
         ProfileChangeDto: {
-            field: components["schemas"]["PersonalField"];
+            field: components["schemas"]["ProfileChangeField"];
             /** @description The value on the profile now; null when the request is no longer pending. */
             currentValue: string | null;
             /** @description Null clears the value. */
@@ -1713,6 +1713,14 @@ export interface components {
             /** @example 0123456789 */
             bankAccountNumber?: string | null;
             bankAccountHolder?: string | null;
+            /** Format: date */
+            startDate?: string;
+            contractType?: components["schemas"]["ContractType"];
+            /**
+             * Format: date
+             * @description Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation.
+             */
+            officialStartDate?: string | null;
         };
         RejectProfileChangeRequestDto: {
             /** @example Số CCCD sai */

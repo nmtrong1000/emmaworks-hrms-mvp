@@ -55,7 +55,8 @@
       "identity": "National ID card",
       "bank": "Bank account",
       "noShiftYet": "No shifts yet. Create one on the Shifts page first.",
-      "officialStartHint": "Leave empty if it is the start date."
+      "officialStartHint": "Leave empty if it is the start date.",
+      "contract": "Contract"
     },
     "resign": {
       "action": "Set resigned",

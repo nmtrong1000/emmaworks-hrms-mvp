@@ -10,7 +10,7 @@ type Account = Schemas['UserAccountDto'];
 type AuditEntry = Schemas['AuditLogEntryDto'];
 type Document = Schemas['EmployeeDocumentDto'];
 type ChangeRequest = Schemas['ProfileChangeRequestDto'];
-type PersonalField = Schemas['PersonalField'];
+type ProfileChangeField = Schemas['ProfileChangeField'];
 type Shift = Schemas['ShiftDto'];
 type ShiftAssignment = Schemas['ShiftAssignmentDto'] & { employeeId: string };
 type AttendanceDay = Schemas['AttendanceDayDto'];
@@ -282,7 +282,7 @@ export class FakeApi {
 
   addChangeRequest(
     employee: Employee,
-    changes: Partial<Record<PersonalField, string | null>>,
+    changes: Partial<Record<ProfileChangeField, string | null>>,
   ): ChangeRequest {
     const request: ChangeRequest = {
       id: randomUUID(),
@@ -291,8 +291,8 @@ export class FakeApi {
       employeeName: employee.fullName,
       status: 'PENDING',
       changes: Object.entries(changes).map(([field, value]) => ({
-        field: field as PersonalField,
-        currentValue: (employee[field as PersonalField] as string | null | undefined) ?? null,
+        field: field as ProfileChangeField,
+        currentValue: (employee[field as ProfileChangeField] as string | null | undefined) ?? null,
         proposedValue: value ?? null,
       })),
       rejectionReason: null,

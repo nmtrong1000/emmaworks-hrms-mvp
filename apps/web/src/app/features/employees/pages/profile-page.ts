@@ -24,7 +24,7 @@ import {
   type ProfileChangeDialogData,
 } from '@app/features/employees/components/profile-change-dialog';
 import { ProfileValue } from '@app/features/employees/components/profile-value';
-import type { OwnProfile, PersonalField } from '@app/features/employees/models/employee';
+import type { OwnProfile, ProfileChangeField } from '@app/features/employees/models/employee';
 import { DocumentsSection } from '@app/features/employees/services/documents-section';
 import type { ProfileChangeRequest } from '@app/features/employees/models/profile-change-request';
 
@@ -79,7 +79,7 @@ export class ProfilePage {
   /** The proposed value of each field in the pending request. */
   protected readonly proposedValues = computed(
     () =>
-      new Map<PersonalField, string | null>(
+      new Map<ProfileChangeField, string | null>(
         (this.pending()?.changes ?? []).map(({ field, proposedValue }) => [field, proposedValue]),
       ),
   );
