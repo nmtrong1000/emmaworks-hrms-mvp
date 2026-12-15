@@ -78,7 +78,6 @@ function toText(value: string): string | null {
           <mat-form-field>
             <mat-label>{{ 'employees.fields.gender' | translate }}</mat-label>
             <mat-select formControlName="gender">
-              <mat-option value="">—</mat-option>
               @for (gender of genders; track gender) {
                 <mat-option [value]="gender">{{ 'enums.Gender.' + gender | translate }}</mat-option>
               }
@@ -171,9 +170,10 @@ export class ProfileChangeDialog {
   /** The fields whose value differs from the profile. */
   private listChanges(): PersonalDetails {
     const value = this.form.getRawValue();
-    const proposed: Required<PersonalDetails> = {
+    // A gender cannot be taken away: an empty one is no change.
+    const proposed: PersonalDetails = {
       dateOfBirth: value.dateOfBirth === null ? null : toDay(value.dateOfBirth),
-      gender: value.gender === '' ? null : value.gender,
+      ...(value.gender === '' ? {} : { gender: value.gender }),
       phone: toText(value.phone),
       address: toText(value.address),
       ...readIdentityBank(value.identityBank),

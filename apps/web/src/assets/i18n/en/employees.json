@@ -25,6 +25,7 @@
       "position": "Position",
       "startDate": "Start date",
       "contractType": "Contract type",
+      "officialStartDate": "Official contract date",
       "status": "Status",
       "lastWorkingDay": "Last working day",
       "account": "Account",
@@ -53,7 +54,8 @@
       "delete": "Delete profile",
       "identity": "National ID card",
       "bank": "Bank account",
-      "noShiftYet": "No shifts yet. Create one on the Shifts page first."
+      "noShiftYet": "No shifts yet. Create one on the Shifts page first.",
+      "officialStartHint": "Leave empty if it is the start date."
     },
     "resign": {
       "action": "Set resigned",
@@ -177,6 +179,25 @@
       "deleted": "Deleted.",
       "deleteTitle": "Delete an upcoming shift",
       "deleteConfirm": "Delete the shift \"{name}\" from {date}?"
+    },
+    "leaveBalance": {
+      "title": "Annual leave {year}",
+      "entitled": "Granted",
+      "opening": "Opening balance",
+      "carriedOver": "Carried over",
+      "used": "Used",
+      "pending": "Pending",
+      "available": "Available",
+      "days": "{days} days",
+      "notCalculated": "Annual leave cannot be calculated: the profile has no gender or official contract date.",
+      "onProbation": "On probation: annual leave counts from the official contract date.",
+      "asOf": "From the full months worked up to the last working day, {date}.",
+      "daysUnit": "days",
+      "openingHint": "Annual leave left when the system goes live, carry-over included. It can change until the employee sends a first leave request.",
+      "halfDays": "Use steps of 0.5 day, such as 7 or 7.5.",
+      "saved": "Opening balance saved.",
+      "enterOpening": "Enter opening balance",
+      "editOpening": "Correct opening balance"
     }
   }
 }

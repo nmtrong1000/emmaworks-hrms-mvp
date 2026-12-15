@@ -1,0 +1,189 @@
+<div class="page-head">
+  <h1>{{ 'leave.title' | translate }}</h1>
+  <button mat-flat-button type="button" (click)="newRequest()">
+    <mat-icon>add</mat-icon>
+    {{ 'leave.request.new' | translate }}
+  </button>
+</div>
+
+@if (errorKey(); as key) {
+  <p class="page-notice error" role="alert">{{ key | translate }}</p>
+}
+
+@let balanceState = balance();
+<section class="form-card balance-card" aria-labelledby="balance-title">
+  @if (
+    balanceState.kind === 'loading' || (balanceState.kind === 'loaded' && balanceState.isLoading)
+  ) {
+    <mat-progress-bar class="balance-progress" mode="indeterminate" />
+  }
+  <div class="balance-head">
+    <h2 class="form-title" id="balance-title">
+      {{ 'leave.balance.title' | translate: { year: year() } }}
+    </h2>
+    <div class="year-switch">
+      <button
+        mat-button
+        type="button"
+        [disabled]="year() === thisYear"
+        (click)="showYear(thisYear)"
+      >
+        {{ thisYear }}
+      </button>
+      <button
+        mat-button
+        type="button"
+        [disabled]="year() === thisYear + 1"
+        (click)="showYear(thisYear + 1)"
+      >
+        {{ thisYear + 1 }}
+      </button>
+    </div>
+  </div>
+  <div class="balance-body">
+    @if (balanceState.kind === 'failed') {
+      <p class="page-notice error" role="alert">{{ balanceState.errorKey | translate }}</p>
+    } @else if (balanceState.kind === 'loaded') {
+      @let value = balanceState.value;
+      @if (value.status === 'NOT_CALCULATED') {
+        <p class="muted not-calculated">{{ 'leave.balance.notCalculated' | translate }}</p>
+      } @else {
+        <dl class="figures">
+          <div class="main">
+            <dt>{{ 'leave.balance.available' | translate }}</dt>
+            <dd>{{ days(value.availableDays) }}</dd>
+          </div>
+          <div>
+            <dt>
+              {{
+                (value.openingBalance ? 'leave.balance.opening' : 'leave.balance.entitled')
+                  | translate
+              }}
+            </dt>
+            <dd>{{ days(value.entitledDays) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'leave.balance.carriedOver' | translate }}</dt>
+            <dd>{{ days(value.carriedOverDays) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'leave.balance.used' | translate }}</dt>
+            <dd>{{ days(value.usedDays) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'leave.balance.pending' | translate }}</dt>
+            <dd>{{ days(value.pendingDays) }}</dd>
+          </div>
+        </dl>
+        @if (value.asOf !== null) {
+          <p class="muted note">{{ 'leave.balance.asOf' | translate: { date: value.asOf } }}</p>
+        }
+      }
+    }
+  </div>
+</section>
+
+@let list = requests();
+<section class="form-card section-gap" aria-labelledby="requests-title">
+  <h2 class="form-title" id="requests-title">{{ 'leave.requests.mine' | translate }}</h2>
+  @if (list.kind === 'failed') {
+    <p class="page-notice error" role="alert">{{ list.errorKey | translate }}</p>
+  } @else if (list.kind === 'loading') {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (list.items.length === 0) {
+    <app-empty-state
+      icon="beach_access"
+      [title]="'leave.requests.emptyMine' | translate"
+      [message]="'leave.requests.emptyMineHint' | translate"
+    />
+  } @else {
+    <ul class="requests">
+      @for (request of list.items; track request.id) {
+        <li>
+          <div class="request-head">
+            <strong>{{ typeName(request) }}</strong>
+            <span class="time">
+              {{ period(request) }} · {{ 'leave.days' | translate: { days: days(request.days) } }}
+            </span>
+            <app-status-chip
+              [tone]="getTone(request)"
+              [label]="'enums.LeaveRequestStatus.' + request.status | translate"
+            />
+            @if (request.canCancel) {
+              <button
+                mat-button
+                class="request-action"
+                type="button"
+                [disabled]="busy()"
+                (click)="cancel(request)"
+              >
+                {{ 'leave.request.cancel' | translate }}
+              </button>
+            }
+          </div>
+          <p class="request-reason">{{ request.reason }}</p>
+          @if (request.rejectionReason) {
+            <p class="reason">
+              {{
+                'leave.requests.rejectionReason' | translate: { reason: request.rejectionReason }
+              }}
+            </p>
+          }
+          <ol class="history">
+            @for (step of request.history; track step.status) {
+              <li class="muted">
+                {{ 'enums.LeaveRequestStatus.' + step.status | translate }}
+                · {{ step.at | date: 'dd/MM/yyyy HH:mm' }}
+                @if (step.cancelCause !== null) {
+                  · {{ 'enums.LeaveCancelCause.' + step.cancelCause | translate }}
+                } @else if (step.byName !== null) {
+                  · {{ step.byName }}
+                }
+              </li>
+            }
+          </ol>
+          @if (request.attachment !== null || request.canUploadAttachment) {
+            <div class="attachments">
+              @if (request.attachment; as attachment) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="download(request)"
+                >
+                  <mat-icon>attach_file</mat-icon>
+                  {{ attachment.fileName }}
+                </button>
+              }
+              @if (request.canUploadAttachment) {
+                <input
+                  #picker
+                  class="file-input"
+                  type="file"
+                  [accept]="accept"
+                  (change)="attach(request, picker)"
+                />
+                <button mat-button type="button" [disabled]="busy()" (click)="picker.click()">
+                  <mat-icon>{{ request.attachment === null ? 'add' : 'swap_horiz' }}</mat-icon>
+                  {{
+                    (request.attachment === null
+                      ? 'leave.attachments.add'
+                      : 'leave.attachments.replace'
+                    ) | translate
+                  }}
+                </button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    <mat-paginator
+      [length]="list.total"
+      [pageIndex]="page() - 1"
+      [pageSize]="pageSize"
+      [hidePageSize]="true"
+      (page)="setPage($event)"
+    />
+  }
+</section>

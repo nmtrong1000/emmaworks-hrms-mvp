@@ -11,10 +11,13 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, switchMap } from 'rxjs';
+import { PageTabs } from '@app/shared/components/page-tabs';
+import { SETTINGS_TABS } from '@app/features/administration/models/leave-settings';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
@@ -46,9 +49,11 @@ const PAGE_SIZE = 100;
     EmptyState,
     MatButtonModule,
     MatIconModule,
+    MatMenuModule,
     MatProgressBarModule,
     MatTableModule,
     NgTemplateOutlet,
+    PageTabs,
     StatusChip,
     TranslatePipe,
   ],
@@ -63,8 +68,10 @@ export class SettingsPage {
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly tabs = SETTINGS_TABS;
   protected readonly columns = ['name', 'type', 'dates', 'days', 'actions'];
-  protected readonly busy = signal(false);
+  /** The entry being deleted; only its menu waits, the rest of the page stays as it is. */
+  protected readonly deletingId = signal<string | null>(null);
   protected readonly filter = signal({ year: Number(getCompanyToday().slice(0, 4)), version: 0 });
 
   protected readonly state = toSignal(
@@ -127,7 +134,7 @@ export class SettingsPage {
       .pipe(
         filter((confirmed) => confirmed === true),
         switchMap(() => {
-          this.busy.set(true);
+          this.deletingId.set(entry.id);
           return this.api.delete('/working-calendar-entries/{id}', { path: { id: entry.id } });
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -156,12 +163,12 @@ export class SettingsPage {
   private handle(successKey: string) {
     return {
       next: () => {
-        this.busy.set(false);
+        this.deletingId.set(null);
         this.notifier.show(successKey);
         this.filter.update((current) => ({ ...current, version: current.version + 1 }));
       },
       error: (error: unknown) => {
-        this.busy.set(false);
+        this.deletingId.set(null);
         this.notifier.show(getErrorKey(error), 5000);
       },
     };

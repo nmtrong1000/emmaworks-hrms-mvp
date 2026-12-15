@@ -1,10 +1,12 @@
 <div class="page-head">
   <h1>{{ 'administration.calendar.title' | translate }}</h1>
-  <button mat-flat-button type="button" [disabled]="busy()" (click)="add()">
+  <button mat-flat-button type="button" (click)="add()">
     <mat-icon>add</mat-icon>
     {{ 'administration.calendar.add' | translate }}
   </button>
 </div>
+
+<app-page-tabs [tabs]="tabs" />
 
 <p class="muted intro">{{ 'administration.calendar.intro' | translate }}</p>
 
@@ -32,21 +34,20 @@
   <button
     mat-icon-button
     type="button"
-    [disabled]="busy()"
-    [attr.aria-label]="('common.actions.edit' | translate) + ' ' + entry.name"
-    (click)="edit(entry)"
+    [matMenuTriggerFor]="menu"
+    [disabled]="deletingId() === entry.id"
+    [attr.aria-label]="('common.actions.label' | translate) + ' ' + entry.name"
   >
-    <mat-icon>edit</mat-icon>
+    <mat-icon>more_vert</mat-icon>
   </button>
-  <button
-    mat-icon-button
-    type="button"
-    [disabled]="busy()"
-    [attr.aria-label]="('common.actions.delete' | translate) + ' ' + entry.name"
-    (click)="remove(entry)"
-  >
-    <mat-icon>delete</mat-icon>
-  </button>
+  <mat-menu #menu="matMenu" xPosition="before">
+    <button mat-menu-item type="button" (click)="edit(entry)">
+      {{ 'common.actions.edit' | translate }}
+    </button>
+    <button mat-menu-item type="button" (click)="remove(entry)">
+      {{ 'common.actions.delete' | translate }}
+    </button>
+  </mat-menu>
 </ng-template>
 
 <ng-template #dates let-entry>

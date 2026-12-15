@@ -1,0 +1,83 @@
+{
+  "leave": {
+    "title": "Nghỉ phép",
+    "days": "{days} ngày",
+    "fields": {
+      "type": "Loại nghỉ",
+      "date": "Ngày",
+      "startDate": "Từ ngày",
+      "startHalf": "Buổi bắt đầu",
+      "endDate": "Đến ngày",
+      "endHalf": "Buổi kết thúc",
+      "reason": "Lý do",
+      "employee": "Nhân viên",
+      "period": "Thời gian nghỉ",
+      "status": "Trạng thái",
+      "leaveTypeId": "Loại nghỉ"
+    },
+    "balance": {
+      "title": "Phép năm {year}",
+      "available": "Còn lại",
+      "entitled": "Được cấp",
+      "opening": "Số dư đầu kỳ",
+      "carriedOver": "Chuyển từ năm trước",
+      "used": "Đã nghỉ",
+      "pending": "Chờ duyệt",
+      "notCalculated": "Chưa có phép năm: phép năm tính từ ngày ký hợp đồng chính thức. Nếu bạn đã ký hợp đồng chính thức mà vẫn thấy dòng này, hãy liên hệ nhân sự.",
+      "asOf": "Tính theo các tháng làm việc trọn vẹn đến ngày làm việc cuối {date}."
+    },
+    "request": {
+      "new": "Gửi yêu cầu nghỉ",
+      "title": "Gửi yêu cầu nghỉ phép",
+      "send": "Gửi yêu cầu",
+      "sent": "Đã gửi yêu cầu nghỉ phép.",
+      "length": "Thời gian nghỉ",
+      "lengths": {
+        "HALF": "Nửa ngày",
+        "DAY": "Một ngày",
+        "DAYS": "Nhiều ngày"
+      },
+      "half": "Buổi",
+      "startAfternoon": "Ngày đầu chỉ nghỉ buổi chiều",
+      "endMorning": "Ngày cuối chỉ nghỉ buổi sáng",
+      "summary": "Nghỉ {days} ngày làm việc: {period}.",
+      "notWorkingDay": "Hãy chọn một ngày làm việc.",
+      "tooLate": "Ngày bắt đầu không được trước hôm nay.",
+      "endBeforeStart": "Ngày kết thúc phải sau ngày bắt đầu.",
+      "availableAfter": "Phép năm còn lại sau yêu cầu: {days} ngày.",
+      "attachLater": "Bạn có thể đính kèm giấy tờ sau khi gửi, đến hết ngày nghỉ cuối.",
+      "cancel": "Huỷ yêu cầu",
+      "cancelTitle": "Huỷ yêu cầu nghỉ phép?",
+      "cancelMessage": "{type}, {period}. Số ngày sẽ được trả lại.",
+      "cancelled": "Đã huỷ yêu cầu nghỉ phép."
+    },
+    "requests": {
+      "mine": "Yêu cầu của tôi",
+      "emptyMine": "Bạn chưa có yêu cầu nghỉ phép nào",
+      "emptyMineHint": "Yêu cầu bạn gửi sẽ hiện ở đây cùng trạng thái xử lý.",
+      "rejectionReason": "Lý do từ chối: {reason}",
+      "all": "Tất cả",
+      "search": "Tìm theo tên hoặc mã",
+      "empty": "Không có yêu cầu nghỉ phép nào",
+      "emptyReview": "Không có yêu cầu nào đang chờ duyệt.",
+      "emptyFiltered": "Không có yêu cầu nào khớp bộ lọc.",
+      "clearFilters": "Xoá bộ lọc",
+      "confirmMessage": "{name}: {type}, {period}.",
+      "approved": "Đã duyệt yêu cầu nghỉ phép."
+    },
+    "attachments": {
+      "add": "Thêm tệp",
+      "added": "Đã lưu tệp đính kèm.",
+      "fileType": "Chỉ nhận tệp PDF, JPG, PNG.",
+      "replace": "Thay tệp"
+    },
+    "types": {
+      "paid": "Có lương",
+      "unpaid": "Không lương",
+      "maxDays": "tối đa {days} ngày mỗi lần"
+    },
+    "team": {
+      "onLeave": "Nghỉ phép"
+    }
+  }
+}

@@ -1,0 +1,187 @@
+:host {
+  display: block;
+}
+// The progress bar lies over the top edge, so loading again does not move the page.
+.balance-card {
+  position: relative;
+  overflow: hidden;
+}
+.balance-progress {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.head {
+  display: flex;
+  // As high as its button, so opening the field (which hides the button) moves nothing.
+  min-height: 40px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  .form-title {
+    margin: 0;
+  }
+}
+.balance-body {
+  margin-top: 12px;
+}
+.not-calculated {
+  margin: 0;
+}
+.note {
+  margin: 8px 0 0;
+  font: var(--mat-sys-body-small);
+}
+
+// The sum on one line: each term a label over its number with its sign before it, and what is
+// left in a tinted box at the end. On a phone it becomes a list, one term per line.
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 0;
+  margin: 0;
+}
+.term {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 20px;
+  padding-right: 20px;
+
+  &:not([data-sign]) {
+    grid-template-columns: auto;
+  }
+  &[data-sign]::before {
+    content: attr(data-sign);
+    grid-row: 1 / span 2;
+    color: var(--mat-sys-outline);
+    font: var(--mat-sys-title-large);
+  }
+  dt {
+    grid-column: -2;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+  }
+  dd {
+    grid-column: -2;
+    margin: 0;
+    font: var(--mat-sys-title-large);
+    font-variant-numeric: tabular-nums;
+  }
+}
+.term.result {
+  padding-right: 0;
+
+  dt,
+  dd {
+    padding: 0 16px;
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+  dt {
+    padding-top: 8px;
+    border-radius: 12px 12px 0 0;
+  }
+  dd {
+    padding-bottom: 8px;
+    border-radius: 0 0 12px 12px;
+    font-weight: 600;
+  }
+}
+@media (max-width: 599px) {
+  .sum {
+    display: grid;
+    gap: 0;
+  }
+  .term {
+    grid-template-columns: 16px 1fr auto;
+    column-gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+    &::before {
+      grid-row: 1;
+    }
+    &:not([data-sign]) {
+      grid-template-columns: 16px 1fr auto;
+    }
+    &:not([data-sign])::before {
+      content: '';
+    }
+    dt,
+    dd {
+      grid-column: auto;
+      grid-row: 1;
+    }
+    dd {
+      text-align: right;
+      font: var(--mat-sys-title-medium);
+    }
+  }
+  .term.result {
+    margin-top: 8px;
+    border-bottom: 0;
+    border-radius: 12px;
+    padding: 8px 12px;
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+
+    dt,
+    dd {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+    }
+    dt {
+      font: var(--mat-sys-title-small);
+    }
+    dd {
+      font: var(--mat-sys-title-large);
+      font-weight: 600;
+    }
+  }
+}
+
+// Entering or correcting the opening balance, under the sum.
+.opening-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+.opening {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 8px;
+  // The field and one line of error, so an error moves nothing.
+  min-height: 80px;
+
+  // The buttons are as high as the field.
+  mat-form-field {
+    // Wide enough for the longest error on one line.
+    width: 300px;
+    margin-right: 8px;
+  }
+  button {
+    flex: none;
+    height: 56px;
+  }
+}
+// On a phone the field has its own line, wide enough for a one-line error, and the buttons go
+// under it.
+@media (max-width: 599px) {
+  .opening {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-rows: 80px auto;
+
+    mat-form-field {
+      grid-column: 1 / -1;
+      align-self: start;
+      width: 100%;
+      margin-right: 0;
+    }
+  }
+}

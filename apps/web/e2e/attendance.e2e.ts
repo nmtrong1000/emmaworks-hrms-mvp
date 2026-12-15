@@ -138,7 +138,7 @@ test.describe('Admin', () => {
   test('AC-5.01 Admin adds a public holiday of several days', async ({ page, isMobile }) => {
     await page.goto('/settings');
 
-    await page.getByRole('button', { name: 'Thêm' }).click();
+    await page.getByRole('button', { name: 'Thêm ngày' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Tên').fill('Tết Nguyên đán');
     await dialog.getByLabel('Từ ngày').fill('2026-02-16');

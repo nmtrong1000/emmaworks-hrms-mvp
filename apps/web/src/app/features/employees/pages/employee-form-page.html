@@ -68,11 +68,13 @@
     <mat-form-field>
       <mat-label>{{ 'employees.fields.gender' | translate }}</mat-label>
       <mat-select formControlName="gender">
-        <mat-option value="">—</mat-option>
         @for (gender of genders; track gender) {
           <mat-option [value]="gender">{{ 'enums.Gender.' + gender | translate }}</mat-option>
         }
       </mat-select>
+      @if (form.controls.gender.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
       <mat-error [appServerError]="form.controls.gender" />
     </mat-form-field>
 
@@ -163,6 +165,24 @@
       <mat-error [appServerError]="form.controls.contractType" />
     </mat-form-field>
 
+    @if (
+      form.controls.contractType.value !== 'PROBATION' && form.controls.contractType.value !== ''
+    ) {
+      <mat-form-field>
+        <mat-label>{{ 'employees.fields.officialStartDate' | translate }}</mat-label>
+        <input matInput [matDatepicker]="officialPicker" formControlName="officialStartDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="officialPicker" />
+        <mat-datepicker #officialPicker />
+        @if (form.controls.officialStartDate.hasError('matDatepickerParse')) {
+          <mat-error>{{ 'validation.date' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.officialStartDate" />
+        @if (isNew()) {
+          <mat-hint>{{ 'employees.form.officialStartHint' | translate }}</mat-hint>
+        }
+      </mat-form-field>
+    }
+
     @if (isNew()) {
       <mat-form-field>
         <mat-label>{{ 'employees.fields.shift' | translate }}</mat-label>
@@ -216,6 +236,13 @@
     (changeClick)="shiftSection.change()"
     (deleteClick)="shiftSection.delete($event)"
   />
+  @if (isHr()) {
+    <app-employee-leave-balance
+      class="section-gap"
+      [employee]="current"
+      [canManage]="!current.isOwnProfile"
+    />
+  }
   <app-employee-documents
     class="section-gap"
     [state]="documents.state()"

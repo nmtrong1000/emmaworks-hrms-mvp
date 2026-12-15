@@ -46,7 +46,8 @@
       "tabs": {
         "profileChanges": "Profile changes",
         "corrections": "Attendance corrections",
-        "overtime": "Overtime"
+        "overtime": "Overtime",
+        "leave": "Leave"
       }
     }
   },
@@ -71,8 +72,7 @@
     },
     "Gender": {
       "MALE": "Male",
-      "FEMALE": "Female",
-      "OTHER": "Other"
+      "FEMALE": "Female"
     },
     "AccountStatus": {
       "ACTIVE": "Active",
@@ -100,7 +100,10 @@
       "WORKING_CALENDAR_ENTRY": "holiday calendar",
       "ATTENDANCE_RECORD": "attendance record",
       "CORRECTION_REQUEST": "correction request",
-      "OVERTIME_REQUEST": "overtime request"
+      "OVERTIME_REQUEST": "overtime request",
+      "LEAVE_TYPE": "leave type",
+      "LEAVE_ENTITLEMENT": "annual leave",
+      "LEAVE_REQUEST": "leave request"
     },
     "DocumentType": {
       "LABOUR_CONTRACT": "Labour contract",
@@ -138,6 +141,26 @@
       "bankName": "Bank",
       "bankAccountNumber": "Bank account number",
       "bankAccountHolder": "Account holder"
+    },
+    "LeaveRequestStatus": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "DayHalf": {
+      "MORNING": "Morning",
+      "AFTERNOON": "Afternoon"
+    },
+    "LeaveCancelCause": {
+      "EMPLOYEE": "Cancelled by the employee",
+      "HR": "Cancelled by HR",
+      "RESIGNATION": "Cancelled on resignation"
+    },
+    "LeaveDayPart": {
+      "FULL_DAY": "Full day",
+      "MORNING": "Morning off",
+      "AFTERNOON": "Afternoon off"
     }
   },
   "errors": {
@@ -189,7 +212,34 @@
     "ATTENDANCE_REQUEST_NO_SHIFT": "The employee has no shift on this date.",
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "These dates overlap another calendar entry.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "The end date must be on or after the start date.",
-    "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "A make-up working day must be one Saturday or Sunday."
+    "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "A make-up working day must be one Saturday or Sunday.",
+    "EMPLOYEES_OFFICIAL_START_REQUIRED": "Enter the official contract date when probation ends.",
+    "EMPLOYEES_OFFICIAL_START_ON_PROBATION": "An employee on probation has no official contract date yet.",
+    "EMPLOYEES_OFFICIAL_START_BEFORE_START": "The official contract date cannot be before the start date.",
+    "LEAVE_TYPE_INVALID_MAX_DAYS": "The maximum days must be above 0, in steps of half a day.",
+    "LEAVE_TYPE_ANNUAL_ALWAYS_ACTIVE": "Annual leave cannot be deactivated.",
+    "LEAVE_TYPE_BALANCE_RULE_NOT_ALLOWED": "Only annual leave has a balance rule.",
+    "LEAVE_TYPE_BALANCE_RULE_INVALID": "The annual leave rule is not valid: days are more than 0, no two steps share a gender and service, and each gender needs a step from 1 year.",
+    "LEAVE_BALANCE_INSUFFICIENT": "The request is larger than your remaining annual leave.",
+    "LEAVE_ENTITLEMENT_NOT_CALCULATED": "Your annual leave cannot be calculated: your profile has no gender or official contract date. Please contact HR.",
+    "LEAVE_PROBATION_ANNUAL": "Annual leave cannot be used on probation.",
+    "LEAVE_SUBMITTED_TOO_LATE": "Send a request on its start date at the latest.",
+    "LEAVE_OVERLAP": "The dates overlap another pending or approved request.",
+    "LEAVE_CROSSES_YEAR": "An annual leave request stays within one year. Split it into two requests.",
+    "LEAVE_YEAR_NOT_OPEN": "Annual leave can be requested for this year and the next only.",
+    "LEAVE_NOT_WORKING_DAY": "The start and end dates must be working days.",
+    "LEAVE_INVALID_PERIOD": "The dates are not valid: the end must be on or after the start.",
+    "LEAVE_NOT_EMPLOYED": "The dates are outside your employment.",
+    "LEAVE_MAX_DAYS_EXCEEDED": "The request is longer than this leave type allows.",
+    "LEAVE_TYPE_INACTIVE": "This leave type is no longer in use.",
+    "LEAVE_NOT_PENDING": "This request has already been handled.",
+    "LEAVE_NOT_CANCELLABLE": "It cannot be cancelled: the request has started or been handled. Please contact HR.",
+    "LEAVE_OWN_REQUEST": "Another HR user handles your request.",
+    "LEAVE_OPENING_BALANCE_LOCKED": "The employee has sent a leave request, so the opening balance cannot change.",
+    "LEAVE_OPENING_BALANCE_ON_PROBATION": "The employee is on probation and has no annual leave to enter an opening balance for.",
+    "LEAVE_ATTACHMENTS_NOT_ALLOWED": "This leave type does not accept attachments.",
+    "LEAVE_ATTACHMENT_INVALID": "The file is not valid: PDF, JPG or PNG only, up to 10 MB.",
+    "LEAVE_REQUEST_ENDED": "Files can be added until the last day of an open request."
   },
   "validation": {
     "invalid": "Invalid value.",

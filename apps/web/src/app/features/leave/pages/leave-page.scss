@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+// The progress bar lies over the top edge and the body keeps the height of the figures, so
+// switching the year does not move the page.
+.balance-card {
+  position: relative;
+  overflow: hidden;
+}
+.balance-progress {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.balance-body {
+  display: flow-root;
+  min-height: 96px;
+}
+.not-calculated {
+  margin: 8px 0 0;
+}
+.balance-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+  margin: 8px 0 0;
+  text-align: center;
+
+  // Every label has room for two lines, so a label that wraps on a narrow screen does not push
+  // its figure below the others.
+  dt {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: calc(2 * var(--mat-sys-title-small-line-height));
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-title-small);
+  }
+  dd {
+    margin: 4px 0 0;
+    font: var(--mat-sys-display-small);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  // What is left: the figure the employee looks for first.
+  .main dd {
+    color: var(--mat-sys-primary);
+  }
+}
+.note {
+  margin: 12px 0 0;
+}
+.requests {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 16px 0;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  p {
+    margin: 8px 0 0;
+  }
+}
+.request-action {
+  margin-left: auto;
+}
+.request-reason {
+  overflow-wrap: anywhere;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+}
+.history {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font: var(--mat-sys-body-medium);
+}
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.file-input {
+  display: none;
+}

@@ -19,6 +19,41 @@ type CorrectionRequest = Schemas['CorrectionRequestDto'];
 type OvertimeRequest = Schemas['OvertimeRequestDto'];
 type DailyAttendanceItem = Schemas['DailyAttendanceItemDto'];
 type AttendanceRequest = CorrectionRequest | OvertimeRequest;
+type LeaveType = Schemas['LeaveTypeDto'];
+type LeaveBalance = Schemas['LeaveBalanceDto'];
+type LeaveRequest = Schemas['LeaveRequestDto'];
+type LeaveDay = Schemas['LeaveDayDto'];
+
+/** Monday to Friday of a month, as `/calendar-months/{month}` returns it. */
+function getCalendarMonth(month: string) {
+  const [year, number] = month.split('-').map(Number);
+  const days = [];
+  for (let day = 1; day <= new Date(Date.UTC(year, number, 0)).getUTCDate(); day++) {
+    const date = `${month}-${String(day).padStart(2, '0')}`;
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    days.push({ date, working: weekday !== 0 && weekday !== 6 });
+  }
+  return { month, days };
+}
+
+/** Working days from `start` to `end`, in halves, as the API counts a request. */
+function countLeaveDays(
+  request: Pick<LeaveRequest, 'startDate' | 'startHalf' | 'endDate' | 'endHalf'>,
+): string {
+  let halves = 0;
+  for (
+    let date = new Date(`${request.startDate}T00:00:00Z`);
+    date <= new Date(`${request.endDate}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + 1)
+  ) {
+    const weekday = date.getUTCDay();
+    if (weekday === 0 || weekday === 6) continue;
+    halves += 2;
+  }
+  if (request.startHalf === 'AFTERNOON') halves -= 1;
+  if (request.endHalf === 'MORNING') halves -= 1;
+  return String(halves / 2);
+}
 
 const API = 'http://localhost:3000';
 /** Where the fake API sends uploads and downloads; the fake S3 answers there. */
@@ -90,6 +125,53 @@ export class FakeApi {
   readonly attendanceDays: DailyAttendanceItem[] = [];
   /** HR's direct corrections: `PUT /employees/{id}/attendance-days/{date}`, with the path. */
   readonly correctedDays: Record<string, unknown>[] = [];
+  readonly leaveTypes: LeaveType[] = [
+    {
+      id: randomUUID(),
+      code: 'ANNUAL',
+      name: 'Phép năm',
+      maxDaysPerRequest: null,
+      paid: true,
+      attachmentsAllowed: false,
+      active: true,
+      sortOrder: 1,
+      balanceRule: {
+        daysPerMonth: '1',
+        carryOverCap: '6',
+        yearlyRules: [
+          { gender: 'MALE', minServiceYears: 1, yearlyDays: '14' },
+          { gender: 'FEMALE', minServiceYears: 1, yearlyDays: '16.5' },
+        ],
+      },
+    },
+    {
+      id: randomUUID(),
+      code: 'SICK',
+      name: 'Nghỉ ốm',
+      maxDaysPerRequest: null,
+      paid: false,
+      attachmentsAllowed: true,
+      active: true,
+      sortOrder: 5,
+      balanceRule: null,
+    },
+  ];
+  readonly leaveRequests: LeaveRequest[] = [];
+  /** Approved leave HR sees on `/team-attendance`. */
+  readonly leaveDays: LeaveDay[] = [];
+  /** The logged-in user's annual leave, as `/me/leave-balance` returns it. */
+  leaveBalance: LeaveBalance = {
+    year: 2027,
+    status: 'CALCULATED',
+    openingBalance: false,
+    openingBalanceEditable: false,
+    entitledDays: '12',
+    carriedOverDays: '0',
+    usedDays: '0',
+    pendingDays: '0',
+    availableDays: '12',
+    asOf: null,
+  };
   /** The logged-in user's day, as `/me/attendance/today` returns it. */
   today: AttendanceDay | null = null;
   /** Files the browser posted to S3, by key. */
@@ -139,7 +221,8 @@ export class FakeApi {
     const employee: Employee = {
       id: randomUUID(),
       dateOfBirth: null,
-      gender: null,
+      gender: 'MALE',
+      officialStartDate: null,
       phone: null,
       address: null,
       departmentId: department.id,
@@ -327,6 +410,14 @@ export class FakeApi {
         return this.handleAccounts(route, method, id, action, body);
       case 'audit-log':
         return page(route, this.auditLog);
+      case 'leave-types':
+        return this.handleLeaveTypes(route, method, id, body);
+      case 'calendar-months':
+        return ok(route, getCalendarMonth(id));
+      case 'leave-days':
+        return ok(route, { date: url.searchParams.get('date'), items: this.leaveDays });
+      case 'leave-requests':
+        return this.handleLeaveRequests(route, method, url, id, action, body);
       default:
         return fail(route, 404, 'NOT_FOUND');
     }
@@ -440,6 +531,9 @@ export class FakeApi {
         },
         201,
       );
+    }
+    if (action === 'leave-balances') {
+      return ok(route, { ...this.leaveBalance, year: Number(subId) });
     }
     if (action === 'shift-assignments') {
       return this.handleShiftAssignments(route, method, employee.id, subId, body);
@@ -598,6 +692,19 @@ export class FakeApi {
     if (resource === 'overtime-requests') {
       return this.handleRequests(route, method, url, this.overtimeRequests, id, action, body, own);
     }
+    if (resource === 'leave-balance') {
+      return ok(route, this.leaveBalance);
+    }
+    if (resource === 'leave-day-count') {
+      const days = countLeaveDays(body as Parameters<typeof countLeaveDays>[0]);
+      return ok(route, {
+        days,
+        availableAfterDays: String(Number(this.leaveBalance.availableDays) - Number(days)),
+      });
+    }
+    if (resource === 'leave-requests') {
+      return this.handleLeaveRequests(route, method, url, id, action, body, own);
+    }
     if (resource === 'attendance-months') {
       return ok(route, { month: id, days: this.today === null ? [] : [this.today] });
     }
@@ -623,6 +730,134 @@ export class FakeApi {
       return fail(route, 404, 'NOT_FOUND');
     }
     request.status = 'CANCELLED';
+    return ok(route, request);
+  }
+
+  addLeaveRequest(
+    employee: Employee,
+    fields: Pick<LeaveRequest, 'startDate' | 'startHalf' | 'endDate' | 'endHalf' | 'reason'> &
+      Partial<LeaveRequest>,
+  ): LeaveRequest {
+    const type =
+      this.leaveTypes.find((item) => item.id === fields.leaveTypeId) ?? this.leaveTypes[0];
+    const own = employee.id === this.ownEmployeeId;
+    const createdAt = new Date().toISOString();
+    const request: LeaveRequest = {
+      id: randomUUID(),
+      employeeId: employee.id,
+      employeeCode: employee.code,
+      employeeName: employee.fullName,
+      leaveTypeId: type.id,
+      leaveTypeName: type.name,
+      paid: type.paid,
+      days: countLeaveDays(fields),
+      status: 'PENDING',
+      rejectionReason: null,
+      selfApproved: false,
+      history: [
+        {
+          status: 'PENDING',
+          at: createdAt,
+          byName: employee.fullName,
+          note: null,
+          cancelCause: null,
+        },
+      ],
+      attachment: null,
+      createdAt,
+      canDecide: !own || this.isOnlyActiveHr,
+      canCancel: own,
+      canUploadAttachment: own && type.attachmentsAllowed,
+      ...fields,
+    };
+    this.leaveRequests.unshift(request);
+    return request;
+  }
+
+  /** `/leave-requests` for HR and `/me/leave-requests` for the requester. */
+  private handleLeaveRequests(
+    route: Route,
+    method: string,
+    url: URL,
+    id: string | undefined,
+    action: string | undefined,
+    body: Record<string, unknown>,
+    own?: Employee,
+  ): Promise<void> {
+    if (method === 'GET') {
+      const status = url.searchParams.get('status');
+      return page(
+        route,
+        this.leaveRequests.filter(
+          (item) =>
+            (status === null || item.status === status) &&
+            (own === undefined || item.employeeId === own.id),
+        ),
+      );
+    }
+    if (id === undefined && own !== undefined) {
+      const fields = body as Parameters<FakeApi['addLeaveRequest']>[1];
+      return ok(route, this.addLeaveRequest(own, fields), 201);
+    }
+    const request = this.leaveRequests.find((item) => item.id === id);
+    if (request === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    const at = new Date().toISOString();
+    if (action === 'attachment-uploads') {
+      const uploadKey = `uploads/${randomUUID()}`;
+      return ok(
+        route,
+        {
+          uploadKey,
+          url: `${S3}/`,
+          fields: { key: uploadKey, 'Content-Type': String(body['contentType']) },
+          expiresAt: new Date(Date.now() + 300_000).toISOString(),
+        },
+        201,
+      );
+    }
+    if (action === 'attach') {
+      const size = this.uploadedFiles.get(String(body['uploadKey']));
+      if (size === undefined) {
+        return fail(route, 422, 'LEAVE_ATTACHMENT_INVALID');
+      }
+      request.attachment = {
+        fileName: String(body['fileName']),
+        contentType: 'application/pdf',
+        sizeBytes: size,
+        uploadedAt: at,
+      };
+      return ok(route, request);
+    }
+    if (action === 'cancel') {
+      request.status = 'CANCELLED';
+      request.history.push({
+        status: 'CANCELLED',
+        at,
+        byName: null,
+        note: null,
+        cancelCause: own === undefined ? 'HR' : 'EMPLOYEE',
+      });
+    } else if (request.status !== 'PENDING') {
+      return fail(route, 422, 'LEAVE_NOT_PENDING');
+    } else if (action === 'approve') {
+      request.status = 'APPROVED';
+      request.selfApproved = request.employeeId === this.ownEmployeeId;
+      request.history.push({ status: 'APPROVED', at, byName: 'HR', note: null, cancelCause: null });
+    } else {
+      request.status = 'REJECTED';
+      request.rejectionReason = String(body['reason']);
+      request.history.push({
+        status: 'REJECTED',
+        at,
+        byName: 'HR',
+        note: request.rejectionReason,
+        cancelCause: null,
+      });
+    }
+    request.canDecide = false;
+    request.canCancel = request.status === 'APPROVED' && own === undefined;
     return ok(route, request);
   }
 
@@ -858,6 +1093,20 @@ export class FakeApi {
     }
     this.calendarEntries.splice(this.calendarEntries.indexOf(entry), 1);
     return route.fulfill({ status: 204, headers: CORS });
+  }
+
+  private handleLeaveTypes(
+    route: Route,
+    method: string,
+    id: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    const type = this.leaveTypes.find((item) => item.id === id);
+    if (method === 'PATCH' && type !== undefined) {
+      Object.assign(type, body);
+      return ok(route, type);
+    }
+    return ok(route, this.leaveTypes);
   }
 
   private toEmployeeFields(body: Record<string, unknown>): Employee {
