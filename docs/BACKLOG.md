@@ -3,7 +3,7 @@
 > Requirements agreed for the next BRD version. Not in scope until that BRD is approved.
 
 - A new requirement outside the current BRD goes here.
-- When the next BRD version is approved, the old one moves to `docs/brd/BRD_V<n>.md` with `status: superseded` and `superseded_by: <n+1>`, the new one becomes `docs/BRD.md`, and the requirements it took leave this file.
+- When the next BRD version is approved, `docs/BRD.md` is rewritten in full with the next `version` and a new subsection at the top of its Changelog, and the requirements it took leave this file. Older versions stay in git history.
 - Each entry ends with a "Tech and cost" line. When its phase is planned, that line moves to README.md and an ADR.
 
 ## Attendance machine import

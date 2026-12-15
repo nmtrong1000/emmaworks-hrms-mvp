@@ -492,7 +492,7 @@
           <tr>
             <td>Scheduled Jobs</td>
             <td>AWS Lambda (Node.js)</td>
-            <td>Grants yearly leave and carries it over, expires carried-over days, reminds of missing check-outs, deletes data past its retention period</td>
+            <td>Grants yearly leave and carries it over, reminds of missing check-outs, deletes data past its retention period</td>
           </tr>
           <tr>
             <td>Amazon SES</td>
@@ -819,6 +819,8 @@
         <text class="l" x="730" y="527" text-anchor="middle">Reads employees and their shifts from</text>
         <line class="e" x1="1160" y1="480" x2="1160" y2="412" />
         <text class="l" x="1150" y="450" text-anchor="end">Asks to disable the account of a resigned employee</text>
+        <path class="e" d="M905,410 V575 H1068" />
+        <text class="l" x="913" y="594">Reads employees from</text>
 
         <!-- shared components -->
         <rect class="b" x="283" y="700" width="170" height="96" rx="8" />
@@ -920,12 +922,12 @@
           <tr>
             <td>Leave</td>
             <td>NestJS module, Prisma</td>
-            <td>Handles leave requests and approval; keeps balances and the calendar; counts days with public holidays and make-up working days from the Administration module</td>
+            <td>Handles leave requests and approval; keeps leave types, balances and the calendar; counts days with public holidays and make-up working days from the Administration module</td>
           </tr>
           <tr>
             <td>Administration</td>
             <td>NestJS module, Prisma</td>
-            <td>Manages users, roles and company settings (holidays, leave types); creates, updates and deactivates user accounts in Cognito</td>
+            <td>Manages users, roles and company settings (holidays); creates, updates and deactivates user accounts in Cognito</td>
           </tr>
           <tr>
             <td>Reports</td>
