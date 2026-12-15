@@ -62,7 +62,7 @@ Rules:
 - Employee profile: personal info, contact, gender (male or female, as on the national ID), department, position, shift, start date, official contract start date, contract type (probation / official / …), status (active / resigned), last working day.
 - Departments and positions.
 - Upload documents to the profile (contract, ID copy). The employee can view and download their own documents but cannot change them.
-- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason.
+- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date, contract type and official contract start date.
 
 ### 4.2 Attendance
 - Check in / check out from the web, from any location.
@@ -184,7 +184,7 @@ Rules:
 - **Balance:** a request over the balance is refused, not split into unpaid leave. Carry-over is 6 days that do not expire, not 5 days that expire on 30 June.
 - **Leave types:** each has a maximum of days per request instead of yearly days; only annual leave has a balance.
 - **Opening balances:** HR enters them on a screen instead of the go-live import.
-- **Profile:** gender is required, male or female; the official contract start date is new.
+- **Profile:** gender is required, male or female; the official contract start date is new. An HR user can ask to change their own contract through a profile change request.
 - **Resignation:** leave requests after the last working day are cancelled.
 
 ### Version 1 — 2026-11-29

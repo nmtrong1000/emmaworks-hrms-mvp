@@ -1,6 +1,6 @@
 ---
 phase: 7
-status: planned
+status: done
 ---
 
 # Phase 7: Leave requests
@@ -120,11 +120,19 @@ None.
 - Existing profiles get an empty official start date; HR fills it in for each employee, and the entitlement is not calculated until then. Reason: the user's choice. (Q44)
 - An employee on approved full-day leave can still check in; the daily list shows both for HR to sort out, and the leave is not cancelled. Reason: the user's choice. (Q45)
 - Leave reads employee data from Employees (new HLD C3 arrow); Employees never calls Leave. The entitlement is recalculated when read if the gender or official start changed, and the daily clean-up job cancels requests after a resigned employee's last working day. Reason: the user's choice in HUMAN REVIEW; events from Employees to Leave added a package only to cancel those requests at once.
+- An HR user asks to change the start date, contract type and official contract start date of their own profile through a profile change request, decided like their other requests; an employee cannot. Reason: the user's choice at DEPLOY STAGING.
 
 ## Deviations
 
-None.
+- DEPLOY STAGING: the HR user had no way to enter the contract of their own profile, so their annual leave was not calculated. Fixed on the same branch (PR #20) by letting HR ask for it through a profile change request.
 
 ## Verification
 
-None.
+- Local checks: lint, formatting, type checks, API and web builds and the OpenAPI contract pass.
+- API tests: 322/322. API unit tests: 146/146. Web unit tests: 126/126. End-to-end and infra tests pass in CI on PR #20.
+- AC-7.01 to AC-7.10: covered by `apps/api/test/leave.api-spec.ts`, `apps/api/test/leave-yearly.api-spec.ts` and `apps/web/e2e/leave.e2e.ts`.
+- Staging, 2026-12-15, `feat/leave-requests` at `6a7d281` (PR #20):
+
+| Check | Result |
+| --- | --- |
+| AC-7.01–AC-7.10 smoke checks | Pass: deployed and checked on staging by the user; all acceptance criteria met. |
