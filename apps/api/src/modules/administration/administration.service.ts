@@ -405,6 +405,17 @@ export class AdministrationService {
     return { accountId: id, ...contact };
   }
 
+  /** The employee and email of each account, to show who acted on a request. */
+  async findAccountOwners(
+    accountIds: readonly string[],
+  ): Promise<Map<string, { employeeId: string | null; email: string }>> {
+    const accounts = await this.prisma.userAccount.findMany({
+      where: { id: { in: [...accountIds] } },
+      select: { id: true, employeeId: true, email: true },
+    });
+    return new Map(accounts.map(({ id, ...owner }) => [id, owner]));
+  }
+
   /** True if an account, other than the one of `exceptEmployeeId`, uses this email. */
   async isEmailTaken(email: string, exceptEmployeeId?: string): Promise<boolean> {
     const account = await this.prisma.userAccount.findUnique({

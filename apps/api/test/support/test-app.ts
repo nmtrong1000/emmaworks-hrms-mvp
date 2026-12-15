@@ -113,11 +113,27 @@ export async function createTestApp(
   return app;
 }
 
-/** Empties every table, so each test starts from nothing. */
+/** Empties every table, so each test starts from nothing, and puts the leave reference data back. */
+/** The balance rule of annual leave that the migration seeds. */
+const ANNUAL_BALANCE_RULE = {
+  daysPerMonth: '1',
+  carryOverCap: '6',
+  yearlyRules: [
+    { gender: 'MALE', minServiceYears: 1, yearlyDays: '14' },
+    { gender: 'FEMALE', minServiceYears: 1, yearlyDays: '16.5' },
+  ],
+};
+
 export async function clearDatabase(app: { get: INestApplication['get'] }): Promise<void> {
-  await app
-    .get(PrismaService)
-    .$executeRawUnsafe(
-      'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.attendance_records, hrms.shift_assignments, hrms.employees, hrms.departments, hrms.positions, hrms.shifts, hrms.working_calendar_entries CASCADE',
-    );
+  const prisma = app.get(PrismaService);
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.attendance_records, hrms.shift_assignments, hrms.employees, hrms.departments, hrms.positions, hrms.shifts, hrms.working_calendar_entries CASCADE',
+  );
+  // Leave types and the balance rule of annual leave are reference data of the migration: tests
+  // put them back.
+  await prisma.$executeRawUnsafe('DELETE FROM hrms.leave_types WHERE code IS NULL');
+  await prisma.$executeRawUnsafe('UPDATE hrms.leave_types SET active = true');
+  await prisma.$executeRawUnsafe(
+    `UPDATE hrms.leave_types SET balance_rule = '${JSON.stringify(ANNUAL_BALANCE_RULE)}' WHERE code = 'ANNUAL'`,
+  );
 }

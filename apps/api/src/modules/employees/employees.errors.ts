@@ -34,5 +34,11 @@ export const EmployeesErrorCode = {
   SHIFT_DATE_IN_PAST: 'EMPLOYEES_SHIFT_DATE_IN_PAST',
   /** A shift that has started cannot be deleted from the employee. */
   SHIFT_ASSIGNMENT_STARTED: 'EMPLOYEES_SHIFT_ASSIGNMENT_STARTED',
+  /** The contract changes from probation, so the official start date is needed. */
+  OFFICIAL_START_REQUIRED: 'EMPLOYEES_OFFICIAL_START_REQUIRED',
+  /** An employee on probation has no official start date yet. */
+  OFFICIAL_START_ON_PROBATION: 'EMPLOYEES_OFFICIAL_START_ON_PROBATION',
+  /** The official start is before the start date. */
+  OFFICIAL_START_BEFORE_START: 'EMPLOYEES_OFFICIAL_START_BEFORE_START',
 } as const;
 export type EmployeesErrorCode = (typeof EmployeesErrorCode)[keyof typeof EmployeesErrorCode];

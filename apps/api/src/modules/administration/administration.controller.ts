@@ -30,12 +30,14 @@ import {
   UserAccountDto,
 } from './dto/user-account.dto';
 import {
+  CalendarMonthDto,
+  CalendarMonthParamDto,
   SaveWorkingCalendarEntryDto,
   WorkingCalendarEntryDto,
 } from './dto/working-calendar-entry.dto';
 import { WorkingCalendarService } from './working-calendar.service';
 
-/** User accounts, the working calendar and the audit log, for Admin only. */
+/** User accounts, the working calendar and the audit log, for Admin; staff read the calendar. */
 @ApiTags('administration')
 @ApiBearerAuth()
 @Roles(Role.ADMIN)
@@ -149,6 +151,14 @@ export class AdministrationController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<void> {
     return this.calendar.delete(id, user);
+  }
+
+  @Get('calendar-months/:month')
+  @Roles(Role.ADMIN, Role.HR, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'Get each day of a month: working day or not' })
+  @ApiOkEnvelope(CalendarMonthDto)
+  getCalendarMonth(@Param() params: CalendarMonthParamDto): Promise<CalendarMonthDto> {
+    return this.calendar.getMonth(params.month);
   }
 
   @Get('audit-log')

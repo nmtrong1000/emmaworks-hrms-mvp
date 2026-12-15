@@ -384,8 +384,7 @@ export class ProfileChangeRequestService {
     const gender = read('gender');
     return pickPersonalDetails({
       dateOfBirth: read('dateOfBirth'),
-      gender:
-        gender === undefined ? undefined : gender !== null && isGender(gender) ? gender : null,
+      gender: gender !== undefined && gender !== null && isGender(gender) ? gender : undefined,
       phone: read('phone'),
       address: read('address'),
       nationalIdNumber: read('nationalIdNumber'),

@@ -8,12 +8,24 @@ import {
 } from '@api/common/audit-log/audit-log.service';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { formatDay, getToday, parseDay, subtractYears } from '@api/common/datetime/date';
+import {
+  formatDay,
+  formatOptionalDay,
+  getToday,
+  parseDay,
+  subtractYears,
+} from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
 import type { Department, Employee, Position } from '@api/generated/prisma/client';
-import { AuditAction, AuditEntityType, EmployeeStatus } from '@api/generated/prisma/enums';
+import {
+  AuditAction,
+  AuditEntityType,
+  ContractType,
+  EmployeeStatus,
+  type Gender,
+} from '@api/generated/prisma/enums';
 import {
   AdministrationService,
   type EmployeeAccount,
@@ -41,6 +53,7 @@ import {
   readPersonalDetails,
   toEmployeeColumns,
 } from '@api/modules/employees/helpers/personal-details';
+import { resolveOfficialStart } from '@api/modules/employees/helpers/contract';
 
 /** Years a resigned employee's data is kept after the last working day (NFR-20). */
 export const RESIGNED_RETENTION_YEARS = 5;
@@ -85,9 +98,10 @@ function toAuditSnapshot(
     departmentId: employee.departmentId,
     positionId: employee.positionId,
     startDate: formatDay(employee.startDate),
+    officialStartDate: formatOptionalDay(employee.officialStartDate),
     contractType: employee.contractType,
     status: employee.status,
-    lastWorkingDay: employee.lastWorkingDay === null ? null : formatDay(employee.lastWorkingDay),
+    lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
   };
 }
 
@@ -110,13 +124,51 @@ export function toEmployeeDto(
     positionId: employee.positionId,
     positionName: employee.position.name,
     startDate: formatDay(employee.startDate),
+    officialStartDate: formatOptionalDay(employee.officialStartDate),
     contractType: employee.contractType,
     status: employee.status,
-    lastWorkingDay: employee.lastWorkingDay === null ? null : formatDay(employee.lastWorkingDay),
+    lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
     account: account ?? null,
     isOwnProfile,
     // The same rule as ShiftService.assign.
     canChangeShift: employee.status !== EmployeeStatus.RESIGNED && canApproveEmployee,
+  };
+}
+
+/** What the Leave module reads about an employee. */
+export interface LeaveProfile {
+  readonly id: string;
+  readonly code: string;
+  readonly fullName: string;
+  readonly status: EmployeeStatus;
+  readonly contractType: ContractType;
+  readonly gender: Gender | null;
+  /** `YYYY-MM-DD` for every date. */
+  readonly startDate: string;
+  readonly officialStartDate: string | null;
+  readonly lastWorkingDay: string | null;
+}
+
+const LEAVE_PROFILE_FIELDS = {
+  id: true,
+  code: true,
+  fullName: true,
+  status: true,
+  contractType: true,
+  gender: true,
+  startDate: true,
+  officialStartDate: true,
+  lastWorkingDay: true,
+} as const satisfies Prisma.EmployeeSelect;
+
+function toLeaveProfile(
+  employee: Prisma.EmployeeGetPayload<{ select: typeof LEAVE_PROFILE_FIELDS }>,
+): LeaveProfile {
+  return {
+    ...employee,
+    startDate: formatDay(employee.startDate),
+    officialStartDate: formatOptionalDay(employee.officialStartDate),
+    lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
   };
 }
 
@@ -131,6 +183,35 @@ export class EmployeesService {
     private readonly documents: EmployeeDocumentService,
     private readonly shifts: ShiftService,
   ) {}
+
+  // For the Leave module
+
+  async findLeaveProfile(id: string): Promise<LeaveProfile | null> {
+    const employee = await this.prisma.employee.findUnique({
+      where: { id },
+      select: LEAVE_PROFILE_FIELDS,
+    });
+    return employee === null ? null : toLeaveProfile(employee);
+  }
+
+  /** The full name of each employee. */
+  async findNames(ids: readonly string[]): Promise<Map<string, string>> {
+    const employees = await this.prisma.employee.findMany({
+      where: { id: { in: [...ids] } },
+      select: { id: true, fullName: true },
+    });
+    return new Map(employees.map(({ id, fullName }) => [id, fullName]));
+  }
+
+  /** Employees with this status, by code. */
+  async listLeaveProfiles(status: EmployeeStatus): Promise<LeaveProfile[]> {
+    const employees = await this.prisma.employee.findMany({
+      where: { status },
+      select: LEAVE_PROFILE_FIELDS,
+      orderBy: { code: 'asc' },
+    });
+    return employees.map(toLeaveProfile);
+  }
 
   // Employee profiles
 
@@ -226,6 +307,12 @@ export class EmployeesService {
     }
     const details = { ...NO_PERSONAL_DETAILS, ...pickPersonalDetails(input) };
     checkNationalIdFits(details);
+    const officialStartDate = resolveOfficialStart({
+      startDate: input.startDate,
+      contractType: input.contractType,
+      officialStartDate: input.officialStartDate,
+      before: null,
+    });
     await this.refuseTakenNationalId(details.nationalIdNumber, null);
     const actorAccountId = await this.administration.getActorAccountId(actor);
     const employee = await this.prisma
@@ -239,6 +326,7 @@ export class EmployeesService {
             departmentId: input.departmentId,
             positionId: input.positionId,
             startDate: parseDay(input.startDate),
+            officialStartDate: officialStartDate === null ? null : parseDay(officialStartDate),
             contractType: input.contractType,
           },
           include: UNIT_NAMES,
@@ -270,6 +358,13 @@ export class EmployeesService {
     const change = pickPersonalDetails(input);
     const detailsAfter = { ...detailsBefore, ...change };
     await this.checkNationalId(id, detailsBefore, detailsAfter);
+    const officialStartBefore = formatOptionalDay(before.officialStartDate);
+    const officialStartDate = resolveOfficialStart({
+      startDate: input.startDate ?? formatDay(before.startDate),
+      contractType: input.contractType ?? before.contractType,
+      officialStartDate: input.officialStartDate,
+      before: { contractType: before.contractType, officialStartDate: officialStartBefore },
+    });
     const actorAccountId = await this.administration.getActorAccountId(actor);
     if (input.workEmail !== undefined && input.workEmail !== before.workEmail) {
       if (await this.administration.isEmailTaken(input.workEmail, id)) {
@@ -289,6 +384,7 @@ export class EmployeesService {
             departmentId: input.departmentId,
             positionId: input.positionId,
             startDate: input.startDate === undefined ? undefined : parseDay(input.startDate),
+            officialStartDate: officialStartDate === null ? null : parseDay(officialStartDate),
             contractType: input.contractType,
           },
           include: UNIT_NAMES,
@@ -418,12 +514,7 @@ export class EmployeesService {
    * their accounts (NFR-20). Running it twice gives the same result.
    */
   async deleteExpiredEmployees(today: string = getToday()): Promise<number> {
-    const cutoff = parseDay(subtractYears(today, RESIGNED_RETENTION_YEARS));
-    const expired = await this.prisma.employee.findMany({
-      where: { status: EmployeeStatus.RESIGNED, lastWorkingDay: { lt: cutoff } },
-      select: { id: true },
-    });
-    const ids = expired.map(({ id }) => id);
+    const ids = await this.listExpiredEmployeeIds(today);
     if (ids.length === 0) {
       return 0;
     }
@@ -445,6 +536,16 @@ export class EmployeesService {
       );
     });
     return ids.length;
+  }
+
+  /** Resigned employees whose data the clean-up job deletes today. */
+  async listExpiredEmployeeIds(today: string = getToday()): Promise<string[]> {
+    const cutoff = parseDay(subtractYears(today, RESIGNED_RETENTION_YEARS));
+    const expired = await this.prisma.employee.findMany({
+      where: { status: EmployeeStatus.RESIGNED, lastWorkingDay: { lt: cutoff } },
+      select: { id: true },
+    });
+    return expired.map(({ id }) => id);
   }
 
   /**

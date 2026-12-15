@@ -48,7 +48,7 @@ describe('employee profiles', () => {
       .http()
       .patch(`/employees/${id}`)
       .set('Authorization', hr.token)
-      .send({ contractType: 'DEFINITE_TERM', phone: null })
+      .send({ contractType: 'DEFINITE_TERM', officialStartDate: '2027-05-01', phone: null })
       .expect(200);
 
     expect(readData(updated)).toEqual({
@@ -65,6 +65,7 @@ describe('employee profiles', () => {
       positionId,
       positionName: 'Lập trình viên',
       startDate: '2027-03-01',
+      officialStartDate: '2027-05-01',
       contractType: 'DEFINITE_TERM',
       status: 'ACTIVE',
       lastWorkingDay: null,

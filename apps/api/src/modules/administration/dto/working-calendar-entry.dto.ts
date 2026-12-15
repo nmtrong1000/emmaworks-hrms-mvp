@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDateString, IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { IsDateString, IsIn, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 import { WorkingCalendarEntryType } from '@api/generated/prisma/enums';
 
 /** A public holiday or day off (DAY_OFF), or a make-up working day (WORKING_DAY). */
@@ -44,4 +44,27 @@ export class SaveWorkingCalendarEntryDto {
   })
   @IsDateString({ strict: true })
   readonly endDate!: string;
+}
+
+/** One day of a month in the working calendar. */
+export class CalendarDayDto {
+  @ApiProperty({ format: 'date' })
+  readonly date!: string;
+
+  @ApiProperty({ description: 'Monday to Friday that is not a day off, or a make-up working day.' })
+  readonly working!: boolean;
+}
+
+export class CalendarMonthDto {
+  @ApiProperty({ example: '2027-09', pattern: '^\\d{4}-\\d{2}$' })
+  readonly month!: string;
+
+  @ApiProperty({ type: [CalendarDayDto] })
+  readonly days!: CalendarDayDto[];
+}
+
+export class CalendarMonthParamDto {
+  @ApiProperty({ example: '2027-09', pattern: '^\\d{4}-(0[1-9]|1[0-2])$' })
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/)
+  readonly month!: string;
 }

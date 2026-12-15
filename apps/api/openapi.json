@@ -745,6 +745,66 @@
         ]
       }
     },
+    "/calendar-months/{month}": {
+      "get": {
+        "operationId": "AdministrationController_getCalendarMonth",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2027-09",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CalendarMonthDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get each day of a month: working day or not",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
     "/audit-log": {
       "get": {
         "operationId": "AdministrationController_listAuditLog",
@@ -4462,6 +4522,1447 @@
           "attendance"
         ]
       }
+    },
+    "/leave-types": {
+      "get": {
+        "operationId": "LeaveController_listLeaveTypes",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LeaveTypeDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List leave types; staff see only the active ones",
+        "tags": [
+          "leave"
+        ]
+      },
+      "post": {
+        "operationId": "LeaveController_createLeaveType",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeaveTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveTypeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a leave type",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-types/{id}": {
+      "patch": {
+        "operationId": "LeaveController_updateLeaveType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLeaveTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveTypeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a leave type",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-types/{id}/deactivate": {
+      "post": {
+        "operationId": "LeaveController_deactivateLeaveType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveTypeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop new requests of a leave type; annual leave stays active",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-types/{id}/activate": {
+      "post": {
+        "operationId": "LeaveController_activateLeaveType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveTypeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Allow new requests of a leave type again",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/me/leave-balance": {
+      "get": {
+        "operationId": "LeaveController_getOwnBalance",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "description": "Default: this year.",
+            "schema": {
+              "example": 2027,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveBalanceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get your annual leave of a year",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/me/leave-day-count": {
+      "post": {
+        "operationId": "LeaveController_countDays",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeavePeriodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveDayCountDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Count the working days of a request before sending it",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/me/leave-requests": {
+      "post": {
+        "operationId": "LeaveController_submit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeaveRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask HR for leave",
+        "tags": [
+          "leave"
+        ]
+      },
+      "get": {
+        "operationId": "LeaveController_listOwn",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/LeaveRequestStatus"
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LeaveRequestDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List your leave requests",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/me/leave-requests/{id}/cancel": {
+      "post": {
+        "operationId": "LeaveController_cancelOwn",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel your pending leave request, or an approved one before its start date",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/me/leave-requests/{id}/attachment-uploads": {
+      "post": {
+        "operationId": "LeaveController_createAttachmentUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttachmentUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttachmentUploadDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a form to upload a file for your leave request to S3",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/me/leave-requests/{id}/attach": {
+      "post": {
+        "operationId": "LeaveController_attach",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAttachmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach an uploaded file to your leave request; it replaces the file there",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/me/leave-requests/{id}/attachment/download-url": {
+      "get": {
+        "operationId": "LeaveController_createOwnDownloadLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttachmentDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to the file of your leave request",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-requests": {
+      "get": {
+        "operationId": "LeaveController_listAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/LeaveRequestStatus"
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LeaveRequestDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List leave requests",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-requests/{id}/approve": {
+      "post": {
+        "operationId": "LeaveController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a pending leave request",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-requests/{id}/reject": {
+      "post": {
+        "operationId": "LeaveController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectLeaveRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a pending leave request with a reason",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-requests/{id}/cancel": {
+      "post": {
+        "operationId": "LeaveController_cancelByHr",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveRequestDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel an approved leave request; its days return to the balance",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-requests/{id}/attachment/download-url": {
+      "get": {
+        "operationId": "LeaveController_createDownloadLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttachmentDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to the file of a leave request",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/leave-days": {
+      "get": {
+        "operationId": "LeaveController_listLeaveDays",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveDayListDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List approved leave on one day, for the daily attendance list",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
+    "/employees/{employeeId}/leave-balances/{year}": {
+      "get": {
+        "operationId": "LeaveController_getEmployeeBalance",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2027,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveBalanceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an employee's annual leave of a year",
+        "tags": [
+          "leave"
+        ]
+      },
+      "patch": {
+        "operationId": "LeaveController_updateOpeningBalance",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": 2027,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLeaveBalanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveBalanceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enter the remaining annual leave at go-live, until the first leave request",
+        "tags": [
+          "leave"
+        ]
+      }
     }
   },
   "info": {
@@ -4834,6 +6335,43 @@
           "endDate"
         ]
       },
+      "CalendarDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "working": {
+            "type": "boolean",
+            "description": "Monday to Friday that is not a day off, or a make-up working day."
+          }
+        },
+        "required": [
+          "date",
+          "working"
+        ]
+      },
+      "CalendarMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-09",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarDayDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "days"
+        ]
+      },
       "AuditAction": {
         "type": "string",
         "enum": [
@@ -4856,7 +6394,10 @@
           "WORKING_CALENDAR_ENTRY",
           "ATTENDANCE_RECORD",
           "CORRECTION_REQUEST",
-          "OVERTIME_REQUEST"
+          "OVERTIME_REQUEST",
+          "LEAVE_TYPE",
+          "LEAVE_ENTITLEMENT",
+          "LEAVE_REQUEST"
         ]
       },
       "AuditChangeDto": {
@@ -5191,9 +6732,9 @@
         "type": "string",
         "enum": [
           "MALE",
-          "FEMALE",
-          "OTHER"
-        ]
+          "FEMALE"
+        ],
+        "description": "Null only on profiles made before it was required."
       },
       "ContractType": {
         "type": "string",
@@ -5227,6 +6768,7 @@
           },
           "gender": {
             "nullable": true,
+            "description": "Null only on profiles made before it was required.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Gender"
@@ -5258,6 +6800,12 @@
           "startDate": {
             "type": "string",
             "format": "date"
+          },
+          "officialStartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Start of the official contract; null while on probation or not yet entered."
           },
           "contractType": {
             "allOf": [
@@ -5337,6 +6885,7 @@
           "positionId",
           "positionName",
           "startDate",
+          "officialStartDate",
           "contractType",
           "status",
           "lastWorkingDay",
@@ -5359,14 +6908,6 @@
             "format": "date",
             "nullable": true
           },
-          "gender": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Gender"
-              }
-            ]
-          },
           "phone": {
             "type": "string",
             "maxLength": 20,
@@ -5412,6 +6953,14 @@
             "maxLength": 100,
             "nullable": true
           },
+          "gender": {
+            "description": "As on the national ID.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
           "code": {
             "type": "string",
             "maxLength": 20,
@@ -5444,6 +6993,12 @@
               }
             ]
           },
+          "officialStartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation."
+          },
           "shiftId": {
             "type": "string",
             "format": "uuid",
@@ -5451,6 +7006,7 @@
           }
         },
         "required": [
+          "gender",
           "code",
           "fullName",
           "workEmail",
@@ -5469,14 +7025,6 @@
             "format": "date",
             "nullable": true
           },
-          "gender": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Gender"
-              }
-            ]
-          },
           "phone": {
             "type": "string",
             "maxLength": 20,
@@ -5551,6 +7099,20 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "officialStartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation."
+          },
+          "gender": {
+            "description": "Cannot be cleared.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
               }
             ]
           }
@@ -5669,6 +7231,7 @@
           },
           "gender": {
             "nullable": true,
+            "description": "Null only on profiles made before it was required.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Gender"
@@ -5700,6 +7263,12 @@
           "startDate": {
             "type": "string",
             "format": "date"
+          },
+          "officialStartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Start of the official contract; null while on probation or not yet entered."
           },
           "contractType": {
             "allOf": [
@@ -5783,6 +7352,7 @@
           "positionId",
           "positionName",
           "startDate",
+          "officialStartDate",
           "contractType",
           "status",
           "lastWorkingDay",
@@ -5993,7 +7563,7 @@
             "nullable": true
           },
           "gender": {
-            "nullable": true,
+            "description": "Cannot be cleared.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/Gender"
@@ -6626,6 +8196,763 @@
           "startAt",
           "endAt",
           "reason"
+        ]
+      },
+      "YearlyLeaveRuleDto": {
+        "type": "object",
+        "properties": {
+          "gender": {
+            "nullable": true,
+            "description": "Null: everyone. A rule for one gender wins over one for everyone.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
+          "minServiceYears": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50,
+            "example": 1,
+            "description": "Full years of service on 1 January; the highest step reached applies."
+          },
+          "yearlyDays": {
+            "type": "string",
+            "pattern": "^\\d{1,2}(\\.[05])?$",
+            "example": "14"
+          }
+        },
+        "required": [
+          "gender",
+          "minServiceYears",
+          "yearlyDays"
+        ]
+      },
+      "BalanceRuleDto": {
+        "type": "object",
+        "properties": {
+          "daysPerMonth": {
+            "type": "string",
+            "pattern": "^\\d{1,2}(\\.[05])?$",
+            "example": "1",
+            "description": "Days per full month worked, under 1 year of service."
+          },
+          "carryOverCap": {
+            "type": "string",
+            "pattern": "^\\d{1,2}(\\.[05])?$",
+            "example": "6",
+            "description": "Most unused days carried into the next year."
+          },
+          "yearlyRules": {
+            "description": "Each gender needs a step from 1 year of service.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YearlyLeaveRuleDto"
+            }
+          }
+        },
+        "required": [
+          "daysPerMonth",
+          "carryOverCap",
+          "yearlyRules"
+        ]
+      },
+      "LeaveTypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "example": "ANNUAL",
+            "description": "Set for the types every company has; null for types Admin adds."
+          },
+          "name": {
+            "type": "string",
+            "example": "Phép năm"
+          },
+          "maxDaysPerRequest": {
+            "type": "string",
+            "nullable": true,
+            "example": "3",
+            "description": "Null: no limit."
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "attachmentsAllowed": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "balanceRule": {
+            "nullable": true,
+            "description": "Set for annual leave only: the type with a balance, which cannot be deactivated. Null: no balance.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BalanceRuleDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "maxDaysPerRequest",
+          "paid",
+          "attachmentsAllowed",
+          "active",
+          "sortOrder",
+          "balanceRule"
+        ]
+      },
+      "CreateLeaveTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "maxDaysPerRequest": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{1,2}(\\.[05])?$",
+            "description": "Half-day steps, more than 0; null: no limit. Always null for annual leave."
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "attachmentsAllowed": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999,
+            "description": "Default: 0."
+          }
+        },
+        "required": [
+          "name",
+          "maxDaysPerRequest",
+          "paid",
+          "attachmentsAllowed"
+        ]
+      },
+      "UpdateLeaveTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "maxDaysPerRequest": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d{1,2}(\\.[05])?$",
+            "description": "Half-day steps, more than 0; null: no limit. Always null for annual leave."
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "attachmentsAllowed": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999,
+            "description": "Default: 0."
+          },
+          "balanceRule": {
+            "description": "Only for the type that has a balance rule; replaces the whole rule.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BalanceRuleDto"
+              }
+            ]
+          }
+        }
+      },
+      "EntitlementStatus": {
+        "type": "string",
+        "enum": [
+          "CALCULATED",
+          "NOT_CALCULATED"
+        ]
+      },
+      "LeaveBalanceDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "example": 2027
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntitlementStatus"
+              }
+            ]
+          },
+          "openingBalance": {
+            "type": "boolean",
+            "description": "True when HR entered the days at go-live; they include carry-over."
+          },
+          "openingBalanceEditable": {
+            "type": "boolean",
+            "description": "True while HR may still enter or change the opening balance."
+          },
+          "entitledDays": {
+            "type": "string",
+            "example": "14",
+            "description": "Days granted for the year; \"0\" when not calculated."
+          },
+          "carriedOverDays": {
+            "type": "string",
+            "example": "3",
+            "description": "Unused days carried in from last year."
+          },
+          "usedDays": {
+            "type": "string",
+            "example": "2",
+            "description": "Days of approved requests."
+          },
+          "pendingDays": {
+            "type": "string",
+            "example": "1.5",
+            "description": "Days of pending requests."
+          },
+          "availableDays": {
+            "type": "string",
+            "example": "13.5",
+            "description": "Entitled + carried over − used − pending; below zero after a profile change."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "For a resigned employee: the last working day, and the days are from the full months worked."
+          }
+        },
+        "required": [
+          "year",
+          "status",
+          "openingBalance",
+          "openingBalanceEditable",
+          "entitledDays",
+          "carriedOverDays",
+          "usedDays",
+          "pendingDays",
+          "availableDays",
+          "asOf"
+        ]
+      },
+      "LeaveDayCountDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "string",
+            "example": "1.5",
+            "description": "Working days the request covers."
+          },
+          "availableAfterDays": {
+            "type": "string",
+            "nullable": true,
+            "example": "3.5",
+            "description": "Annual leave left after the request; null for other types."
+          }
+        },
+        "required": [
+          "days",
+          "availableAfterDays"
+        ]
+      },
+      "DayHalf": {
+        "type": "string",
+        "enum": [
+          "MORNING",
+          "AFTERNOON"
+        ],
+        "description": "AFTERNOON: from the afternoon of the start date."
+      },
+      "LeavePeriodDto": {
+        "type": "object",
+        "properties": {
+          "leaveTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHalf": {
+            "description": "AFTERNOON: from the afternoon of the start date.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayHalf"
+              }
+            ]
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endHalf": {
+            "description": "MORNING: until the end of the morning of the end date.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayHalf"
+              }
+            ]
+          }
+        },
+        "required": [
+          "leaveTypeId",
+          "startDate",
+          "startHalf",
+          "endDate",
+          "endHalf"
+        ]
+      },
+      "LeaveRequestStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "CANCELLED"
+        ]
+      },
+      "LeaveCancelCause": {
+        "type": "string",
+        "enum": [
+          "EMPLOYEE",
+          "HR",
+          "RESIGNATION"
+        ]
+      },
+      "LeaveRequestHistoryItemDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaveRequestStatus"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "byName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the system acted."
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "Rejection reason."
+          },
+          "cancelCause": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaveCancelCause"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "at",
+          "byName",
+          "note",
+          "cancelCause"
+        ]
+      },
+      "LeaveAttachmentDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType",
+          "sizeBytes",
+          "uploadedAt"
+        ]
+      },
+      "LeaveRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "employeeName": {
+            "type": "string"
+          },
+          "leaveTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leaveTypeName": {
+            "type": "string",
+            "example": "Phép năm"
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHalf": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayHalf"
+              }
+            ]
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endHalf": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayHalf"
+              }
+            ]
+          },
+          "days": {
+            "type": "string",
+            "example": "1.5",
+            "description": "Working days, counted now: a public holiday added later is not counted."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaveRequestStatus"
+              }
+            ]
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "selfApproved": {
+            "type": "boolean"
+          },
+          "history": {
+            "description": "Oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveRequestHistoryItemDto"
+            }
+          },
+          "attachment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaveAttachmentDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canDecide": {
+            "type": "boolean",
+            "description": "True when the logged-in HR user may approve or reject it."
+          },
+          "canCancel": {
+            "type": "boolean",
+            "description": "True when the logged-in user may cancel it."
+          },
+          "canUploadAttachment": {
+            "type": "boolean",
+            "description": "True when the requester may upload its file, or replace it."
+          }
+        },
+        "required": [
+          "id",
+          "employeeId",
+          "employeeCode",
+          "employeeName",
+          "leaveTypeId",
+          "leaveTypeName",
+          "paid",
+          "startDate",
+          "startHalf",
+          "endDate",
+          "endHalf",
+          "days",
+          "reason",
+          "status",
+          "rejectionReason",
+          "selfApproved",
+          "history",
+          "attachment",
+          "createdAt",
+          "canDecide",
+          "canCancel",
+          "canUploadAttachment"
+        ]
+      },
+      "CreateLeaveRequestDto": {
+        "type": "object",
+        "properties": {
+          "leaveTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "startHalf": {
+            "description": "AFTERNOON: from the afternoon of the start date.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayHalf"
+              }
+            ]
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endHalf": {
+            "description": "MORNING: until the end of the morning of the end date.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DayHalf"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Việc gia đình"
+          }
+        },
+        "required": [
+          "leaveTypeId",
+          "startDate",
+          "startHalf",
+          "endDate",
+          "endHalf",
+          "reason"
+        ]
+      },
+      "AttachmentUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadKey": {
+            "type": "string",
+            "example": "uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Form fields to post with the file, before it."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "uploadKey",
+          "url",
+          "fields",
+          "expiresAt"
+        ]
+      },
+      "CreateAttachmentUploadDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "giay-kham-benh.pdf"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png"
+            ],
+            "example": "application/pdf"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType"
+        ]
+      },
+      "SaveAttachmentDto": {
+        "type": "object",
+        "properties": {
+          "uploadKey": {
+            "type": "string",
+            "pattern": "^uploads/[0-9a-f-]{36}$"
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "uploadKey",
+          "fileName"
+        ]
+      },
+      "AttachmentDownloadLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
+      "RejectLeaveRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Trùng lịch dự án"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "LeaveDayPart": {
+        "type": "string",
+        "enum": [
+          "FULL_DAY",
+          "MORNING",
+          "AFTERNOON"
+        ]
+      },
+      "LeaveDayDto": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leaveRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leaveTypeName": {
+            "type": "string",
+            "example": "Phép năm"
+          },
+          "part": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaveDayPart"
+              }
+            ]
+          }
+        },
+        "required": [
+          "employeeId",
+          "leaveRequestId",
+          "leaveTypeName",
+          "part"
+        ]
+      },
+      "LeaveDayListDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveDayDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "items"
+        ]
+      },
+      "UpdateLeaveBalanceDto": {
+        "type": "object",
+        "properties": {
+          "openingDays": {
+            "type": "string",
+            "example": "7.5",
+            "pattern": "^\\d{1,2}(\\.[05])?$",
+            "description": "Remaining annual leave on the go-live date, carry-over included."
+          }
+        },
+        "required": [
+          "openingDays"
         ]
       }
     }

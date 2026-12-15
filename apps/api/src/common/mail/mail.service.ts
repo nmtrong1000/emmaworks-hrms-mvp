@@ -46,6 +46,29 @@ export interface MissingCheckoutReminderMail {
   readonly workDate: string;
 }
 
+/** A leave request as the email shows it; dates `YYYY-MM-DD`, days as "1.5". */
+export interface LeaveMailRequest {
+  readonly leaveTypeName: string;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly days: string;
+}
+
+export interface LeaveSubmittedMail extends LeaveMailRequest {
+  readonly to: string;
+  readonly language: MailLanguage;
+  readonly employeeName: string;
+  readonly employeeCode: string;
+  readonly reason: string;
+}
+
+export interface LeaveDecidedMail extends LeaveMailRequest {
+  readonly to: string;
+  readonly language: MailLanguage;
+  /** Null when approved. */
+  readonly rejectionReason: string | null;
+}
+
 /** Sends a finished email. SES in the app; a fake in tests. */
 export abstract class MailSender {
   abstract send(mail: Mail): Promise<void>;
@@ -133,4 +156,47 @@ export class MailService {
     });
     await this.sender.send({ to: mail.to, ...rendered });
   }
+
+  /** A leave request waits for this HR user. */
+  async sendLeaveSubmitted(mail: LeaveSubmittedMail): Promise<void> {
+    const rendered = renderMail('leave-submitted', mail.language, {
+      employee: mail.employeeName,
+      code: mail.employeeCode,
+      leave: describeLeave(mail.language, mail),
+      reason: mail.reason,
+      url: `${this.config.webUrl}/approvals/leave`,
+    });
+    await this.sender.send({ to: mail.to, ...rendered });
+  }
+
+  /** The decision on the requester's leave request. */
+  async sendLeaveDecided(mail: LeaveDecidedMail): Promise<void> {
+    const url = `${this.config.webUrl}/leave`;
+    const leave = describeLeave(mail.language, mail);
+    const rendered =
+      mail.rejectionReason === null
+        ? renderMail('leave-approved', mail.language, { leave, url })
+        : renderMail('leave-rejected', mail.language, {
+            leave,
+            reason: mail.rejectionReason,
+            url,
+          });
+    await this.sender.send({ to: mail.to, ...rendered });
+  }
+}
+
+/** "Nghỉ phép năm, 10/08/2027 – 11/08/2027 (1,5 ngày)", in the recipient's language. */
+function describeLeave(language: MailLanguage, request: LeaveMailRequest): string {
+  const date = (day: string) => {
+    const [year, month, dayOfMonth] = day.split('-');
+    return language === 'VI' ? `${dayOfMonth}/${month}/${year}` : day;
+  };
+  const days = language === 'VI' ? request.days.replace('.', ',') : request.days;
+  const oneDay = request.startDate === request.endDate;
+  return translate(language, `email.common.${oneDay ? 'leavePeriodOneDay' : 'leavePeriod'}`, {
+    type: request.leaveTypeName,
+    start: date(request.startDate),
+    end: date(request.endDate),
+    days,
+  });
 }

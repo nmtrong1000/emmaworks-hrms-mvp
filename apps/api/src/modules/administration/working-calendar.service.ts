@@ -3,7 +3,13 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { formatDay, isWeekend, listDays, parseDay } from '@api/common/datetime/date';
+import {
+  formatDay,
+  getLastDayOfMonth,
+  isWeekend,
+  listDays,
+  parseDay,
+} from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type DateRangeListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
 import type { Prisma, WorkingCalendarEntry } from '@api/generated/prisma/client';
@@ -15,6 +21,7 @@ import {
 import { AdministrationErrorCode } from './administration.errors';
 import { AdministrationService } from './administration.service';
 import type {
+  CalendarMonthDto,
   SaveWorkingCalendarEntryDto,
   WorkingCalendarEntryDto,
 } from './dto/working-calendar-entry.dto';
@@ -210,6 +217,18 @@ export class WorkingCalendarService {
         name: null,
       };
     });
+  }
+
+  /** The days of a `YYYY-MM` month, for the date pickers of staff. */
+  async getMonth(month: string): Promise<CalendarMonthDto> {
+    const days = await this.getDays(`${month}-01`, getLastDayOfMonth(month));
+    return {
+      month,
+      days: days.map((day) => ({
+        date: day.date,
+        working: day.type === CalendarDayType.WORKING_DAY,
+      })),
+    };
   }
 
   private async refuseOverlap(

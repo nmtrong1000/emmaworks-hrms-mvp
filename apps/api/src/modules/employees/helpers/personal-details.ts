@@ -1,6 +1,6 @@
 import type { AuditChange } from '@api/common/audit-log/audit-log.service';
 import type { ColumnCipher } from '@api/common/crypto/column-cipher';
-import { formatDay, parseDay } from '@api/common/datetime/date';
+import { formatOptionalDay, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import type { Employee, Prisma } from '@api/generated/prisma/client';
 import type { Gender } from '@api/generated/prisma/enums';
@@ -44,10 +44,6 @@ export interface PersonalDetails {
 
 /** Some fields to change; a field left out stays as it is. */
 export type PersonalDetailsChange = Partial<PersonalDetails>;
-
-function formatOptionalDay(value: Date | null): string | null {
-  return value === null ? null : formatDay(value);
-}
 
 /** The personal details of a profile, decrypted. */
 export function readPersonalDetails(employee: Employee, cipher: ColumnCipher): PersonalDetails {

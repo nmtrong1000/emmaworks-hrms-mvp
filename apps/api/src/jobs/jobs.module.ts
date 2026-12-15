@@ -7,8 +7,10 @@ import { DatabaseModule } from '@api/common/database/database.module';
 import { LoggingModule } from '@api/common/logging/logging.module';
 import { MailModule } from '@api/common/mail/mail.module';
 import { EmployeesModule } from '@api/modules/employees/employees.module';
+import { LeaveModule } from '@api/modules/leave/leave.module';
 import { CleanupJob } from './cleanup.job';
 import { CheckoutReminderJob } from './checkout-reminder.job';
+import { LeaveYearlyJob } from './leave-yearly.job';
 
 /** The modules the jobs use, without HTTP. */
 @Module({
@@ -21,7 +23,8 @@ import { CheckoutReminderJob } from './checkout-reminder.job';
     AuditLogModule,
     MailModule,
     EmployeesModule,
+    LeaveModule,
   ],
-  providers: [CleanupJob, CheckoutReminderJob],
+  providers: [CleanupJob, CheckoutReminderJob, LeaveYearlyJob],
 })
 export class JobsModule {}

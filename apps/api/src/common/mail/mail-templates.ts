@@ -9,6 +9,9 @@ export const MAIL_TEMPLATES = [
   'profile-change-approved',
   'profile-change-rejected',
   'missing-checkout-reminder',
+  'leave-submitted',
+  'leave-approved',
+  'leave-rejected',
 ] as const;
 export type MailTemplate = (typeof MAIL_TEMPLATES)[number];
 
