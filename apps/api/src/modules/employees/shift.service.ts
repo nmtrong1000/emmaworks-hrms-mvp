@@ -8,7 +8,7 @@ import {
 } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { rethrowConflict } from '@api/common/database/prisma-errors';
-import { formatDay, getToday, parseDay } from '@api/common/datetime/date';
+import { formatDay, formatOptionalDay, getToday, parseDay } from '@api/common/datetime/date';
 import { toMinutes, toTimeOfDay } from '@api/common/datetime/time';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type ListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
@@ -439,7 +439,7 @@ export class ShiftService {
     }
     return {
       startDate: formatDay(employee.startDate),
-      lastWorkingDay: employee.lastWorkingDay === null ? null : formatDay(employee.lastWorkingDay),
+      lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
       assignments: employee.shiftAssignments.map((assignment) => ({
         effectiveFrom: formatDay(assignment.effectiveFrom),
         shift: toShiftTimes(assignment.shift),

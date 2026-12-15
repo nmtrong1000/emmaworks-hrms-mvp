@@ -10,6 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Busy } from '@app/shared/directives/busy';
 import { ApiClient } from '@app/core/api/api-client';
+import { AuthService } from '@app/core/auth/auth.service';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
@@ -20,6 +21,8 @@ import {
   writeIdentityBank,
 } from '@app/features/employees/components/identity-bank-fields';
 import {
+  CONTRACT_TYPES,
+  type ContractType,
   GENDERS,
   type Gender,
   type OwnProfile,
@@ -37,8 +40,9 @@ function toText(value: string): string | null {
 }
 
 /**
- * The employee edits their personal details and sends them as a request (AC-4.05). Only the
- * fields that differ from the profile are sent. Closes with the new request.
+ * The employee edits their personal details and sends them as a request (AC-4.05); an HR user
+ * their contract too. Only the fields that differ from the profile are sent. Closes with the new
+ * request.
  */
 @Component({
   selector: 'app-profile-change-dialog',
@@ -78,7 +82,6 @@ function toText(value: string): string | null {
           <mat-form-field>
             <mat-label>{{ 'employees.fields.gender' | translate }}</mat-label>
             <mat-select formControlName="gender">
-              <mat-option value="">—</mat-option>
               @for (gender of genders; track gender) {
                 <mat-option [value]="gender">{{ 'enums.Gender.' + gender | translate }}</mat-option>
               }
@@ -103,6 +106,53 @@ function toText(value: string): string | null {
         </div>
 
         <app-identity-bank-fields [group]="form.controls.identityBank" />
+        @if (isHr) {
+          <h3 class="form-group">{{ 'employees.form.contract' | translate }}</h3>
+          <div class="form-grid">
+            <mat-form-field>
+              <mat-label>{{ 'employees.fields.startDate' | translate }}</mat-label>
+              <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+              <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+              <mat-datepicker #startPicker />
+              <mat-hint>yyyy-MM-dd</mat-hint>
+              @if (form.controls.startDate.hasError('matDatepickerParse')) {
+                <mat-error>{{ 'validation.date' | translate }}</mat-error>
+              }
+              @if (form.controls.startDate.hasError('required')) {
+                <mat-error>{{ 'validation.required' | translate }}</mat-error>
+              }
+              <mat-error [appServerError]="form.controls.startDate" />
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ 'employees.fields.contractType' | translate }}</mat-label>
+              <mat-select formControlName="contractType">
+                @for (type of contractTypes; track type) {
+                  <mat-option [value]="type">{{
+                    'enums.ContractType.' + type | translate
+                  }}</mat-option>
+                }
+              </mat-select>
+              <mat-error [appServerError]="form.controls.contractType" />
+            </mat-form-field>
+            @if (form.controls.contractType.value !== 'PROBATION') {
+              <mat-form-field>
+                <mat-label>{{ 'employees.fields.officialStartDate' | translate }}</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="officialPicker"
+                  formControlName="officialStartDate"
+                />
+                <mat-datepicker-toggle matIconSuffix [for]="officialPicker" />
+                <mat-datepicker #officialPicker />
+                <mat-hint>yyyy-MM-dd</mat-hint>
+                @if (form.controls.officialStartDate.hasError('matDatepickerParse')) {
+                  <mat-error>{{ 'validation.date' | translate }}</mat-error>
+                }
+                <mat-error [appServerError]="form.controls.officialStartDate" />
+              </mat-form-field>
+            }
+          </div>
+        }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
@@ -125,6 +175,9 @@ export class ProfileChangeDialog {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly genders = GENDERS;
+  protected readonly contractTypes = CONTRACT_TYPES;
+  /** Only HR asks to change their own contract. */
+  protected readonly isHr = inject(AuthService).user()?.role === 'HR';
   protected readonly busy = signal(false);
   private readonly errorToast = inject(FormErrorToast);
 
@@ -137,6 +190,15 @@ export class ProfileChangeDialog {
     phone: [this.data.profile.phone ?? '', Validators.pattern(PHONE_PATTERN)],
     address: [this.data.profile.address ?? '', Validators.maxLength(255)],
     identityBank: createIdentityBankGroup(this.formBuilder),
+    startDate: this.formBuilder.control<Date | null>(fromDay(this.data.profile.startDate), {
+      validators: [(control) => Validators.required(control)],
+    }),
+    contractType: this.formBuilder.control<ContractType>(this.data.profile.contractType),
+    officialStartDate: this.formBuilder.control<Date | null>(
+      this.data.profile.officialStartDate === null
+        ? null
+        : fromDay(this.data.profile.officialStartDate),
+    ),
   });
 
   constructor() {
@@ -171,12 +233,23 @@ export class ProfileChangeDialog {
   /** The fields whose value differs from the profile. */
   private listChanges(): PersonalDetails {
     const value = this.form.getRawValue();
-    const proposed: Required<PersonalDetails> = {
+    // A gender cannot be taken away: an empty one is no change.
+    const proposed: PersonalDetails = {
       dateOfBirth: value.dateOfBirth === null ? null : toDay(value.dateOfBirth),
-      gender: value.gender === '' ? null : value.gender,
+      ...(value.gender === '' ? {} : { gender: value.gender }),
       phone: toText(value.phone),
       address: toText(value.address),
       ...readIdentityBank(value.identityBank),
+      ...(this.isHr && value.startDate !== null
+        ? {
+            startDate: toDay(value.startDate),
+            contractType: value.contractType,
+            officialStartDate:
+              value.contractType === 'PROBATION' || value.officialStartDate === null
+                ? null
+                : toDay(value.officialStartDate),
+          }
+        : {}),
     };
     const profile = this.data.profile;
     const changes: Record<string, string | null> = {};

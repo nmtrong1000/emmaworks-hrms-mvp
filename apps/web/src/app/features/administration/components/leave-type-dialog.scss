@@ -1,0 +1,65 @@
+.fields {
+  display: grid;
+  gap: var(--form-field-gap);
+  min-width: 280px;
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.balance {
+  display: grid;
+  gap: var(--form-field-gap);
+  margin-top: 8px;
+
+  h3 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+}
+.hint {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+}
+.steps {
+  display: grid;
+  gap: var(--form-field-gap);
+}
+.pair,
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--form-field-gap) 16px;
+}
+.pair mat-form-field {
+  flex: 1 1 200px;
+}
+.step mat-form-field {
+  flex: 1 1 112px;
+}
+// Wide enough for its label, "Áp dụng cho".
+.step .gender {
+  flex-basis: 168px;
+}
+.step button {
+  margin-top: 8px;
+}
+.add-step {
+  justify-self: start;
+}
+// On a phone each field of a step takes a row; a line marks where the next step starts.
+@media (max-width: 599px) {
+  .step {
+    padding-top: 16px;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+  .step mat-form-field,
+  .step .gender {
+    flex-basis: 100%;
+  }
+  .step button {
+    margin: 0 0 0 auto;
+  }
+}

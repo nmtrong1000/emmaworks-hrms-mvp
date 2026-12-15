@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import type { PersonalField } from '@app/features/employees/models/employee';
+import type { ProfileChangeField } from '@app/features/employees/models/employee';
 
-/** A value of a profile change: a gender by its label, an empty value as "(empty)". */
+/** A value of a profile change: a gender or contract by its label, an empty value as "(empty)". */
 @Component({
   selector: 'app-change-value',
   imports: [TranslatePipe],
@@ -12,6 +12,8 @@ import type { PersonalField } from '@app/features/employees/models/employee';
       <span class="muted">{{ 'employees.approvals.emptyValue' | translate }}</span>
     } @else if (field() === 'gender') {
       {{ 'enums.Gender.' + current | translate }}
+    } @else if (field() === 'contractType') {
+      {{ 'enums.ContractType.' + current | translate }}
     } @else {
       {{ current }}
     }
@@ -19,6 +21,6 @@ import type { PersonalField } from '@app/features/employees/models/employee';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeValue {
-  readonly field = input.required<PersonalField>();
+  readonly field = input.required<ProfileChangeField>();
   readonly value = input.required<string | null>();
 }

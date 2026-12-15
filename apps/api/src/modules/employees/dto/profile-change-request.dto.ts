@@ -1,18 +1,30 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  IntersectionType,
+  PartialType,
+  PickType,
+} from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { ListQueryDto } from '@api/common/http/paged';
 import { ProfileChangeRequestStatus } from '@api/generated/prisma/enums';
 import {
-  PERSONAL_FIELDS,
-  type PersonalField,
+  PROFILE_CHANGE_FIELDS,
+  type ProfileChangeField,
 } from '@api/modules/employees/helpers/personal-details';
-import { PersonalDetailsDto } from './employee.dto';
+import { CreateEmployeeDto, PersonalDetailsDto } from './employee.dto';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-/** The fields to change and their new values; at least one must differ from the profile. */
-export class CreateProfileChangeRequestDto extends PersonalDetailsDto {}
+/**
+ * The fields to change and their new values; at least one must differ from the profile. The
+ * contract fields only from HR, for their own profile.
+ */
+export class CreateProfileChangeRequestDto extends IntersectionType(
+  PersonalDetailsDto,
+  PartialType(PickType(CreateEmployeeDto, ['startDate', 'contractType', 'officialStartDate'])),
+) {}
 
 export class RejectProfileChangeRequestDto {
   @ApiProperty({ maxLength: 500, example: 'Số CCCD sai' })
@@ -34,8 +46,8 @@ export class ListProfileChangeRequestsQueryDto extends ListQueryDto {
 }
 
 export class ProfileChangeDto {
-  @ApiProperty({ enum: PERSONAL_FIELDS, enumName: 'PersonalField' })
-  readonly field!: PersonalField;
+  @ApiProperty({ enum: PROFILE_CHANGE_FIELDS, enumName: 'ProfileChangeField' })
+  readonly field!: ProfileChangeField;
 
   @ApiProperty({
     nullable: true,

@@ -11,6 +11,11 @@ export function formatDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** A nullable `@db.Date` value as `YYYY-MM-DD` or null. */
+export function formatOptionalDay(date: Date | null): string | null {
+  return date === null ? null : formatDay(date);
+}
+
 /** Today in the company time zone, as `YYYY-MM-DD`. */
 export function getToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: COMPANY_TIME_ZONE }).format(now);

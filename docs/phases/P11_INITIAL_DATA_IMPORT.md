@@ -11,7 +11,7 @@ The company's existing data is loaded once from the Excel template.
 
 ## Scope
 
-**In:** Excel template, import script for departments, positions, employees and opening leave balances, a run on staging.
+**In:** Excel template, import script for departments, positions and employees, a run on staging.
 
 **Out:** None.
 

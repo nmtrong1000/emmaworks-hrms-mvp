@@ -1,7 +1,9 @@
 {
   "email": {
     "common": {
-      "footer": "Email này được gửi tự động từ Emmaworks HRMS, vui lòng không trả lời."
+      "footer": "Email này được gửi tự động từ Emmaworks HRMS, vui lòng không trả lời.",
+      "leavePeriod": "{type}, {start} – {end} ({days} ngày)",
+      "leavePeriodOneDay": "{type}, {start} ({days} ngày)"
     },
     "invitation": {
       "subject": "Lời mời sử dụng Emmaworks HRMS",
@@ -37,6 +39,27 @@
       "heading": "Bạn chưa chấm công ra",
       "intro": "Hệ thống ghi nhận bạn đã chấm công vào ngày {date} nhưng chưa có giờ chấm công ra.",
       "action": "Mở trang chấm công"
+    },
+    "leaveSubmitted": {
+      "subject": "Yêu cầu nghỉ phép của {employee}",
+      "heading": "Có yêu cầu nghỉ phép cần duyệt",
+      "intro": "{employee} ({code}) gửi yêu cầu nghỉ phép. Vui lòng duyệt hoặc từ chối.",
+      "leaveLabel": "Thời gian nghỉ",
+      "reasonLabel": "Lý do",
+      "action": "Mở trang duyệt yêu cầu"
+    },
+    "leaveApproved": {
+      "subject": "Yêu cầu nghỉ phép của bạn đã được duyệt",
+      "heading": "Yêu cầu nghỉ phép đã được duyệt",
+      "intro": "Bộ phận nhân sự đã duyệt yêu cầu {leave} của bạn.",
+      "action": "Xem yêu cầu nghỉ phép"
+    },
+    "leaveRejected": {
+      "subject": "Yêu cầu nghỉ phép của bạn bị từ chối",
+      "heading": "Yêu cầu nghỉ phép bị từ chối",
+      "intro": "Bộ phận nhân sự đã từ chối yêu cầu {leave} của bạn.",
+      "reasonLabel": "Lý do",
+      "action": "Xem yêu cầu nghỉ phép"
     }
   },
   "enums": {
@@ -45,7 +68,7 @@
       "HR": "Nhân sự",
       "EMPLOYEE": "Nhân viên"
     },
-    "PersonalField": {
+    "ProfileChangeField": {
       "dateOfBirth": "Ngày sinh",
       "gender": "Giới tính",
       "phone": "Số điện thoại",
@@ -55,7 +78,10 @@
       "nationalIdIssuePlace": "Nơi cấp CCCD",
       "bankName": "Ngân hàng",
       "bankAccountNumber": "Số tài khoản",
-      "bankAccountHolder": "Chủ tài khoản"
+      "bankAccountHolder": "Chủ tài khoản",
+      "startDate": "Ngày bắt đầu",
+      "contractType": "Loại hợp đồng",
+      "officialStartDate": "Ngày ký hợp đồng chính thức"
     }
   }
 }

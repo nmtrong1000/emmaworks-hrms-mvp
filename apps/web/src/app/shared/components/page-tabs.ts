@@ -15,6 +15,7 @@ export const APPROVAL_TABS: readonly PageTab[] = [
   { path: '/approvals', label: 'common.approvals.tabs.profileChanges' },
   { path: '/approvals/corrections', label: 'common.approvals.tabs.corrections' },
   { path: '/approvals/overtime', label: 'common.approvals.tabs.overtime' },
+  { path: '/approvals/leave', label: 'common.approvals.tabs.leave' },
 ];
 
 /** Tabs that are links to sibling pages, under the page head. */

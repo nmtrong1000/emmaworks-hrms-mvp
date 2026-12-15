@@ -40,7 +40,6 @@ model Position {
 enum Gender {
   MALE
   FEMALE
-  OTHER
 
   @@map("gender")
   @@schema("hrms")
@@ -65,22 +64,23 @@ enum EmployeeStatus {
 }
 
 model Employee {
-  id             String         @id @default(uuid()) @db.Uuid
-  code           String         @unique
-  fullName       String         @map("full_name")
-  workEmail      String         @unique @map("work_email")
-  dateOfBirth    DateTime?      @map("date_of_birth") @db.Date
-  gender         Gender?
-  phone          String?
-  address        String?
-  department     Department     @relation(fields: [departmentId], references: [id])
-  departmentId   String         @map("department_id") @db.Uuid
-  position       Position       @relation(fields: [positionId], references: [id])
-  positionId     String         @map("position_id") @db.Uuid
-  startDate      DateTime       @map("start_date") @db.Date
-  contractType   ContractType   @map("contract_type")
-  status         EmployeeStatus @default(ACTIVE)
-  lastWorkingDay DateTime?      @map("last_working_day") @db.Date
+  id                String         @id @default(uuid()) @db.Uuid
+  code              String         @unique
+  fullName          String         @map("full_name")
+  workEmail         String         @unique @map("work_email")
+  dateOfBirth       DateTime?      @map("date_of_birth") @db.Date
+  gender            Gender?
+  phone             String?
+  address           String?
+  department        Department     @relation(fields: [departmentId], references: [id])
+  departmentId      String         @map("department_id") @db.Uuid
+  position          Position       @relation(fields: [positionId], references: [id])
+  positionId        String         @map("position_id") @db.Uuid
+  startDate         DateTime       @map("start_date") @db.Date
+  officialStartDate DateTime?      @map("official_start_date") @db.Date
+  contractType      ContractType   @map("contract_type")
+  status            EmployeeStatus @default(ACTIVE)
+  lastWorkingDay    DateTime?      @map("last_working_day") @db.Date
 
   // Sensitive fields: the numbers are encrypted by the API, never stored in clear (ADR 0017).
   nationalIdNumber     String?   @map("national_id_number")
@@ -98,6 +98,8 @@ model Employee {
   attendanceRecords  AttendanceRecord[]
   correctionRequests CorrectionRequest[]
   overtimeRequests   OvertimeRequest[]
+  leaveEntitlements  LeaveEntitlement[]
+  leaveRequests      LeaveRequest[]
   createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -369,6 +371,128 @@ model WorkingCalendarEntry {
   @@schema("hrms")
 }
 
+// Leave module.
+
+// A kind of leave and its policy. Only annual leave has a balance, earned by its balance rule.
+model LeaveType {
+  id                 String         @id @default(uuid()) @db.Uuid
+  // Set for the seeded types, which the code knows; null for types Admin adds.
+  code               String?        @unique
+  name               String
+  // Null: no limit.
+  maxDaysPerRequest  Decimal?       @map("max_days_per_request") @db.Decimal(4, 1)
+  paid               Boolean
+  attachmentsAllowed Boolean        @map("attachments_allowed")
+  active             Boolean        @default(true)
+  sortOrder          Int            @default(0) @map("sort_order")
+  // How the type's balance is earned, for annual leave only; null: no balance. The API checks
+  // its shape: { daysPerMonth, carryOverCap, yearlyRules: [{ gender, minServiceYears, yearlyDays }] }.
+  balanceRule        Json?          @map("balance_rule")
+  requests           LeaveRequest[]
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("leave_types")
+  @@schema("hrms")
+}
+
+enum LeaveEntitlementSource {
+  // From the policy and the employee's gender and official start.
+  CALCULATED
+  // Entered by HR at go-live; carry-over from earlier years is included.
+  OPENING_BALANCE
+
+  @@map("leave_entitlement_source")
+  @@schema("hrms")
+}
+
+// An employee's annual leave for one year. Stored, so a later policy change does not move it;
+// carry-over, used and available days are worked out when read.
+model LeaveEntitlement {
+  id                String                 @id @default(uuid()) @db.Uuid
+  employee          Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId        String                 @map("employee_id") @db.Uuid
+  year              Int
+  entitledDays      Decimal                @map("entitled_days") @db.Decimal(4, 1)
+  source            LeaveEntitlementSource
+  // The cap on days carried into this year, from the policy when the row was made.
+  carryOverCap      Decimal                @map("carry_over_cap") @db.Decimal(4, 1)
+  // What the days were calculated from, so a change to the profile is noticed.
+  gender            Gender?
+  officialStartDate DateTime?              @map("official_start_date") @db.Date
+  createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([employeeId, year])
+  @@map("leave_entitlements")
+  @@schema("hrms")
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+
+  @@map("leave_request_status")
+  @@schema("hrms")
+}
+
+enum DayHalf {
+  MORNING
+  AFTERNOON
+
+  @@map("day_half")
+  @@schema("hrms")
+}
+
+enum LeaveCancelCause {
+  EMPLOYEE
+  HR
+  RESIGNATION
+
+  @@map("leave_cancel_cause")
+  @@schema("hrms")
+}
+
+// A leave request. Its days are counted when read, from the working calendar, so a public
+// holiday added later is not deducted. A full day is MORNING to AFTERNOON.
+model LeaveRequest {
+  id                    String             @id @default(uuid()) @db.Uuid
+  employee              Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId            String             @map("employee_id") @db.Uuid
+  leaveType             LeaveType          @relation(fields: [leaveTypeId], references: [id])
+  leaveTypeId           String             @map("leave_type_id") @db.Uuid
+  startDate             DateTime           @map("start_date") @db.Date
+  startHalf             DayHalf            @map("start_half")
+  endDate               DateTime           @map("end_date") @db.Date
+  endHalf               DayHalf            @map("end_half")
+  reason                String
+  status                LeaveRequestStatus @default(PENDING)
+  rejectionReason       String?            @map("rejection_reason")
+  decidedByAccountId    String?            @map("decided_by_account_id") @db.Uuid
+  decidedAt             DateTime?          @map("decided_at") @db.Timestamptz(3)
+  selfApproved          Boolean            @default(false) @map("self_approved")
+  // Null when the system cancelled it, on resignation.
+  cancelledByAccountId  String?            @map("cancelled_by_account_id") @db.Uuid
+  cancelledAt           DateTime?          @map("cancelled_at") @db.Timestamptz(3)
+  cancelCause           LeaveCancelCause?  @map("cancel_cause")
+  // The one attachment, in S3 at leave-requests/<id>/attachment; a new upload replaces it.
+  // Null name: no attachment.
+  attachmentFileName    String?            @map("attachment_file_name")
+  attachmentContentType String?            @map("attachment_content_type")
+  attachmentSizeBytes   Int?               @map("attachment_size_bytes")
+  attachmentUploadedAt  DateTime?          @map("attachment_uploaded_at") @db.Timestamptz(3)
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, startDate])
+  @@index([employeeId, startDate])
+  @@index([leaveTypeId])
+  @@map("leave_requests")
+  @@schema("hrms")
+}
+
 // Audit Log (NFR-18, NFR-19).
 
 enum AuditAction {
@@ -393,6 +517,9 @@ enum AuditEntityType {
   ATTENDANCE_RECORD
   CORRECTION_REQUEST
   OVERTIME_REQUEST
+  LEAVE_TYPE
+  LEAVE_ENTITLEMENT
+  LEAVE_REQUEST
 
   @@map("audit_entity_type")
   @@schema("hrms")

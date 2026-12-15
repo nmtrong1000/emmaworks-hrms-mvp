@@ -165,11 +165,33 @@
       <dl class="details">
         <div>
           <dt>{{ 'employees.fields.startDate' | translate }}</dt>
-          <dd>{{ profile.startDate }}</dd>
+          <dd>
+            <app-profile-value
+              field="startDate"
+              [value]="profile.startDate"
+              [proposedValue]="proposed.get('startDate')"
+            />
+          </dd>
         </div>
         <div>
           <dt>{{ 'employees.fields.contractType' | translate }}</dt>
-          <dd>{{ 'enums.ContractType.' + profile.contractType | translate }}</dd>
+          <dd>
+            <app-profile-value
+              field="contractType"
+              [value]="profile.contractType"
+              [proposedValue]="proposed.get('contractType')"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.officialStartDate' | translate }}</dt>
+          <dd>
+            <app-profile-value
+              field="officialStartDate"
+              [value]="profile.officialStartDate"
+              [proposedValue]="proposed.get('officialStartDate')"
+            />
+          </dd>
         </div>
       </dl>
     </section>

@@ -62,7 +62,7 @@ const elements = [
 const moduleArrows = {
   employees: ['administration'],
   attendance: ['administration', 'employees'],
-  leave: ['administration'],
+  leave: ['administration', 'employees'],
   reports: ['attendance', 'leave'],
 };
 

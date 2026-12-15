@@ -2,10 +2,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import type { PersonalField } from '@app/features/employees/models/employee';
+import type { ProfileChangeField } from '@app/features/employees/models/employee';
 
 /**
- * A personal detail on "Hồ sơ của tôi". While a change request is pending, the value now is
+ * A personal or contract detail on "Hồ sơ của tôi". While a change request is pending, the value now is
  * struck out and followed by the proposed one: "cũ → mới (Chờ duyệt)".
  */
 @Component({
@@ -16,7 +16,7 @@ import type { PersonalField } from '@app/features/employees/models/employee';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileValue {
-  readonly field = input.required<PersonalField>();
+  readonly field = input.required<ProfileChangeField>();
   readonly value = input.required<string | null>();
   /** The proposed value of the pending request; undefined when the field is not in it. */
   readonly proposedValue = input<string | null | undefined>(undefined);

@@ -26,6 +26,8 @@ export const EmployeesErrorCode = {
   CHANGE_REQUEST_NOT_PENDING: 'EMPLOYEES_CHANGE_REQUEST_NOT_PENDING',
   /** HR approves their own request only when they are the only active HR user. */
   CHANGE_REQUEST_OWN: 'EMPLOYEES_CHANGE_REQUEST_OWN',
+  /** Only HR asks to change their own contract; HR changes an employee's on the profile. */
+  CHANGE_REQUEST_CONTRACT_HR_ONLY: 'EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY',
   /** A shift ends after it starts, on the same day. */
   SHIFT_ENDS_BEFORE_START: 'EMPLOYEES_SHIFT_ENDS_BEFORE_START',
   /** A shift that employees have or had cannot be deleted. */
@@ -34,5 +36,11 @@ export const EmployeesErrorCode = {
   SHIFT_DATE_IN_PAST: 'EMPLOYEES_SHIFT_DATE_IN_PAST',
   /** A shift that has started cannot be deleted from the employee. */
   SHIFT_ASSIGNMENT_STARTED: 'EMPLOYEES_SHIFT_ASSIGNMENT_STARTED',
+  /** The contract changes from probation, so the official start date is needed. */
+  OFFICIAL_START_REQUIRED: 'EMPLOYEES_OFFICIAL_START_REQUIRED',
+  /** An employee on probation has no official start date yet. */
+  OFFICIAL_START_ON_PROBATION: 'EMPLOYEES_OFFICIAL_START_ON_PROBATION',
+  /** The official start is before the start date. */
+  OFFICIAL_START_BEFORE_START: 'EMPLOYEES_OFFICIAL_START_BEFORE_START',
 } as const;
 export type EmployeesErrorCode = (typeof EmployeesErrorCode)[keyof typeof EmployeesErrorCode];

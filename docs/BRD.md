@@ -1,7 +1,7 @@
 ---
-version: 1
+version: 2
 status: active
-date: 2026-11-29
+date: 2026-12-15
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -56,13 +56,13 @@ Rules:
 | **Employees** | Employee information is spread over several spreadsheets and is often out of date | It is the base of the system: attendance and leave records must belong to an employee |
 | **Attendance** | Attendance is tracked by hand and checked only at the end of the month | The monthly timesheet is what the accountant uses to pay salaries |
 | **Leave** | Leave requests come through chat or email, and nobody knows the real remaining balance | Approved leave changes the timesheet: a day on leave is not an absence |
-| **Administration** | — (supports the other three) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays and leave types to count days; sensitive HR data needs an audit log |
+| **Administration** | — (supports the other three) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays to count days; sensitive HR data needs an audit log |
 
 ### 4.1 Employees
-- Employee profile: personal info, contact, department, position, shift, start date, contract type (probation / official / …), status (active / resigned), last working day.
+- Employee profile: personal info, contact, gender (male or female, as on the national ID), department, position, shift, start date, official contract start date, contract type (probation / official / …), status (active / resigned), last working day.
 - Departments and positions.
 - Upload documents to the profile (contract, ID copy). The employee can view and download their own documents but cannot change them.
-- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason.
+- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date, contract type and official contract start date.
 
 ### 4.2 Attendance
 - Check in / check out from the web, from any location.
@@ -73,14 +73,15 @@ Rules:
 - Export the monthly timesheet to Excel for the accountant.
 
 ### 4.3 Leave
-- Leave types set by Admin (for example annual, sick, unpaid). Each type has yearly days, a paid / unpaid flag and an optional attachment.
-- The employee submits a leave request; HR approves or rejects it.
+- Every type of leave the company grants, set by Admin (for example annual, sick, unpaid). Each type has its policy: maximum days per request (or none), a paid / unpaid flag and whether it accepts attachments. Only annual leave has yearly days and a balance; how they are earned (entitlement and carry-over) is set by Admin too. Paid personal leave (Labour Code Art. 115) is one type per event.
+- The employee submits a leave request for themselves only, with a reason; HR approves or rejects it. A request shows the requester, the leave type, the dates, the reason and its status.
+- Each request keeps its decision and its history: who changed its status and when.
 - The leave balance updates automatically. An email is sent on submit and on decision.
 - Leave calendar: who is off this week.
 
 ### 4.4 Administration
 - User accounts: invite by email, assign role (Admin / HR / Employee), deactivate.
-- Company settings: public holidays and make-up working days, leave types, carry-over rules.
+- Company settings: public holidays and make-up working days.
 - Audit log: who changed what and when.
 
 ### 4.5 Permissions
@@ -88,7 +89,7 @@ Rules:
 | Feature | Admin | HR | Employee |
 | --- | :---: | :---: | :---: |
 | Manage user accounts and roles | ✓ | – | – |
-| Company settings (holidays, leave types) | ✓ | – | – |
+| Company settings (holidays, leave types, leave policy) | ✓ | – | – |
 | Manage shifts and assign them to employees | – | ✓ | – |
 | View audit log | ✓ | – | – |
 | Create / edit employee profiles, departments, documents | – | ✓ | – |
@@ -99,6 +100,7 @@ Rules:
 | Request attendance correction, register OT | – | ✓ | ✓ |
 | View all attendance and leave | – | ✓ | – |
 | Correct attendance | – | ✓ | – |
+| Enter opening leave balances | – | ✓ | – |
 | Request leave | – | ✓ | ✓ |
 | Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | – |
 | View leave calendar | – | ✓ | ✓ (name and dates only) |
@@ -129,12 +131,24 @@ Rules:
 
 ### 5.4 Leave
 - **Unit:** half day (morning or afternoon). Leave is counted in working days only; weekends and public holidays inside a request are not deducted. For example, Friday to Monday is 2 days.
-- **Annual entitlement** (default 12 days, set by Admin) is **granted in full on 1 January**.
-- **Mid-year joiners** get a pro-rata entitlement: base days × remaining months (including the joining month) / 12, rounded down to the nearest half day.
-- **Seniority:** +1 day for every full 5 years of service, added automatically when the entitlement is granted on 1 January (service counted to 31 December of that year).
+- **Annual entitlement under 1 year of service:** 1 day for each full month worked in the year, granted in full at once: on the official contract start for a new employee, on 1 January otherwise. A month started after its first day does not count; the count starts the next month. For example, an employee whose official contract starts mid-July gets 5 days for August to December.
+- **Annual entitlement from 1 full year of service:** a fixed **14 days for men** and **16.5 days for women**, the same for every position. It does not grow with longer service.
+- **Service** is counted from the start of the official contract; probation does not count.
+- **Recalculation:** the entitlement is recalculated from service on **1 January** each year. The official contract start date is not a recalculation point: an employee with less than 1 year of service on 1 January gets 1 day per month for that whole year.
+- **Gender** for the yearly amount is the one on the national ID: male or female.
+- **Rehire:** an employee who resigns and comes back gets a new profile and is counted from zero, as a new employee.
+- **Rounding:** a pro-rata amount is rounded down to the nearest half day.
+- **Policy:** Admin can change the days per month, the two yearly amounts and the carry-over cap.
 - **Probation:** annual leave cannot be used while the contract type is *probation*. The employee can still take unpaid or sick leave.
-- **Over balance:** a request larger than the remaining balance of a paid type is allowed. The excess is automatically split off as **unpaid leave**, so the balance never goes negative. The employee sees a warning before submitting.
-- **Carry-over:** on 1 January, up to **5 days** of unused annual leave move to the new year and **expire on 30 June**. Carried-over days are used first. Admin can change both values.
+- **Within the balance:** an annual leave request cannot be larger than the remaining balance; pending requests count as used. A half day counts as 0.5 day. The employee sends the extra days as a separate unpaid leave request.
+- **Carry-over:** on 1 January, up to **6 days** of unused annual leave move to the new year; the rest is lost. Carried-over days **do not expire**, and the total carried never exceeds the cap. A request still pending on 1 January counts as used; if it is later rejected or cancelled, the carry-over is recalculated.
+- **Next year:** a request for next year sent before 1 January uses next year's entitlement calculated ahead; the 1 January recalculation confirms it.
+- **Submission time:** a request is sent on its start date at the latest. For sudden leave, it can be sent during the leave day. A request is never accepted after the leave day.
+- **Validation:** the dates of a request are checked before it is accepted: it starts and ends on a working day, does not overlap another pending or approved request and, for annual leave, stays within one calendar year.
+- **Public holiday added later:** the days of a request are recalculated, and a new holiday inside it returns to the balance.
+- **Resignation:** the remaining balance is settled as the Labour Code requires. Emmaworks shows HR the balance on the last working day, from the full months worked that year, and does not calculate pay.
+- **Policy change:** a change applies to entitlements calculated afterwards (new joiners, the next 1 January); entitlements already granted stay. A change to an employee's official contract start date or gender recalculates the current year's entitlement at once.
+- **Changes:** a pending request cannot be edited; the employee cancels it and sends a new one. The requester can attach one file, and replace it, until the last day of the request.
 - **Cancellation:** the employee can cancel a pending request at any time. They can cancel an approved request **before its start date**, and the days are refunded. After the start date, only HR can cancel.
 - **Sick leave:** an attachment (medical certificate) is allowed but not required.
 - **Leave calendar:** every employee sees names and dates; HR also sees the leave type.
@@ -147,16 +161,32 @@ Rules:
 
 ### 5.6 Employee data and privacy
 - **Sensitive fields:** national ID (CCCD) number and bank account are **encrypted at column level**. Only HR and the employee can see them. The audit log records changes to these fields with masked values (only the last 4 digits visible). Salary is not stored.
-- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated at once**, when HR saves the status.
+- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated at once**, when HR saves the status. Leave requests after the last working day are cancelled.
 - **Retention:** data of a resigned employee is kept for **5 years** after the last working day, then deleted by a scheduled job.
 - **Audit log** entries are kept for **2 years**.
 
 ### 5.7 Reports and import
 - **Monthly Excel export** (format designed by us), one row per employee: working days, days worked, late arrivals, absences, incomplete days, leave days by type (paid / unpaid), OT hours by group.
-- **Go-live import** from one Excel template defined by us: departments, positions, employees, opening leave balances. The development team runs it once with a script; there is no import screen.
+- **Go-live import** from one Excel template defined by us: departments, positions, employees. The development team runs it once with a script; there is no import screen.
+- **Opening leave balances:** at go-live, HR enters each employee's remaining annual leave on a screen, carry-over included. HR can change it until the employee's first request. An employee on probation has none.
 
 ## 6. Compliance (before go-live)
 
 - Prepare the **impact assessment for transferring personal data abroad**, because the database is hosted by Supabase in Singapore (Decree 13/2023, PDP Law 2026).
 - Accept the Supabase **data processing agreement**.
 - Inform employees how their personal data is processed.
+
+## Changelog
+
+### Version 2 — 2026-12-15
+
+- **Annual leave:** 1 day per full month under 1 year of service, then 14 days for men and 16.5 days for women, counted from the official contract start. Replaces 12 days a year with 1 more day every 5 years.
+- **Balance:** a request over the balance is refused, not split into unpaid leave. Carry-over is 6 days that do not expire, not 5 days that expire on 30 June.
+- **Leave types:** each has a maximum of days per request instead of yearly days; only annual leave has a balance.
+- **Opening balances:** HR enters them on a screen instead of the go-live import.
+- **Profile:** gender is required, male or female; the official contract start date is new. An HR user can ask to change their own contract through a profile change request.
+- **Resignation:** leave requests after the last working day are cancelled.
+
+### Version 1 — 2026-11-29
+
+- First version. Its full text is in git history: `git show 8bda230:docs/BRD.md`.

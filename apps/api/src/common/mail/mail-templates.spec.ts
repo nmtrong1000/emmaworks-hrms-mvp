@@ -10,6 +10,7 @@ const VALUES = {
   code: 'NV001',
   fields: 'Số CCCD, Ngân hàng',
   reason: 'Số CCCD sai',
+  leave: 'Nghỉ phép năm, 10/08/2027 – 11/08/2027 (2 ngày)',
 };
 
 describe('renderMail', () => {

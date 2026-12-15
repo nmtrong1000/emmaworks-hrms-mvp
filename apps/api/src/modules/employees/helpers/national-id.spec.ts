@@ -8,7 +8,6 @@ describe('isNationalIdOfHolder', () => {
     ['female born 2005', '079305000001', '2005-12-31', 'FEMALE'],
     ['male born 1900', '001000000001', '1900-01-01', 'MALE'],
     ['female born 1999', '001199000001', '1999-12-31', 'FEMALE'],
-    ['other gender born 1990', '001190000001', '1990-06-01', 'OTHER'],
   ] as const)('accepts a %s', (_case, number, dateOfBirth, gender) => {
     expect(isNationalIdOfHolder(number, { dateOfBirth, gender })).toBe(true);
   });
@@ -22,7 +21,6 @@ describe('isNationalIdOfHolder', () => {
     ['the 21st century code for 1999', '001299000001', '1999-12-31', 'MALE'],
     ['the 20th century code for 2000', '079000000001', '2000-01-01', 'MALE'],
     ['another year of birth', '034081001961', '1980-05-01', 'MALE'],
-    ['the 21st century code for 1995, gender other', '001295012345', '1995-04-12', 'OTHER'],
   ] as const)('refuses %s', (_case, number, dateOfBirth, gender) => {
     expect(isNationalIdOfHolder(number, { dateOfBirth, gender })).toBe(false);
   });

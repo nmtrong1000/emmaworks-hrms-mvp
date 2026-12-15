@@ -87,7 +87,12 @@ export class EmployeeDto {
   @ApiProperty({ format: 'date', nullable: true, type: String })
   readonly dateOfBirth!: string | null;
 
-  @ApiProperty({ enum: Gender, enumName: 'Gender', nullable: true })
+  @ApiProperty({
+    enum: Gender,
+    enumName: 'Gender',
+    nullable: true,
+    description: 'Null only on profiles made before it was required.',
+  })
   readonly gender!: Gender | null;
 
   @ApiProperty({ nullable: true, type: String })
@@ -110,6 +115,14 @@ export class EmployeeDto {
 
   @ApiProperty({ format: 'date' })
   readonly startDate!: string;
+
+  @ApiProperty({
+    format: 'date',
+    nullable: true,
+    type: String,
+    description: 'Start of the official contract; null while on probation or not yet entered.',
+  })
+  readonly officialStartDate!: string | null;
 
   @ApiProperty({ enum: ContractType, enumName: 'ContractType' })
   readonly contractType!: ContractType;
@@ -186,11 +199,10 @@ export class PersonalDetailsDto {
   @IsDateString({ strict: true })
   readonly dateOfBirth?: string | null;
 
-  @ApiPropertyOptional({ enum: Gender, enumName: 'Gender', nullable: true })
-  @IsOptional()
-  @ValidateIf((_object, value) => value !== null)
+  @ApiPropertyOptional({ enum: Gender, enumName: 'Gender', description: 'Cannot be cleared.' })
+  @ValidateIf((_object, value) => value !== undefined)
   @IsIn(Object.values(Gender))
-  readonly gender?: Gender | null;
+  readonly gender?: Gender;
 
   @ApiPropertyOptional({ maxLength: 20, nullable: true, type: String, example: '0901234567' })
   @IsOptional()
@@ -266,7 +278,11 @@ export class PersonalDetailsDto {
   readonly bankAccountHolder?: string | null;
 }
 
-export class CreateEmployeeDto extends PersonalDetailsDto {
+export class CreateEmployeeDto extends OmitType(PersonalDetailsDto, ['gender']) {
+  @ApiProperty({ enum: Gender, enumName: 'Gender', description: 'As on the national ID.' })
+  @IsIn(Object.values(Gender))
+  readonly gender!: Gender;
+
   @ApiProperty({ maxLength: 20, example: 'NV001' })
   @Transform(trim)
   @IsString()
@@ -302,13 +318,35 @@ export class CreateEmployeeDto extends PersonalDetailsDto {
   @IsIn(Object.values(ContractType))
   readonly contractType!: ContractType;
 
+  @ApiPropertyOptional({
+    format: 'date',
+    nullable: true,
+    type: String,
+    description:
+      'Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation.',
+  })
+  @IsOptional()
+  @ValidateIf((_object, value) => value !== null)
+  @IsDateString({ strict: true })
+  readonly officialStartDate?: string | null;
+
   @ApiProperty({ format: 'uuid', description: 'The shift from the start date.' })
   @IsUUID()
   readonly shiftId!: string;
 }
 
-/** A shift changes from a date through the shift assignment routes, not here. */
-export class UpdateEmployeeDto extends PartialType(OmitType(CreateEmployeeDto, ['shiftId'])) {}
+/**
+ * A shift changes from a date through the shift assignment routes, not here. Ending probation
+ * needs the official start date.
+ */
+export class UpdateEmployeeDto extends PartialType(
+  OmitType(CreateEmployeeDto, ['shiftId', 'gender']),
+) {
+  @ApiPropertyOptional({ enum: Gender, enumName: 'Gender', description: 'Cannot be cleared.' })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsIn(Object.values(Gender))
+  readonly gender?: Gender;
+}
 
 export class ResignEmployeeDto {
   @ApiProperty({ format: 'date' })

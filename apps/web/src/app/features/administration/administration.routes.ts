@@ -32,4 +32,11 @@ export const SETTINGS_ROUTES: Routes = [
     data: allowRoles('ADMIN'),
     loadComponent: () => import('./pages/settings-page').then((m) => m.SettingsPage),
   },
+  {
+    path: 'leave',
+    title: 'shell.menu.settings',
+    canActivate: [roleGuard],
+    data: allowRoles('ADMIN'),
+    loadComponent: () => import('./pages/leave-settings-page').then((m) => m.LeaveSettingsPage),
+  },
 ];

@@ -22,6 +22,7 @@ import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
+import type { components } from '@app/core/api/schema';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { getCompanyToday } from '@app/core/i18n/date-format';
@@ -42,6 +43,8 @@ import {
 
 /** Most departments one company has; one page holds them all. */
 const DEPARTMENT_PAGE_SIZE = 100;
+
+type LeaveDay = components['schemas']['LeaveDayDto'];
 
 interface ListFilter {
   readonly date: string;
@@ -117,6 +120,19 @@ export class TeamAttendancePage {
     { initialValue: [] },
   );
 
+  /** Approved leave on the chosen day, by employee; a failure shows no leave. */
+  protected readonly leaveByEmployee = toSignal(
+    toObservable(computed(() => this.filter().date)).pipe(
+      switchMap((date) =>
+        this.api.get('/leave-days', { query: { date } }).pipe(
+          map((list) => new Map(list.items.map((item) => [item.employeeId, item]))),
+          catchError(() => of(new Map<string, LeaveDay>())),
+        ),
+      ),
+    ),
+    { initialValue: new Map<string, LeaveDay>() },
+  );
+
   protected readonly state = toSignal(
     toObservable(this.filter).pipe(
       debounceTime(250),
@@ -138,6 +154,16 @@ export class TeamAttendancePage {
     ),
     { initialValue: { kind: 'loading' } satisfies ListState<DailyAttendanceItem> },
   );
+
+  /** "Phép năm · Nghỉ sáng" for an employee on approved leave that day; null otherwise. */
+  protected leaveLabel(employeeId: string): { type: string; part: string } | null {
+    const leave = this.leaveByEmployee().get(employeeId);
+    if (leave === undefined) return null;
+    return {
+      type: leave.leaveTypeName,
+      part: leave.part,
+    };
+  }
 
   protected setFilter(change: Partial<Omit<ListFilter, 'page' | 'pageSize'>>): void {
     this.filter.update((current) => ({ ...current, ...change, page: 1 }));

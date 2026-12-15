@@ -25,6 +25,7 @@
       "position": "Chức vụ",
       "startDate": "Ngày bắt đầu",
       "contractType": "Loại hợp đồng",
+      "officialStartDate": "Ngày ký hợp đồng chính thức",
       "status": "Trạng thái",
       "lastWorkingDay": "Ngày làm việc cuối",
       "account": "Tài khoản",
@@ -53,7 +54,9 @@
       "delete": "Xoá hồ sơ",
       "identity": "Căn cước công dân",
       "bank": "Tài khoản ngân hàng",
-      "noShiftYet": "Chưa có ca nào. Hãy tạo ca ở trang Ca làm việc trước."
+      "noShiftYet": "Chưa có ca nào. Hãy tạo ca ở trang Ca làm việc trước.",
+      "officialStartHint": "Để trống nếu trùng ngày bắt đầu.",
+      "contract": "Hợp đồng"
     },
     "resign": {
       "action": "Cho nghỉ việc",
@@ -177,6 +180,25 @@
       "deleted": "Đã xoá.",
       "deleteTitle": "Xoá ca sắp áp dụng",
       "deleteConfirm": "Xoá ca \"{name}\" áp dụng từ {date}?"
+    },
+    "leaveBalance": {
+      "title": "Phép năm {year}",
+      "entitled": "Được cấp",
+      "opening": "Số dư đầu kỳ",
+      "carriedOver": "Chuyển từ năm trước",
+      "used": "Đã nghỉ",
+      "pending": "Chờ duyệt",
+      "available": "Còn lại",
+      "days": "{days} ngày",
+      "notCalculated": "Chưa tính được phép năm: hồ sơ thiếu giới tính hoặc ngày ký hợp đồng chính thức.",
+      "onProbation": "Đang thử việc: phép năm tính từ ngày ký hợp đồng chính thức.",
+      "asOf": "Tính theo các tháng làm việc trọn vẹn đến ngày làm việc cuối {date}.",
+      "daysUnit": "ngày",
+      "openingHint": "Số ngày phép năm còn lại khi bắt đầu dùng hệ thống, gồm cả ngày chuyển sang. Sửa được đến khi nhân viên gửi yêu cầu nghỉ đầu tiên.",
+      "halfDays": "Nhập theo bước 0,5 ngày, ví dụ 7 hoặc 7,5.",
+      "saved": "Đã lưu số dư đầu kỳ.",
+      "enterOpening": "Nhập số dư đầu kỳ",
+      "editOpening": "Sửa số dư đầu kỳ"
     }
   }
 }

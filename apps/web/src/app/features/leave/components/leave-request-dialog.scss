@@ -1,0 +1,55 @@
+.fields {
+  display: grid;
+  gap: var(--form-field-gap);
+}
+// A label and a group of toggles: how long, and which half.
+.choice {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.choice-label {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+.dates {
+  display: grid;
+  gap: var(--form-field-gap) 16px;
+  align-items: start;
+
+  &.two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+// On a phone the two dates are one under the other, so a whole date fits.
+@media (max-width: 599px) {
+  .dates.two {
+    grid-template-columns: 1fr;
+  }
+}
+.checks {
+  display: grid;
+  gap: 4px;
+}
+.summary {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+  font: var(--mat-sys-body-medium);
+  font-variant-numeric: tabular-nums;
+
+  p {
+    margin: 0;
+  }
+  p + p {
+    margin-top: 4px;
+  }
+}
+.error {
+  color: var(--mat-sys-error);
+}
+.hint {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+}

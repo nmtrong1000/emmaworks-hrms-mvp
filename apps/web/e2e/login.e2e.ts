@@ -84,14 +84,14 @@ test('AC-2.03 a user who forgot the password sets a new one with the emailed cod
 test('AC-2.04 a user who is not logged in sees only the login page, then returns to the page they opened', async ({
   page,
 }) => {
-  await page.goto('/leave');
+  await page.goto('/leave-calendar');
 
-  await expect(page).toHaveURL('/login?returnUrl=%2Fleave');
+  await expect(page).toHaveURL('/login?returnUrl=%2Fleave-calendar');
   await expect(page.getByRole('navigation')).toHaveCount(0);
 
   await logIn(page, USERS.employee);
 
-  await expect(page).toHaveURL('/leave');
+  await expect(page).toHaveURL('/leave-calendar');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đang xây dựng');
 });
 
@@ -99,7 +99,7 @@ test('AC-2.05 a user logs out and Back does not show the app again', async ({ pa
   await page.goto('/login');
   await logIn(page, USERS.employee);
   await expect(page).toHaveURL('/');
-  await page.goto('/leave');
+  await page.goto('/leave-calendar');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đang xây dựng');
 
   await page.getByRole('button', { name: 'Tài khoản của tôi' }).click();

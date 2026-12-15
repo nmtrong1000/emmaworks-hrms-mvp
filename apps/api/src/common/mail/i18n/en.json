@@ -1,7 +1,9 @@
 {
   "email": {
     "common": {
-      "footer": "This email was sent automatically by Emmaworks HRMS. Please do not reply."
+      "footer": "This email was sent automatically by Emmaworks HRMS. Please do not reply.",
+      "leavePeriod": "{type}, {start} – {end} ({days} days)",
+      "leavePeriodOneDay": "{type}, {start} ({days} days)"
     },
     "invitation": {
       "subject": "Your invitation to Emmaworks HRMS",
@@ -37,6 +39,27 @@
       "heading": "You have not checked out",
       "intro": "Our records show that you checked in on {date} but have no check-out time.",
       "action": "Open attendance"
+    },
+    "leaveSubmitted": {
+      "subject": "Leave request from {employee}",
+      "heading": "A leave request is waiting for you",
+      "intro": "{employee} ({code}) has sent a leave request. Please approve or reject it.",
+      "leaveLabel": "Leave",
+      "reasonLabel": "Reason",
+      "action": "Open approvals"
+    },
+    "leaveApproved": {
+      "subject": "Your leave request was approved",
+      "heading": "Leave request approved",
+      "intro": "HR approved your request for {leave}.",
+      "action": "View my leave"
+    },
+    "leaveRejected": {
+      "subject": "Your leave request was rejected",
+      "heading": "Leave request rejected",
+      "intro": "HR rejected your request for {leave}.",
+      "reasonLabel": "Reason",
+      "action": "View my leave"
     }
   },
   "enums": {
@@ -45,7 +68,7 @@
       "HR": "HR",
       "EMPLOYEE": "Employee"
     },
-    "PersonalField": {
+    "ProfileChangeField": {
       "dateOfBirth": "Date of birth",
       "gender": "Gender",
       "phone": "Phone",
@@ -55,7 +78,10 @@
       "nationalIdIssuePlace": "National ID place of issue",
       "bankName": "Bank",
       "bankAccountNumber": "Bank account number",
-      "bankAccountHolder": "Account holder"
+      "bankAccountHolder": "Account holder",
+      "startDate": "Start date",
+      "contractType": "Contract type",
+      "officialStartDate": "Official contract date"
     }
   }
 }

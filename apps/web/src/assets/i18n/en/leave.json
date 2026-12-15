@@ -1,0 +1,83 @@
+{
+  "leave": {
+    "title": "Leave",
+    "days": "{days} days",
+    "fields": {
+      "type": "Leave type",
+      "date": "Date",
+      "startDate": "From",
+      "startHalf": "Start half",
+      "endDate": "To",
+      "endHalf": "End half",
+      "reason": "Reason",
+      "employee": "Employee",
+      "period": "Dates",
+      "status": "Status",
+      "leaveTypeId": "Leave type"
+    },
+    "balance": {
+      "title": "Annual leave {year}",
+      "available": "Available",
+      "entitled": "Granted",
+      "opening": "Opening balance",
+      "carriedOver": "Carried over",
+      "used": "Taken",
+      "pending": "Pending",
+      "notCalculated": "No annual leave yet: it counts from the start of your official contract. If you have signed one and still see this, please contact HR.",
+      "asOf": "From the full months worked up to the last working day, {date}."
+    },
+    "request": {
+      "new": "Request leave",
+      "title": "Request leave",
+      "send": "Send request",
+      "sent": "Leave request sent.",
+      "length": "Leave length",
+      "lengths": {
+        "HALF": "Half day",
+        "DAY": "One day",
+        "DAYS": "Several days"
+      },
+      "half": "Half",
+      "startAfternoon": "First day: afternoon only",
+      "endMorning": "Last day: morning only",
+      "summary": "{days} working days: {period}.",
+      "notWorkingDay": "Pick a working day.",
+      "tooLate": "The start cannot be before today.",
+      "endBeforeStart": "The end date must be after the start date.",
+      "availableAfter": "Annual leave left after this request: {days} days.",
+      "attachLater": "You can attach documents after sending, until the last day of leave.",
+      "cancel": "Cancel request",
+      "cancelTitle": "Cancel the leave request?",
+      "cancelMessage": "{type}, {period}. The days will be returned.",
+      "cancelled": "Leave request cancelled."
+    },
+    "requests": {
+      "mine": "My requests",
+      "emptyMine": "You have no leave requests yet",
+      "emptyMineHint": "Requests you send appear here with their status.",
+      "rejectionReason": "Rejected: {reason}",
+      "all": "All",
+      "search": "Search by name or code",
+      "empty": "No leave requests",
+      "emptyReview": "No requests are waiting for you.",
+      "emptyFiltered": "No requests match the filters.",
+      "clearFilters": "Clear filters",
+      "confirmMessage": "{name}: {type}, {period}.",
+      "approved": "Leave request approved."
+    },
+    "attachments": {
+      "add": "Add file",
+      "added": "Attachment saved.",
+      "fileType": "PDF, JPG or PNG only.",
+      "replace": "Replace file"
+    },
+    "types": {
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "maxDays": "up to {days} days each time"
+    },
+    "team": {
+      "onLeave": "On leave"
+    }
+  }
+}

@@ -469,6 +469,14 @@ describe('EnvironmentStack', () => {
     });
   });
 
+  it('grants annual leave at 00:05 on 1 January Asia/Ho_Chi_Minh', () => {
+    staging.hasResourceProperties('AWS::Scheduler::Schedule', {
+      ScheduleExpression: 'cron(5 0 1 1 ? *)',
+      ScheduleExpressionTimezone: 'Asia/Ho_Chi_Minh',
+      Target: Match.objectLike({ Input: JSON.stringify({ job: 'leave-yearly' }) }),
+    });
+  });
+
   it('lets the scheduled jobs function send email from the verified SES identity', () => {
     const job = Object.values(staging.findResources('AWS::Lambda::Function')).find((resource) =>
       JSON.stringify(resource).includes(

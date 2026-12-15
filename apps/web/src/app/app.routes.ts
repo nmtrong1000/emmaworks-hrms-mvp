@@ -40,6 +40,15 @@ const FEATURE_ROUTES: Routes = [
       import('./features/employees/employees.routes').then((m) => m.PROFILE_ROUTES),
   },
   {
+    path: 'leave',
+    loadChildren: () => import('./features/leave/leave.routes').then((m) => m.LEAVE_ROUTES),
+  },
+  {
+    path: 'approvals/leave',
+    loadChildren: () =>
+      import('./features/leave/leave.routes').then((m) => m.LEAVE_APPROVALS_ROUTES),
+  },
+  {
     path: 'approvals/corrections',
     loadChildren: () =>
       import('./features/attendance/attendance.routes').then((m) => m.CORRECTION_APPROVALS_ROUTES),

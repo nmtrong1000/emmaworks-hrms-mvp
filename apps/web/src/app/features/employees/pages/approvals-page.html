@@ -68,7 +68,7 @@
             <tbody>
               @for (change of request.changes; track change.field) {
                 <tr>
-                  <th scope="row">{{ 'enums.PersonalField.' + change.field | translate }}</th>
+                  <th scope="row">{{ 'enums.ProfileChangeField.' + change.field | translate }}</th>
                   @if (request.status === 'PENDING') {
                     <td class="muted">
                       <app-change-value [field]="change.field" [value]="change.currentValue" />

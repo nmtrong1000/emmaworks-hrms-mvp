@@ -31,7 +31,9 @@ import { getErrorKey } from '@app/core/api/api-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { email, required } from '@app/shared/validators';
+import { AuthService } from '@app/core/auth/auth.service';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
+import { EmployeeLeaveBalance } from '@app/features/employees/components/employee-leave-balance';
 import { EmployeeShifts } from '@app/features/employees/components/employee-shifts';
 import {
   IdentityBankFields,
@@ -69,6 +71,7 @@ const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
 @Component({
   selector: 'app-employee-form-page',
   imports: [
+    EmployeeLeaveBalance,
     EmployeeShifts,
     Busy,
     ServerError,
@@ -106,6 +109,9 @@ export class EmployeeFormPage implements OnInit {
   /** Route parameter; absent for a new profile. */
   readonly id = input<string>();
 
+  /** Only HR sees and enters annual leave. */
+  private readonly auth = inject(AuthService);
+  protected readonly isHr = computed(() => this.auth.user()?.role === 'HR');
   protected readonly contractTypes = CONTRACT_TYPES;
   protected readonly genders = GENDERS;
   protected readonly employee = signal<Employee | null>(null);
@@ -127,13 +133,14 @@ export class EmployeeFormPage implements OnInit {
     fullName: ['', [required, Validators.maxLength(100)]],
     workEmail: ['', [required, email, Validators.maxLength(254)]],
     dateOfBirth: this.formBuilder.control<Date | null>(null),
-    gender: this.formBuilder.control<Gender | ''>(''),
+    gender: this.formBuilder.control<Gender | ''>('', required),
     phone: ['', Validators.pattern(PHONE_PATTERN)],
     address: ['', Validators.maxLength(255)],
     departmentId: ['', required],
     positionId: ['', required],
     startDate: this.formBuilder.control<Date | null>(null, required),
     contractType: this.formBuilder.control<ContractType | ''>('', required),
+    officialStartDate: this.formBuilder.control<Date | null>(null),
     shiftId: ['', required],
     identityBank: createIdentityBankGroup(this.formBuilder),
   });
@@ -180,13 +187,14 @@ export class EmployeeFormPage implements OnInit {
       fullName: value.fullName.trim(),
       workEmail: value.workEmail.trim().toLowerCase(),
       dateOfBirth: value.dateOfBirth === null ? null : toDay(value.dateOfBirth),
-      gender: value.gender === '' ? null : value.gender,
+      gender: value.gender === '' ? 'MALE' : value.gender,
       phone: value.phone.trim() === '' ? null : value.phone.trim(),
       address: value.address.trim() === '' ? null : value.address.trim(),
       departmentId: value.departmentId,
       positionId: value.positionId,
       startDate: value.startDate === null ? '' : toDay(value.startDate),
       contractType: value.contractType === '' ? 'PROBATION' : value.contractType,
+      officialStartDate: this.readOfficialStart(value.contractType, value.officialStartDate),
       ...readIdentityBank(value.identityBank),
     };
     const id = this.id();
@@ -304,6 +312,8 @@ export class EmployeeFormPage implements OnInit {
       positionId: employee.positionId,
       startDate: fromDay(employee.startDate),
       contractType: employee.contractType,
+      officialStartDate:
+        employee.officialStartDate === null ? null : fromDay(employee.officialStartDate),
       shiftId: '',
       identityBank: writeIdentityBank(employee),
     });
@@ -313,6 +323,19 @@ export class EmployeeFormPage implements OnInit {
       this.form.enable();
     }
     this.form.controls.shiftId.disable();
+  }
+
+  /**
+   * None on probation. Left empty, a new profile starts officially on its start date; an
+   * existing one keeps no date until HR enters it.
+   */
+  private readOfficialStart(
+    contractType: ContractType | '',
+    date: Date | null,
+  ): string | null | undefined {
+    if (contractType === 'PROBATION' || contractType === '') return null;
+    if (date !== null) return toDay(date);
+    return this.isNew() ? undefined : null;
   }
 
   private notify(key: string): void {

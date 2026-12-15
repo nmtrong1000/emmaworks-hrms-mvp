@@ -5,6 +5,7 @@ import { JsonLogger } from '@api/common/logging/json-logger';
 import { requestContext } from '@api/common/logging/request-context';
 import { CleanupJob } from './cleanup.job';
 import { CheckoutReminderJob } from './checkout-reminder.job';
+import { LeaveYearlyJob } from './leave-yearly.job';
 import { JobsModule } from './jobs.module';
 
 /** The event EventBridge Scheduler sends (infra/lib/scheduled-jobs.ts). */
@@ -18,6 +19,7 @@ const JOBS: Readonly<
 > = {
   cleanup: (context) => context.get(CleanupJob).run(),
   'checkout-reminder': (context) => context.get(CheckoutReminderJob).run(),
+  'leave-yearly': (context) => context.get(LeaveYearlyJob).run(),
 };
 
 // Created once per Lambda instance and reused by every run.

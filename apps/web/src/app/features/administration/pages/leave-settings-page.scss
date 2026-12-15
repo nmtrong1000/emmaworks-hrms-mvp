@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+.number {
+  font-variant-numeric: tabular-nums;
+}
+// The name takes the free width; the other columns are as wide as their content.
+.mat-column-name {
+  width: 100%;
+}
+// Room for the longer status, so the column keeps its width when a type is turned off or on.
+td.mat-column-status app-status-chip {
+  display: inline-block;
+  min-width: 7rem;
+}
+.actions-cell {
+  width: 56px;
+  text-align: right;
+}

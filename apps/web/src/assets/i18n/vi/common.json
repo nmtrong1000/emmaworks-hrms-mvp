@@ -46,7 +46,8 @@
       "tabs": {
         "profileChanges": "Thay đổi hồ sơ",
         "corrections": "Sửa công",
-        "overtime": "Tăng ca"
+        "overtime": "Tăng ca",
+        "leave": "Nghỉ phép"
       }
     }
   },
@@ -71,8 +72,7 @@
     },
     "Gender": {
       "MALE": "Nam",
-      "FEMALE": "Nữ",
-      "OTHER": "Khác"
+      "FEMALE": "Nữ"
     },
     "AccountStatus": {
       "ACTIVE": "Đang hoạt động",
@@ -100,7 +100,10 @@
       "WORKING_CALENDAR_ENTRY": "lịch nghỉ lễ",
       "ATTENDANCE_RECORD": "bản ghi chấm công",
       "CORRECTION_REQUEST": "yêu cầu sửa công",
-      "OVERTIME_REQUEST": "yêu cầu tăng ca"
+      "OVERTIME_REQUEST": "yêu cầu tăng ca",
+      "LEAVE_TYPE": "loại nghỉ",
+      "LEAVE_ENTITLEMENT": "phép năm",
+      "LEAVE_REQUEST": "yêu cầu nghỉ phép"
     },
     "DocumentType": {
       "LABOUR_CONTRACT": "Hợp đồng lao động",
@@ -127,7 +130,7 @@
       "REJECTED": "Từ chối",
       "CANCELLED": "Đã huỷ"
     },
-    "PersonalField": {
+    "ProfileChangeField": {
       "dateOfBirth": "Ngày sinh",
       "gender": "Giới tính",
       "phone": "Số điện thoại",
@@ -137,7 +140,30 @@
       "nationalIdIssuePlace": "Nơi cấp CCCD",
       "bankName": "Ngân hàng",
       "bankAccountNumber": "Số tài khoản",
-      "bankAccountHolder": "Chủ tài khoản"
+      "bankAccountHolder": "Chủ tài khoản",
+      "startDate": "Ngày bắt đầu",
+      "contractType": "Loại hợp đồng",
+      "officialStartDate": "Ngày ký hợp đồng chính thức"
+    },
+    "LeaveRequestStatus": {
+      "PENDING": "Chờ duyệt",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Từ chối",
+      "CANCELLED": "Đã huỷ"
+    },
+    "DayHalf": {
+      "MORNING": "Buổi sáng",
+      "AFTERNOON": "Buổi chiều"
+    },
+    "LeaveCancelCause": {
+      "EMPLOYEE": "Nhân viên huỷ",
+      "HR": "Nhân sự huỷ",
+      "RESIGNATION": "Huỷ do nghỉ việc"
+    },
+    "LeaveDayPart": {
+      "FULL_DAY": "Cả ngày",
+      "MORNING": "Nghỉ sáng",
+      "AFTERNOON": "Nghỉ chiều"
     }
   },
   "errors": {
@@ -170,6 +196,7 @@
     "EMPLOYEES_CHANGE_REQUEST_EMPTY": "Yêu cầu chưa thay đổi thông tin nào.",
     "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "Yêu cầu này đã được xử lý.",
     "EMPLOYEES_CHANGE_REQUEST_OWN": "Yêu cầu của bạn do một nhân sự khác duyệt.",
+    "EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY": "Chỉ nhân sự mới gửi yêu cầu đổi hợp đồng của mình.",
     "UPLOAD_FAILED": "Không tải được tệp lên. Vui lòng thử lại.",
     "EMPLOYEES_SHIFT_ENDS_BEFORE_START": "Giờ kết thúc ca phải sau giờ bắt đầu, trong cùng một ngày.",
     "EMPLOYEES_SHIFT_IN_USE": "Ca này đang hoặc đã được gán cho nhân viên nên không xoá được.",
@@ -189,7 +216,34 @@
     "ATTENDANCE_REQUEST_NO_SHIFT": "Nhân viên chưa được gán ca trong ngày này.",
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "Khoảng ngày này trùng với một mục khác trong lịch.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
-    "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "Ngày làm bù phải là một ngày thứ Bảy hoặc Chủ nhật."
+    "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "Ngày làm bù phải là một ngày thứ Bảy hoặc Chủ nhật.",
+    "EMPLOYEES_OFFICIAL_START_REQUIRED": "Hãy nhập ngày ký hợp đồng chính thức khi kết thúc thử việc.",
+    "EMPLOYEES_OFFICIAL_START_ON_PROBATION": "Nhân viên đang thử việc chưa có ngày ký hợp đồng chính thức.",
+    "EMPLOYEES_OFFICIAL_START_BEFORE_START": "Ngày ký hợp đồng chính thức không được trước ngày bắt đầu.",
+    "LEAVE_TYPE_INVALID_MAX_DAYS": "Số ngày tối đa phải lớn hơn 0 và theo bước 0,5 ngày.",
+    "LEAVE_TYPE_ANNUAL_ALWAYS_ACTIVE": "Không thể ngừng dùng loại phép năm.",
+    "LEAVE_TYPE_BALANCE_RULE_NOT_ALLOWED": "Chỉ loại phép năm có cách tính số dư.",
+    "LEAVE_TYPE_BALANCE_RULE_INVALID": "Cách tính phép năm chưa hợp lệ: số ngày phải lớn hơn 0, không có hai mức trùng giới tính và thâm niên, và mỗi giới tính cần một mức từ 1 năm.",
+    "LEAVE_BALANCE_INSUFFICIENT": "Số ngày nghỉ vượt quá số phép năm còn lại.",
+    "LEAVE_ENTITLEMENT_NOT_CALCULATED": "Chưa tính được phép năm của bạn: hồ sơ thiếu giới tính hoặc ngày ký hợp đồng chính thức. Hãy liên hệ nhân sự.",
+    "LEAVE_PROBATION_ANNUAL": "Nhân viên thử việc chưa được dùng phép năm.",
+    "LEAVE_SUBMITTED_TOO_LATE": "Yêu cầu phải gửi chậm nhất vào ngày bắt đầu nghỉ.",
+    "LEAVE_OVERLAP": "Thời gian nghỉ trùng với một yêu cầu khác đang chờ duyệt hoặc đã duyệt.",
+    "LEAVE_CROSSES_YEAR": "Một yêu cầu phép năm phải nằm trong cùng một năm. Hãy tách thành hai yêu cầu.",
+    "LEAVE_YEAR_NOT_OPEN": "Chỉ đăng ký được phép năm của năm nay và năm sau.",
+    "LEAVE_NOT_WORKING_DAY": "Ngày bắt đầu và ngày kết thúc phải là ngày làm việc.",
+    "LEAVE_INVALID_PERIOD": "Thời gian nghỉ không hợp lệ: ngày kết thúc phải từ ngày bắt đầu trở đi.",
+    "LEAVE_NOT_EMPLOYED": "Thời gian nghỉ nằm ngoài thời gian làm việc của bạn.",
+    "LEAVE_MAX_DAYS_EXCEEDED": "Số ngày nghỉ vượt quá mức tối đa của loại nghỉ này.",
+    "LEAVE_TYPE_INACTIVE": "Loại nghỉ này đã ngừng sử dụng.",
+    "LEAVE_NOT_PENDING": "Yêu cầu này đã được xử lý.",
+    "LEAVE_NOT_CANCELLABLE": "Không huỷ được: yêu cầu đã bắt đầu hoặc đã được xử lý. Hãy liên hệ nhân sự.",
+    "LEAVE_OWN_REQUEST": "Yêu cầu của bạn phải do nhân sự khác xử lý.",
+    "LEAVE_OPENING_BALANCE_LOCKED": "Nhân viên đã gửi yêu cầu nghỉ phép nên không sửa được số dư đầu kỳ.",
+    "LEAVE_OPENING_BALANCE_ON_PROBATION": "Nhân viên đang thử việc nên chưa có phép năm để nhập số dư đầu kỳ.",
+    "LEAVE_ATTACHMENTS_NOT_ALLOWED": "Loại nghỉ này không nhận tệp đính kèm.",
+    "LEAVE_ATTACHMENT_INVALID": "Tệp không hợp lệ: chỉ nhận PDF, JPG, PNG, tối đa 10 MB.",
+    "LEAVE_REQUEST_ENDED": "Chỉ thêm được tệp đến hết ngày nghỉ cuối của yêu cầu chưa đóng."
   },
   "validation": {
     "invalid": "Giá trị không hợp lệ.",

@@ -1,0 +1,12 @@
+{{heading}}
+
+{{intro}}
+
+{{leaveLabel}}: {{leave}}
+
+{{reasonLabel}}: {{reason}}
+
+{{action}}: {{url}}
+
+--
+{{footer}}

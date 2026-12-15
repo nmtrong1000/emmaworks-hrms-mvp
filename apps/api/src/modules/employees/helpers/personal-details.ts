@@ -1,9 +1,9 @@
 import type { AuditChange } from '@api/common/audit-log/audit-log.service';
 import type { ColumnCipher } from '@api/common/crypto/column-cipher';
-import { formatDay, parseDay } from '@api/common/datetime/date';
+import { formatOptionalDay, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import type { Employee, Prisma } from '@api/generated/prisma/client';
-import type { Gender } from '@api/generated/prisma/enums';
+import type { ContractType, Gender } from '@api/generated/prisma/enums';
 import { EmployeesErrorCode } from '@api/modules/employees/employees.errors';
 import { isNationalIdOfHolder, maskLastFour } from './national-id';
 
@@ -21,6 +21,15 @@ export const PERSONAL_FIELDS = [
   'bankAccountHolder',
 ] as const;
 export type PersonalField = (typeof PERSONAL_FIELDS)[number];
+
+/** The fields of a change request: the personal fields, and for HR their own contract. */
+export const PROFILE_CHANGE_FIELDS = [
+  ...PERSONAL_FIELDS,
+  'startDate',
+  'contractType',
+  'officialStartDate',
+] as const;
+export type ProfileChangeField = (typeof PROFILE_CHANGE_FIELDS)[number];
 
 /** Encrypted in the database (ADR 0017) and masked in the audit log. */
 export const ENCRYPTED_FIELDS: ReadonlySet<string> = new Set<PersonalField>([
@@ -45,9 +54,14 @@ export interface PersonalDetails {
 /** Some fields to change; a field left out stays as it is. */
 export type PersonalDetailsChange = Partial<PersonalDetails>;
 
-function formatOptionalDay(value: Date | null): string | null {
-  return value === null ? null : formatDay(value);
+/** The values a change request shows and changes; days as `YYYY-MM-DD`. */
+export interface ProfileChangeValues extends PersonalDetails {
+  readonly startDate: string;
+  readonly contractType: ContractType;
+  readonly officialStartDate: string | null;
 }
+
+export type ProfileChange = Partial<ProfileChangeValues>;
 
 /** The personal details of a profile, decrypted. */
 export function readPersonalDetails(employee: Employee, cipher: ColumnCipher): PersonalDetails {
@@ -66,34 +80,32 @@ export function readPersonalDetails(employee: Employee, cipher: ColumnCipher): P
   };
 }
 
-function copyField(
-  target: PersonalDetailsChange,
-  source: PersonalDetailsChange,
-  field: PersonalField,
-): void {
+function copyField(target: ProfileChange, source: ProfileChange, field: ProfileChangeField): void {
   Object.assign(target, { [field]: source[field] });
 }
 
 /** The fields a change gives a value for, null included. */
-export function listGivenFields(change: PersonalDetailsChange): PersonalField[] {
-  return PERSONAL_FIELDS.filter((field) => change[field] !== undefined);
+export function listGivenFields(change: ProfileChange): ProfileChangeField[] {
+  return PROFILE_CHANGE_FIELDS.filter((field) => change[field] !== undefined);
 }
 
 /** Only the personal fields given, out of a request body that may hold others. */
 export function pickPersonalDetails(input: PersonalDetailsChange): PersonalDetailsChange {
   const picked: PersonalDetailsChange = {};
-  for (const field of listGivenFields(input)) {
-    copyField(picked, input, field);
+  for (const field of PERSONAL_FIELDS) {
+    if (input[field] !== undefined) {
+      copyField(picked, input, field);
+    }
   }
   return picked;
 }
 
 /** The fields of `change` whose value differs from `current`. */
 export function keepChangedDetails(
-  current: PersonalDetails,
-  change: PersonalDetailsChange,
-): PersonalDetailsChange {
-  const changed: PersonalDetailsChange = {};
+  current: ProfileChangeValues,
+  change: ProfileChange,
+): ProfileChange {
+  const changed: ProfileChange = {};
   for (const field of listGivenFields(change)) {
     if (change[field] !== current[field]) {
       copyField(changed, change, field);

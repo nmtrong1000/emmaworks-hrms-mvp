@@ -11,7 +11,7 @@ export type Gender = Schemas['Gender'];
 export type AccountStatus = Schemas['AccountStatus'];
 export type SaveEmployee = Schemas['CreateEmployeeDto'];
 export type OwnProfile = Schemas['OwnProfileDto'];
-export type PersonalField = Schemas['PersonalField'];
+export type ProfileChangeField = Schemas['ProfileChangeField'];
 export type PersonalDetails = Schemas['CreateProfileChangeRequestDto'];
 
 export const CONTRACT_TYPES: readonly ContractType[] = [
@@ -19,7 +19,7 @@ export const CONTRACT_TYPES: readonly ContractType[] = [
   'DEFINITE_TERM',
   'INDEFINITE_TERM',
 ];
-export const GENDERS: readonly Gender[] = ['MALE', 'FEMALE', 'OTHER'];
+export const GENDERS: readonly Gender[] = ['MALE', 'FEMALE'];
 
 /** The same rules as PersonalDetailsDto in the API. */
 export const PHONE_PATTERN = /^\+?[0-9 ]{8,20}$/;

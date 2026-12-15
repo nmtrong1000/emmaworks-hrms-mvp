@@ -131,6 +131,39 @@ describe('clean-up job', () => {
     expect(await prisma.employeeDocument.count({ where: { employeeId: expired } })).toBe(0);
   });
 
+  it("AC-7.08 cancels leave after a resigned employee's last working day", async () => {
+    const employeeId = await addResigned('NV001', '2027-06-30');
+    const annual = await prisma.leaveType.findFirstOrThrow({ where: { code: 'ANNUAL' } });
+    const addRequest = (date: string) =>
+      prisma.leaveRequest.create({
+        data: {
+          employeeId,
+          leaveTypeId: annual.id,
+          startDate: new Date(`${date}T00:00:00.000Z`),
+          startHalf: 'MORNING',
+          endDate: new Date(`${date}T00:00:00.000Z`),
+          endHalf: 'AFTERNOON',
+          reason: 'Việc gia đình',
+          status: 'APPROVED',
+        },
+      });
+    const before = await addRequest('2027-06-30');
+    const after = await addRequest('2027-07-01');
+
+    const result = await context.get(CleanupJob).run(new Date('2027-07-01T02:00:00.000Z'));
+
+    expect(result.leaveRequests).toBe(1);
+    const requests = await prisma.leaveRequest.findMany({
+      select: { id: true, status: true, cancelCause: true },
+    });
+    expect(requests).toEqual(
+      expect.arrayContaining([
+        { id: before.id, status: 'APPROVED', cancelCause: null },
+        { id: after.id, status: 'CANCELLED', cancelCause: 'RESIGNATION' },
+      ]),
+    );
+  });
+
   it('AC-3.09 deletes audit log entries older than 2 years', async () => {
     // 01/07/2030 06:59 and 07:00 in Asia/Ho_Chi_Minh.
     await addAuditEntry('2030-06-30T23:59:59.000Z');

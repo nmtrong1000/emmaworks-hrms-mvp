@@ -92,6 +92,8 @@ test('AC-3.02 HR creates an employee profile and edits it later', async ({ page 
   await page.getByLabel('Mã nhân viên').fill('NV001');
   await page.getByLabel('Họ và tên').fill('Nguyễn Văn An');
   await page.getByLabel('Email công việc').fill('an@emmaworks.store');
+  await page.getByRole('combobox', { name: 'Giới tính' }).click();
+  await page.getByRole('option', { name: 'Nam', exact: true }).click();
   await page.getByRole('combobox', { name: 'Phòng ban' }).click();
   await page.getByRole('option', { name: 'Kỹ thuật' }).click();
   await page.getByRole('combobox', { name: 'Chức vụ' }).click();
@@ -107,12 +109,17 @@ test('AC-3.02 HR creates an employee profile and edits it later', async ({ page 
   await expect(page.getByRole('heading', { name: 'Nguyễn Văn An' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Loại hợp đồng' }).click();
   await page.getByRole('option', { name: 'Xác định thời hạn', exact: true }).click();
+  await page.getByLabel('Ngày ký hợp đồng chính thức').fill('2027-05-01');
   await page.getByRole('button', { name: 'Lưu' }).click();
 
   // The snack bar of the first save may still be closing: check the newest one.
   await expect(page.getByText('Đã lưu hồ sơ.').last()).toBeVisible();
   await expect.poll(() => api.employees[0]?.contractType).toBe('DEFINITE_TERM');
-  expect(api.employees[0]).toMatchObject({ code: 'NV001' });
+  expect(api.employees[0]).toMatchObject({
+    code: 'NV001',
+    gender: 'MALE',
+    officialStartDate: '2027-05-01',
+  });
 });
 
 test('AC-3.02 HR sees which fields are wrong, from the form or from the API', async ({ page }) => {
@@ -135,6 +142,8 @@ test('AC-3.02 HR sees which fields are wrong, from the form or from the API', as
   await page.getByLabel('Mã nhân viên').fill('NV001');
   await page.getByLabel('Họ và tên').fill('Nguyễn Văn An');
   await page.getByLabel('Email công việc').fill('an@emmaworks');
+  await page.getByRole('combobox', { name: 'Giới tính' }).click();
+  await page.getByRole('option', { name: 'Nam', exact: true }).click();
   await page.getByRole('combobox', { name: 'Phòng ban' }).click();
   await page.getByRole('option', { name: 'Kỹ thuật' }).click();
   await page.getByRole('combobox', { name: 'Chức vụ' }).click();

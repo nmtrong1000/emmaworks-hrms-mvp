@@ -97,5 +97,20 @@ export class ScheduledJobs extends Construct {
         retryAttempts: 2,
       }),
     });
+
+    new Schedule(this, 'LeaveYearlySchedule', {
+      description: 'Yearly annual leave grant on 1 January',
+      schedule: ScheduleExpression.cron({
+        month: '1',
+        day: '1',
+        hour: '0',
+        minute: '5',
+        timeZone: TimeZone.ASIA_HO_CHI_MINH,
+      }),
+      target: new LambdaInvoke(this.function, {
+        input: ScheduleTargetInput.fromObject({ job: 'leave-yearly' }),
+        retryAttempts: 2,
+      }),
+    });
   }
 }
