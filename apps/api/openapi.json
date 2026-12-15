@@ -7446,7 +7446,7 @@
           "CANCELLED"
         ]
       },
-      "PersonalField": {
+      "ProfileChangeField": {
         "type": "string",
         "enum": [
           "dateOfBirth",
@@ -7458,7 +7458,10 @@
           "nationalIdIssuePlace",
           "bankName",
           "bankAccountNumber",
-          "bankAccountHolder"
+          "bankAccountHolder",
+          "startDate",
+          "contractType",
+          "officialStartDate"
         ]
       },
       "ProfileChangeDto": {
@@ -7467,7 +7470,7 @@
           "field": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/PersonalField"
+                "$ref": "#/components/schemas/ProfileChangeField"
               }
             ]
           },
@@ -7614,6 +7617,23 @@
             "type": "string",
             "maxLength": 100,
             "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "contractType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "officialStartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation."
           }
         }
       },

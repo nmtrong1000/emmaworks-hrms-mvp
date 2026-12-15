@@ -1,7 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
+import { Role } from '@api/common/auth/role';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
+import { formatDay, formatOptionalDay, parseDay } from '@api/common/datetime/date';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { isUniqueViolation, isUniqueViolationOn } from '@api/common/database/prisma-errors';
 import { BusinessException } from '@api/common/http/http-exception.filter';
@@ -9,10 +11,11 @@ import { Paged, getPageWindow } from '@api/common/http/paged';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
 import { Prisma } from '@api/generated/prisma/client';
-import type { ProfileChangeRequest } from '@api/generated/prisma/client';
+import type { Employee, ProfileChangeRequest } from '@api/generated/prisma/client';
 import {
   AuditAction,
   AuditEntityType,
+  ContractType,
   Gender,
   ProfileChangeRequestStatus,
 } from '@api/generated/prisma/enums';
@@ -32,11 +35,12 @@ import type {
 } from './dto/profile-change-request.dto';
 import { EmployeesErrorCode } from './employees.errors';
 import { EmployeesService } from './employees.service';
+import { resolveOfficialStart } from '@api/modules/employees/helpers/contract';
 import {
   ENCRYPTED_FIELDS,
-  type PersonalDetails,
-  type PersonalDetailsChange,
-  type PersonalField,
+  type ProfileChange,
+  type ProfileChangeField,
+  type ProfileChangeValues,
   keepChangedDetails,
   listGivenFields,
   maskAuditChanges,
@@ -57,9 +61,14 @@ function isGender(value: string): value is Gender {
   return Object.values<string>(Gender).includes(value);
 }
 
+function isContractType(value: string): value is ContractType {
+  return Object.values<string>(ContractType).includes(value);
+}
+
 /**
- * Profile change requests: an employee asks to change their personal details; an HR
- * user approves, and the values go on the profile at once, or rejects with a reason.
+ * Profile change requests: an employee asks to change their personal details, and an HR user
+ * their own contract too; an HR user approves, and the values go on the profile at once, or
+ * rejects with a reason.
  */
 @Injectable()
 export class ProfileChangeRequestService {
@@ -79,8 +88,22 @@ export class ProfileChangeRequestService {
   ): Promise<ProfileChangeRequestDto> {
     const employeeId = await this.requireOwnEmployeeId(user);
     const employee = await this.prisma.employee.findUniqueOrThrow({ where: { id: employeeId } });
-    const current = readPersonalDetails(employee, this.cipher);
-    const change = keepChangedDetails(current, pickPersonalDetails(input));
+    const current = this.readCurrent(employee);
+    const change = keepChangedDetails(current, input);
+    if (
+      change.startDate !== undefined ||
+      change.contractType !== undefined ||
+      change.officialStartDate !== undefined
+    ) {
+      if (user.role !== Role.HR) {
+        throw new BusinessException(
+          EmployeesErrorCode.CHANGE_REQUEST_CONTRACT_HR_ONLY,
+          'Only HR asks to change their own contract',
+        );
+      }
+      // Refuses an official start that does not fit, before HR decides.
+      this.toContractColumns(current, change);
+    }
     if (Object.keys(change).length === 0) {
       throw new BusinessException(
         EmployeesErrorCode.CHANGE_REQUEST_EMPTY,
@@ -182,7 +205,7 @@ export class ProfileChangeRequestService {
     const approver = await this.administration.getApprover(user);
     const request = await this.findRequest(id);
     this.refuseUndecidable(request, approver);
-    const current = readPersonalDetails(request.employee, this.cipher);
+    const current = this.readCurrent(request.employee);
     const change = this.readStoredValues(request.proposedValues);
     const after = { ...current, ...change };
     // The profile may have changed since the request was sent.
@@ -198,7 +221,11 @@ export class ProfileChangeRequestService {
         });
         await client.employee.update({
           where: { id: request.employeeId },
-          data: toEmployeeColumns(change, this.cipher),
+          // The contract is checked again: the profile may have changed since the request was sent.
+          data: {
+            ...toEmployeeColumns(change, this.cipher),
+            ...this.toContractColumns(current, change),
+          },
         });
         await this.auditLog.record(client, {
           actorAccountId: approver.accountId,
@@ -273,7 +300,7 @@ export class ProfileChangeRequestService {
       this.toProfileChangeRequestDto(
         request,
         request.status === ProfileChangeRequestStatus.PENDING
-          ? readPersonalDetails(request.employee, this.cipher)
+          ? this.readCurrent(request.employee)
           : null,
         approver,
       ),
@@ -356,7 +383,43 @@ export class ProfileChangeRequestService {
   }
 
   /** The values to keep in the request: the numbers encrypted, like on the profile. */
-  private toStoredValues(change: PersonalDetailsChange): Prisma.InputJsonObject {
+  /** The values a request can change, as they are on the profile now. */
+  private readCurrent(employee: Employee): ProfileChangeValues {
+    return {
+      ...readPersonalDetails(employee, this.cipher),
+      startDate: formatDay(employee.startDate),
+      contractType: employee.contractType,
+      officialStartDate: formatOptionalDay(employee.officialStartDate),
+    };
+  }
+
+  /** The contract columns of a change, refused like a profile update when they do not fit. */
+  private toContractColumns(
+    current: ProfileChangeValues,
+    change: ProfileChange,
+  ): Prisma.EmployeeUncheckedUpdateInput {
+    if (
+      change.startDate === undefined &&
+      change.contractType === undefined &&
+      change.officialStartDate === undefined
+    ) {
+      return {};
+    }
+    const startDate = change.startDate ?? current.startDate;
+    const officialStartDate = resolveOfficialStart({
+      startDate,
+      contractType: change.contractType ?? current.contractType,
+      officialStartDate: change.officialStartDate,
+      before: current,
+    });
+    return {
+      startDate: parseDay(startDate),
+      contractType: change.contractType,
+      officialStartDate: officialStartDate === null ? null : parseDay(officialStartDate),
+    };
+  }
+
+  private toStoredValues(change: ProfileChange): Prisma.InputJsonObject {
     const stored: Record<string, string | null> = {};
     for (const field of listGivenFields(change)) {
       const value = change[field] ?? null;
@@ -366,12 +429,12 @@ export class ProfileChangeRequestService {
     return stored;
   }
 
-  private readStoredValues(stored: Prisma.JsonValue): PersonalDetailsChange {
+  private readStoredValues(stored: Prisma.JsonValue): ProfileChange {
     if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) {
       return {};
     }
     // undefined: not in the request; null: cleared.
-    const read = (field: PersonalField): string | null | undefined => {
+    const read = (field: ProfileChangeField): string | null | undefined => {
       const value = stored[field];
       if (value === undefined) {
         return undefined;
@@ -382,7 +445,10 @@ export class ProfileChangeRequestService {
       return ENCRYPTED_FIELDS.has(field) ? this.cipher.decrypt(value) : value;
     };
     const gender = read('gender');
-    return pickPersonalDetails({
+    const startDate = read('startDate');
+    const contractType = read('contractType');
+    const officialStartDate = read('officialStartDate');
+    const personal = pickPersonalDetails({
       dateOfBirth: read('dateOfBirth'),
       gender: gender !== undefined && gender !== null && isGender(gender) ? gender : undefined,
       phone: read('phone'),
@@ -394,13 +460,18 @@ export class ProfileChangeRequestService {
       bankAccountNumber: read('bankAccountNumber'),
       bankAccountHolder: read('bankAccountHolder'),
     });
+    return {
+      ...personal,
+      ...(startDate === undefined || startDate === null ? {} : { startDate }),
+      ...(contractType === undefined || contractType === null || !isContractType(contractType)
+        ? {}
+        : { contractType }),
+      ...(officialStartDate === undefined ? {} : { officialStartDate }),
+    };
   }
 
   /** The proposed changes for the audit log, the numbers masked. */
-  private listProposedChanges(
-    current: PersonalDetails,
-    change: PersonalDetailsChange,
-  ): AuditChange[] {
+  private listProposedChanges(current: ProfileChangeValues, change: ProfileChange): AuditChange[] {
     return maskAuditChanges(
       listGivenFields(change).map((field) => ({
         field,
@@ -416,7 +487,7 @@ export class ProfileChangeRequestService {
    */
   private toProfileChangeRequestDto(
     request: RequestWithEmployee,
-    current: PersonalDetails | null,
+    current: ProfileChangeValues | null,
     approver: Approver | false,
   ): ProfileChangeRequestDto {
     const proposed = this.readStoredValues(request.proposedValues);

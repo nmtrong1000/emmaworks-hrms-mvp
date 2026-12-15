@@ -185,6 +185,42 @@ describe('profile change requests', () => {
     await decide(dung, next.id, 'approve').expect(200);
   });
 
+  it('AC-4.07 HR asks to change their own contract and, as the only active HR user, approves it', async () => {
+    const own = await submitted(hr, {
+      startDate: '2027-02-01',
+      contractType: 'INDEFINITE_TERM',
+      officialStartDate: '2027-04-01',
+    });
+    expect(own.changes).toEqual([
+      { field: 'startDate', currentValue: '2027-03-01', proposedValue: '2027-02-01' },
+      { field: 'contractType', currentValue: 'PROBATION', proposedValue: 'INDEFINITE_TERM' },
+      { field: 'officialStartDate', currentValue: null, proposedValue: '2027-04-01' },
+    ]);
+
+    await decide(hr, own.id, 'approve').expect(200);
+    const profile = await world.prisma.employee.findUniqueOrThrow({ where: { id: hrEmployeeId } });
+    expect(profile).toMatchObject({
+      startDate: new Date('2027-02-01T00:00:00.000Z'),
+      contractType: 'INDEFINITE_TERM',
+      officialStartDate: new Date('2027-04-01T00:00:00.000Z'),
+    });
+
+    const ending = await world
+      .http()
+      .post('/me/profile-change-requests')
+      .set('Authorization', an.token)
+      .send({ contractType: 'INDEFINITE_TERM' })
+      .expect(422);
+    expect(readError(ending).code).toBe('EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY');
+    const noOfficialStart = await world
+      .http()
+      .post('/me/profile-change-requests')
+      .set('Authorization', hr.token)
+      .send({ contractType: 'PROBATION' })
+      .expect(422);
+    expect(readError(noOfficialStart).code).toBe('EMPLOYEES_OFFICIAL_START_ON_PROBATION');
+  });
+
   it('AC-4.09 emails the approving HR users on submit and the requester on the decision', async () => {
     const binhId = await world.addEmployee({
       code: 'NV101',

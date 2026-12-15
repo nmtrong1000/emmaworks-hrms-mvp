@@ -28,7 +28,7 @@ export interface ProfileChangeSubmittedMail {
   readonly language: MailLanguage;
   readonly employeeName: string;
   readonly employeeCode: string;
-  /** Keys of `enums.PersonalField`. */
+  /** Keys of `enums.ProfileChangeField`. */
   readonly fields: readonly string[];
 }
 
@@ -127,7 +127,7 @@ export class MailService {
       employee: mail.employeeName,
       code: mail.employeeCode,
       fields: mail.fields
-        .map((field) => translate(mail.language, `enums.PersonalField.${field}`))
+        .map((field) => translate(mail.language, `enums.ProfileChangeField.${field}`))
         .join(', '),
       url: `${this.config.webUrl}/approvals`,
     });

@@ -68,7 +68,7 @@
       "HR": "HR",
       "EMPLOYEE": "Employee"
     },
-    "PersonalField": {
+    "ProfileChangeField": {
       "dateOfBirth": "Date of birth",
       "gender": "Gender",
       "phone": "Phone",
@@ -78,7 +78,10 @@
       "nationalIdIssuePlace": "National ID place of issue",
       "bankName": "Bank",
       "bankAccountNumber": "Bank account number",
-      "bankAccountHolder": "Account holder"
+      "bankAccountHolder": "Account holder",
+      "startDate": "Start date",
+      "contractType": "Contract type",
+      "officialStartDate": "Official contract date"
     }
   }
 }

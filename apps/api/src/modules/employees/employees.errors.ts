@@ -26,6 +26,8 @@ export const EmployeesErrorCode = {
   CHANGE_REQUEST_NOT_PENDING: 'EMPLOYEES_CHANGE_REQUEST_NOT_PENDING',
   /** HR approves their own request only when they are the only active HR user. */
   CHANGE_REQUEST_OWN: 'EMPLOYEES_CHANGE_REQUEST_OWN',
+  /** Only HR asks to change their own contract; HR changes an employee's on the profile. */
+  CHANGE_REQUEST_CONTRACT_HR_ONLY: 'EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY',
   /** A shift ends after it starts, on the same day. */
   SHIFT_ENDS_BEFORE_START: 'EMPLOYEES_SHIFT_ENDS_BEFORE_START',
   /** A shift that employees have or had cannot be deleted. */

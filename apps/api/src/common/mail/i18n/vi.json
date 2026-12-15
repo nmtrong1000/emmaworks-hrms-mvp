@@ -68,7 +68,7 @@
       "HR": "Nhân sự",
       "EMPLOYEE": "Nhân viên"
     },
-    "PersonalField": {
+    "ProfileChangeField": {
       "dateOfBirth": "Ngày sinh",
       "gender": "Giới tính",
       "phone": "Số điện thoại",
@@ -78,7 +78,10 @@
       "nationalIdIssuePlace": "Nơi cấp CCCD",
       "bankName": "Ngân hàng",
       "bankAccountNumber": "Số tài khoản",
-      "bankAccountHolder": "Chủ tài khoản"
+      "bankAccountHolder": "Chủ tài khoản",
+      "startDate": "Ngày bắt đầu",
+      "contractType": "Loại hợp đồng",
+      "officialStartDate": "Ngày ký hợp đồng chính thức"
     }
   }
 }
