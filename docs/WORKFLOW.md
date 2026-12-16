@@ -1,6 +1,6 @@
 # Phase workflow
 
-This workflow applies to every phase. Each phase's scope, tasks and acceptance criteria are in `docs/phases/`. After IMPLEMENTATION come three loops in sequence, each with its own RESOLVE FEEDBACK step: TESTING (2 rounds), SELF REVIEW by the agent (2 rounds), and HUMAN REVIEW, done part by part with no round limit.
+This workflow applies to every phase. Each phase's scope, tasks and acceptance criteria are in `docs/phases/`. Each task runs WRITE TESTS, IMPLEMENTATION and REFACTOR in turn, tests first. After the last task come three loops in sequence, each with its own RESOLVE FEEDBACK step: TESTING (2 rounds), SELF REVIEW by the agent (2 rounds), and HUMAN REVIEW, done part by part with no round limit.
 
 ## Diagram
 
@@ -13,8 +13,11 @@ flowchart TD
 
     P[PLANNING] --> Q[ASK QUESTIONS<br/><i>max 40 questions</i>]
     Q -->|plan approved| D[DESIGN<br/><i>max 20 questions</i>]
-    D -->|design approved| I[IMPLEMENTATION]
-    I --> T[TESTING<br/><i>max 2 rounds</i>]
+    D -->|design approved| W[WRITE TESTS]
+    W -->|every test fails| I[IMPLEMENTATION]
+    I -->|every test passes| F[REFACTOR]
+    F -->|next task| W
+    F -->|every task done| T[TESTING<br/><i>max 2 rounds</i>]
     T --> R[SELF REVIEW<br/><i>max 2 rounds</i>]
     R --> H[HUMAN REVIEW]
     H -->|code part reviewed| C[CHECK AND COMMIT]
@@ -23,10 +26,10 @@ flowchart TD
     PR -->|CI passed| ST[DEPLOY STAGING]
     ST -->|smoke checks pass| DC[DOCS COMMIT]
     DC --> Z([Phase done])
-    ST -.->|smoke check fails| I
+    ST -.->|smoke check fails| W
     H -.->|stop| X([Stop, no commit])
 
-    class P,Q,D,I,T,R,C agent
+    class P,Q,D,W,I,F,T,R,C agent
     class H user
     class PR,ST,DC,Z ship
     class X stop
@@ -52,11 +55,23 @@ flowchart TD
 - **Output:** the design in `docs/phases/PHASE_DESIGN.md`. Once the user approves it: update `docs/HLD.html` and the BRD as the design lists, and add the ADRs it lists in `docs/decisions/`.
 - **Next:** the user approves the design.
 
+### WRITE TESTS
+
+- **Work:** take the next task. Before its code, write from its acceptance criteria the API tests, the end-to-end tests of its main flows, and unit tests only for the logic the design names. Write only the code the tests need to compile: routes, DTOs and empty functions. Run the tests.
+- **Output:** the tests for the task.
+- **Next:** every new test fails because the result is wrong, not because of an import or a compile error.
+
 ### IMPLEMENTATION
 
-- **Work:** write code by task ID, following the approved design. Code that needs a table, route, DTO, error, email, screen or AWS resource the design does not list waits: update the design and ask the user first.
-- **Output:** code, migrations and tests for the phase.
-- **Next:** every task of the phase is done.
+- **Work:** write the task's code, following the approved design, until its tests pass. Do not change a test file; a test that looks wrong waits: ask the user first. Code that needs a table, route, DTO, error, email, screen or AWS resource the design does not list waits: update the design and ask the user first.
+- **Output:** code and migrations for the task.
+- **Next:** the task's tests and those of earlier tasks pass.
+
+### REFACTOR
+
+- **Work:** tidy the code while the tests stay green. Add unit tests for the services, helpers and components written during IMPLEMENTATION. For each case found while coding that no test covers, add a test, break the code to see it fail, then restore the code.
+- **Output:** the tidied code and the added tests.
+- **Next:** every test passes: back to WRITE TESTS for the next task, or to TESTING once every task is done.
 
 ### TESTING
 
@@ -110,7 +125,7 @@ flowchart TD
 
 - **Work:** the user deploys the phase branch to staging by hand. The agent then runs a smoke check for each acceptance criterion on staging and records the results under Verification in the phase file.
 - **Output:** the phase running on staging; Verification filled in for staging.
-- **Next:** every smoke check passes: set the phase file's status to done, empty `docs/phases/PHASE_DESIGN.md` and go to DOCS COMMIT. A check fails: record it under Deviations and go back to IMPLEMENTATION on the same branch; PLANNING and DESIGN are skipped.
+- **Next:** every smoke check passes: set the phase file's status to done, empty `docs/phases/PHASE_DESIGN.md` and go to DOCS COMMIT. A check fails: record it under Deviations and go back to WRITE TESTS on the same branch, starting with a test that reproduces it; PLANNING and DESIGN are skipped.
 
 ### DOCS COMMIT
 

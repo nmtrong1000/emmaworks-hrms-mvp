@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MatButtonModule } from '@angular/material/button';
 import { Busy } from './busy';
@@ -12,29 +12,44 @@ class Host {
   readonly busy = signal(false);
 }
 
-function render() {
-  const fixture = TestBed.createComponent(Host);
-  fixture.detectChanges();
-  const button = fixture.debugElement.query(By.css('button')).nativeElement as HTMLButtonElement;
-  return { fixture, button };
-}
-
 describe('Busy', () => {
-  it('shows a spinner before the label while busy, and removes it after', () => {
-    const { fixture, button } = render();
-    expect(button.querySelector('mat-progress-spinner')).toBeNull();
-    expect(button.getAttribute('aria-busy')).toBeNull();
+  let fixture: ComponentFixture<Host>;
+  let button: HTMLButtonElement;
 
-    fixture.componentInstance.busy.set(true);
+  beforeEach(() => {
+    fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const spinner = button.querySelector('mat-progress-spinner');
-    expect(spinner?.nextElementSibling?.classList.contains('mdc-button__label')).toBe(true);
-    expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(button.textContent.trim()).toBe('Lưu');
+    button = fixture.debugElement.query(By.css('button')).nativeElement as HTMLButtonElement;
+  });
 
-    fixture.componentInstance.busy.set(false);
-    fixture.detectChanges();
-    expect(button.querySelector('mat-progress-spinner')).toBeNull();
-    expect(button.getAttribute('aria-busy')).toBeNull();
+  describe('given the button is idle', () => {
+    it('when it shows, then no spinner is on it', () => {
+      const spinner = button.querySelector('mat-progress-spinner');
+
+      expect(spinner).toBeNull();
+      expect(button.getAttribute('aria-busy')).toBeNull();
+    });
+  });
+  describe('given the button is busy', () => {
+    beforeEach(() => {
+      fixture.componentInstance.busy.set(true);
+      fixture.detectChanges();
+    });
+
+    it('when it shows, then a spinner comes before the label and the label stays', () => {
+      const spinner = button.querySelector('mat-progress-spinner');
+
+      expect(spinner?.nextElementSibling?.classList.contains('mdc-button__label')).toBe(true);
+      expect(button.getAttribute('aria-busy')).toBe('true');
+      expect(button.textContent.trim()).toBe('Lưu');
+    });
+
+    it('when it is no longer busy, then the spinner goes', () => {
+      fixture.componentInstance.busy.set(false);
+      fixture.detectChanges();
+
+      expect(button.querySelector('mat-progress-spinner')).toBeNull();
+      expect(button.getAttribute('aria-busy')).toBeNull();
+    });
   });
 });

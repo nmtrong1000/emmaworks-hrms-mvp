@@ -83,411 +83,490 @@ function synthesize(settings: EnvironmentSettings): Synthesized {
   };
 }
 
-describe('EnvironmentStack', () => {
-  const { main: staging, certificate, email } = synthesize(STAGING);
+const API_DESCRIPTION = 'HTTP API (NestJS): every route behind API Gateway';
+const JOBS_DESCRIPTION =
+  'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler';
 
-  it('blocks public access to the web bucket, enforces SSL and encrypts it', () => {
-    staging.hasResourceProperties('AWS::S3::Bucket', {
-      PublicAccessBlockConfiguration: {
+describe('EnvironmentStack', () => {
+  describe('given the staging settings', () => {
+    let staging: Template;
+    let certificate: Template;
+    let email: Template;
+
+    beforeAll(() => {
+      ({ main: staging, certificate, email } = synthesize(STAGING));
+    });
+
+    it('when the web bucket is made, then public access is blocked and it is encrypted', () => {
+      staging.hasResourceProperties('AWS::S3::Bucket', {
+        PublicAccessBlockConfiguration: {
+          BlockPublicAcls: true,
+          BlockPublicPolicy: true,
+          IgnorePublicAcls: true,
+          RestrictPublicBuckets: true,
+        },
+        BucketEncryption: Match.objectLike({}),
+      });
+    });
+
+    it('when a bucket is called without SSL, then the call is refused', () => {
+      staging.hasResourceProperties('AWS::S3::BucketPolicy', {
+        PolicyDocument: {
+          Statement: Match.arrayWith([
+            Match.objectLike({
+              Effect: 'Deny',
+              Condition: { Bool: { 'aws:SecureTransport': 'false' } },
+            }),
+          ]),
+        },
+      });
+    });
+
+    it('when the web bucket is read, then only CloudFront reads it, through Origin Access Control', () => {
+      staging.resourceCountIs('AWS::CloudFront::OriginAccessControl', 1);
+    });
+
+    it('when the web app is called over HTTP, then it redirects to HTTPS', () => {
+      staging.hasResourceProperties('AWS::CloudFront::Distribution', {
+        DistributionConfig: Match.objectLike({
+          DefaultCacheBehavior: Match.objectLike({ ViewerProtocolPolicy: 'redirect-to-https' }),
+        }),
+      });
+    });
+
+    it('when the API is made, then it runs outside a VPC, with its memory and timeout', () => {
+      staging.hasResourceProperties('AWS::Lambda::Function', {
+        Description: API_DESCRIPTION,
+        Handler: 'index.handler',
+        MemorySize: 1024,
+        Timeout: 10,
+        VpcConfig: Match.absent(),
+        Environment: {
+          Variables: Match.objectLike({
+            APP_ENV: 'staging',
+            DB_URL_PARAM: '/emmaworks/staging/database-url',
+          }),
+        },
+      });
+    });
+
+    it('when logs are written, then they are kept for 30 days', () => {
+      staging.hasResourceProperties('AWS::Logs::LogGroup', { RetentionInDays: 30 });
+    });
+
+    it('when a browser sends a CORS preflight, then API Gateway answers it without a token, as no route takes OPTIONS', () => {
+      const routeKeys = Object.values(staging.findResources('AWS::ApiGatewayV2::Route')).map(
+        (route) => (route as { Properties: { RouteKey: string } }).Properties.RouteKey,
+      );
+
+      expect(
+        routeKeys.filter((key) => key.startsWith('ANY ') || key.startsWith('OPTIONS ')),
+      ).toEqual([]);
+    });
+
+    it('when the API is called, then it takes 50 requests per second with bursts of 100', () => {
+      staging.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
+        DefaultRouteSettings: { ThrottlingRateLimit: 50, ThrottlingBurstLimit: 100 },
+      });
+    });
+
+    it('when the routes are listed, then there is the health route and one per method, 6 in all', () => {
+      staging.resourceCountIs('AWS::ApiGatewayV2::Route', 6);
+    });
+
+    it('when the health route is called, then it needs no token', () => {
+      staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
+        RouteKey: 'GET /health',
+        AuthorizationType: 'NONE',
+      });
+    });
+
+    it.each(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])(
+      'when a %s route is called, then it needs a Cognito token',
+      (method) => {
+        staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
+          RouteKey: `${method} /{proxy+}`,
+          AuthorizationType: 'JWT',
+        });
+      },
+    );
+
+    it('when a token is sent, then it is read from the Authorization header', () => {
+      staging.hasResourceProperties('AWS::ApiGatewayV2::Authorizer', {
+        AuthorizerType: 'JWT',
+        IdentitySource: ['$request.header.Authorization'],
+      });
+    });
+
+    it('when an account is created, then only Admin creates it, with the email as the user name', () => {
+      staging.hasResourceProperties('AWS::Cognito::UserPool', {
+        AdminCreateUserConfig: Match.objectLike({ AllowAdminCreateUserOnly: true }),
+        UsernameAttributes: ['email'],
+        AccountRecoverySetting: {
+          RecoveryMechanisms: [{ Name: 'verified_email', Priority: 1 }],
+        },
+      });
+    });
+
+    it('when a password is set, then it needs 8 characters with upper case, lower case and a number', () => {
+      staging.hasResourceProperties('AWS::Cognito::UserPool', {
+        Policies: {
+          PasswordPolicy: Match.objectLike({
+            MinimumLength: 8,
+            RequireUppercase: true,
+            RequireLowercase: true,
+            RequireNumbers: true,
+            RequireSymbols: false,
+          }),
+        },
+      });
+    });
+
+    it('when a user logs in, then the tokens last 1 hour and nothing says whether the user exists', () => {
+      staging.hasResourceProperties('AWS::Cognito::UserPoolClient', {
+        GenerateSecret: false,
+        PreventUserExistenceErrors: 'ENABLED',
+        AccessTokenValidity: 60,
+        IdTokenValidity: 60,
+      });
+    });
+
+    it('when a token is refreshed, then the refresh token rotates, on the Essentials plan', () => {
+      staging.hasResourceProperties('AWS::Cognito::UserPool', { UserPoolTier: 'ESSENTIALS' });
+      staging.hasResourceProperties('AWS::Cognito::UserPoolClient', {
+        RefreshTokenRotation: { Feature: 'ENABLED', RetryGracePeriodSeconds: 10 },
+        ExplicitAuthFlows: ['ALLOW_USER_SRP_AUTH'],
+      });
+    });
+
+    it('when the user groups are listed, then there are 3', () => {
+      staging.resourceCountIs('AWS::Cognito::UserPoolGroup', 3);
+    });
+
+    it.each(['Admin', 'HR', 'Employee'])(
+      'when the user groups are listed, then %s is one of them',
+      (groupName) => {
+        staging.hasResourceProperties('AWS::Cognito::UserPoolGroup', { GroupName: groupName });
+      },
+    );
+
+    it('when the API verifies a token, then it uses the user pool', () => {
+      staging.hasResourceProperties('AWS::Lambda::Function', {
+        Environment: {
+          Variables: Match.objectLike({
+            COGNITO_USER_POOL_ID: Match.objectLike({ Ref: Match.anyValue() }),
+            COGNITO_CLIENT_ID: Match.objectLike({ Ref: Match.anyValue() }),
+          }),
+        },
+      });
+    });
+
+    it('when the API reads a parameter, then it reads only its own database parameter', () => {
+      staging.hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: Match.arrayWith([
+            Match.objectLike({
+              Action: Match.arrayWith(['ssm:GetParameter']),
+              Resource: Match.objectLike({
+                'Fn::Join': Match.arrayWith([
+                  Match.arrayWith([
+                    Match.stringLikeRegexp(':parameter/emmaworks/staging/database-url'),
+                  ]),
+                ]),
+              }),
+            }),
+          ]),
+        },
+      });
+    });
+
+    it('when the web app is served, then it is on its subdomain with the us-east-1 certificate', () => {
+      certificate.hasResourceProperties('AWS::CertificateManager::Certificate', {
+        DomainName: 'hrms-staging.emmaworks.store',
+        ValidationMethod: 'DNS',
+      });
+      staging.hasResourceProperties('AWS::CloudFront::Distribution', {
+        DistributionConfig: Match.objectLike({
+          Aliases: ['hrms-staging.emmaworks.store'],
+          ViewerCertificate: Match.objectLike({ SslSupportMethod: 'sni-only' }),
+        }),
+      });
+    });
+
+    it('when the API is served, then it is on its subdomain with its own certificate', () => {
+      staging.hasResourceProperties('AWS::CertificateManager::Certificate', {
+        DomainName: 'api.hrms-staging.emmaworks.store',
+        ValidationMethod: 'DNS',
+      });
+      staging.hasResourceProperties('AWS::ApiGatewayV2::DomainName', {
+        DomainName: 'api.hrms-staging.emmaworks.store',
+      });
+    });
+
+    it('when a browser calls the API by CORS, then only the web app is allowed', () => {
+      staging.hasResourceProperties('AWS::ApiGatewayV2::Api', {
+        CorsConfiguration: Match.objectLike({
+          AllowOrigins: ['https://hrms-staging.emmaworks.store'],
+          MaxAge: 900,
+        }),
+      });
+    });
+
+    it('when the web app runs, then scripts come only from its own files and connections go only to the API and Cognito', () => {
+      const [policy] = Object.values(
+        staging.findResources('AWS::CloudFront::ResponseHeadersPolicy'),
+      ) as {
+        Properties: {
+          ResponseHeadersPolicyConfig: {
+            SecurityHeadersConfig: Record<string, { ContentSecurityPolicy: unknown }>;
+          };
+        };
+      }[];
+
+      const contentSecurityPolicy = renderString(
+        policy.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig['ContentSecurityPolicy']
+          .ContentSecurityPolicy,
+      );
+
+      expect(contentSecurityPolicy).toMatch(
+        /script-src 'self';.*connect-src 'self' https:\/\/api\.hrms-staging\.emmaworks\.store https:\/\/cognito-idp\.ap-southeast-1\.amazonaws\.com https:\/\/<ref>;.*frame-ancestors 'none'/,
+      );
+    });
+
+    it('when the web app is served, then the security headers are sent', () => {
+      staging.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
+        ResponseHeadersPolicyConfig: Match.objectLike({
+          SecurityHeadersConfig: Match.objectLike({
+            ContentSecurityPolicy: Match.objectLike({ Override: true }),
+            StrictTransportSecurity: Match.objectLike({ AccessControlMaxAgeSec: 31536000 }),
+            FrameOptions: { FrameOption: 'DENY', Override: true },
+            ContentTypeOptions: { Override: true },
+          }),
+        }),
+      });
+      staging.hasResourceProperties('AWS::CloudFront::Distribution', {
+        DistributionConfig: Match.objectLike({
+          DefaultCacheBehavior: Match.objectLike({ ResponseHeadersPolicyId: Match.anyValue() }),
+        }),
+      });
+    });
+
+    it('when a resource is made, then it is tagged with project, environment and managed-by', () => {
+      staging.hasResourceProperties('AWS::S3::Bucket', {
+        Tags: Match.arrayWith([
+          { Key: 'environment', Value: 'staging' },
+          { Key: 'managed-by', Value: 'cdk' },
+          { Key: 'project', Value: 'emmaworks-hrms' },
+        ]),
+      });
+    });
+
+    it('when the company domain is set up in SES, then it is verified with Easy DKIM', () => {
+      email.hasResourceProperties('AWS::SES::EmailIdentity', {
+        EmailIdentity: 'emmaworks.store',
+        DkimSigningAttributes: Match.absent(),
+      });
+      expect(
+        Object.keys(email.findOutputs('*')).filter((key) => key.startsWith('DkimRecord')),
+      ).toHaveLength(3);
+    });
+
+    it('when Cognito sends its own emails, then they go through the SES identity', () => {
+      staging.hasResourceProperties('AWS::Cognito::UserPool', {
+        EmailConfiguration: Match.objectLike({
+          EmailSendingAccount: 'DEVELOPER',
+          From: 'Emmaworks HRMS <no-reply@emmaworks.store>',
+          SourceArn: Match.objectLike({
+            'Fn::Join': Match.arrayWith([
+              Match.arrayWith([Match.stringLikeRegexp(':identity/emmaworks.store')]),
+            ]),
+          }),
+        }),
+      });
+    });
+
+    it('when the API manages users, then only those of its own pool', () => {
+      staging.hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: Match.arrayWith([
+            Match.objectLike({
+              Action: Match.arrayWith([
+                'cognito-idp:AdminCreateUser',
+                'cognito-idp:AdminDisableUser',
+              ]),
+              Resource: Match.objectLike({ 'Fn::GetAtt': Match.arrayWith(['Arn']) }),
+            }),
+          ]),
+        },
+      });
+    });
+
+    it('when the API sends email, then only from the SES identity', () => {
+      staging.hasResourceProperties('AWS::IAM::Policy', {
+        PolicyDocument: {
+          Statement: Match.arrayWith([
+            Match.objectLike({
+              Action: Match.arrayWith(['ses:SendEmail']),
+              Resource: Match.objectLike({
+                'Fn::Join': Match.arrayWith([
+                  Match.arrayWith([Match.stringLikeRegexp(':identity/emmaworks.store')]),
+                ]),
+              }),
+            }),
+          ]),
+        },
+      });
+    });
+
+    it('when the API writes emails, then it has the sender address and the web app address', () => {
+      staging.hasResourceProperties('AWS::Lambda::Function', {
+        Description: API_DESCRIPTION,
+        Environment: {
+          Variables: Match.objectLike({
+            SES_FROM_ADDRESS: 'no-reply@emmaworks.store',
+            APP_WEB_URL: 'https://hrms-staging.emmaworks.store',
+          }),
+        },
+      });
+    });
+
+    it('when documents are stored, then their bucket is private and encrypted', () => {
+      const bucket = findDocumentsBucket(staging);
+
+      expect(bucket['PublicAccessBlockConfiguration']).toEqual({
         BlockPublicAcls: true,
         BlockPublicPolicy: true,
         IgnorePublicAcls: true,
         RestrictPublicBuckets: true,
-      },
-      BucketEncryption: Match.objectLike({}),
-    });
-    staging.hasResourceProperties('AWS::S3::BucketPolicy', {
-      PolicyDocument: {
-        Statement: Match.arrayWith([
-          Match.objectLike({
-            Effect: 'Deny',
-            Condition: { Bool: { 'aws:SecureTransport': 'false' } },
-          }),
-        ]),
-      },
-    });
-  });
-
-  it('lets only CloudFront read the web bucket, through Origin Access Control', () => {
-    staging.resourceCountIs('AWS::CloudFront::OriginAccessControl', 1);
-    staging.hasResourceProperties('AWS::CloudFront::Distribution', {
-      DistributionConfig: Match.objectLike({
-        DefaultCacheBehavior: Match.objectLike({ ViewerProtocolPolicy: 'redirect-to-https' }),
-      }),
-    });
-  });
-
-  it('keeps data-holding resources in production', () => {
-    const production = synthesize(PRODUCTION_LIKE).main;
-    production.hasResource('AWS::S3::Bucket', { DeletionPolicy: 'Retain' });
-    production.hasResource('AWS::Logs::LogGroup', { DeletionPolicy: 'Retain' });
-    production.hasResource('AWS::Cognito::UserPool', {
-      DeletionPolicy: 'Retain',
-      Properties: Match.objectLike({ DeletionProtection: 'ACTIVE' }),
-    });
-  });
-
-  it('runs the API outside a VPC, with memory, timeout and 30-day log retention', () => {
-    staging.hasResourceProperties('AWS::Lambda::Function', {
-      Description: 'HTTP API (NestJS): every route behind API Gateway',
-      Handler: 'index.handler',
-      MemorySize: 1024,
-      Timeout: 10,
-      VpcConfig: Match.absent(),
-      Environment: {
-        Variables: Match.objectLike({
-          APP_ENV: 'staging',
-          DB_URL_PARAM: '/emmaworks/staging/database-url',
-        }),
-      },
-    });
-    staging.hasResourceProperties('AWS::Logs::LogGroup', { RetentionInDays: 30 });
-  });
-
-  it('leaves the CORS preflight to API Gateway: no route takes OPTIONS, so it needs no token', () => {
-    const routeKeys = Object.values(staging.findResources('AWS::ApiGatewayV2::Route')).map(
-      (route) => (route as { Properties: { RouteKey: string } }).Properties.RouteKey,
-    );
-    expect(routeKeys.filter((key) => key.startsWith('ANY ') || key.startsWith('OPTIONS '))).toEqual(
-      [],
-    );
-  });
-
-  it('limits the API to 50 requests per second with bursts of 100', () => {
-    staging.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
-      DefaultRouteSettings: { ThrottlingRateLimit: 50, ThrottlingBurstLimit: 100 },
-    });
-  });
-
-  it('needs a Cognito token on every API route except the health route', () => {
-    staging.resourceCountIs('AWS::ApiGatewayV2::Route', 6);
-    staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
-      RouteKey: 'GET /health',
-      AuthorizationType: 'NONE',
-    });
-    for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']) {
-      staging.hasResourceProperties('AWS::ApiGatewayV2::Route', {
-        RouteKey: `${method} /{proxy+}`,
-        AuthorizationType: 'JWT',
       });
-    }
-    staging.hasResourceProperties('AWS::ApiGatewayV2::Authorizer', {
-      AuthorizerType: 'JWT',
-      IdentitySource: ['$request.header.Authorization'],
+      expect(bucket['BucketEncryption']).toBeDefined();
     });
-  });
 
-  it('lets only Admin create accounts, with the password rules and 1-hour tokens', () => {
-    staging.hasResourceProperties('AWS::Cognito::UserPool', {
-      AdminCreateUserConfig: Match.objectLike({ AllowAdminCreateUserOnly: true }),
-      UsernameAttributes: ['email'],
-      Policies: {
-        PasswordPolicy: Match.objectLike({
-          MinimumLength: 8,
-          RequireUppercase: true,
-          RequireLowercase: true,
-          RequireNumbers: true,
-          RequireSymbols: false,
-        }),
-      },
-      AccountRecoverySetting: {
-        RecoveryMechanisms: [{ Name: 'verified_email', Priority: 1 }],
-      },
-    });
-    staging.hasResourceProperties('AWS::Cognito::UserPoolClient', {
-      GenerateSecret: false,
-      PreventUserExistenceErrors: 'ENABLED',
-      AccessTokenValidity: 60,
-      IdTokenValidity: 60,
-    });
-  });
+    it('when a browser reaches the documents bucket by CORS, then only the web app is allowed', () => {
+      const bucket = findDocumentsBucket(staging);
 
-  it('rotates the refresh token on every refresh, on the Essentials plan (ADR 0015)', () => {
-    staging.hasResourceProperties('AWS::Cognito::UserPool', { UserPoolTier: 'ESSENTIALS' });
-    staging.hasResourceProperties('AWS::Cognito::UserPoolClient', {
-      RefreshTokenRotation: { Feature: 'ENABLED', RetryGracePeriodSeconds: 10 },
-      ExplicitAuthFlows: ['ALLOW_USER_SRP_AUTH'],
-    });
-  });
-
-  it('has exactly the Admin, HR and Employee groups', () => {
-    staging.resourceCountIs('AWS::Cognito::UserPoolGroup', 3);
-    for (const groupName of ['Admin', 'HR', 'Employee']) {
-      staging.hasResourceProperties('AWS::Cognito::UserPoolGroup', { GroupName: groupName });
-    }
-  });
-
-  it('gives the API the user pool it verifies tokens against', () => {
-    staging.hasResourceProperties('AWS::Lambda::Function', {
-      Environment: {
-        Variables: Match.objectLike({
-          COGNITO_USER_POOL_ID: Match.objectLike({ Ref: Match.anyValue() }),
-          COGNITO_CLIENT_ID: Match.objectLike({ Ref: Match.anyValue() }),
-        }),
-      },
-    });
-  });
-
-  it('lets the API read only its own database parameter', () => {
-    staging.hasResourceProperties('AWS::IAM::Policy', {
-      PolicyDocument: {
-        Statement: Match.arrayWith([
-          Match.objectLike({
-            Action: Match.arrayWith(['ssm:GetParameter']),
-            Resource: Match.objectLike({
-              'Fn::Join': Match.arrayWith([
-                Match.arrayWith([
-                  Match.stringLikeRegexp(':parameter/emmaworks/staging/database-url'),
-                ]),
-              ]),
-            }),
+      expect(bucket['CorsConfiguration']).toEqual({
+        CorsRules: [
+          expect.objectContaining({
+            AllowedOrigins: ['https://hrms-staging.emmaworks.store'],
+            AllowedMethods: ['POST', 'GET'],
           }),
-        ]),
-      },
+        ],
+      });
     });
-  });
 
-  it('serves the web app on its subdomain with the us-east-1 certificate', () => {
-    certificate.hasResourceProperties('AWS::CertificateManager::Certificate', {
-      DomainName: 'hrms-staging.emmaworks.store',
-      ValidationMethod: 'DNS',
-    });
-    staging.hasResourceProperties('AWS::CloudFront::Distribution', {
-      DistributionConfig: Match.objectLike({
-        Aliases: ['hrms-staging.emmaworks.store'],
-        ViewerCertificate: Match.objectLike({ SslSupportMethod: 'sni-only' }),
-      }),
-    });
-  });
+    it('when documents change, then they are versioned, unused uploads go after 1 day and old versions after 30 days', () => {
+      const bucket = findDocumentsBucket(staging);
 
-  it('serves the API on its subdomain and allows only the web app by CORS', () => {
-    staging.hasResourceProperties('AWS::CertificateManager::Certificate', {
-      DomainName: 'api.hrms-staging.emmaworks.store',
-      ValidationMethod: 'DNS',
-    });
-    staging.hasResourceProperties('AWS::ApiGatewayV2::DomainName', {
-      DomainName: 'api.hrms-staging.emmaworks.store',
-    });
-    staging.hasResourceProperties('AWS::ApiGatewayV2::Api', {
-      CorsConfiguration: Match.objectLike({
-        AllowOrigins: ['https://hrms-staging.emmaworks.store'],
-        MaxAge: 900,
-      }),
-    });
-  });
-
-  it('sends security headers with the web app; scripts only from its own files', () => {
-    const [policy] = Object.values(
-      staging.findResources('AWS::CloudFront::ResponseHeadersPolicy'),
-    ) as {
-      Properties: {
-        ResponseHeadersPolicyConfig: {
-          SecurityHeadersConfig: Record<string, { ContentSecurityPolicy: unknown }>;
-        };
-      };
-    }[];
-    const contentSecurityPolicy = renderString(
-      policy.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig['ContentSecurityPolicy']
-        .ContentSecurityPolicy,
-    );
-    expect(contentSecurityPolicy).toMatch(
-      /script-src 'self';.*connect-src 'self' https:\/\/api\.hrms-staging\.emmaworks\.store https:\/\/cognito-idp\.ap-southeast-1\.amazonaws\.com https:\/\/<ref>;.*frame-ancestors 'none'/,
-    );
-    staging.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
-      ResponseHeadersPolicyConfig: Match.objectLike({
-        SecurityHeadersConfig: Match.objectLike({
-          ContentSecurityPolicy: Match.objectLike({ Override: true }),
-          StrictTransportSecurity: Match.objectLike({ AccessControlMaxAgeSec: 31536000 }),
-          FrameOptions: { FrameOption: 'DENY', Override: true },
-          ContentTypeOptions: { Override: true },
-        }),
-      }),
-    });
-    staging.hasResourceProperties('AWS::CloudFront::Distribution', {
-      DistributionConfig: Match.objectLike({
-        DefaultCacheBehavior: Match.objectLike({ ResponseHeadersPolicyId: Match.anyValue() }),
-      }),
-    });
-  });
-
-  it('tags every resource with project, environment and managed-by', () => {
-    staging.hasResourceProperties('AWS::S3::Bucket', {
-      Tags: Match.arrayWith([
-        { Key: 'environment', Value: 'staging' },
-        { Key: 'managed-by', Value: 'cdk' },
-        { Key: 'project', Value: 'emmaworks-hrms' },
-      ]),
-    });
-  });
-
-  it('verifies the company domain in SES with Easy DKIM', () => {
-    email.hasResourceProperties('AWS::SES::EmailIdentity', {
-      EmailIdentity: 'emmaworks.store',
-      DkimSigningAttributes: Match.absent(),
-    });
-    expect(
-      Object.keys(email.findOutputs('*')).filter((key) => key.startsWith('DkimRecord')),
-    ).toHaveLength(3);
-  });
-
-  it("sends Cognito's own emails through the SES identity", () => {
-    staging.hasResourceProperties('AWS::Cognito::UserPool', {
-      EmailConfiguration: Match.objectLike({
-        EmailSendingAccount: 'DEVELOPER',
-        From: 'Emmaworks HRMS <no-reply@emmaworks.store>',
-        SourceArn: Match.objectLike({
-          'Fn::Join': Match.arrayWith([
-            Match.arrayWith([Match.stringLikeRegexp(':identity/emmaworks.store')]),
-          ]),
-        }),
-      }),
-    });
-  });
-
-  it('lets the API manage users of its own pool and send email only from the SES identity', () => {
-    staging.hasResourceProperties('AWS::IAM::Policy', {
-      PolicyDocument: {
-        Statement: Match.arrayWith([
-          Match.objectLike({
-            Action: Match.arrayWith([
-              'cognito-idp:AdminCreateUser',
-              'cognito-idp:AdminDisableUser',
-            ]),
-            Resource: Match.objectLike({ 'Fn::GetAtt': Match.arrayWith(['Arn']) }),
+      expect(bucket['VersioningConfiguration']).toEqual({ Status: 'Enabled' });
+      expect(bucket['LifecycleConfiguration']).toEqual({
+        Rules: [
+          expect.objectContaining({
+            Prefix: 'uploads/',
+            ExpirationInDays: 1,
+            NoncurrentVersionExpiration: { NoncurrentDays: 1 },
+            Status: 'Enabled',
           }),
-          Match.objectLike({
-            Action: Match.arrayWith(['ses:SendEmail']),
-            Resource: Match.objectLike({
-              'Fn::Join': Match.arrayWith([
-                Match.arrayWith([Match.stringLikeRegexp(':identity/emmaworks.store')]),
-              ]),
-            }),
+          expect.objectContaining({
+            NoncurrentVersionExpiration: { NoncurrentDays: 30 },
+            ExpiredObjectDeleteMarker: true,
+            Status: 'Enabled',
           }),
-        ]),
-      },
+        ],
+      });
     });
-    staging.hasResourceProperties('AWS::Lambda::Function', {
-      MemorySize: 1024,
-      Environment: {
-        Variables: Match.objectLike({
-          SES_FROM_ADDRESS: 'no-reply@emmaworks.store',
-          APP_WEB_URL: 'https://hrms-staging.emmaworks.store',
-        }),
-      },
-    });
-  });
 
-  it('keeps documents in a private, encrypted bucket that only the web app reaches by CORS', () => {
-    const bucket = findDocumentsBucket(staging);
-    expect(bucket['PublicAccessBlockConfiguration']).toEqual({
-      BlockPublicAcls: true,
-      BlockPublicPolicy: true,
-      IgnorePublicAcls: true,
-      RestrictPublicBuckets: true,
+    it('when the API starts, then it has the documents bucket and the column encryption key', () => {
+      staging.hasResourceProperties('AWS::Lambda::Function', {
+        Description: API_DESCRIPTION,
+        Environment: {
+          Variables: Match.objectLike({
+            COLUMN_KEY_PARAM: '/emmaworks/staging/column-encryption-key',
+            DOCUMENTS_BUCKET: Match.anyValue(),
+          }),
+        },
+      });
     });
-    expect(bucket['BucketEncryption']).toBeDefined();
-    expect(bucket['CorsConfiguration']).toEqual({
-      CorsRules: [
-        expect.objectContaining({
-          AllowedOrigins: ['https://hrms-staging.emmaworks.store'],
-          AllowedMethods: ['POST', 'GET'],
-        }),
-      ],
-    });
-    expect(bucket['VersioningConfiguration']).toEqual({ Status: 'Enabled' });
-    expect(bucket['LifecycleConfiguration']).toEqual({
-      Rules: [
-        expect.objectContaining({
-          Prefix: 'uploads/',
-          ExpirationInDays: 1,
-          NoncurrentVersionExpiration: { NoncurrentDays: 1 },
-          Status: 'Enabled',
-        }),
-        expect.objectContaining({
-          NoncurrentVersionExpiration: { NoncurrentDays: 30 },
-          ExpiredObjectDeleteMarker: true,
-          Status: 'Enabled',
-        }),
-      ],
-    });
-  });
 
-  it('gives the API the documents bucket and the column encryption key; the jobs get no key', () => {
-    staging.hasResourceProperties('AWS::Lambda::Function', {
-      Description: 'HTTP API (NestJS): every route behind API Gateway',
-      Environment: {
-        Variables: Match.objectLike({
-          COLUMN_KEY_PARAM: '/emmaworks/staging/column-encryption-key',
-          DOCUMENTS_BUCKET: Match.anyValue(),
-        }),
-      },
+    it('when the jobs start, then they have the documents bucket but no column encryption key', () => {
+      staging.hasResourceProperties('AWS::Lambda::Function', {
+        Description: JOBS_DESCRIPTION,
+        Environment: {
+          Variables: Match.objectLike({
+            COLUMN_KEY_PARAM: Match.absent(),
+            DOCUMENTS_BUCKET: Match.anyValue(),
+          }),
+        },
+      });
     });
-    staging.hasResourceProperties('AWS::Lambda::Function', {
-      Description:
-        'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler',
-      Environment: {
-        Variables: Match.objectLike({
-          COLUMN_KEY_PARAM: Match.absent(),
-          DOCUMENTS_BUCKET: Match.anyValue(),
-        }),
-      },
+
+    it('when the column encryption key is read, then only the API may read it', () => {
+      const keyReaders = Object.values(staging.findResources('AWS::IAM::Policy')).filter((policy) =>
+        JSON.stringify(policy).includes('column-encryption-key'),
+      );
+
+      expect(keyReaders).toHaveLength(1);
+      expect(JSON.stringify(keyReaders[0])).toContain('ApiFunction');
     });
-    const keyReaders = Object.values(staging.findResources('AWS::IAM::Policy')).filter((policy) =>
-      JSON.stringify(policy).includes('column-encryption-key'),
+
+    it('when the jobs are made, then they run outside a VPC, with a 5-minute timeout and the database parameter', () => {
+      staging.hasResourceProperties('AWS::Lambda::Function', {
+        Description: JOBS_DESCRIPTION,
+        Timeout: 300,
+        VpcConfig: Match.absent(),
+        Environment: {
+          Variables: Match.objectLike({ DB_URL_PARAM: '/emmaworks/staging/database-url' }),
+        },
+      });
+    });
+
+    it.each([
+      ['cleanup', 'daily at 01:00', 'cron(0 1 * * ? *)'],
+      ['checkout-reminder', 'daily at 20:00', 'cron(0 20 * * ? *)'],
+      ['leave-yearly', 'at 00:05 on 1 January', 'cron(5 0 1 1 ? *)'],
+    ])(
+      'when the %s job is scheduled, then it runs %s Asia/Ho_Chi_Minh',
+      (job, _when, expression) => {
+        staging.hasResourceProperties('AWS::Scheduler::Schedule', {
+          ScheduleExpression: expression,
+          ScheduleExpressionTimezone: 'Asia/Ho_Chi_Minh',
+          Target: Match.objectLike({ Input: JSON.stringify({ job }) }),
+        });
+      },
     );
-    expect(keyReaders).toHaveLength(1);
-    expect(JSON.stringify(keyReaders[0])).toContain('ApiFunction');
+
+    it('when the jobs send email, then they use the verified SES identity', () => {
+      const jobRoleId = Object.keys(staging.findResources('AWS::IAM::Role')).find((id) =>
+        id.includes('ScheduledJobs'),
+      );
+
+      const hasSesGrant = Object.values(staging.findResources('AWS::IAM::Policy')).some(
+        (policy) =>
+          JSON.stringify(policy).includes(jobRoleId ?? 'none') &&
+          JSON.stringify(policy).includes('ses:SendEmail'),
+      );
+
+      expect(jobRoleId).toBeDefined();
+      expect(hasSesGrant).toBe(true);
+    });
   });
 
-  it('runs the clean-up job daily at 01:00 Asia/Ho_Chi_Minh', () => {
-    staging.hasResourceProperties('AWS::Lambda::Function', {
-      Description:
-        'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler',
-      Timeout: 300,
-      VpcConfig: Match.absent(),
-      Environment: {
-        Variables: Match.objectLike({ DB_URL_PARAM: '/emmaworks/staging/database-url' }),
+  describe('given production settings', () => {
+    let production: Template;
+
+    beforeAll(() => {
+      production = synthesize(PRODUCTION_LIKE).main;
+    });
+
+    it.each(['AWS::S3::Bucket', 'AWS::Logs::LogGroup', 'AWS::Cognito::UserPool'])(
+      'when the stack is deleted, then %s is kept',
+      (type) => {
+        production.hasResource(type, { DeletionPolicy: 'Retain' });
       },
-    });
-    staging.hasResourceProperties('AWS::Scheduler::Schedule', {
-      ScheduleExpression: 'cron(0 1 * * ? *)',
-      ScheduleExpressionTimezone: 'Asia/Ho_Chi_Minh',
-      Target: Match.objectLike({ Input: JSON.stringify({ job: 'cleanup' }) }),
-    });
-  });
-
-  it('runs the missing-check-out reminder daily at 20:00 Asia/Ho_Chi_Minh', () => {
-    staging.hasResourceProperties('AWS::Scheduler::Schedule', {
-      ScheduleExpression: 'cron(0 20 * * ? *)',
-      ScheduleExpressionTimezone: 'Asia/Ho_Chi_Minh',
-      Target: Match.objectLike({ Input: JSON.stringify({ job: 'checkout-reminder' }) }),
-    });
-  });
-
-  it('grants annual leave at 00:05 on 1 January Asia/Ho_Chi_Minh', () => {
-    staging.hasResourceProperties('AWS::Scheduler::Schedule', {
-      ScheduleExpression: 'cron(5 0 1 1 ? *)',
-      ScheduleExpressionTimezone: 'Asia/Ho_Chi_Minh',
-      Target: Match.objectLike({ Input: JSON.stringify({ job: 'leave-yearly' }) }),
-    });
-  });
-
-  it('lets the scheduled jobs function send email from the verified SES identity', () => {
-    const job = Object.values(staging.findResources('AWS::Lambda::Function')).find((resource) =>
-      JSON.stringify(resource).includes(
-        'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler',
-      ),
     );
-    expect(job).toBeDefined();
-    const jobRoleId = Object.keys(staging.findResources('AWS::IAM::Role')).find((id) =>
-      id.includes('ScheduledJobs'),
-    );
-    expect(jobRoleId).toBeDefined();
-    const hasSesGrant = Object.values(staging.findResources('AWS::IAM::Policy')).some(
-      (policy) =>
-        JSON.stringify(policy).includes(jobRoleId ?? '') &&
-        JSON.stringify(policy).includes('ses:SendEmail'),
-    );
-    expect(hasSesGrant).toBe(true);
+
+    it('when the user pool is deleted, then deletion protection refuses it', () => {
+      production.hasResourceProperties('AWS::Cognito::UserPool', { DeletionProtection: 'ACTIVE' });
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { FakeApi } from './support/fake-api';
 import { FakeCognito, USERS, logIn } from './support/fake-cognito';
 import { getRecord } from './support/records';
@@ -15,233 +15,366 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('AC-3.03 Admin invites an employee whose profile has no account, as Employee in Vietnamese', async ({
-  page,
-  isMobile,
-}) => {
-  const an = api.addEmployee({
-    code: 'NV001',
-    fullName: 'Nguyễn Văn An',
-    workEmail: 'an@emmaworks.store',
+test.describe('AC-3.01 Admin manages departments and positions', () => {
+  test.describe('given “Kỹ thuật” has 3 employees', () => {
+    test.beforeEach(async ({ page }) => {
+      api.addDepartment('Kỹ thuật', 3);
+      await page.goto('/departments');
+    });
+
+    test('when Admin adds “Kế toán”, then it is listed', async ({ page, isMobile }) => {
+      await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
+      await page.getByRole('dialog').getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(getRecord(page, isMobile, 'Kế toán')).toBeVisible();
+    });
+
+    test('when Admin deletes “Kỹ thuật”, then it is refused with the reason', async ({
+      page,
+      isMobile,
+    }) => {
+      await getRecord(page, isMobile, 'Kỹ thuật').getByRole('button', { name: 'Xoá' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Xoá' }).click();
+
+      await expect(
+        page.getByText('Không xoá được: vẫn còn nhân viên thuộc phòng ban này.'),
+      ).toBeVisible();
+    });
+
+    test('when Admin adds another “Kỹ thuật”, then the dialog stays open with the reason', async ({
+      page,
+    }) => {
+      await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kỹ thuật');
+      await dialog.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.locator('mat-snack-bar-container')).toContainText(
+        'Giá trị này đã được dùng. Vui lòng kiểm tra lại.',
+      );
+      await expect(dialog).toBeVisible();
+    });
   });
-  await page.goto('/accounts');
-  const row = getRecord(page, isMobile, 'Nguyễn Văn An');
-  await expect(row).toContainText('Chưa mời');
 
-  await row.getByRole('button', { name: 'Mời', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('an@emmaworks.store');
-  await page.getByRole('button', { name: 'Gửi lời mời' }).click();
+  test.describe('given a new “Kỹ thuật” was refused as a duplicate', () => {
+    test.beforeEach(async ({ page }) => {
+      api.addDepartment('Kỹ thuật');
+      await page.goto('/departments');
+      await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kỹ thuật');
+      await dialog.getByRole('button', { name: 'Lưu' }).click();
+      await expect(page.locator('mat-snack-bar-container')).toBeVisible();
+    });
 
-  await expect(page.getByText('Đã gửi lời mời.')).toBeVisible();
-  await expect(row).toContainText('Nhân viên');
-  await expect(row).toContainText('Đang hoạt động');
-  expect(api.calls).toContain(`POST /employees/${an.id}/account`);
-});
+    test('when Admin closes the message, then it goes', async ({ page }) => {
+      await page.getByRole('button', { name: 'Đóng' }).click();
 
-test('AC-3.03 Admin invites another Admin by email', async ({ page, isMobile }) => {
-  await page.goto('/accounts');
+      await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
+    });
 
-  await page.getByRole('button', { name: 'Mời quản trị' }).click();
-  await page.getByRole('dialog').getByRole('textbox', { name: 'Email' }).fill('Partner@Gmail.com');
-  await page.getByRole('button', { name: 'Gửi lời mời' }).click();
+    test('when Admin changes the name to “Kế toán” and saves, then it is listed', async ({
+      page,
+      isMobile,
+    }) => {
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
+      await dialog.getByRole('button', { name: 'Lưu' }).click();
 
-  await expect(getRecord(page, isMobile, 'partner@gmail.com')).toContainText('Quản trị');
-  expect(api.calls).toContain('POST /user-accounts');
-});
-
-test('AC-3.02 Admin finds profiles not invited yet, without resigned ones or HR fields', async ({
-  page,
-  isMobile,
-}) => {
-  api.addEmployee({ code: 'NV001', fullName: 'Nguyễn Văn An', workEmail: 'an@emmaworks.store' });
-  const binh = api.addEmployee({
-    code: 'NV002',
-    fullName: 'Lê Bình',
-    workEmail: 'binh@emmaworks.store',
+      await expect(dialog).toHaveCount(0);
+      await expect(getRecord(page, isMobile, 'Kế toán')).toBeVisible();
+    });
   });
-  api.addAccount(binh.workEmail, 'EMPLOYEE', binh.id);
-  api.addEmployee({
-    code: 'NV003',
-    fullName: 'Trần Chi',
-    workEmail: 'chi@emmaworks.store',
-    status: 'RESIGNED',
+
+  test.describe('given “Lập trình viên” exists', () => {
+    test.beforeEach(async ({ page }) => {
+      api.addPosition('Lập trình viên', 2);
+      await page.goto('/positions');
+    });
+
+    test('when Admin renames it, then the new name is listed', async ({ page, isMobile }) => {
+      await getRecord(page, isMobile, 'Lập trình viên').click();
+      await page.getByRole('dialog').getByRole('textbox', { name: 'Tên' }).fill('Kỹ sư phần mềm');
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(getRecord(page, isMobile, 'Kỹ sư phần mềm')).toBeVisible();
+      expect(api.positions[0].name).toBe('Kỹ sư phần mềm');
+    });
   });
-  await page.goto('/accounts');
-
-  await expect(getRecord(page, isMobile, 'Nguyễn Văn An')).not.toContainText('NV001');
-  await expect(page.getByText('Trần Chi')).toHaveCount(0);
-
-  await page.getByRole('searchbox').fill('binh@');
-  await expect(getRecord(page, isMobile, 'Lê Bình')).toBeVisible();
-  await expect(page.getByText('Nguyễn Văn An')).toHaveCount(0);
-
-  await page.getByRole('searchbox').fill('');
-  await page.getByRole('combobox', { name: 'Trạng thái' }).click();
-  await page.getByRole('option', { name: 'Chưa mời' }).click();
-  await expect(getRecord(page, isMobile, 'Nguyễn Văn An')).toBeVisible();
-  await expect(page.getByText('Lê Bình')).toHaveCount(0);
 });
 
-test('AC-3.02 Admin has no employee list', async ({ page }) => {
-  await page.goto('/employees');
+test.describe('AC-3.02 Admin finds profiles to invite, without HR data', () => {
+  test.describe('given An is not invited, Bình is invited and Chi has resigned', () => {
+    test.beforeEach(() => {
+      api.addEmployee({
+        code: 'NV001',
+        fullName: 'Nguyễn Văn An',
+        workEmail: 'an@emmaworks.store',
+      });
+      const binh = api.addEmployee({
+        code: 'NV002',
+        fullName: 'Lê Bình',
+        workEmail: 'binh@emmaworks.store',
+      });
+      api.addAccount(binh.workEmail, 'EMPLOYEE', binh.id);
+      api.addEmployee({
+        code: 'NV003',
+        fullName: 'Trần Chi',
+        workEmail: 'chi@emmaworks.store',
+        status: 'RESIGNED',
+      });
+    });
 
-  await expect(page).toHaveURL('/');
-});
+    test('when Admin opens the accounts, then Chi and the employee codes are not shown', async ({
+      page,
+      isMobile,
+    }) => {
+      await page.goto('/accounts');
 
-test('AC-3.06 Admin deactivates an account and activates it again', async ({ page, isMobile }) => {
-  const binh = api.addEmployee({
-    code: 'NV002',
-    fullName: 'Lê Bình',
-    workEmail: 'binh@emmaworks.store',
+      await expect(getRecord(page, isMobile, 'Nguyễn Văn An')).not.toContainText('NV001');
+      await expect(page.getByText('Trần Chi')).toHaveCount(0);
+    });
+
+    test('when Admin searches by email, then only Bình is listed', async ({ page, isMobile }) => {
+      await page.goto('/accounts');
+
+      await page.getByRole('searchbox').fill('binh@');
+
+      await expect(getRecord(page, isMobile, 'Lê Bình')).toBeVisible();
+      await expect(page.getByText('Nguyễn Văn An')).toHaveCount(0);
+    });
+
+    test('when Admin filters by not invited, then only An is listed', async ({
+      page,
+      isMobile,
+    }) => {
+      await page.goto('/accounts');
+
+      await page.getByRole('combobox', { name: 'Trạng thái' }).click();
+      await page.getByRole('option', { name: 'Chưa mời' }).click();
+
+      await expect(getRecord(page, isMobile, 'Nguyễn Văn An')).toBeVisible();
+      await expect(page.getByText('Lê Bình')).toHaveCount(0);
+    });
   });
-  api.addAccount(binh.workEmail, 'EMPLOYEE', binh.id);
-  await page.goto('/accounts');
-  const row = getRecord(page, isMobile, 'Lê Bình');
 
-  await row.getByRole('button', { name: 'Thao tác' }).click();
-  await page.getByRole('menuitem', { name: 'Khoá tài khoản' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Khoá' }).click();
-  await expect(row).toContainText('Đã khoá');
+  test.describe('given Admin is logged in', () => {
+    test('when Admin opens the employee list, then the home page opens', async ({ page }) => {
+      await page.goto('/employees');
 
-  await row.getByRole('button', { name: 'Thao tác' }).click();
-  await page.getByRole('menuitem', { name: 'Mở lại tài khoản' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Mở lại' }).click();
-  await expect(row).toContainText('Đang hoạt động');
-});
-
-test('AC-3.06 Admin has no actions on their own account', async ({ page, isMobile }) => {
-  await page.goto('/accounts');
-
-  const own = getRecord(page, isMobile, USERS.admin.email);
-  await expect(own).toBeVisible();
-  await expect(own.getByRole('button', { name: 'Thao tác' })).toHaveCount(0);
-});
-
-test('AC-3.01 Admin adds a department and cannot delete one that employees belong to', async ({
-  page,
-  isMobile,
-}) => {
-  api.addDepartment('Kỹ thuật', 3);
-  await page.goto('/departments');
-
-  await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
-  await page.getByRole('dialog').getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
-  await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(getRecord(page, isMobile, 'Kế toán')).toBeVisible();
-
-  await getRecord(page, isMobile, 'Kỹ thuật').getByRole('button', { name: 'Xoá' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Xoá' }).click();
-  await expect(
-    page.getByText('Không xoá được: vẫn còn nhân viên thuộc phòng ban này.'),
-  ).toBeVisible();
-});
-
-test('AC-3.01 a refused name keeps the dialog open with the reason, to fix and save', async ({
-  page,
-  isMobile,
-}) => {
-  api.addDepartment('Kỹ thuật');
-  await page.goto('/departments');
-
-  await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kỹ thuật');
-  await dialog.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.locator('mat-snack-bar-container')).toContainText(
-    'Giá trị này đã được dùng. Vui lòng kiểm tra lại.',
-  );
-  await page.getByRole('button', { name: 'Đóng' }).click();
-  await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
-
-  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
-  await dialog.getByRole('button', { name: 'Lưu' }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(getRecord(page, isMobile, 'Kế toán')).toBeVisible();
-});
-
-test('a save button shows that it is busy until the API answers', async ({ page }) => {
-  let answer: () => void = () => undefined;
-  const answered = new Promise<void>((resolve) => {
-    answer = resolve;
+      await expect(page).toHaveURL('/');
+    });
   });
-  await page.route('http://localhost:3000/departments', async (route) => {
-    if (route.request().method() === 'POST') {
-      await answered;
-    }
-    await route.fallback();
-  });
-  await page.goto('/departments');
-
-  await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
-  const save = dialog.getByRole('button', { name: 'Lưu' });
-  await save.click();
-  await expect(save).toHaveAttribute('aria-busy', 'true');
-  await expect(save).toBeDisabled();
-  await expect(save.locator('mat-progress-spinner')).toBeVisible();
-
-  answer();
-  await expect(dialog).toHaveCount(0);
 });
 
-test('AC-3.01 Admin renames a position on its own page', async ({ page, isMobile }) => {
-  api.addPosition('Lập trình viên', 2);
-  await page.goto('/positions');
+test.describe('AC-3.03 Admin invites users', () => {
+  test.describe('given An has no account', () => {
+    let anId: string;
 
-  await getRecord(page, isMobile, 'Lập trình viên').click();
-  await page.getByRole('dialog').getByRole('textbox', { name: 'Tên' }).fill('Kỹ sư phần mềm');
-  await page.getByRole('button', { name: 'Lưu' }).click();
+    test.beforeEach(async ({ page }) => {
+      anId = api.addEmployee({
+        code: 'NV001',
+        fullName: 'Nguyễn Văn An',
+        workEmail: 'an@emmaworks.store',
+      }).id;
+      await page.goto('/accounts');
+    });
 
-  await expect(getRecord(page, isMobile, 'Kỹ sư phần mềm')).toBeVisible();
-  expect(api.positions[0].name).toBe('Kỹ sư phần mềm');
+    test('when Admin opens his invitation, then it shows his work email', async ({
+      page,
+      isMobile,
+    }) => {
+      const row = getRecord(page, isMobile, 'Nguyễn Văn An');
+      await row.getByRole('button', { name: 'Mời', exact: true }).click();
+
+      await expect(page.getByRole('dialog')).toContainText('an@emmaworks.store');
+    });
+
+    test('when Admin sends his invitation, then his account is active as Employee', async ({
+      page,
+      isMobile,
+    }) => {
+      const row = getRecord(page, isMobile, 'Nguyễn Văn An');
+      await row.getByRole('button', { name: 'Mời', exact: true }).click();
+      await page.getByRole('button', { name: 'Gửi lời mời' }).click();
+
+      await expect(page.getByText('Đã gửi lời mời.')).toBeVisible();
+      await expect(row).toContainText('Nhân viên');
+      await expect(row).toContainText('Đang hoạt động');
+      expect(api.calls).toContain(`POST /employees/${anId}/account`);
+    });
+  });
+
+  test.describe('given Admin opened the accounts', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto('/accounts');
+    });
+
+    test('when Admin invites another Admin by email, then the email is listed in lower case as Admin', async ({
+      page,
+      isMobile,
+    }) => {
+      await page.getByRole('button', { name: 'Mời quản trị' }).click();
+      await page
+        .getByRole('dialog')
+        .getByRole('textbox', { name: 'Email' })
+        .fill('Partner@Gmail.com');
+      await page.getByRole('button', { name: 'Gửi lời mời' }).click();
+
+      await expect(getRecord(page, isMobile, 'partner@gmail.com')).toContainText('Quản trị');
+      expect(api.calls).toContain('POST /user-accounts');
+    });
+  });
 });
 
-test('AC-3.08 Admin sees who changed an employee profile and which fields, without the values', async ({
-  page,
-  isMobile,
-}) => {
-  const hr = api.addAccount(USERS.hr.email, 'HR');
-  const an = api.addEmployee({
-    code: 'NV001',
-    fullName: 'Nguyễn Văn An',
-    workEmail: 'an@emmaworks.store',
-  });
-  api.auditLog.push({
-    id: 'entry-1',
-    createdAt: '2027-03-05T01:00:00.000Z',
-    actorAccountId: hr.id,
-    actorEmail: hr.email,
-    action: 'UPDATE',
-    entityType: 'EMPLOYEE',
-    entityId: an.id,
-    employeeId: an.id,
-    changes: [{ field: 'positionId', old: null, new: null }],
-  });
-  api.auditLog.push({
-    id: 'entry-2',
-    createdAt: '2027-03-05T02:00:00.000Z',
-    actorAccountId: hr.id,
-    actorEmail: hr.email,
-    action: 'UPDATE',
-    entityType: 'ATTENDANCE_RECORD',
-    entityId: 'record-1',
-    employeeId: an.id,
-    changes: [
-      { field: 'checkOutAt', old: null, new: '2027-03-04T10:00:00.000Z' },
-      { field: 'note', old: null, new: 'Quên check-out' },
-    ],
-  });
-  await page.goto('/audit-log');
+test.describe('AC-3.06 Admin deactivates and activates accounts', () => {
+  function addBinhWithAccount() {
+    const binh = api.addEmployee({
+      code: 'NV002',
+      fullName: 'Lê Bình',
+      workEmail: 'binh@emmaworks.store',
+    });
+    const account = api.addAccount(binh.workEmail, 'EMPLOYEE', binh.id);
+    return { binh, account };
+  }
 
-  const row = getRecord(page, isMobile, '2027-03-05 08:00:00');
-  await expect(row).toContainText(USERS.hr.email);
-  await expect(row).toContainText('Sửa hồ sơ nhân viên');
-  await expect(row).toContainText('Nguyễn Văn An');
-  await expect(row).toContainText('Chức vụ');
-  await expect(row).not.toContainText('→');
+  test.describe('given Bình’s account is active', () => {
+    test.beforeEach(async ({ page }) => {
+      addBinhWithAccount();
+      await page.goto('/accounts');
+    });
 
-  const correction = getRecord(page, isMobile, '2027-03-05 09:00:00');
-  await expect(correction).toContainText('Giờ ra: Không có → 2027-03-04 17:00:00');
-  await expect(correction).toContainText('Ghi chú: Không có → Quên check-out');
+    test('when Admin deactivates it, then it is locked', async ({ page, isMobile }) => {
+      const row = getRecord(page, isMobile, 'Lê Bình');
+      await row.getByRole('button', { name: 'Thao tác' }).click();
+      await page.getByRole('menuitem', { name: 'Khoá tài khoản' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Khoá' }).click();
+
+      await expect(row).toContainText('Đã khoá');
+    });
+  });
+
+  test.describe('given Bình’s account is deactivated', () => {
+    test.beforeEach(async ({ page }) => {
+      const { binh, account } = addBinhWithAccount();
+      account.status = 'DEACTIVATED';
+      binh.account = { id: account.id, role: account.role, status: 'DEACTIVATED' };
+      await page.goto('/accounts');
+    });
+
+    test('when Admin activates it, then it is active', async ({ page, isMobile }) => {
+      const row = getRecord(page, isMobile, 'Lê Bình');
+      await row.getByRole('button', { name: 'Thao tác' }).click();
+      await page.getByRole('menuitem', { name: 'Mở lại tài khoản' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Mở lại' }).click();
+
+      await expect(row).toContainText('Đang hoạt động');
+    });
+  });
+
+  test.describe('given Admin is logged in', () => {
+    test('when Admin opens the accounts, then their own has no actions', async ({
+      page,
+      isMobile,
+    }) => {
+      await page.goto('/accounts');
+
+      const own = getRecord(page, isMobile, USERS.admin.email);
+      await expect(own).toBeVisible();
+      await expect(own.getByRole('button', { name: 'Thao tác' })).toHaveCount(0);
+    });
+  });
+});
+
+test.describe('AC-3.08 Admin reads the audit log', () => {
+  test.describe('given HR changed a profile and a day', () => {
+    test.beforeEach(() => {
+      const hr = api.addAccount(USERS.hr.email, 'HR');
+      const an = api.addEmployee({
+        code: 'NV001',
+        fullName: 'Nguyễn Văn An',
+        workEmail: 'an@emmaworks.store',
+      });
+      api.auditLog.push({
+        id: 'entry-1',
+        createdAt: '2027-03-05T01:00:00.000Z',
+        actorAccountId: hr.id,
+        actorEmail: hr.email,
+        action: 'UPDATE',
+        entityType: 'EMPLOYEE',
+        entityId: an.id,
+        employeeId: an.id,
+        changes: [{ field: 'positionId', old: null, new: null }],
+      });
+      api.auditLog.push({
+        id: 'entry-2',
+        createdAt: '2027-03-05T02:00:00.000Z',
+        actorAccountId: hr.id,
+        actorEmail: hr.email,
+        action: 'UPDATE',
+        entityType: 'ATTENDANCE_RECORD',
+        entityId: 'record-1',
+        employeeId: an.id,
+        changes: [
+          { field: 'checkOutAt', old: null, new: '2027-03-04T10:00:00.000Z' },
+          { field: 'note', old: null, new: 'Quên check-out' },
+        ],
+      });
+    });
+
+    test('when Admin opens the log, then it shows who and which fields, with values only for attendance', async ({
+      page,
+      isMobile,
+    }) => {
+      await page.goto('/audit-log');
+
+      const row = getRecord(page, isMobile, '2027-03-05 08:00:00');
+      await expect(row).toContainText(USERS.hr.email);
+      await expect(row).toContainText('Sửa hồ sơ nhân viên');
+      await expect(row).toContainText('Nguyễn Văn An');
+      await expect(row).toContainText('Chức vụ');
+      await expect(row).not.toContainText('→');
+
+      const correction = getRecord(page, isMobile, '2027-03-05 09:00:00');
+      await expect(correction).toContainText('Giờ ra: Không có → 2027-03-04 17:00:00');
+      await expect(correction).toContainText('Ghi chú: Không có → Quên check-out');
+    });
+  });
+});
+
+test.describe('Busy button', () => {
+  test.describe('given Admin is adding “Kế toán” and the API holds the save', () => {
+    let answer: () => void;
+    let dialog: Locator;
+
+    test.beforeEach(async ({ page }) => {
+      const answered = new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      await page.route('http://localhost:3000/departments', async (route) => {
+        if (route.request().method() === 'POST') {
+          await answered;
+        }
+        await route.fallback();
+      });
+      await page.goto('/departments');
+      await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
+      dialog = page.getByRole('dialog');
+      await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
+    });
+
+    test.afterEach(() => {
+      answer();
+    });
+
+    test('when Admin saves, then the button shows that it is busy', async () => {
+      const save = dialog.getByRole('button', { name: 'Lưu' });
+      await save.click();
+
+      await expect(save).toHaveAttribute('aria-busy', 'true');
+      await expect(save).toBeDisabled();
+      await expect(save.locator('mat-progress-spinner')).toBeVisible();
+    });
+  });
 });

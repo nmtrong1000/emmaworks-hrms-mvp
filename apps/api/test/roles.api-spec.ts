@@ -89,26 +89,44 @@ const ROUTES: readonly {
 const ROLES: readonly Role[] = ['ADMIN', 'HR', 'EMPLOYEE'];
 
 const CASES = ROUTES.flatMap((route) =>
-  ROLES.map((role) => [`${route.method.toUpperCase()} ${route.path}`, role, route] as const),
+  ROLES.map((role) => ({
+    name: `${route.method.toUpperCase()} ${route.path}`,
+    role,
+    route,
+    allowed: route.roles.includes(role),
+  })),
 );
 
+const world = new TestWorld();
+
+beforeAll(() => world.start());
+afterAll(() => world.stop());
+
+function call(route: (typeof ROUTES)[number], role: Role) {
+  return world
+    .http()
+    [route.method](route.path)
+    .set('Authorization', world.tokenFor('00000000-0000-4000-8000-0000000000aa', role));
+}
+
 describe('roles on every route', () => {
-  const world = new TestWorld();
+  describe('given a user of each role', () => {
+    it.each(CASES.filter(({ allowed }) => allowed))(
+      'when $role calls $name, then it passes the role check',
+      async ({ route, role }) => {
+        const response = await call(route, role);
 
-  beforeAll(() => world.start());
-  afterAll(() => world.stop());
+        expect([401, 403]).not.toContain(response.status);
+      },
+    );
 
-  it.each(CASES)('%s as %s', async (_name, role, route) => {
-    const response = await world
-      .http()
-      [route.method](route.path)
-      .set('Authorization', world.tokenFor('00000000-0000-4000-8000-0000000000aa', role));
+    it.each(CASES.filter(({ allowed }) => !allowed))(
+      'when $role calls $name, then it is forbidden',
+      async ({ route, role }) => {
+        const response = await call(route, role);
 
-    if (route.roles.includes(role)) {
-      // Allowed: past the Role Guard, so any answer but 401 or 403.
-      expect([401, 403]).not.toContain(response.status);
-    } else {
-      expect(response.status).toBe(403);
-    }
+        expect(response.status).toBe(403);
+      },
+    );
   });
 });

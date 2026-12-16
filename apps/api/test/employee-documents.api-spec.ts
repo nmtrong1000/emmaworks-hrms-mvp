@@ -13,202 +13,284 @@ interface Document {
   sizeBytes: number;
 }
 
-describe('employee documents', () => {
-  const world = new TestWorld();
-  let hr: Actor;
-  let employeeId: string;
+const world = new TestWorld();
+let hr: Actor;
+let hrEmployeeId: string;
+let employeeId: string;
 
-  beforeAll(() => world.start());
-  afterAll(() => world.stop());
+beforeAll(() => world.start());
+afterAll(() => world.stop());
 
-  beforeEach(async () => {
-    await world.reset();
-    const hrEmployeeId = await world.addEmployee({
-      code: 'NV100',
-      fullName: 'Trần Thị Chi',
-      workEmail: 'chi@emmaworks.store',
+beforeEach(async () => {
+  await world.reset();
+  world.setNow('2027-03-10T09:00:00+07:00');
+  hrEmployeeId = await world.addEmployee({
+    code: 'NV100',
+    fullName: 'Trần Thị Chi',
+    workEmail: 'chi@emmaworks.store',
+  });
+  hr = await world.addActor('chi@emmaworks.store', 'HR', hrEmployeeId);
+  employeeId = await world.addEmployee({
+    code: 'NV001',
+    fullName: 'Nguyễn Văn An',
+    workEmail: 'an@emmaworks.store',
+  });
+});
+
+function requestUpload(actor: Actor, id: string, fileName: string, contentType: string) {
+  return world
+    .http()
+    .post(`/employees/${id}/document-uploads`)
+    .set('Authorization', actor.token)
+    .send({ fileName, contentType });
+}
+
+function saveDocument(actor: Actor, id: string, uploadKey: string, fileName: string) {
+  return world
+    .http()
+    .post(`/employees/${id}/documents`)
+    .set('Authorization', actor.token)
+    .send({ uploadKey, type: 'LABOUR_CONTRACT', fileName });
+}
+
+async function uploadDocument(
+  actor: Actor,
+  id: string,
+  fileName = 'hop-dong.pdf',
+  sizeBytes = 2 * MB,
+): Promise<Document> {
+  const form = await requestUpload(actor, id, fileName, 'application/pdf').expect(201);
+  const { uploadKey } = readData<Upload>(form);
+  world.files.upload(uploadKey, { sizeBytes, contentType: 'application/pdf' });
+  return readData<Document>(await saveDocument(actor, id, uploadKey, fileName).expect(201));
+}
+
+function deleteDocument(actor: Actor, documentId: string) {
+  return world
+    .http()
+    .delete(`/employees/${employeeId}/documents/${documentId}`)
+    .set('Authorization', actor.token);
+}
+
+describe('AC-4.01 HR keeps documents on a profile', () => {
+  describe('given An has no documents', () => {
+    it('when HR uploads a 2 MB contract for An, then it is stored under his profile', async () => {
+      const document = await uploadDocument(hr, employeeId);
+
+      expect(document).toMatchObject({ fileName: 'hop-dong.pdf', sizeBytes: 2 * MB });
+      expect([...world.files.files.keys()]).toEqual([`employees/${employeeId}/${document.id}`]);
     });
-    hr = await world.addActor('chi@emmaworks.store', 'HR', hrEmployeeId);
-    employeeId = await world.addEmployee({
-      code: 'NV001',
-      fullName: 'Nguyễn Văn An',
-      workEmail: 'an@emmaworks.store',
+
+    it('when HR uploads a file of exactly 10 MB, then it is accepted', async () => {
+      const document = await uploadDocument(hr, employeeId, 'scan.pdf', 10 * MB);
+
+      expect(document.sizeBytes).toBe(10 * MB);
+    });
+
+    it('when HR uploads a 12 MB PDF, then S3 refuses it and it is not saved', async () => {
+      const form = await requestUpload(hr, employeeId, 'big.pdf', 'application/pdf').expect(201);
+      const { uploadKey } = readData<Upload>(form);
+
+      const stored = world.files.upload(uploadKey, {
+        sizeBytes: 12 * MB,
+        contentType: 'application/pdf',
+      });
+
+      expect(stored).toBe(false);
+      const response = await saveDocument(hr, employeeId, uploadKey, 'big.pdf').expect(422);
+      expect(readError(response).code).toBe('EMPLOYEES_DOCUMENT_INVALID');
+    });
+
+    it.each([
+      ['a .zip file', 'tai-lieu.zip', 'application/zip', 400],
+      ['a PNG name with a PDF type', 'anh.png', 'application/pdf', 422],
+    ])('when HR uploads %s, then it is refused', async (_case, fileName, contentType, status) => {
+      await requestUpload(hr, employeeId, fileName, contentType).expect(status);
     });
   });
 
-  function requestUpload(actor: Actor, id: string, fileName: string, contentType: string) {
-    return world
-      .http()
-      .post(`/employees/${id}/document-uploads`)
-      .set('Authorization', actor.token)
-      .send({ fileName, contentType });
-  }
+  describe('given a stored file is 1 byte over 10 MB', () => {
+    let uploadKey: string;
 
-  async function uploadDocument(
-    actor: Actor,
-    id: string,
-    fileName = 'hop-dong.pdf',
-    sizeBytes = 2 * MB,
-  ): Promise<Document> {
-    const form = await requestUpload(actor, id, fileName, 'application/pdf').expect(201);
-    const { uploadKey } = readData<Upload>(form);
-    expect(world.files.upload(uploadKey, { sizeBytes, contentType: 'application/pdf' })).toBe(true);
-    const response = await world
-      .http()
-      .post(`/employees/${id}/documents`)
-      .set('Authorization', actor.token)
-      .send({ uploadKey, type: 'LABOUR_CONTRACT', fileName })
-      .expect(201);
-    return readData<Document>(response);
-  }
-
-  it('AC-4.01 HR uploads a document and the employee downloads it', async () => {
-    const document = await uploadDocument(hr, employeeId);
-    expect(document).toMatchObject({ fileName: 'hop-dong.pdf', sizeBytes: 2 * MB });
-    expect([...world.files.files.keys()]).toEqual([`employees/${employeeId}/${document.id}`]);
-
-    const an = await world.addActor('an@emmaworks.store', 'EMPLOYEE', employeeId);
-    const list = await world.http().get('/me/documents').set('Authorization', an.token).expect(200);
-    expect(readData<Document[]>(list).map(({ id }) => id)).toEqual([document.id]);
-    const link = await world
-      .http()
-      .get(`/me/documents/${document.id}/download-url`)
-      .set('Authorization', an.token)
-      .expect(200);
-    expect(readData<{ url: string }>(link).url).toContain(`employees/${employeeId}/${document.id}`);
-
-    await requestUpload(an, employeeId, 'cv.pdf', 'application/pdf').expect(403);
-    await world
-      .http()
-      .delete(`/employees/${employeeId}/documents/${document.id}`)
-      .set('Authorization', an.token)
-      .expect(403);
-  });
-
-  it('AC-4.01 HR deletes a document and its file', async () => {
-    const document = await uploadDocument(hr, employeeId);
-
-    await world
-      .http()
-      .delete(`/employees/${employeeId}/documents/${document.id}`)
-      .set('Authorization', hr.token)
-      .expect(204);
-
-    expect(world.files.files.size).toBe(0);
-    expect(await world.prisma.employeeDocument.count()).toBe(0);
-    const audit = await world.prisma.auditLogEntry.findMany({
-      where: { entityType: 'EMPLOYEE_DOCUMENT' },
-      select: { action: true },
-      orderBy: { createdAt: 'asc' },
+    beforeEach(async () => {
+      const form = await requestUpload(hr, employeeId, 'big.pdf', 'application/pdf').expect(201);
+      ({ uploadKey } = readData<Upload>(form));
+      world.files.files.set(uploadKey, { sizeBytes: 10 * MB + 1, contentType: 'application/pdf' });
     });
-    expect(audit.map(({ action }) => action)).toEqual(['CREATE', 'DELETE']);
+
+    it('when HR saves it, then it is refused and the file is removed', async () => {
+      await saveDocument(hr, employeeId, uploadKey, 'big.pdf').expect(422);
+
+      expect(world.files.files.size).toBe(0);
+    });
   });
 
-  it('AC-4.01 keeps the document when its file cannot be deleted, to try again', async () => {
-    const document = await uploadDocument(hr, employeeId);
-    world.files.failNextDelete = true;
+  describe('given An has a contract on his profile', () => {
+    let document: Document;
+    let an: Actor;
 
-    await world
-      .http()
-      .delete(`/employees/${employeeId}/documents/${document.id}`)
-      .set('Authorization', hr.token)
-      .expect(500);
-    expect(await world.prisma.employeeDocument.count()).toBe(1);
-    expect(world.files.files.size).toBe(1);
+    beforeEach(async () => {
+      document = await uploadDocument(hr, employeeId);
+      an = await world.addActor('an@emmaworks.store', 'EMPLOYEE', employeeId);
+    });
 
-    await world
-      .http()
-      .delete(`/employees/${employeeId}/documents/${document.id}`)
-      .set('Authorization', hr.token)
-      .expect(204);
-    expect(await world.prisma.employeeDocument.count()).toBe(0);
-    expect(world.files.files.size).toBe(0);
+    it('when An lists his documents, then he sees it', async () => {
+      const response = await world
+        .http()
+        .get('/me/documents')
+        .set('Authorization', an.token)
+        .expect(200);
+
+      expect(readData<Document[]>(response).map(({ id }) => id)).toEqual([document.id]);
+    });
+
+    it('when An downloads it, then the link points to its file', async () => {
+      const response = await world
+        .http()
+        .get(`/me/documents/${document.id}/download-url`)
+        .set('Authorization', an.token)
+        .expect(200);
+
+      expect(readData<{ url: string }>(response).url).toContain(
+        `employees/${employeeId}/${document.id}`,
+      );
+    });
+
+    it('when An uploads a document, then it is forbidden', async () => {
+      await requestUpload(an, employeeId, 'cv.pdf', 'application/pdf').expect(403);
+    });
+
+    it('when An deletes it, then it is forbidden', async () => {
+      await deleteDocument(an, document.id).expect(403);
+    });
+
+    it('when HR deletes it, then the record and the file are gone and the audit log has both steps', async () => {
+      await deleteDocument(hr, document.id).expect(204);
+
+      expect(world.files.files.size).toBe(0);
+      expect(await world.prisma.employeeDocument.count()).toBe(0);
+      const audit = await world.prisma.auditLogEntry.findMany({
+        where: { entityType: 'EMPLOYEE_DOCUMENT' },
+        select: { action: true },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(audit.map(({ action }) => action)).toEqual(['CREATE', 'DELETE']);
+    });
   });
 
-  it('AC-4.01 refuses a 12 MB PDF', async () => {
-    const form = await requestUpload(hr, employeeId, 'big.pdf', 'application/pdf').expect(201);
-    const { uploadKey } = readData<Upload>(form);
+  describe('given An has a contract and S3 will fail to delete it', () => {
+    let document: Document;
 
-    // S3 refuses the file, by the form's content-length-range.
-    expect(
-      world.files.upload(uploadKey, { sizeBytes: 12 * MB, contentType: 'application/pdf' }),
-    ).toBe(false);
-    const response = await world
-      .http()
-      .post(`/employees/${employeeId}/documents`)
-      .set('Authorization', hr.token)
-      .send({ uploadKey, type: 'OTHER', fileName: 'big.pdf' })
-      .expect(422);
-    expect(readError(response).code).toBe('EMPLOYEES_DOCUMENT_INVALID');
+    beforeEach(async () => {
+      document = await uploadDocument(hr, employeeId);
+      world.files.failNextDelete = true;
+    });
+
+    it('when HR deletes it, then the document and file stay', async () => {
+      await deleteDocument(hr, document.id).expect(500);
+
+      expect(await world.prisma.employeeDocument.count()).toBe(1);
+      expect(world.files.files.size).toBe(1);
+    });
   });
 
-  it('AC-4.01 accepts a file of exactly 10 MB', async () => {
-    const document = await uploadDocument(hr, employeeId, 'scan.pdf', 10 * MB);
+  describe('given a delete of An’s contract failed once', () => {
+    let document: Document;
 
-    expect(document.sizeBytes).toBe(10 * MB);
+    beforeEach(async () => {
+      document = await uploadDocument(hr, employeeId);
+      world.files.failNextDelete = true;
+      await deleteDocument(hr, document.id).expect(500);
+    });
+
+    it('when HR deletes it again, then both are gone', async () => {
+      await deleteDocument(hr, document.id).expect(204);
+
+      expect(await world.prisma.employeeDocument.count()).toBe(0);
+      expect(world.files.files.size).toBe(0);
+    });
   });
 
-  it('AC-4.01 checks the stored file again before it goes on the profile', async () => {
-    const form = await requestUpload(hr, employeeId, 'big.pdf', 'application/pdf').expect(201);
-    const { uploadKey } = readData<Upload>(form);
-    world.files.files.set(uploadKey, { sizeBytes: 10 * MB + 1, contentType: 'application/pdf' });
+  describe('given An has a contract and no account', () => {
+    beforeEach(async () => {
+      await uploadDocument(hr, employeeId);
+    });
 
-    await world
-      .http()
-      .post(`/employees/${employeeId}/documents`)
-      .set('Authorization', hr.token)
-      .send({ uploadKey, type: 'OTHER', fileName: 'big.pdf' })
-      .expect(422);
-    expect(world.files.files.size).toBe(0);
+    it('when HR deletes his profile, then his files are deleted', async () => {
+      await world
+        .http()
+        .delete(`/employees/${employeeId}`)
+        .set('Authorization', hr.token)
+        .expect(204);
+
+      expect(world.files.files.size).toBe(0);
+    });
   });
 
-  it.each([
-    ['a .zip file', 'tai-lieu.zip', 'application/zip', 400],
-    ['a name that does not fit the type', 'anh.png', 'application/pdf', 422],
-  ])('AC-4.01 refuses %s', async (_case, fileName, contentType, status) => {
-    await requestUpload(hr, employeeId, fileName, contentType).expect(status);
+  describe('given Chi is the only active HR user', () => {
+    it('when Chi opens her profile, then she can manage her own documents', async () => {
+      const response = await world
+        .http()
+        .get('/me/profile')
+        .set('Authorization', hr.token)
+        .expect(200);
+
+      expect(readData<{ canManageDocuments: boolean }>(response).canManageDocuments).toBe(true);
+    });
+
+    it('when Chi uploads her own document, then it is saved', async () => {
+      const document = await uploadDocument(hr, hrEmployeeId);
+
+      expect(document.fileName).toBe('hop-dong.pdf');
+    });
   });
 
-  it('AC-4.02 gives links that work for 5 minutes', async () => {
-    const before = Date.now();
-    const form = await requestUpload(hr, employeeId, 'hop-dong.pdf', 'application/pdf').expect(201);
-    const document = await uploadDocument(hr, employeeId);
-    const link = await world
-      .http()
-      .get(`/employees/${employeeId}/documents/${document.id}/download-url`)
-      .set('Authorization', hr.token)
-      .expect(200);
+  describe('given Dũng is another active HR user', () => {
+    beforeEach(async () => {
+      await world.addActor('dung@emmaworks.store', 'HR');
+    });
 
-    for (const { expiresAt } of [readData<Upload>(form), readData<{ expiresAt: string }>(link)]) {
-      const validFor = Date.parse(expiresAt) - before;
-      expect(validFor).toBeGreaterThan(290_000);
-      expect(validFor).toBeLessThanOrEqual(305_000);
-    }
+    it('when Chi uploads her own document, then it is refused', async () => {
+      const response = await requestUpload(hr, hrEmployeeId, 'cv.pdf', 'application/pdf').expect(
+        422,
+      );
+
+      expect(readError(response).code).toBe('EMPLOYEES_OWN_DOCUMENTS');
+    });
+  });
+});
+
+describe('AC-4.02 document links expire after 5 minutes', () => {
+  describe('given An has no documents', () => {
+    it('when HR asks for an upload form, then it expires in 5 minutes', async () => {
+      const response = await requestUpload(
+        hr,
+        employeeId,
+        'hop-dong.pdf',
+        'application/pdf',
+      ).expect(201);
+
+      expect(Date.parse(readData<Upload>(response).expiresAt) - Date.now()).toBe(300_000);
+    });
   });
 
-  it('AC-4.01 HR manages their own documents only as the only active HR user', async () => {
-    const ownId =
-      (await world.prisma.userAccount.findUniqueOrThrow({ where: { id: hr.accountId } }))
-        .employeeId ?? '';
+  describe('given An has a contract', () => {
+    let document: Document;
 
-    const own = await world.http().get('/me/profile').set('Authorization', hr.token).expect(200);
-    expect(readData<{ canManageDocuments: boolean }>(own).canManageDocuments).toBe(true);
-    await uploadDocument(hr, ownId);
+    beforeEach(async () => {
+      document = await uploadDocument(hr, employeeId);
+    });
 
-    await world.addActor('dung@emmaworks.store', 'HR');
-    const response = await requestUpload(hr, ownId, 'cv.pdf', 'application/pdf').expect(422);
-    expect(readError(response).code).toBe('EMPLOYEES_OWN_DOCUMENTS');
-  });
+    it('when HR asks for a download link, then it expires in 5 minutes', async () => {
+      const response = await world
+        .http()
+        .get(`/employees/${employeeId}/documents/${document.id}/download-url`)
+        .set('Authorization', hr.token)
+        .expect(200);
 
-  it('AC-4.01 deleting a profile deletes its files', async () => {
-    await uploadDocument(hr, employeeId);
-
-    await world
-      .http()
-      .delete(`/employees/${employeeId}`)
-      .set('Authorization', hr.token)
-      .expect(204);
-
-    expect(world.files.files.size).toBe(0);
+      expect(Date.parse(readData<{ expiresAt: string }>(response).expiresAt) - Date.now()).toBe(
+        300_000,
+      );
+    });
   });
 });

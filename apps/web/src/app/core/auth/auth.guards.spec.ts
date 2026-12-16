@@ -7,11 +7,10 @@ import { AuthService, type AuthUser } from './auth.service';
 @Component({ template: '' })
 class Blank {}
 
-async function navigate(
-  url: string,
-  user: AuthUser | null,
-  newPasswordPending = false,
-): Promise<string> {
+const HR: AuthUser = { email: 'hr@emmaworks.store', role: 'HR' };
+const EMPLOYEE: AuthUser = { email: 'e@emmaworks.store', role: 'EMPLOYEE' };
+
+function logIn(user: AuthUser | null, newPasswordPending = false): void {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([
@@ -50,40 +49,94 @@ async function navigate(
       },
     ],
   });
+}
+
+async function open(url: string): Promise<string> {
   const router = TestBed.inject(Router);
   await router.navigateByUrl(url);
   return router.url;
 }
 
-const HR: AuthUser = { email: 'hr@emmaworks.store', role: 'HR' };
-const EMPLOYEE: AuthUser = { email: 'e@emmaworks.store', role: 'EMPLOYEE' };
+describe('AC-2.04 only a logged-in user opens the app', () => {
+  describe('given no user is logged in', () => {
+    beforeEach(() => {
+      logIn(null);
+    });
+
+    it('when a page is opened, then login opens with the page to return to', async () => {
+      const url = await open('/leave');
+
+      expect(url).toBe('/login?returnUrl=%2Fleave');
+    });
+  });
+});
+
+describe('AC-2.07 each role opens only its own screens', () => {
+  describe('given HR is logged in', () => {
+    beforeEach(() => {
+      logIn(HR);
+    });
+
+    it('when HR opens a screen HR is allowed, then it opens', async () => {
+      const url = await open('/leave');
+
+      expect(url).toBe('/leave');
+    });
+  });
+
+  describe('given Employee is logged in', () => {
+    beforeEach(() => {
+      logIn(EMPLOYEE);
+    });
+
+    it('when Employee opens a screen Employee is not allowed, then the home page opens', async () => {
+      const url = await open('/accounts');
+
+      expect(url).toBe('/');
+    });
+  });
+});
 
 describe('auth guards', () => {
-  it('AC-2.04 sends a user who is not logged in to login, with the page to return to', async () => {
-    await expect(navigate('/leave', null)).resolves.toBe('/login?returnUrl=%2Fleave');
+  describe('given HR is logged in', () => {
+    beforeEach(() => {
+      logIn(HR);
+    });
+
+    it('when a route that declares no roles is opened, then the home page opens', async () => {
+      const url = await open('/no-roles');
+
+      expect(url).toBe('/');
+    });
+
+    it('when the login page is opened, then the home page opens', async () => {
+      const url = await open('/login');
+
+      expect(url).toBe('/');
+    });
   });
 
-  it('AC-2.07 opens a route the role is allowed', async () => {
-    await expect(navigate('/leave', HR)).resolves.toBe('/leave');
+  describe('given a login waits for a new password', () => {
+    beforeEach(() => {
+      logIn(null, true);
+    });
+
+    it('when the new password page is opened, then it opens', async () => {
+      const url = await open('/login/new-password');
+
+      expect(url).toBe('/login/new-password');
+    });
   });
 
-  it('AC-2.07 sends a role that is not allowed to the home page', async () => {
-    await expect(navigate('/accounts', EMPLOYEE)).resolves.toBe('/');
-  });
+  describe('given no user is logged in and no login waits', () => {
+    beforeEach(() => {
+      logIn(null, false);
+    });
 
-  it('closes a route that declares no roles', async () => {
-    await expect(navigate('/no-roles', HR)).resolves.toBe('/');
-  });
+    it('when the new password page is opened, then login opens', async () => {
+      const url = await open('/login/new-password');
 
-  it('sends a logged-in user away from the login page', async () => {
-    await expect(navigate('/login', HR)).resolves.toBe('/');
-  });
-
-  it('opens the new password page only while a login waits for one', async () => {
-    await expect(navigate('/login/new-password', null, true)).resolves.toBe('/login/new-password');
-  });
-
-  it('sends anyone else from the new password page to login', async () => {
-    await expect(navigate('/login/new-password', null, false)).resolves.toBe('/login');
+      expect(url).toBe('/login');
+    });
   });
 });

@@ -64,7 +64,7 @@ Limits:
 - At most 15 criteria. More means the phase is too big: propose a split at ASK QUESTIONS instead.
 - One criterion per outcome a user can see; rules that lead to the same outcome share one criterion.
 - No criterion for what the review checklists check on every change: role permissions from BRD v1.4.5, screen width, translations.
-The agent writes the unit, API and end-to-end tests itself; each test name starts with the AC ID it covers.
+The agent writes the unit, API and end-to-end tests itself; the outer `describe` of each test starts with the AC ID it covers.
 A criterion changed after approval is listed under Deviations.
 -->
 

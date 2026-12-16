@@ -23,138 +23,170 @@ interface Profile {
   bankAccountNumber: string | null;
 }
 
-describe('national ID and bank account', () => {
-  const world = new TestWorld();
-  let hr: Actor;
-  let units: { departmentId: string; positionId: string; shiftId: string };
+const world = new TestWorld();
+let hr: Actor;
+let units: { departmentId: string; positionId: string; shiftId: string };
 
-  beforeAll(() => world.start());
-  afterAll(() => world.stop());
+beforeAll(() => world.start());
+afterAll(() => world.stop());
 
-  beforeEach(async () => {
-    await world.reset();
-    hr = await world.addActor('hr@emmaworks.store', 'HR');
-    units = {
-      departmentId: await world.addDepartment('Kỹ thuật'),
-      positionId: await world.addPosition('Lập trình viên'),
-      shiftId: await world.addShift(),
-    };
-  });
+beforeEach(async () => {
+  await world.reset();
+  hr = await world.addActor('hr@emmaworks.store', 'HR');
+  units = {
+    departmentId: await world.addDepartment('Kỹ thuật'),
+    positionId: await world.addPosition('Lập trình viên'),
+    shiftId: await world.addShift(),
+  };
+});
 
-  async function createProfile(fields: Record<string, unknown> = {}): Promise<Profile> {
-    const response = await world
-      .http()
-      .post('/employees')
-      .set('Authorization', hr.token)
-      .send({ ...PROFILE, ...units, ...fields })
-      .expect(201);
-    return readData<Profile>(response);
-  }
+function postProfile(fields: Record<string, unknown> = {}) {
+  return world
+    .http()
+    .post('/employees')
+    .set('Authorization', hr.token)
+    .send({ ...PROFILE, ...units, ...fields });
+}
 
-  it('AC-4.03 keeps the numbers encrypted and shows them to HR and to the employee only', async () => {
-    const created = await createProfile();
-    expect(created).toMatchObject({
-      nationalIdNumber: '001095012345',
-      nationalIdIssueDate: '2021-06-01',
-      bankName: 'Vietcombank',
-      bankAccountNumber: '0123456789',
+async function createProfile(): Promise<Profile> {
+  return readData<Profile>(await postProfile().expect(201));
+}
+
+function patchProfile(id: string, fields: Record<string, unknown>) {
+  return world.http().patch(`/employees/${id}`).set('Authorization', hr.token).send(fields);
+}
+
+describe('AC-4.03 the national ID and bank account are encrypted and shown to HR and the employee only', () => {
+  describe('given the company has a department, a position and a shift', () => {
+    it('when HR creates An’s profile, then HR sees the numbers', async () => {
+      const created = await createProfile();
+
+      expect(created).toMatchObject({
+        nationalIdNumber: '001095012345',
+        nationalIdIssueDate: '2021-06-01',
+        bankName: 'Vietcombank',
+        bankAccountNumber: '0123456789',
+      });
     });
 
-    const rows = await world.prisma.$queryRaw<
-      { national_id_number: string; bank_account_number: string }[]
-    >`
-      select national_id_number, bank_account_number from hrms.employees where id = ${created.id}::uuid`;
-    expect(rows[0].national_id_number).toMatch(/^v1:/);
-    expect(rows[0].national_id_number).not.toContain('001095012345');
-    expect(rows[0].bank_account_number).not.toContain('0123456789');
+    it.each([
+      ['not 12 digits', { nationalIdNumber: '00109501234' }, 400, 'VALIDATION_FAILED'],
+      ['the code of another gender', { gender: 'FEMALE' }, 422, 'EMPLOYEES_NATIONAL_ID_MISMATCH'],
+      [
+        'another year of birth',
+        { dateOfBirth: '1996-04-12' },
+        422,
+        'EMPLOYEES_NATIONAL_ID_MISMATCH',
+      ],
+      ['another century', { dateOfBirth: '2095-04-12' }, 422, 'EMPLOYEES_NATIONAL_ID_MISMATCH'],
+    ])(
+      'when HR gives a national ID with %s, then it is refused',
+      async (_case, fields, status, code) => {
+        const response = await postProfile(fields).expect(status);
 
-    const employee = await world.addActor('an@emmaworks.store', 'EMPLOYEE', created.id);
-    const own = await world
-      .http()
-      .get('/me/profile')
-      .set('Authorization', employee.token)
-      .expect(200);
-    expect(readData<Profile>(own)).toMatchObject({
-      nationalIdNumber: '001095012345',
-      bankAccountNumber: '0123456789',
+        expect(readError(response).code).toBe(code);
+      },
+    );
+  });
+
+  describe('given An’s profile has both numbers', () => {
+    let created: Profile;
+
+    beforeEach(async () => {
+      created = await createProfile();
     });
 
-    const admin = await world.addActor('admin@emmaworks.store', 'ADMIN');
-    const list = await world.http().get('/employees').set('Authorization', admin.token).expect(200);
-    expect(JSON.stringify(list.body)).not.toContain('001095012345');
-    await world
-      .http()
-      .get(`/employees/${created.id}`)
-      .set('Authorization', admin.token)
-      .expect(403);
-    await world.http().get('/me/profile').set('Authorization', admin.token).expect(403);
-  });
+    it('when the row is read from the database, then both numbers are encrypted', async () => {
+      const rows = await world.prisma.$queryRaw<
+        { national_id_number: string; bank_account_number: string }[]
+      >`
+        select national_id_number, bank_account_number from hrms.employees where id = ${created.id}::uuid`;
 
-  it('AC-4.04 masks the numbers to their last 4 digits in the audit log', async () => {
-    const created = await createProfile();
-    await world
-      .http()
-      .patch(`/employees/${created.id}`)
-      .set('Authorization', hr.token)
-      .send({ bankAccountNumber: '9876543210' })
-      .expect(200);
-
-    const entries = await world.prisma.auditLogEntry.findMany({
-      where: { entityType: 'EMPLOYEE', entityId: created.id },
-      orderBy: { createdAt: 'asc' },
+      expect(rows[0].national_id_number).toMatch(/^v1:/);
+      expect(rows[0].national_id_number).not.toContain('001095012345');
+      expect(rows[0].bank_account_number).not.toContain('0123456789');
     });
-    const stored = JSON.stringify(entries.map(({ changes }) => changes));
-    expect(stored).toContain('********2345');
-    expect(stored).toContain('******6789');
-    expect(stored).toContain('******3210');
-    expect(stored).not.toContain('001095012345');
-    expect(stored).not.toContain('0123456789');
-    expect(stored).not.toContain('9876543210');
+
+    it('when An views his profile, then he sees both numbers', async () => {
+      const an = await world.addActor('an@emmaworks.store', 'EMPLOYEE', created.id);
+
+      const response = await world
+        .http()
+        .get('/me/profile')
+        .set('Authorization', an.token)
+        .expect(200);
+
+      expect(readData<Profile>(response)).toMatchObject({
+        nationalIdNumber: '001095012345',
+        bankAccountNumber: '0123456789',
+      });
+    });
+
+    it('when Admin lists employees, then the national ID is not there', async () => {
+      const admin = await world.addActor('admin@emmaworks.store', 'ADMIN');
+
+      const response = await world
+        .http()
+        .get('/employees')
+        .set('Authorization', admin.token)
+        .expect(200);
+
+      expect(JSON.stringify(response.body)).not.toContain('001095012345');
+    });
+
+    it.each([
+      ['An’s profile', () => `/employees/${created.id}`],
+      ['their own profile', () => '/me/profile'],
+    ])('when Admin opens %s, then it is forbidden', async (_page, path) => {
+      const admin = await world.addActor('admin@emmaworks.store', 'ADMIN');
+
+      await world.http().get(path()).set('Authorization', admin.token).expect(403);
+    });
+
+    it('when HR changes the gender alone, then the national ID no longer fits and it is refused', async () => {
+      const response = await patchProfile(created.id, { gender: 'FEMALE' }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_NATIONAL_ID_MISMATCH');
+    });
+
+    it('when HR changes the gender with a matching national ID, then it is saved', async () => {
+      await patchProfile(created.id, { gender: 'FEMALE', nationalIdNumber: '001195012345' }).expect(
+        200,
+      );
+    });
+
+    it('when HR creates Bình with An’s national ID, then it is refused', async () => {
+      const response = await postProfile({
+        code: 'NV002',
+        workEmail: 'binh@emmaworks.store',
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_NATIONAL_ID_TAKEN');
+    });
   });
+});
 
-  it.each([
-    ['not 12 digits', { nationalIdNumber: '00109501234' }, 400, 'VALIDATION_FAILED'],
-    ['the code of another gender', { gender: 'FEMALE' }, 422, 'EMPLOYEES_NATIONAL_ID_MISMATCH'],
-    ['another year of birth', { dateOfBirth: '1996-04-12' }, 422, 'EMPLOYEES_NATIONAL_ID_MISMATCH'],
-    ['another century', { dateOfBirth: '2095-04-12' }, 422, 'EMPLOYEES_NATIONAL_ID_MISMATCH'],
-  ])('AC-4.03 refuses a national ID number with %s', async (_case, fields, status, code) => {
-    const response = await world
-      .http()
-      .post('/employees')
-      .set('Authorization', hr.token)
-      .send({ ...PROFILE, ...units, ...fields })
-      .expect(status);
-    expect(readError(response).code).toBe(code);
-  });
+describe('AC-4.04 the audit log shows only the last 4 digits', () => {
+  describe('given An’s profile has both numbers', () => {
+    let created: Profile;
 
-  it('AC-4.03 checks the number again when HR changes the date of birth or gender', async () => {
-    const created = await createProfile();
+    beforeEach(async () => {
+      created = await createProfile();
+    });
 
-    const response = await world
-      .http()
-      .patch(`/employees/${created.id}`)
-      .set('Authorization', hr.token)
-      .send({ gender: 'FEMALE' })
-      .expect(422);
-    expect(readError(response).code).toBe('EMPLOYEES_NATIONAL_ID_MISMATCH');
+    it('when HR changes the bank account, then the audit log masks every number', async () => {
+      await patchProfile(created.id, { bankAccountNumber: '9876543210' }).expect(200);
 
-    await world
-      .http()
-      .patch(`/employees/${created.id}`)
-      .set('Authorization', hr.token)
-      .send({ gender: 'FEMALE', nationalIdNumber: '001195012345' })
-      .expect(200);
-  });
-
-  it('AC-4.03 refuses a national ID number another employee has', async () => {
-    await createProfile();
-
-    const response = await world
-      .http()
-      .post('/employees')
-      .set('Authorization', hr.token)
-      .send({ ...PROFILE, ...units, code: 'NV002', workEmail: 'binh@emmaworks.store' })
-      .expect(422);
-    expect(readError(response).code).toBe('EMPLOYEES_NATIONAL_ID_TAKEN');
+      const entries = await world.prisma.auditLogEntry.findMany({
+        where: { entityType: 'EMPLOYEE', entityId: created.id },
+      });
+      const stored = JSON.stringify(entries.map(({ changes }) => changes));
+      expect(stored).toContain('********2345');
+      expect(stored).toContain('******6789');
+      expect(stored).toContain('******3210');
+      expect(stored).not.toContain('001095012345');
+      expect(stored).not.toContain('0123456789');
+      expect(stored).not.toContain('9876543210');
+    });
   });
 });
