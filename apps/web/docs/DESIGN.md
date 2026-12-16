@@ -1,6 +1,6 @@
 # Design
 
-How the web app looks and behaves. The values live in the Angular Material theme in `src/styles.scss`; this file says which one to use where. The approved look of the layout, a list, an empty list, a form and the login page is [ui-mockup.html](ui-mockup.html); shared page classes are in `src/_page.scss`.
+How the web app looks and behaves. This file is the only design reference: a screen follows it, not another screen. The values live in the Angular Material theme in `src/styles.scss`; each rule is written once in code, in the shared page classes of `src/_page.scss` or a shared component, and screens use those instead of their own styles. To change the design, change this file first.
 
 ## Theme
 
@@ -21,7 +21,7 @@ How the web app looks and behaves. The values live in the Angular Material theme
 | Element                              | Corner radius |
 | ------------------------------------ | ------------- |
 | Card, table container                | 12px          |
-| Button, menu item, segmented control | 8px           |
+| Button, menu, segmented control      | 8px           |
 | Form field, chip                     | 6px           |
 | Dialog                               | 16px          |
 
@@ -30,7 +30,6 @@ How the web app looks and behaves. The values live in the Angular Material theme
 | Role                   | Used for                                                                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Primary                | Main action button, links, active menu item, focus ring                                                                      |
-| Primary container      | Secondary action button (tonal), such as "Approve"                                                                           |
 | Tertiary container     | A number the user must act on (such as "Waiting for my approval"), avatars, the floating action button, the notification dot |
 | Surface                | Page background, cards (with an outline)                                                                                     |
 | Surface container high | Dialogs                                                                                                                      |
@@ -60,21 +59,140 @@ Status colors are fixed and do not follow the primary or tertiary color. A statu
 | `OFF`            | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
 | `DAY_OFF`        | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
 
-## Layout
+## Page structure
 
-- Every screen works from 360px wide (NFR-24).
+### Shell
+
 - Width 900px and above: side menu always open (256px), top bar (64px), content up to 1280px wide with 24px padding.
 - Below 900px: the menu opens as a drawer from the menu button, content padding is 16px.
-- Below 1100px: tables hide columns that are not needed to act (such as department).
+- Every screen works from 360px wide (NFR-24).
+- The top bar shows the page title, the language switch, the theme toggle and the user menu (email, role, log out).
+- The footer shows the copyright and the time zone.
 
-## Data
+### Menu
 
-- Numbers, days and money are right-aligned in tables and use tabular figures.
-- A person is shown with an avatar of their initials, then their name.
-- Form fields, search boxes and filters are outlined; filters above a list are one density step smaller.
-- One line is kept under each form field even without a message, so fields side by side stay aligned; a longer hint or error pushes the fields below it down. Search boxes and filters keep none.
-- Below 600px a table becomes a list of cards with the same fields.
-- A list with nothing to show says so with an icon, a title and, when filtered, a button to clear the filters.
+- Items are grouped: the user's own pages first, without a heading, then "Manage" and "Administration" with a heading each.
+- A role sees only the items it may open.
+- Each item has an icon and a label; the icon of the active item is filled.
+
+### Page head
+
+- Every page starts with its title (`h1`) and, at the right, its main actions as buttons with an icon and a label: one filled button for the main action, outlined buttons for the others.
+- A page head button that only opens a dialog is never disabled; the dialog disables its own buttons.
+- A page opened from a list shows a breadcrumb (`app-breadcrumb`) above the title: the list as a link, then the page.
+
+### Tabs
+
+- Related pages of one area are tabs under the page head (`app-page-tabs`), such as the kinds of request in "Approvals". Each tab is its own route.
+
+## Showing data
+
+### Tables
+
+- A list is a table in a `.table-card`: a progress bar over its top edge while it loads, the paginator at the bottom with 20, 50 or 100 rows a page.
+- Numbers, days and money are right-aligned and use tabular figures.
+- Below 1100px, columns that are not needed to act (such as department) are hidden.
+- Below 600px the table becomes a list of cards with the same fields. The parts of a card (person, times and status, note, actions) are one under the other, 12px apart.
+
+#### Row actions
+
+These rules hold for the rows of a table and for the cards of a card list alike.
+
+- The main action of a row is the one done most with it: open its page, edit it, correct it. It runs on a click anywhere on the row. A pointer and a hover background (`.clickable`) show that the row can be clicked.
+- The row's name is a `.row-link`, so the keyboard reaches the main action: a link to the page, or a button labeled with the action and the name, such as "Edit: Office hours", whose click goes up to the row.
+- A row whose main action is not allowed cannot be clicked. A list with no main action, such as an approval queue, has rows that cannot be clicked.
+- The other actions are in the last column, which has no header (at the right of a card):
+  - One action: a text button with a label and no icon.
+  - Actions that are a choice, such as "Reject" and "Approve": a button each, with a label and no icon. "Reject" is a text button, "Approve" a filled button.
+  - Two or more actions that are not a choice: one menu, opened by an icon button (`more_vert`) labeled "Actions" for screen readers. Each menu item has an icon and a label.
+  - A choice and other actions: the buttons of the choice, then the menu with the others.
+- An action that changes with the state, such as "Deactivate" or "Activate", counts as one action.
+- The kind is chosen for the whole list, by the row with the most actions. A row hides the actions it may not do.
+- A click on a button of the actions column does that action only, never the row's main action.
+
+### Filters and search
+
+- Filters are outlined fields above the list, one density step smaller, with no line under them: the search box grows, each select is 200px wide.
+- A filter applies as soon as it changes; there is no "Apply" button.
+- "Clear filters" appears only in the empty state of a filtered list.
+
+### Detail pages
+
+- A record is shown in a `.form-card`: its name as the title, then groups with a heading, each a grid of label and value laid out as the form fields of the same record.
+
+### Values
+
+- A person is shown with an avatar of their initials, then their name, and a detail line under it when needed.
+- A status is shown with `app-status-chip`, in the colors of "Status colors".
+- A missing value is shown as a muted text that says so ("None", "Not set"), never as an empty cell or a dash.
+
+### Empty lists
+
+- A list with nothing to show says so with `app-empty-state`: an icon, a title, a message and, when filtered, a button to clear the filters.
+
+## Forms
+
+### Page or dialog
+
+- A form opens in a dialog, unless the record has parts of its own that are managed on the same screen (such as an employee's documents, shifts and leave balance); then it is a page.
+
+### Fields
+
+- Fields are outlined.
+- The same spacing in every form, on a page and in a dialog, set once in `src/styles.scss` (filters differ, see "Filters and search"):
+  - Under each field one line is kept for its hint or error, even when it has none, so fields side by side stay aligned. A longer hint or error pushes what is below it down; it never overlaps the next field.
+  - After that line comes a 16px gap (`--form-field-gap`) to the next field, row or text.
+  - So two fields one under the other are 32px apart, border to border, with or without a message.
 - Dates are typed with a date picker.
-- A button that sends a request shows a small spinner before its label and is disabled until the answer comes.
-- When the API refuses a form, a toast says why and stays until it is closed; each refused field shows the reason under it.
+- A page form is a `.form-card`: groups with a heading, each a grid of three columns, two below 1100px, one below 600px. The actions are at the bottom right, under a line: the main action as a filled button, then the others; an action that ends the record (such as delete) is at the left.
+
+### Dialogs
+
+- A dialog has a title that says what is being done, its content, and its actions at the bottom right: "Cancel" as a text button, then the main action as a filled button.
+- Three widths, each at most 96% of the screen, set by a class on the dialog component's host:
+  - `dialog-small`, 400px: one or two fields, or a message, such as a confirmation or a reason to reject.
+  - `dialog-medium`, 560px: one column of fields; a from–to pair (dates, times) side by side.
+  - `dialog-large`, 760px: groups with a heading, laid out as a page form.
+- The content of every dialog shows its fields and texts one under the other with the gap of "Fields"; a dialog does not set its own spacing. A 760px dialog laid out as a page form (`.form-card`) uses the page form's spacing.
+- Below 600px every dialog has one column.
+
+### Confirmation
+
+- An action that cannot be undone (delete, cancel, deactivate, resign, approve) asks first in a confirmation dialog that names the record. Rejecting asks for the reason in its own dialog, which is the confirmation. Saving a form asks nothing.
+- The confirm button has the same color as any main action.
+
+### Files
+
+- A file is added or replaced in a dialog: its type when it has one, then a button to choose the file, with the allowed types and size shown until one is chosen. A wrong type or size shows under the file before anything is sent.
+- A file is downloaded from the menu of its row; it opens directly.
+
+## Feedback
+
+### Loading
+
+- A list or page that loads shows a progress bar; the first load keeps room for a few rows so the page does not jump.
+- A button that sends a request shows a small spinner before its label (`appBusy`) and is disabled until the answer comes.
+
+### Errors
+
+- A page that cannot load shows the reason in a `.page-notice.error` in place of its content.
+- When the API refuses a form, a toast says why and stays until it is closed, and each refused field shows the reason under it.
+- A check made before sending shows under the field it concerns; a check of two fields together, such as an end time before the start time, shows under the pair.
+- When the API refuses an action on a row, such as deleting a department that still has employees, a toast says why and stays until it is closed.
+
+### Success
+
+- A done action shows a toast for 3 seconds (the `Notifier` default).
+
+## Writing
+
+- A button label is a verb, with the object when it is not clear: "Save", "Send request".
+- A dialog title says what is being done: "New shift", "Reject the request of An".
+- A success toast says what was done: "Request sent".
+- No exclamation marks.
+
+## Accessibility
+
+- An icon button has a label for screen readers.
+- A status is never shown by color alone.
+- An error or notice that appears is announced: `role="alert"` for errors, `role="status"` for the rest.
