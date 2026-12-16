@@ -46,6 +46,7 @@ function toText(value: string): string | null {
  */
 @Component({
   selector: 'app-profile-change-dialog',
+  host: { class: 'dialog-large' },
   imports: [
     Busy,
     ServerError,

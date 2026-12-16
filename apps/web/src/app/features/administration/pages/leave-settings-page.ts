@@ -11,7 +11,6 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -41,7 +40,6 @@ import {
   imports: [
     MatButtonModule,
     MatIconModule,
-    MatMenuModule,
     MatProgressBarModule,
     MatTableModule,
     NgTemplateOutlet,
@@ -113,11 +111,6 @@ export class LeaveSettingsPage {
     save: (type: SaveLeaveType) => Observable<unknown>,
   ): void {
     const config = createDialogConfig<LeaveTypeDialogData>({ title, type, save }, this.injector);
-    // Annual leave has three fields a step; they need more room than the usual dialog.
-    if (type?.balanceRule) {
-      config.width = '680px';
-      config.maxWidth = '96vw';
-    }
     this.dialog
       .open<LeaveTypeDialog, LeaveTypeDialogData, true>(LeaveTypeDialog, config)
       .afterClosed()
@@ -126,7 +119,7 @@ export class LeaveSettingsPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        this.notifier.show('administration.leave.saved', 3000);
+        this.notifier.show('administration.leave.saved');
         this.version.update((value) => value + 1);
       });
   }
@@ -137,7 +130,7 @@ export class LeaveSettingsPage {
     action.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.changingId.set(null);
-        this.notifier.show(doneKey, 3000);
+        this.notifier.show(doneKey);
         this.version.update((value) => value + 1);
       },
       error: (error: unknown) => {

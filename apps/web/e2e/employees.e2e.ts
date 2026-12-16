@@ -26,7 +26,7 @@ test('AC-3.01 HR adds a department and cannot delete one that employees belong t
   await page.getByRole('button', { name: 'Lưu' }).click();
   await expect(getRecord(page, isMobile, 'Kế toán')).toBeVisible();
 
-  await getRecord(page, isMobile, 'Kỹ thuật').getByRole('button', { name: 'Xoá Kỹ thuật' }).click();
+  await getRecord(page, isMobile, 'Kỹ thuật').getByRole('button', { name: 'Xoá' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Xoá' }).click();
   await expect(
     page.getByText('Không xoá được: vẫn còn nhân viên thuộc phòng ban này.'),
@@ -215,9 +215,7 @@ test('AC-3.01 HR renames a position on its own page', async ({ page, isMobile })
   api.addPosition('Lập trình viên', 2);
   await page.goto('/positions');
 
-  await getRecord(page, isMobile, 'Lập trình viên')
-    .getByRole('button', { name: 'Đổi tên Lập trình viên' })
-    .click();
+  await getRecord(page, isMobile, 'Lập trình viên').click();
   await page.getByRole('dialog').getByRole('textbox', { name: 'Tên' }).fill('Kỹ sư phần mềm');
   await page.getByRole('button', { name: 'Lưu' }).click();
 

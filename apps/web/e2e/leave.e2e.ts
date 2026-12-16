@@ -69,7 +69,8 @@ test.describe('Employee', () => {
       reason: 'Việc gia đình',
     });
 
-    await record.getByRole('button', { name: 'Huỷ yêu cầu' }).click();
+    await record.getByRole('button', { name: 'Thao tác' }).click();
+    await page.getByRole('menuitem', { name: 'Huỷ yêu cầu' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Huỷ yêu cầu' }).click();
     await expect(record.getByText('Đã huỷ', { exact: true }).first()).toBeVisible();
   });
@@ -89,22 +90,28 @@ test.describe('Employee', () => {
     await page.goto('/leave');
     const record = page.getByRole('listitem').filter({ hasText: 'Sốt cao' });
 
-    await record.locator('input[type=file]').setInputFiles({
+    const dialog = page.getByRole('dialog');
+    await record.getByRole('button', { name: 'Thao tác' }).click();
+    await page.getByRole('menuitem', { name: 'Thêm tệp' }).click();
+    await dialog.locator('input[type=file]').setInputFiles({
       name: 'giay-kham.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.4 visit'),
     });
+    await dialog.getByRole('button', { name: 'Tải lên', exact: true }).click();
     await expect(page.getByText('Đã lưu tệp đính kèm.')).toBeVisible();
-    await expect(record.getByRole('button', { name: 'giay-kham.pdf' })).toBeVisible();
+    await expect(record.getByText('giay-kham.pdf')).toBeVisible();
 
-    await expect(record.getByRole('button', { name: 'Thay tệp' })).toBeVisible();
-    await record.locator('input[type=file]').setInputFiles({
+    await record.getByRole('button', { name: 'Thao tác' }).click();
+    await page.getByRole('menuitem', { name: 'Thay tệp' }).click();
+    await dialog.locator('input[type=file]').setInputFiles({
       name: 'giay-ra-vien.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.4 discharge'),
     });
-    await expect(record.getByRole('button', { name: 'giay-ra-vien.pdf' })).toBeVisible();
-    await expect(record.getByRole('button', { name: 'giay-kham.pdf' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Tải lên', exact: true }).click();
+    await expect(record.getByText('giay-ra-vien.pdf')).toBeVisible();
+    await expect(record.getByText('giay-kham.pdf')).toHaveCount(0);
     expect(api.leaveRequests[0].attachment?.fileName).toBe('giay-ra-vien.pdf');
   });
 
@@ -199,10 +206,10 @@ test.describe('Admin', () => {
 
   test('AC-7.01 Admin makes annual leave the same for everyone, with one more day from 5 years', async ({
     page,
+    isMobile,
   }) => {
     await page.goto('/settings/leave');
-    await page.getByRole('button', { name: 'Thao tác Phép năm' }).click();
-    await page.getByRole('menuitem', { name: 'Sửa' }).click();
+    await getRecord(page, isMobile, 'Phép năm').click();
 
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('heading', { name: 'Cách tính phép năm' })).toBeVisible();

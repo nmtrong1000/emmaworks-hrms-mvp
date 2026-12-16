@@ -1,7 +1,7 @@
 // Angular Material 3 theme (apps/web/docs/DESIGN.md). Components use the --mat-sys-* variables.
 @use '@angular/material' as mat;
 @use './theme-colors' as theme-colors;
-// Classes shared by the list and form pages (docs/ui-mockup.html).
+// Classes shared by the list and form pages (docs/DESIGN.md).
 @use './page';
 
 html {
@@ -27,7 +27,8 @@ html {
     )
   );
 
-  // Shapes of DESIGN.md: card 12px, button 8px, form field and chip 6px, dialog 16px.
+  // Shapes of DESIGN.md: card 12px, button, menu and segmented control 8px, form field and chip
+  // 6px, dialog 16px.
   @include mat.card-overrides(
     (
       outlined-container-shape: 12px,
@@ -43,14 +44,29 @@ html {
       tonal-container-shape: 8px,
     )
   );
+  @include mat.menu-overrides(
+    (
+      container-shape: 8px,
+    )
+  );
+  @include mat.button-toggle-overrides(
+    (
+      shape: 8px,
+    )
+  );
   @include mat.form-field-overrides(
     (
       outlined-container-shape: 6px,
     )
   );
+  // The width of a dialog is set by the class of its component's host, below, not by Material's
+  // limits of 280px to 560px.
   @include mat.dialog-overrides(
     (
       container-shape: 16px,
+      container-min-width: 0,
+      container-max-width: 96vw,
+      container-small-max-width: 96vw,
     )
   );
 }
@@ -58,6 +74,38 @@ html {
 // Space between the fields of a form, below each field's hint or error line.
 :root {
   --form-field-gap: 16px;
+}
+
+// The three dialog widths, named by a class on the dialog component's host. Material shows that
+// host with display: contents, so the width goes on the dialog panel around it.
+.mat-mdc-dialog-panel:has(.dialog-small) {
+  width: min(400px, 96vw);
+}
+
+.mat-mdc-dialog-panel:has(.dialog-medium) {
+  width: min(560px, 96vw);
+}
+
+.mat-mdc-dialog-panel:has(.dialog-large) {
+  width: min(760px, 96vw);
+}
+
+// Every dialog shows its fields and texts one under the other, as far apart as the fields of a
+// page form; a dialog laid out as a page form (.form-card) keeps that layout. One class more than
+// Material's own rule, which shows the content as a block and loads after this file.
+.mat-mdc-dialog-container .mat-mdc-dialog-content:not(.form-card) {
+  display: grid;
+  gap: var(--form-field-gap);
+  align-content: start;
+
+  > p {
+    margin: 0;
+  }
+
+  // A group of toggles keeps the width of its labels; only fields take the full width.
+  > mat-button-toggle-group {
+    justify-self: start;
+  }
 }
 
 // Material gives icons overflow: hidden, so next to long text in a flex row (a menu item, a
@@ -73,7 +121,7 @@ html {
   padding-top: 8px;
 }
 
-// Filters above a list are one size smaller than form fields (ui-mockup.html).
+// Filters above a list are one size smaller than form fields (docs/DESIGN.md).
 .compact-fields {
   @include mat.form-field-density(-2);
 }

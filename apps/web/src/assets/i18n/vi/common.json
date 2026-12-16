@@ -33,6 +33,8 @@
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
     "datepicker": "Chọn ngày",
+    "none": "Không có",
+    "breadcrumb": "Đường dẫn trang",
     "approvals": {
       "title": "Duyệt yêu cầu",
       "approve": "Duyệt",

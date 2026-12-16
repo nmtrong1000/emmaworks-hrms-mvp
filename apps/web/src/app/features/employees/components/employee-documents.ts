@@ -59,41 +59,36 @@ let nextId = 0;
       } @else {
         <ul class="documents">
           @for (document of current.items; track document.id) {
-            <li>
+            <li class="clickable">
               <mat-icon class="file-icon" aria-hidden="true">{{ getIcon(document) }}</mat-icon>
               <span class="document-text">
-                <span class="document-name">{{ document.fileName }}</span>
+                <button
+                  type="button"
+                  class="row-link document-name"
+                  (click)="downloadClick.emit(document)"
+                  [attr.aria-label]="
+                    ('common.actions.download' | translate) + ': ' + document.fileName
+                  "
+                >
+                  {{ document.fileName }}
+                </button>
                 <span class="muted">
                   {{ 'enums.DocumentType.' + document.type | translate }} ·
                   {{ getSize(document) }} · {{ document.createdAt | date: 'yyyy-MM-dd' }}
                 </span>
               </span>
-              <span class="document-actions">
-                <button
-                  mat-icon-button
-                  type="button"
-                  [disabled]="busy()"
-                  [attr.aria-label]="
-                    ('common.actions.download' | translate) + ' ' + document.fileName
-                  "
-                  (click)="downloadClick.emit(document)"
-                >
-                  <mat-icon>download</mat-icon>
-                </button>
-                @if (canManage()) {
+              @if (canManage()) {
+                <span class="document-actions">
                   <button
-                    mat-icon-button
+                    mat-button
                     type="button"
                     [disabled]="busy()"
-                    [attr.aria-label]="
-                      ('common.actions.delete' | translate) + ' ' + document.fileName
-                    "
                     (click)="deleteClick.emit(document)"
                   >
-                    <mat-icon>delete</mat-icon>
+                    {{ 'common.actions.delete' | translate }}
                   </button>
-                }
-              </span>
+                </span>
+              }
             </li>
           }
         </ul>

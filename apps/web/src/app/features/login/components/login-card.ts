@@ -3,7 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageSwitch } from '@app/shared/components/language-switch';
 
 /**
- * Frame of the login pages (docs/ui-mockup.html): a centered card with brand, heading and form,
+ * Frame of the login pages: a centered card with brand, heading and form,
  * and the language switch in its top right corner.
  */
 @Component({

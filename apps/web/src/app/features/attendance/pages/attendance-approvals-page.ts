@@ -235,7 +235,7 @@ export class AttendanceApprovalsPage {
     action.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.busy.set(false);
-        this.notifier.show(doneKey, 3000);
+        this.notifier.show(doneKey);
         this.reload();
       },
       error: (error: unknown) => {

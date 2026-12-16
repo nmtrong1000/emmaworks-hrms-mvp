@@ -118,12 +118,12 @@ export class AccountsPage {
       )
       .subscribe({
         next: () => {
-          this.notify('administration.accounts.invited');
+          this.notifier.show('administration.accounts.invited');
           this.reload();
         },
         error: (error: unknown) => {
           this.busy.set(false);
-          this.notify(getErrorKey(error));
+          this.notifier.showError(getErrorKey(error));
         },
       });
   }
@@ -189,12 +189,12 @@ export class AccountsPage {
     this.busy.set(true);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.notify(successKey);
+        this.notifier.show(successKey);
         this.reload();
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.notify(getErrorKey(error));
+        this.notifier.showError(getErrorKey(error));
       },
     });
   }
@@ -218,9 +218,5 @@ export class AccountsPage {
           this.busy.set(false);
         },
       });
-  }
-
-  private notify(key: string): void {
-    this.notifier.show(key, 4000);
   }
 }

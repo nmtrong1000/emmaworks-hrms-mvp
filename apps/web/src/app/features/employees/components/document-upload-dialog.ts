@@ -29,6 +29,7 @@ export interface DocumentUploadDialogData {
 /** Uploads one document (AC-4.01). Closes with the new document. */
 @Component({
   selector: 'app-document-upload-dialog',
+  host: { class: 'dialog-small' },
   imports: [
     Busy,
     ServerError,

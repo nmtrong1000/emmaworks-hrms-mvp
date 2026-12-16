@@ -66,6 +66,8 @@
       "approved": "Đã duyệt yêu cầu nghỉ phép."
     },
     "attachments": {
+      "chooseFile": "Chọn tệp",
+      "fileHint": "PDF, JPG, PNG, tối đa 10 MB",
       "add": "Thêm tệp",
       "added": "Đã lưu tệp đính kèm.",
       "fileType": "Chỉ nhận tệp PDF, JPG, PNG.",

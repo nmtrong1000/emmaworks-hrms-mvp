@@ -12,6 +12,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -31,14 +32,15 @@ import {
   type LeaveRequestDialogData,
 } from '@app/features/leave/components/leave-request-dialog';
 import {
-  ATTACHMENT_ACCEPT,
-  ATTACHMENT_MAX_BYTES,
+  AttachmentDialog,
+  type AttachmentDialogData,
+} from '@app/features/leave/components/attachment-dialog';
+import {
   type LeaveBalance,
   type LeaveRequest,
   LEAVE_STATUS_TONE,
   describePeriod,
   formatDays,
-  getAttachmentContentType,
 } from '@app/features/leave/models/leave';
 import { LeaveTypesStore } from '@app/features/leave/services/leave-types-store';
 
@@ -64,6 +66,7 @@ const INITIAL_BALANCESTATE: BalanceState = { kind: 'loading' };
     EmptyState,
     MatButtonModule,
     MatIconModule,
+    MatMenuModule,
     MatPaginatorModule,
     MatProgressBarModule,
     StatusChip,
@@ -84,7 +87,6 @@ export class LeavePage {
   private readonly files = inject(FileTransfer);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly accept = ATTACHMENT_ACCEPT;
   protected readonly thisYear = Number(getCompanyToday().slice(0, 4));
   protected readonly year = signal(this.thisYear);
   protected readonly busy = signal(false);
@@ -155,9 +157,6 @@ export class LeavePage {
         map(() => this.leaveTypes.items().filter((type) => type.active)),
         switchMap((types) => {
           const config = createDialogConfig<LeaveRequestDialogData>({ types }, this.injector);
-          // A fixed width, so the dialog does not grow or shrink with the fields of each length.
-          config.width = '560px';
-          config.maxWidth = '96vw';
           return this.dialog
             .open<LeaveRequestDialog, LeaveRequestDialogData, true>(LeaveRequestDialog, config)
             .afterClosed();
@@ -167,7 +166,7 @@ export class LeavePage {
       )
       .subscribe({
         next: () => {
-          this.notifier.show('leave.request.sent', 3000);
+          this.notifier.show('leave.request.sent');
           this.reload();
         },
         error: (error: unknown) => {
@@ -203,23 +202,13 @@ export class LeavePage {
     );
   }
 
-  /** Uploads a chosen file straight to S3, then makes it the request's file, replacing any. */
-  protected attach(request: LeaveRequest, input: HTMLInputElement): void {
-    const file = input.files?.item(0) ?? null;
-    input.value = '';
-    if (file === null) return;
-    const contentType = getAttachmentContentType(file.name);
-    if (contentType === null) {
-      this.errorKey.set('leave.attachments.fileType');
-      return;
-    }
-    if (file.size > ATTACHMENT_MAX_BYTES) {
-      this.errorKey.set('validation.fileSize');
-      return;
-    }
-    this.busy.set(true);
+  /** In a dialog, uploads a file straight to S3, then makes it the request's file, replacing any. */
+  protected attach(request: LeaveRequest): void {
+    this.errorKey.set(null);
     const path = { id: request.id };
-    this.run(
+    const title =
+      request.attachment === null ? 'leave.attachments.add' : 'leave.attachments.replace';
+    const upload: AttachmentDialogData['upload'] = (file, contentType) =>
       this.api
         .post(
           '/me/leave-requests/{id}/attachment-uploads',
@@ -242,9 +231,21 @@ export class LeavePage {
                 ),
               ),
           ),
-        ),
-      'leave.attachments.added',
-    );
+        );
+    this.dialog
+      .open<AttachmentDialog, AttachmentDialogData, true>(
+        AttachmentDialog,
+        createDialogConfig<AttachmentDialogData>({ title, upload }, this.injector),
+      )
+      .afterClosed()
+      .pipe(
+        filter((saved) => saved === true),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.notifier.show('leave.attachments.added');
+        this.reload();
+      });
   }
 
   protected download(request: LeaveRequest): void {
@@ -277,7 +278,7 @@ export class LeavePage {
     action.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.busy.set(false);
-        this.notifier.show(doneKey, 3000);
+        this.notifier.show(doneKey);
         this.reload();
       },
       error: (error: unknown) => {

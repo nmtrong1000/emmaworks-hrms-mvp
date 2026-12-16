@@ -234,7 +234,7 @@ export class EmployeeLeaveBalance {
         next: () => {
           this.busy.set(false);
           this.editing.set(false);
-          this.notifier.show('employees.leaveBalance.saved', 3000);
+          this.notifier.show('employees.leaveBalance.saved');
           this.version.update((value) => value + 1);
         },
         error: (error: unknown) => {

@@ -88,11 +88,5 @@
   font: var(--mat-sys-body-medium);
 }
 .attachments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-.file-input {
-  display: none;
+  margin: 8px 0 0;
 }

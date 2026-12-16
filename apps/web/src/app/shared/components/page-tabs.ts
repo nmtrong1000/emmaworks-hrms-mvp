@@ -39,12 +39,7 @@ export const APPROVAL_TABS: readonly PageTab[] = [
     </nav>
     <mat-tab-nav-panel #panel />
   `,
-  styles: `
-    :host {
-      display: block;
-      margin-bottom: 16px;
-    }
-  `,
+  styleUrl: './page-tabs.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageTabs {

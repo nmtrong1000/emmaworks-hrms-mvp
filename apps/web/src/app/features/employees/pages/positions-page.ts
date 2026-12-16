@@ -168,7 +168,7 @@ export class PositionsPage {
       },
       error: (error: unknown) => {
         this.busy.set(false);
-        this.notifier.show(getErrorKey(error), 5000);
+        this.notifier.showError(getErrorKey(error));
       },
     };
   }

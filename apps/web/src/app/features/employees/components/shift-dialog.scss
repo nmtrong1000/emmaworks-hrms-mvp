@@ -1,11 +1,15 @@
 .field {
   width: 100%;
-  min-width: 280px;
 }
 .times {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--form-field-gap) 16px;
+}
+@media (max-width: 599px) {
+  .times {
+    grid-template-columns: 1fr;
+  }
 }
 .form-error {
   margin: 0;

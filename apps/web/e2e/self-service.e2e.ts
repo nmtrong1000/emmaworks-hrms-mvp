@@ -65,10 +65,11 @@ test.describe('HR', () => {
     expect(api.uploadedFiles.size).toBe(1);
 
     const download = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Tải xuống hop-dong.pdf' }).click();
+    const document = page.getByRole('listitem').filter({ hasText: 'hop-dong.pdf' });
+    await document.click();
     await download;
 
-    await page.getByRole('button', { name: 'Xoá hop-dong.pdf' }).click();
+    await document.getByRole('button', { name: 'Xoá' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Xoá' }).click();
     await expect(page.getByText('Chưa có tài liệu nào')).toBeVisible();
     expect(api.documents).toEqual([]);

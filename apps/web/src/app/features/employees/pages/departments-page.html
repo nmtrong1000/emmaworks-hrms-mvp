@@ -1,6 +1,6 @@
 <div class="page-head">
   <h1>{{ 'employees.departments.title' | translate }}</h1>
-  <button mat-flat-button type="button" [disabled]="busy()" (click)="add()">
+  <button mat-flat-button type="button" (click)="add()">
     <mat-icon>add</mat-icon>
     {{ 'employees.departments.add' | translate }}
   </button>
@@ -21,23 +21,8 @@
 </div>
 
 <ng-template #actions let-department>
-  <button
-    mat-icon-button
-    type="button"
-    [disabled]="busy()"
-    [attr.aria-label]="('common.actions.rename' | translate) + ' ' + department.name"
-    (click)="rename(department)"
-  >
-    <mat-icon>edit</mat-icon>
-  </button>
-  <button
-    mat-icon-button
-    type="button"
-    [disabled]="busy()"
-    [attr.aria-label]="('common.actions.delete' | translate) + ' ' + department.name"
-    (click)="remove(department)"
-  >
-    <mat-icon>delete</mat-icon>
+  <button mat-button type="button" [disabled]="busy()" (click)="remove(department)">
+    {{ 'common.actions.delete' | translate }}
   </button>
 </ng-template>
 
@@ -54,7 +39,16 @@
       <table mat-table [dataSource]="items">
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>{{ 'employees.departments.name' | translate }}</th>
-          <td mat-cell *matCellDef="let department" class="row-name">{{ department.name }}</td>
+          <td mat-cell *matCellDef="let department" class="row-name">
+            <button
+              type="button"
+              class="row-link"
+              (click)="rename(department)"
+              [attr.aria-label]="('common.actions.rename' | translate) + ': ' + department.name"
+            >
+              {{ department.name }}
+            </button>
+          </td>
         </ng-container>
         <ng-container matColumnDef="employeeCount">
           <th mat-header-cell *matHeaderCellDef class="number">
@@ -73,16 +67,23 @@
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let department; columns: columns"></tr>
+        <tr mat-row *matRowDef="let department; columns: columns" class="clickable"></tr>
       </table>
     </div>
 
     <ul class="card-list">
       @for (department of items; track department.id) {
-        <li>
+        <li class="clickable">
           <div class="card-top row-card">
             <span class="row-text">
-              <span class="row-name">{{ department.name }}</span>
+              <button
+                type="button"
+                class="row-link row-name"
+                (click)="rename(department)"
+                [attr.aria-label]="('common.actions.rename' | translate) + ': ' + department.name"
+              >
+                {{ department.name }}
+              </button>
               <span class="muted">{{
                 'employees.departments.employeeCount'
                   | translate: { count: department.employeeCount }

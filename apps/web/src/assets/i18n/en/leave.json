@@ -66,6 +66,8 @@
       "approved": "Leave request approved."
     },
     "attachments": {
+      "chooseFile": "Choose file",
+      "fileHint": "PDF, JPG or PNG, up to 10 MB",
       "add": "Add file",
       "added": "Attachment saved.",
       "fileType": "PDF, JPG or PNG only.",

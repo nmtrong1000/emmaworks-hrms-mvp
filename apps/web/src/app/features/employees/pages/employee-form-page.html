@@ -1,10 +1,8 @@
-<a mat-button class="back" routerLink="/employees">
-  <mat-icon>arrow_back</mat-icon>
-  {{ 'employees.form.back' | translate }}
-</a>
+@let title = (isNew() ? 'employees.form.newTitle' : 'employees.form.editTitle') | translate;
+<app-breadcrumb parentPath="/employees" parentLabel="shell.menu.employees" [current]="title" />
 
 <div class="page-head">
-  <h1>{{ (isNew() ? 'employees.form.newTitle' : 'employees.form.editTitle') | translate }}</h1>
+  <h1>{{ title }}</h1>
 </div>
 
 @if (employee()?.isOwnProfile) {

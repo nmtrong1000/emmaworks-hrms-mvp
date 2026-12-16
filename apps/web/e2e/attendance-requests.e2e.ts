@@ -230,11 +230,9 @@ test.describe('HR', () => {
     await page.goto('/team-attendance');
 
     await expect(
-      getRecord(page, isMobile, 'Trần Thị Chi').getByRole('button', { name: 'Sửa công' }),
+      getRecord(page, isMobile, 'Trần Thị Chi').getByRole('button', { name: /^Sửa công/ }),
     ).toHaveCount(0);
-    await getRecord(page, isMobile, 'Nguyễn Văn An')
-      .getByRole('button', { name: 'Sửa công' })
-      .click();
+    await getRecord(page, isMobile, 'Nguyễn Văn An').click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByLabel('Giờ vào')).toHaveValue('08:10');
     await dialog.getByLabel('Giờ vào').fill('08:00');

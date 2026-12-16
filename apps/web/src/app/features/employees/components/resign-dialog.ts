@@ -24,6 +24,7 @@ export interface ResignDialogData {
 /** Asks for the last working day and saves it; closes with the updated profile. */
 @Component({
   selector: 'app-resign-dialog',
+  host: { class: 'dialog-small' },
   imports: [
     Busy,
     ServerError,

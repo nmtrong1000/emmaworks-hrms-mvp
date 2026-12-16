@@ -62,19 +62,12 @@ let nextId = 0;
               </span>
               @if (canManage() && assignment.effectiveFrom > today()) {
                 <button
-                  mat-icon-button
+                  mat-button
                   type="button"
                   [disabled]="busy()"
-                  [attr.aria-label]="
-                    ('common.actions.delete' | translate) +
-                    ' ' +
-                    assignment.shiftName +
-                    ' ' +
-                    assignment.effectiveFrom
-                  "
                   (click)="deleteClick.emit(assignment)"
                 >
-                  <mat-icon>delete</mat-icon>
+                  {{ 'common.actions.delete' | translate }}
                 </button>
               }
             </li>

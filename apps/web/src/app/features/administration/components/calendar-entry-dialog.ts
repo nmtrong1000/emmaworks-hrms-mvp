@@ -45,6 +45,7 @@ function isWeekend(date: Date | null): boolean {
  */
 @Component({
   selector: 'app-calendar-entry-dialog',
+  host: { class: 'dialog-medium' },
   imports: [
     Busy,
     ServerError,

@@ -40,7 +40,6 @@
     "form": {
       "newTitle": "Add employee",
       "editTitle": "Employee profile",
-      "back": "Employee list",
       "saved": "Profile saved.",
       "ownProfile": "This is your own profile. You cannot edit it; send a change request instead.",
       "resignedOn": "Resigned, last working day {day}.",

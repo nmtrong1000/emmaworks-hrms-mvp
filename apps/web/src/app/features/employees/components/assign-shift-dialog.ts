@@ -27,6 +27,7 @@ export interface AssignShiftDialogData {
 /** Gives an employee a shift from today or a later date (AC-5.03); closes with `true`. */
 @Component({
   selector: 'app-assign-shift-dialog',
+  host: { class: 'dialog-small' },
   imports: [
     Busy,
     ServerError,

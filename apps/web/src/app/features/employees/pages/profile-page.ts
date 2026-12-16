@@ -86,8 +86,6 @@ export class ProfilePage {
 
   protected requestChange(profile: OwnProfile): void {
     const config = createDialogConfig<ProfileChangeDialogData>({ profile }, this.injector);
-    config.width = '760px';
-    config.maxWidth = '96vw';
     this.dialog
       .open<ProfileChangeDialog, ProfileChangeDialogData, ProfileChangeRequest>(
         ProfileChangeDialog,
@@ -99,7 +97,7 @@ export class ProfilePage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        this.notifier.show('employees.profile.submitted', 3000);
+        this.notifier.show('employees.profile.submitted');
         this.reload();
       });
   }
@@ -132,7 +130,7 @@ export class ProfilePage {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.notifier.show('employees.profile.cancelled', 3000);
+          this.notifier.show('employees.profile.cancelled');
           this.reload();
         },
         error: (error: unknown) => {

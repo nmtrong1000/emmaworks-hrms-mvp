@@ -31,23 +31,9 @@
 </div>
 
 <ng-template #actions let-entry>
-  <button
-    mat-icon-button
-    type="button"
-    [matMenuTriggerFor]="menu"
-    [disabled]="deletingId() === entry.id"
-    [attr.aria-label]="('common.actions.label' | translate) + ' ' + entry.name"
-  >
-    <mat-icon>more_vert</mat-icon>
+  <button mat-button type="button" [disabled]="deletingId() === entry.id" (click)="remove(entry)">
+    {{ 'common.actions.delete' | translate }}
   </button>
-  <mat-menu #menu="matMenu" xPosition="before">
-    <button mat-menu-item type="button" (click)="edit(entry)">
-      {{ 'common.actions.edit' | translate }}
-    </button>
-    <button mat-menu-item type="button" (click)="remove(entry)">
-      {{ 'common.actions.delete' | translate }}
-    </button>
-  </mat-menu>
 </ng-template>
 
 <ng-template #dates let-entry>
@@ -72,7 +58,16 @@
           <th mat-header-cell *matHeaderCellDef>
             {{ 'administration.calendar.name' | translate }}
           </th>
-          <td mat-cell *matCellDef="let entry" class="row-name">{{ entry.name }}</td>
+          <td mat-cell *matCellDef="let entry" class="row-name">
+            <button
+              type="button"
+              class="row-link"
+              (click)="edit(entry)"
+              [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
+            >
+              {{ entry.name }}
+            </button>
+          </td>
         </ng-container>
         <ng-container matColumnDef="type">
           <th mat-header-cell *matHeaderCellDef>
@@ -108,16 +103,23 @@
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let entry; columns: columns"></tr>
+        <tr mat-row *matRowDef="let entry; columns: columns" class="clickable"></tr>
       </table>
     </div>
 
     <ul class="card-list">
       @for (entry of items; track entry.id) {
-        <li>
+        <li class="clickable">
           <div class="card-top row-card">
             <span class="row-text">
-              <span class="row-name">{{ entry.name }}</span>
+              <button
+                type="button"
+                class="row-link row-name"
+                (click)="edit(entry)"
+                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
+              >
+                {{ entry.name }}
+              </button>
               <span class="muted time">
                 <ng-container *ngTemplateOutlet="dates; context: { $implicit: entry }" />
               </span>

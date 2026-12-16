@@ -41,6 +41,7 @@ function endsAfterStart(group: AbstractControl): ValidationErrors | null {
 /** Asks for the name and times of a shift and saves them; closes with `true` once saved. */
 @Component({
   selector: 'app-shift-dialog',
+  host: { class: 'dialog-medium' },
   imports: [
     Busy,
     ServerError,

@@ -25,6 +25,7 @@ export interface NameDialogData {
 /** Asks for the name of a department or position and saves it; closes with `true` once saved. */
 @Component({
   selector: 'app-name-dialog',
+  host: { class: 'dialog-small' },
   imports: [
     Busy,
     ServerError,

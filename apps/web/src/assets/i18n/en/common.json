@@ -33,6 +33,8 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "datepicker": "Pick a date",
+    "none": "None",
+    "breadcrumb": "Breadcrumb",
     "approvals": {
       "title": "Approvals",
       "approve": "Approve",

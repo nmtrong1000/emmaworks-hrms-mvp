@@ -109,16 +109,42 @@
               [tone]="getTone(request)"
               [label]="'enums.LeaveRequestStatus.' + request.status | translate"
             />
-            @if (request.canCancel) {
+            @if (request.canCancel || request.attachment !== null || request.canUploadAttachment) {
               <button
-                mat-button
+                mat-icon-button
                 class="request-action"
                 type="button"
+                [matMenuTriggerFor]="menu"
                 [disabled]="busy()"
-                (click)="cancel(request)"
+                [attr.aria-label]="'common.actions.label' | translate"
               >
-                {{ 'leave.request.cancel' | translate }}
+                <mat-icon>more_vert</mat-icon>
               </button>
+              <mat-menu #menu="matMenu" xPosition="before">
+                @if (request.attachment !== null) {
+                  <button mat-menu-item type="button" (click)="download(request)">
+                    <mat-icon>download</mat-icon>
+                    <span>{{ 'common.actions.download' | translate }}</span>
+                  </button>
+                }
+                @if (request.canUploadAttachment) {
+                  <button mat-menu-item type="button" (click)="attach(request)">
+                    <mat-icon>{{ request.attachment === null ? 'add' : 'swap_horiz' }}</mat-icon>
+                    <span>{{
+                      (request.attachment === null
+                        ? 'leave.attachments.add'
+                        : 'leave.attachments.replace'
+                      ) | translate
+                    }}</span>
+                  </button>
+                }
+                @if (request.canCancel) {
+                  <button mat-menu-item type="button" (click)="cancel(request)">
+                    <mat-icon>cancel</mat-icon>
+                    <span>{{ 'leave.request.cancel' | translate }}</span>
+                  </button>
+                }
+              </mat-menu>
             }
           </div>
           <p class="request-reason">{{ request.reason }}</p>
@@ -133,7 +159,7 @@
             @for (step of request.history; track step.status) {
               <li class="muted">
                 {{ 'enums.LeaveRequestStatus.' + step.status | translate }}
-                · {{ step.at | date: 'dd/MM/yyyy HH:mm' }}
+                · {{ step.at | date }}
                 @if (step.cancelCause !== null) {
                   · {{ 'enums.LeaveCancelCause.' + step.cancelCause | translate }}
                 } @else if (step.byName !== null) {
@@ -142,38 +168,10 @@
               </li>
             }
           </ol>
-          @if (request.attachment !== null || request.canUploadAttachment) {
-            <div class="attachments">
-              @if (request.attachment; as attachment) {
-                <button
-                  mat-stroked-button
-                  type="button"
-                  [disabled]="busy()"
-                  (click)="download(request)"
-                >
-                  <mat-icon>attach_file</mat-icon>
-                  {{ attachment.fileName }}
-                </button>
-              }
-              @if (request.canUploadAttachment) {
-                <input
-                  #picker
-                  class="file-input"
-                  type="file"
-                  [accept]="accept"
-                  (change)="attach(request, picker)"
-                />
-                <button mat-button type="button" [disabled]="busy()" (click)="picker.click()">
-                  <mat-icon>{{ request.attachment === null ? 'add' : 'swap_horiz' }}</mat-icon>
-                  {{
-                    (request.attachment === null
-                      ? 'leave.attachments.add'
-                      : 'leave.attachments.replace'
-                    ) | translate
-                  }}
-                </button>
-              }
-            </div>
+          @if (request.attachment; as attachment) {
+            <p class="attachments muted">
+              <mat-icon inline>attach_file</mat-icon> {{ attachment.fileName }}
+            </p>
           }
         </li>
       }
