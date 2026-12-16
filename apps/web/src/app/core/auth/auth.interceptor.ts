@@ -5,10 +5,7 @@ import { catchError, from, switchMap, throwError } from 'rxjs';
 import { environment } from '@env/environment';
 import { AuthService } from './auth.service';
 
-/**
- * Adds the access token to every API request. When the API
- * rejects the token, the user is logged out and sent to the login page.
- */
+/** When the API rejects the token, the user is logged out. */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   if (!request.url.startsWith(environment.apiUrl)) {
     return next(request);

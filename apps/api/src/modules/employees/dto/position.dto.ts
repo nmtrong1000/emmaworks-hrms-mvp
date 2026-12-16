@@ -2,7 +2,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
-/** A position that employees hold. */
 export class PositionDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
@@ -14,7 +13,6 @@ export class PositionDto {
   readonly employeeCount!: number;
 }
 
-/** The body that adds or renames a position. */
 export class SavePositionDto {
   @ApiProperty({ maxLength: 100 })
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))

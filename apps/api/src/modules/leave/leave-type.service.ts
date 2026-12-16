@@ -18,24 +18,20 @@ import { LeaveErrorCode } from './leave.errors';
 import { type BalanceRule, findBalanceRuleProblem, readBalanceRule } from './helpers/entitlement';
 import { formatHalfDays, toHalfDays } from './helpers/leave-days';
 
-/** What leave requests and entitlements need to know about a leave type. */
 export interface LeaveTypeInfo {
   readonly id: string;
   readonly name: string;
   readonly isAnnual: boolean;
-  /** Null: no limit. */
   readonly maxHalfDaysPerRequest: number | null;
   readonly paid: boolean;
   readonly attachmentsAllowed: boolean;
   readonly active: boolean;
 }
 
-/** The balance rule of annual leave in half days. */
 export interface LeavePolicyValues {
   readonly halfDaysPerMonth: number;
   readonly carryOverCapHalfDays: number;
   readonly yearlyRules: readonly {
-    /** Null: everyone. */
     readonly gender: Gender | null;
     readonly minServiceYears: number;
     readonly yearlyHalfDays: number;
@@ -96,7 +92,6 @@ function normalizeBalanceRule(rule: BalanceRule): BalanceRule {
   };
 }
 
-/** Only the type that has a balance rule takes a new one, and the rule must hold together. */
 function checkBalanceRule(rule: BalanceRule | undefined, hasBalance: boolean): void {
   if (rule === undefined) {
     return;
@@ -126,7 +121,6 @@ function checkMaxDays(maxDaysPerRequest: string | null | undefined, isAnnual: bo
   }
 }
 
-/** Leave types and the balance rule of annual leave: Admin keeps them, requests and entitlements read them. */
 @Injectable()
 export class LeaveTypeService {
   constructor(
@@ -135,7 +129,6 @@ export class LeaveTypeService {
     private readonly administration: AdministrationService,
   ) {}
 
-  /** Admin sees every type; staff only the active ones they can request. */
   async list(query: ListLeaveTypesQueryDto, user: CurrentUser): Promise<Paged<LeaveTypeDto>> {
     const where: Prisma.LeaveTypeWhereInput = {
       ...(user.role === Role.ADMIN ? {} : { active: true }),
@@ -204,10 +197,6 @@ export class LeaveTypeService {
     );
   }
 
-  /**
-   * A deactivated type keeps its requests, and HR still decides the pending ones; no new
-   * request can use it. Annual leave stays active.
-   */
   async setActive(id: string, active: boolean, actor: CurrentUser): Promise<LeaveTypeDto> {
     const before = toLeaveTypeDto(await this.findType(id));
     if (!active && before.balanceRule !== null) {
@@ -218,8 +207,6 @@ export class LeaveTypeService {
     }
     return this.save(id, before, { active }, actor);
   }
-
-  // For leave requests and entitlements
 
   async findTypeInfo(id: string): Promise<LeaveTypeInfo | null> {
     const type = await this.prisma.leaveType.findUnique({ where: { id } });
@@ -277,7 +264,6 @@ export class LeaveTypeService {
     return type;
   }
 
-  /** Annual leave is the one type with a balance rule; the migration creates it. */
   private async findAnnualRow(): Promise<LeaveType> {
     return this.prisma.leaveType.findFirstOrThrow({
       where: { balanceRule: { not: Prisma.DbNull } },

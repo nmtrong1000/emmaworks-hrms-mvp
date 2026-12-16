@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/** The initials of a person: the first letters of the last two words, or of an email. */
 export function getInitials(name: string): string {
   const words = name
     .split('@')[0]
@@ -14,7 +13,6 @@ export function getInitials(name: string): string {
     .toUpperCase();
 }
 
-/** A person as a round avatar of their initials (DESIGN.md Data). */
 @Component({
   selector: 'app-avatar',
   template: `<span class="avatar" aria-hidden="true">{{ initials() }}</span>`,
@@ -22,7 +20,6 @@ export function getInitials(name: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Avatar {
-  /** A full name or an email. */
   readonly name = input.required<string>();
   protected readonly initials = computed(() => getInitials(this.name()));
 }

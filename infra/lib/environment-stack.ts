@@ -11,24 +11,18 @@ import { WebApp } from './web-app';
 
 export interface EnvironmentStackProps extends StackProps {
   readonly settings: EnvironmentSettings;
-  /** Certificate for settings.webDomainName, from the us-east-1 CertificateStack. */
   readonly webCertificate: ICertificate;
-  /** Angular build output: apps/web/dist/web/browser. */
   readonly webBuildPath: string;
-  /** Bundled API: apps/api/dist/lambda-bundle. */
   readonly apiBundlePath: string;
-  /** Bundled Scheduled Jobs: apps/api/dist/jobs-bundle. */
   readonly jobsBundlePath: string;
 }
 
-/** Tags every resource of a stack (docs/conventions/NAMING.md). */
 export function tagStack(stack: Stack, settings: EnvironmentSettings): void {
   Tags.of(stack).add('project', 'emmaworks-hrms');
   Tags.of(stack).add('environment', settings.name);
   Tags.of(stack).add('managed-by', 'cdk');
 }
 
-/** The stack of one environment (web app and API). Staging and production are built from this class. */
 export class EnvironmentStack extends Stack {
   constructor(scope: Construct, id: string, props: EnvironmentStackProps) {
     super(scope, id, props);
@@ -65,10 +59,9 @@ export class EnvironmentStack extends Stack {
       userPoolClient: auth.webClient,
     });
 
-    // CNAME targets to add in GoDaddy (docs/DEPLOY_RUNBOOK.md).
     new CfnOutput(this, 'WebDnsTarget', { value: webApp.distribution.distributionDomainName });
     new CfnOutput(this, 'ApiDnsTarget', { value: apiGateway.domainName.regionalDomainName });
-    // Copied into apps/web/src/environments/environment.<name>.ts (docs/DEPLOY_RUNBOOK.md).
+    // Copied into the web app environment file.
     new CfnOutput(this, 'UserPoolId', { value: auth.userPool.userPoolId });
     new CfnOutput(this, 'UserPoolClientId', { value: auth.webClient.userPoolClientId });
   }

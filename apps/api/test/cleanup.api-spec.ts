@@ -9,7 +9,6 @@ import { UserDirectory } from '@api/modules/administration/adapter/user-director
 import { FakeFileService, FakeMailSender, FakeUserDirectory } from './support/fakes';
 import { clearDatabase, setTestSettings } from './support/test-app';
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('clean-up job', () => {
   const directory = new FakeUserDirectory();
   const files = new FakeFileService();
@@ -18,7 +17,7 @@ describe('clean-up job', () => {
 
   beforeAll(async () => {
     setTestSettings();
-    // The jobs are not given the column encryption key (infra/lib/scheduled-jobs.ts).
+    // The jobs are not given the column encryption key.
     delete process.env['COLUMN_KEY'];
     const moduleRef = await Test.createTestingModule({ imports: [JobsModule] })
       .overrideProvider(UserDirectory)

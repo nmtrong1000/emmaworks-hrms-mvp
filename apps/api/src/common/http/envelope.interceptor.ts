@@ -4,10 +4,6 @@ import { getCurrentRequestId } from '@api/common/logging/request-context';
 import { Paged } from './paged';
 import { SuccessResponse } from './response-envelope';
 
-/**
- * Wraps every successful response body in { data, meta }. A route with no body stays empty.
- * A Paged result becomes { data: items, meta: { pagination } }.
- */
 @Injectable()
 export class EnvelopeInterceptor<T> implements NestInterceptor<
   T,

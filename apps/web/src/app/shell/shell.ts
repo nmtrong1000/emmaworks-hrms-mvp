@@ -25,7 +25,6 @@ import { Avatar } from '@app/shared/components/avatar';
 import { LanguageSwitch } from '@app/shared/components/language-switch';
 import { type MenuItem, buildMenu } from './menu';
 
-/** DESIGN.md Layout: the side menu stays open from this width; below it, it is a drawer. */
 const WIDE_LAYOUT = '(min-width: 900px)';
 
 interface MenuGroup {
@@ -33,7 +32,6 @@ interface MenuGroup {
   readonly items: readonly MenuItem[];
 }
 
-/** Layout of every page after login, with the menu of the user's role. */
 @Component({
   selector: 'app-shell',
   imports: [
@@ -93,7 +91,7 @@ export class Shell implements OnInit, OnDestroy {
   protected async logOut(): Promise<void> {
     this.idle.stop();
     await this.auth.signOut();
-    // Replace the history entry, so Back does not return to the app (AC-2.05).
+    // Replace the history entry, so Back does not return to the app.
     await this.router.navigate(['/login'], { replaceUrl: true });
   }
 }

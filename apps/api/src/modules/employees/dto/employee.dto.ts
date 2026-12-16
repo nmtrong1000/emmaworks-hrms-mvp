@@ -27,7 +27,6 @@ const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? val
 const trimLower = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim().toLowerCase() : value;
 
-/** The account linked to a profile, as Administration reports it. */
 export class EmployeeAccountDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
@@ -39,7 +38,6 @@ export class EmployeeAccountDto {
   readonly status!: AccountStatus;
 }
 
-/** A row of the employee list. Admin gets only id, name, work email and account. */
 export class EmployeeListItemDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
@@ -188,10 +186,6 @@ export class ListEmployeesQueryDto extends ListQueryDto {
   readonly hasAccount?: boolean;
 }
 
-/**
- * The fields an employee may ask to change; HR sets them on the profile too. Null
- * clears a value; a field left out stays as it is.
- */
 export class PersonalDetailsDto {
   @ApiPropertyOptional({ format: 'date', nullable: true, type: String })
   @IsOptional()
@@ -335,10 +329,7 @@ export class CreateEmployeeDto extends OmitType(PersonalDetailsDto, ['gender']) 
   readonly shiftId!: string;
 }
 
-/**
- * A shift changes from a date through the shift assignment routes, not here. Ending probation
- * needs the official start date.
- */
+/** A shift changes through the shift assignment routes, not here. */
 export class UpdateEmployeeDto extends PartialType(
   OmitType(CreateEmployeeDto, ['shiftId', 'gender']),
 ) {
@@ -354,7 +345,6 @@ export class ResignEmployeeDto {
   readonly lastWorkingDay!: string;
 }
 
-/** Invites the employee with an HR or Employee account. */
 export class InviteEmployeeDto {
   @ApiProperty({ enum: STAFF_ROLES, enumName: 'StaffRole' })
   @IsIn(STAFF_ROLES)
@@ -365,7 +355,6 @@ export class InviteEmployeeDto {
   readonly language!: Language;
 }
 
-/** The logged-in user's own profile. */
 export class OwnProfileDto extends EmployeeDto {
   @ApiProperty({
     description:

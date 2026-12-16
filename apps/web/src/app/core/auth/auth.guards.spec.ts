@@ -7,7 +7,6 @@ import { AuthService, type AuthUser } from './auth.service';
 @Component({ template: '' })
 class Blank {}
 
-/** Navigates to `url` through the guarded routes and returns where the router ends up. */
 async function navigate(
   url: string,
   user: AuthUser | null,

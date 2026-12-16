@@ -39,11 +39,6 @@ function toText(value: string): string | null {
   return value.trim() === '' ? null : value.trim();
 }
 
-/**
- * The employee edits their personal details and sends them as a request (AC-4.05); an HR user
- * their contract too. Only the fields that differ from the profile are sent. Closes with the new
- * request.
- */
 @Component({
   selector: 'app-profile-change-dialog',
   host: { class: 'dialog-large' },
@@ -177,7 +172,6 @@ export class ProfileChangeDialog {
 
   protected readonly genders = GENDERS;
   protected readonly contractTypes = CONTRACT_TYPES;
-  /** Only HR asks to change their own contract. */
   protected readonly isHr = inject(AuthService).user()?.role === 'HR';
   protected readonly busy = signal(false);
   private readonly errorToast = inject(FormErrorToast);
@@ -231,7 +225,6 @@ export class ProfileChangeDialog {
       });
   }
 
-  /** The fields whose value differs from the profile. */
   private listChanges(): PersonalDetails {
     const value = this.form.getRawValue();
     // A gender cannot be taken away: an empty one is no change.

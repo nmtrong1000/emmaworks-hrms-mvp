@@ -11,7 +11,6 @@ import type { DepartmentDto } from './dto/department.dto';
 import { EmployeesErrorCode } from './employees.errors';
 import { rethrowConflict } from '@api/common/database/prisma-errors';
 
-/** Departments of the company. */
 @Injectable()
 export class DepartmentService {
   constructor(

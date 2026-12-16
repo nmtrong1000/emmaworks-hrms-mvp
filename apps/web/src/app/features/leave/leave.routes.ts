@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard } from '@app/core/auth/auth.guards';
 
-/** `/leave`: "Nghỉ phép", the user's annual leave and leave requests. */
 export const LEAVE_ROUTES: Routes = [
   {
     path: '',
@@ -12,7 +11,6 @@ export const LEAVE_ROUTES: Routes = [
   },
 ];
 
-/** `/approvals/leave`: HR decides on leave requests. */
 export const LEAVE_APPROVALS_ROUTES: Routes = [
   {
     path: '',

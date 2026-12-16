@@ -2,10 +2,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageSwitch } from '@app/shared/components/language-switch';
 
-/**
- * Frame of the login pages: a centered card with brand, heading and form,
- * and the language switch in its top right corner.
- */
 @Component({
   selector: 'app-login-card',
   imports: [LanguageSwitch, TranslatePipe],
@@ -29,7 +25,6 @@ import { LanguageSwitch } from '@app/shared/components/language-switch';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginCard {
-  /** Translation keys. */
   readonly heading = input.required<string>();
   readonly lead = input<string | null>(null);
 }

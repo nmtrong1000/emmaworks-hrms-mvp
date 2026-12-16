@@ -7,7 +7,6 @@ const FIELD_OF_CODE: ReadonlyMap<string, string> = new Map([
   ['EMPLOYEES_NATIONAL_ID_TAKEN', 'nationalIdNumber'],
 ]);
 
-/** Message of a class-validator rule a field broke; `validation.invalid` for the others. */
 const MESSAGE_OF_RULE: ReadonlyMap<string, string> = new Map([
   ['isNotEmpty', 'validation.required'],
   ['isEmail', 'validation.email'],
@@ -27,7 +26,6 @@ function findControl(group: AbstractControl, name: string): AbstractControl | nu
   return null;
 }
 
-/** The fields an error of the API is about, with the translation key of each one's message. */
 function listFieldErrors(error: ApiError): [field: string, messageKey: string][] {
   const field = FIELD_OF_CODE.get(error.code);
   if (field !== undefined) {
@@ -39,11 +37,6 @@ function listFieldErrors(error: ApiError): [field: string, messageKey: string][]
   ]);
 }
 
-/**
- * Puts a `server` error, holding the translation key of its message, on each field of `form` the
- * API refused, so `<mat-error [appServerError]>` shows it under the field until it is edited.
- * Returns the names of the fields marked, in the order the API gave them.
- */
 export function markServerErrors(error: unknown, form: AbstractControl): string[] {
   if (!(error instanceof ApiError)) {
     return [];

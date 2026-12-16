@@ -21,7 +21,6 @@ const MAKE_UP = {
   endDate: '2027-01-30',
 };
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('working calendar', () => {
   const world = new TestWorld();
   let admin: Actor;

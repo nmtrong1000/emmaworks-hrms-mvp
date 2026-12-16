@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type MailLanguage, translate } from './mail-translations';
 
-/** Email templates: one .html and one plain .txt file per email under templates/ (ADR 0013). */
 export const MAIL_TEMPLATES = [
   'invitation',
   'profile-change-submitted',
@@ -21,17 +20,14 @@ export interface RenderedMail {
   readonly text: string;
 }
 
-// Next to this file in src/ and dist/; copied next to index.js in the Lambda bundles
-// (scripts/bundle-lambda.mjs).
+// Next to this file in src/ and dist/; the Lambda build copies them next to index.js.
 const TEMPLATE_FOLDER = join(__dirname, 'templates');
 // `{{name}}`, also as `{{ name }}`, which is how Prettier formats it in HTML.
 const PLACEHOLDER = /\{\{\s*(\w+)\s*\}\}/g;
-// Notes for developers in a template are not sent.
 const HTML_COMMENT = /<!--[\s\S]*?-->\s*/g;
 
 const cache = new Map<string, string>();
 
-/** `profile-change-submitted` → `profileChangeSubmitted`: file names are kebab-case, keys camelCase. */
 function toKeyPart(template: MailTemplate): string {
   return template.replace(/-(\w)/g, (_match, letter: string) => letter.toUpperCase());
 }
@@ -54,11 +50,6 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
-/**
- * Fills a template's {{name}} placeholders: a value given here, `lang`, `footer`, or the text
- * `email.<template in camelCase>.<name>` in the recipient's language (docs/conventions/I18N.md), in which the
- * values fill their own {name} parameters. HTML gets every value escaped.
- */
 export function renderMail(
   template: MailTemplate,
   language: MailLanguage,
@@ -87,7 +78,6 @@ export function renderMail(
   };
 }
 
-/** The placeholder names a template file uses, for tests. */
 export function listPlaceholders(file: string): string[] {
   const names = [...readTemplate(file).replace(HTML_COMMENT, '').matchAll(PLACEHOLDER)].map(
     (match) => match[1],

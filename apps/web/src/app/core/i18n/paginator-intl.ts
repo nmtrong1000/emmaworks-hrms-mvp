@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslateService } from '@ngx-translate/core';
 
-/** Paginator texts in the UI language: "Số dòng: 20 · 1–6 / 6". */
 @Injectable()
 export class TranslatedPaginatorIntl extends MatPaginatorIntl {
   private readonly translate = inject(TranslateService);

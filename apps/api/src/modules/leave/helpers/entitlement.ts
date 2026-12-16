@@ -2,21 +2,15 @@ import { Gender } from '@api/generated/prisma/enums';
 import type { LeavePolicyValues } from '@api/modules/leave/leave-type.service';
 import { HALF_DAYS_PATTERN, toHalfDays } from './leave-days';
 
-/** One step of annual leave: from this much service on 1 January, these days a year. */
 // Type aliases, not interfaces: Prisma takes them as JSON input.
 export type YearlyLeaveRule = {
-  /** Null: everyone. */
   readonly gender: Gender | null;
   readonly minServiceYears: number;
-  /** Days as a string: "16.5". */
   readonly yearlyDays: string;
 };
 
-/** How a leave type's balance is earned, as stored in `leave_types.balance_rule`. */
 export type BalanceRule = {
-  /** Days per full month worked, under 1 year of service. */
   readonly daysPerMonth: string;
-  /** Most unused days carried into the next year. */
   readonly carryOverCap: string;
   readonly yearlyRules: readonly YearlyLeaveRule[];
 };
@@ -51,7 +45,6 @@ function readYearlyRule(value: unknown): YearlyLeaveRule {
   };
 }
 
-/** The stored JSON as a rule; null when the type has no balance. Throws on a malformed value. */
 export function readBalanceRule(value: unknown): BalanceRule | null {
   if (value === null || value === undefined) {
     return null;
@@ -71,10 +64,6 @@ export function readBalanceRule(value: unknown): BalanceRule | null {
   };
 }
 
-/**
- * Why a rule cannot be saved, or null when it can: more than 0 days a month and a year, no two
- * steps for the same gender and service, and a step from 1 year of service for each gender.
- */
 export function findBalanceRuleProblem(rule: BalanceRule): string | null {
   if (toHalfDays(rule.daysPerMonth) === 0) {
     return 'Days per month are more than 0';
@@ -98,17 +87,14 @@ export function findBalanceRuleProblem(rule: BalanceRule): string | null {
   return null;
 }
 
-/** What annual leave is calculated from. */
 export interface EntitlementBasis {
   readonly gender: Gender | null;
-  /** `YYYY-MM-DD`; null on probation or not yet entered. */
   readonly officialStartDate: string | null;
 }
 
 /**
- * Annual leave of a year in half days. Service is measured on 1 January: from 1 full year, the
- * yearly rule that fits; otherwise the days per month for each counted month of the year, all
- * granted at once. Null without an official start, or when no rule fits the gender.
+ * Service is measured on 1 January. Under 1 year, the days of every counted month are granted at
+ * once.
  */
 export function calculateEntitlement(
   basis: EntitlementBasis,
@@ -128,11 +114,7 @@ export function calculateEntitlement(
   return months * policy.halfDaysPerMonth;
 }
 
-/**
- * The balance a resigned employee leaves with is from the full months worked in the year of the
- * last working day: the yearly amount × months / 12, or the days per month under 1 year of
- * service, rounded down to a half day. Null as for `calculateEntitlement`.
- */
+/** The yearly amount × full months / 12, rounded down to a half day. */
 export function calculateEntitlementUntil(
   basis: EntitlementBasis,
   lastWorkingDay: string,
@@ -159,15 +141,11 @@ export function roundDownToHalfDay(halfDays: number): number {
   return Math.floor(halfDays + 1e-9);
 }
 
-/** The unused days carried into the next year: at most the cap, never below zero. */
 export function calculateCarryOver(unusedHalfDays: number, capHalfDays: number): number {
   return Math.min(capHalfDays, Math.max(0, unusedHalfDays));
 }
 
-/**
- * The yearly days of the highest service step reached; at the same step, a rule for the
- * employee's gender wins over one for everyone. Null when none fits.
- */
+/** At the same service step, a rule for the employee's gender wins over one for everyone. */
 function findYearlyHalfDays(
   gender: Gender | null,
   serviceYears: number,
@@ -186,7 +164,6 @@ function findYearlyHalfDays(
   return fitting[0]?.yearlyHalfDays ?? null;
 }
 
-/** Full years from the official start to a day, both `YYYY-MM-DD`. */
 function countServiceYears(officialStartDate: string, day: string): number {
   const years = Number(day.slice(0, 4)) - Number(officialStartDate.slice(0, 4));
   return day.slice(5) < officialStartDate.slice(5) ? years - 1 : years;
@@ -206,7 +183,6 @@ function getLastFullMonth(lastWorkingDay: string): string {
   return next.getUTCDate() === 1 ? month : addMonths(month, -1);
 }
 
-/** Months from `first` to `last` that fall within `from` to `to`; `YYYY-MM` each. */
 function countMonths(first: string, from: string, to: string): number {
   const start = first > from ? first : from;
   const count = toMonthIndex(to) - toMonthIndex(start) + 1;

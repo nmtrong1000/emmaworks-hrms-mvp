@@ -34,8 +34,6 @@
   font: var(--mat-sys-body-small);
 }
 
-// The sum on one line: each term a label over its number with its sign before it, and what is
-// left in a tinted box at the end. On a phone it becomes a list, one term per line.
 .sum {
   display: flex;
   flex-wrap: wrap;
@@ -144,7 +142,6 @@
   }
 }
 
-// Entering or correcting the opening balance, under the sum.
 .opening-panel {
   margin-top: 16px;
   padding-top: 16px;
@@ -158,9 +155,7 @@
   // The field and one line of error, so an error moves nothing.
   min-height: 80px;
 
-  // The buttons are as high as the field.
   mat-form-field {
-    // Wide enough for the longest error on one line.
     width: 300px;
     margin-right: 8px;
   }
@@ -169,8 +164,6 @@
     height: 56px;
   }
 }
-// On a phone the field has its own line, wide enough for a one-line error, and the buttons go
-// under it.
 @media (max-width: 599px) {
   .opening {
     display: grid;

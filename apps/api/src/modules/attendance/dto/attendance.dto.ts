@@ -14,10 +14,8 @@ import { ListQueryDto } from '@api/common/http/paged';
 import { CalendarDayType } from '@api/modules/administration/working-calendar.service';
 import { AttendanceStatus } from '@api/modules/attendance/helpers/day-status';
 
-/** A month as `YYYY-MM`. */
 export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** One day of an employee's attendance. */
 export class AttendanceDayDto {
   @ApiProperty({ format: 'date' })
   readonly date!: string;
@@ -75,7 +73,6 @@ export class AttendanceDayDto {
   readonly late!: boolean;
 }
 
-/** The days of one month of the logged-in employee, from the start date to today. */
 export class AttendanceMonthDto {
   @ApiProperty({ example: '2027-03' })
   readonly month!: string;
@@ -84,7 +81,6 @@ export class AttendanceMonthDto {
   readonly days!: AttendanceDayDto[];
 }
 
-/** One employee in the daily attendance list for HR. */
 export class DailyAttendanceItemDto extends AttendanceDayDto {
   @ApiProperty({ format: 'uuid' })
   readonly employeeId!: string;
@@ -131,7 +127,6 @@ export class AttendanceDayParamDto {
   readonly date!: string;
 }
 
-/** HR's direct correction of a day; the note goes to the audit log. */
 export class CorrectAttendanceDayDto {
   @ApiProperty({ format: 'date-time', example: '2027-03-10T01:00:00.000Z' })
   @IsDateString()

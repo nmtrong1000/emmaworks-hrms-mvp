@@ -17,7 +17,6 @@ import {
   resetCode,
 } from '@app/features/login/models/password-rules';
 
-/** Forgotten password: a code by email, then a new password (AC-2.03). */
 @Component({
   selector: 'app-forgot-password-page',
   imports: [

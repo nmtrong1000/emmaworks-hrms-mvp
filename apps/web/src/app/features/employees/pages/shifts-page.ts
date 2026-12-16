@@ -36,11 +36,9 @@ interface ListFilter {
   readonly q: string;
   readonly page: number;
   readonly pageSize: number;
-  /** Raised after a change, so the list loads again. */
   readonly version: number;
 }
 
-/** Admin adds, changes and deletes shifts (AC-5.02). */
 @Component({
   selector: 'app-shifts-page',
   imports: [
@@ -69,7 +67,6 @@ export class ShiftsPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly store = inject(ShiftsStore);
 
-  /** Admin changes the company policies; HR only views them, under "Quy định công ty". */
   protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
   protected readonly policyTabs = POLICY_TABS;
   protected readonly columns = [
@@ -157,7 +154,6 @@ export class ShiftsPage {
       .subscribe(this.handle('employees.shifts.deleted'));
   }
 
-  /** Asks for the name and times and saves them with `save`; the dialog shows the API's errors. */
   private askShift(title: string, shift: SaveShift, save: ShiftDialogData['save']): void {
     this.dialog
       .open<ShiftDialog, ShiftDialogData, true>(

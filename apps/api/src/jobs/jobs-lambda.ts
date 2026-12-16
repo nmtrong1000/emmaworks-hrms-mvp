@@ -8,12 +8,10 @@ import { CheckoutReminderJob } from './checkout-reminder.job';
 import { LeaveYearlyJob } from './leave-yearly.job';
 import { JobsModule } from './jobs.module';
 
-/** The event EventBridge Scheduler sends (infra/lib/scheduled-jobs.ts). */
 export interface JobEvent {
   readonly job: string;
 }
 
-/** Each job by the name a schedule sends. */
 const JOBS: Readonly<
   Partial<Record<string, (context: INestApplicationContext) => Promise<unknown>>>
 > = {
@@ -31,7 +29,6 @@ const contextPromise: Promise<INestApplicationContext> = NestFactory.createAppli
   return context;
 });
 
-/** Lambda handler of the Scheduled Jobs function. Each run logs with its own run id. */
 export async function handler(event: JobEvent): Promise<void> {
   const context = await contextPromise;
   await requestContext.run({ requestId: randomUUID() }, async () => {

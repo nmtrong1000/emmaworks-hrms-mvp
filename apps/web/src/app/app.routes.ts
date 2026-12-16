@@ -124,7 +124,6 @@ const FEATURE_ROUTES: Routes = [
 ];
 const BUILT_PATHS = new Set(FEATURE_ROUTES.map((route) => route.path));
 
-/** Menu items without a screen yet open the "under construction" page, behind their role guard. */
 const UNDER_CONSTRUCTION_ROUTES: Routes = MENU_ITEMS.filter(
   (item) => item.path !== '' && !BUILT_PATHS.has(item.path),
 ).map((item) => ({

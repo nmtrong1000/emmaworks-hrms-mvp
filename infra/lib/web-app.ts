@@ -18,13 +18,10 @@ import { EnvironmentSettings } from './config';
 
 export interface WebAppProps {
   readonly settings: EnvironmentSettings;
-  /** Certificate for settings.webDomainName, from us-east-1. */
   readonly certificate: ICertificate;
-  /** Host of the File Storage bucket, where the browser uploads documents. */
   readonly fileStorageDomainName: string;
 }
 
-/** The Angular build in a private S3 bucket, served by CloudFront. */
 export class WebApp extends Construct {
   readonly bucket: Bucket;
   readonly distribution: Distribution;
@@ -41,7 +38,7 @@ export class WebApp extends Construct {
       autoDeleteObjects: isDisposable,
     });
 
-    // The tokens are in cookies the app must read (ADR 0011), so the policy keeps any other
+    // The tokens are in cookies the app must read, so the policy keeps any other
     // script from running: only the app's own files, and requests only to the API and Cognito.
     const contentSecurityPolicy = [
       "default-src 'self'",
@@ -96,7 +93,6 @@ export class WebApp extends Construct {
     });
   }
 
-  /** Uploads the Angular build. */
   deploy(buildPath: string): void {
     new BucketDeployment(this, 'Deployment', {
       sources: [Source.asset(buildPath)],

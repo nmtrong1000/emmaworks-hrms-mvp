@@ -1,4 +1,3 @@
-// A label and a group of toggles: how long, and which half.
 .choice {
   display: grid;
   gap: 8px;
@@ -17,7 +16,6 @@
     grid-template-columns: 1fr 1fr;
   }
 }
-// On a phone the two dates are one under the other, so a whole date fits.
 @media (max-width: 599px) {
   .dates.two {
     grid-template-columns: 1fr;

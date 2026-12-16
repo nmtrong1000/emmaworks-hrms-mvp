@@ -1,4 +1,3 @@
-// Shared lint rules for every package in the workspace.
 import eslint from '@eslint/js';
 import angular from 'angular-eslint';
 import prettier from 'eslint-config-prettier';

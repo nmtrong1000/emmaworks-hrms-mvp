@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NativeDateAdapter } from '@angular/material/core';
 import { TranslateService } from '@ngx-translate/core';
 
-/** Locale of month and weekday names in the calendar, by UI language. */
 const CALENDAR_LOCALES: Readonly<Record<string, string>> = { vi: 'vi-VN', en: 'en-US' };
 
 const DAY_PATTERN = /^(\d{4})-(\d{1,2})-(\d{1,2})$/;
@@ -12,21 +11,16 @@ function pad(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-/** A picked date as the API's calendar day `YYYY-MM-DD`. */
 export function toDay(date: Date): string {
   return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** The API's calendar day `YYYY-MM-DD` as a local date for a picker. */
 export function fromDay(day: string): Date {
   const [year, month, date] = day.split('-').map(Number);
   return new Date(year, month - 1, date);
 }
 
-/**
- * Dates in pickers are typed and shown as yyyy-MM-dd (ADR 0016), whatever the UI language.
- * Values are local dates at midnight. Month and weekday names follow the UI language.
- */
+/** Typed and shown as yyyy-MM-dd whatever the UI language; values are local dates at midnight. */
 @Injectable()
 export class DayDateAdapter extends NativeDateAdapter {
   private readonly translate = inject(TranslateService);

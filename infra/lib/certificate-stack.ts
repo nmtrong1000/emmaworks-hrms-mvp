@@ -11,9 +11,8 @@ export interface CertificateStackProps extends StackProps {
 }
 
 /**
- * The web app's HTTPS certificate. CloudFront only uses certificates from us-east-1,
- * so this is the one stack outside ap-southeast-1. The DNS validation record is added by hand
- * in GoDaddy (docs/DEPLOY_RUNBOOK.md).
+ * CloudFront only uses certificates from us-east-1, so this is the one stack outside ap-
+ * southeast-1.
  */
 export class CertificateStack extends Stack {
   readonly certificate: ICertificate;

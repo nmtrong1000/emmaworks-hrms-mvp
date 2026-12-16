@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
-/** A list with nothing to show: icon, title, message and an optional action. */
 @Component({
   selector: 'app-empty-state',
   imports: [MatIconModule],
@@ -20,7 +19,6 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class EmptyState {
   readonly icon = input('inbox');
-  /** Already translated. */
   readonly title = input.required<string>();
   readonly message = input<string | null>(null);
 }

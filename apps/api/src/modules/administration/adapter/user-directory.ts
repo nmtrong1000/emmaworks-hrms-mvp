@@ -17,23 +17,18 @@ import {
 import { APP_CONFIG, type AppConfig } from '@api/common/config/app-config';
 import { GROUP_BY_ROLE, type Role } from '@api/common/auth/role';
 
-/** Thrown by createUser when the email already has a Cognito user. */
 export class UserAlreadyExistsError extends Error {}
 
 /**
- * The user accounts in Cognito (ADR 0006). Every call after createUser names the user by its
- * `sub`, which stays the same when the email changes. A fake replaces it in tests.
+ * Every call after createUser names the user by `sub`, which stays the same when the email changes.
  */
 export abstract class UserDirectory {
-  /** Creates the user with a temporary password and no Cognito email; returns its `sub`. */
   abstract createUser(email: string, temporaryPassword: string, role: Role): Promise<string>;
   abstract changeRole(sub: string, from: Role, to: Role): Promise<void>;
-  /** Disables the user and revokes its refresh tokens (NFR-09). */
   abstract disableUser(sub: string): Promise<void>;
   abstract enableUser(sub: string): Promise<void>;
   abstract changeEmail(sub: string, email: string): Promise<void>;
   abstract setTemporaryPassword(sub: string, temporaryPassword: string): Promise<void>;
-  /** True while the user has not set their own password yet. */
   abstract isInvitationPending(sub: string): Promise<boolean>;
   /** Deletes the user; a user that no longer exists is not an error. */
   abstract deleteUser(sub: string): Promise<void>;
@@ -56,7 +51,7 @@ export class CognitoUserDirectory extends UserDirectory {
           UserPoolId: this.userPoolId,
           Username: email,
           TemporaryPassword: temporaryPassword,
-          // The Mail Service sends the invitation, not Cognito (ADR 0006).
+          // The Mail Service sends the invitation, not Cognito.
           MessageAction: 'SUPPRESS',
           UserAttributes: [
             { Name: 'email', Value: email },

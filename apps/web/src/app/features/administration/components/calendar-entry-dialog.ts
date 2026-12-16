@@ -28,21 +28,15 @@ import {
 } from '@app/features/administration/models/working-calendar';
 
 export interface CalendarEntryDialogData {
-  /** Translation key of the title. */
   readonly title: string;
   readonly entry: SaveWorkingCalendarEntry | null;
   readonly save: (entry: SaveWorkingCalendarEntry) => Observable<unknown>;
 }
 
-/** A make-up working day is one Saturday or Sunday. */
 function isWeekend(date: Date | null): boolean {
   return date === null || date.getDay() === 0 || date.getDay() === 6;
 }
 
-/**
- * Adds or changes a public holiday (a range of days off) or a make-up working day (one weekend
- * day) (AC-5.01); closes with `true` once saved.
- */
 @Component({
   selector: 'app-calendar-entry-dialog',
   host: { class: 'dialog-medium' },

@@ -17,7 +17,6 @@ const PRODUCTION_LIKE: EnvironmentSettings = {
   apiDomainName: 'api.hrms.example.com',
 };
 
-/** A CloudFormation string, with each reference to another resource written as <ref>. */
 function renderString(value: unknown): string {
   if (typeof value === 'string') {
     return value;
@@ -29,7 +28,6 @@ function renderString(value: unknown): string {
   return '<ref>';
 }
 
-/** The documents bucket: the only bucket with a lifecycle rule. */
 function findDocumentsBucket(template: Template): Record<string, unknown> {
   const buckets = Object.values(
     template.findResources('AWS::S3::Bucket', {
@@ -292,7 +290,6 @@ describe('EnvironmentStack', () => {
       policy.Properties.ResponseHeadersPolicyConfig.SecurityHeadersConfig['ContentSecurityPolicy']
         .ContentSecurityPolicy,
     );
-    // The browser also posts uploads to the documents bucket, and to nothing else.
     expect(contentSecurityPolicy).toMatch(
       /script-src 'self';.*connect-src 'self' https:\/\/api\.hrms-staging\.emmaworks\.store https:\/\/cognito-idp\.ap-southeast-1\.amazonaws\.com https:\/\/<ref>;.*frame-ancestors 'none'/,
     );
@@ -328,7 +325,6 @@ describe('EnvironmentStack', () => {
       EmailIdentity: 'emmaworks.store',
       DkimSigningAttributes: Match.absent(),
     });
-    // The three CNAME records to add in GoDaddy.
     expect(
       Object.keys(email.findOutputs('*')).filter((key) => key.startsWith('DkimRecord')),
     ).toHaveLength(3);
@@ -398,7 +394,6 @@ describe('EnvironmentStack', () => {
         }),
       ],
     });
-    // A delete keeps an older version for 30 days (ADR 0018); unconfirmed uploads go after a day.
     expect(bucket['VersioningConfiguration']).toEqual({ Status: 'Enabled' });
     expect(bucket['LifecycleConfiguration']).toEqual({
       Rules: [

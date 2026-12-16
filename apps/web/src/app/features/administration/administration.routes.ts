@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard } from '@app/core/auth/auth.guards';
 
-/** `/accounts`: user accounts, for Admin. */
 export const ACCOUNTS_ROUTES: Routes = [
   {
     path: '',
@@ -12,7 +11,6 @@ export const ACCOUNTS_ROUTES: Routes = [
   },
 ];
 
-/** `/audit-log`: the audit log, for Admin. */
 export const AUDIT_LOG_ROUTES: Routes = [
   {
     path: '',
@@ -23,7 +21,6 @@ export const AUDIT_LOG_ROUTES: Routes = [
   },
 ];
 
-/** `/calendar`: holidays and make-up working days, for Admin; HR views them under `/policies`. */
 export const CALENDAR_ROUTES: Routes = [
   {
     path: '',
@@ -34,7 +31,6 @@ export const CALENDAR_ROUTES: Routes = [
   },
 ];
 
-/** `/leave-settings`: leave types, for Admin; HR views them under `/policies`. */
 export const LEAVE_SETTINGS_ROUTES: Routes = [
   {
     path: '',

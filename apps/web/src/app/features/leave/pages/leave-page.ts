@@ -44,21 +44,15 @@ import {
 } from '@app/features/leave/models/leave';
 import { LeaveTypesStore } from '@app/features/leave/services/leave-types-store';
 
-/** Requests per page, newest first. */
 const REQUEST_PAGE_SIZE = 20;
 
 type BalanceState =
   | { readonly kind: 'loading' }
-  /** `isLoading`: another year is loading; the figures shown stay until it arrives. */
   | { readonly kind: 'loaded'; readonly value: LeaveBalance; readonly isLoading: boolean }
   | { readonly kind: 'failed'; readonly errorKey: string };
 
 const INITIAL_BALANCESTATE: BalanceState = { kind: 'loading' };
 
-/**
- * "Nghỉ phép": the user's annual leave of this year or the next, sending a leave request, and
- * their requests with history, attachments and cancel.
- */
 @Component({
   selector: 'app-leave-page',
   imports: [
@@ -91,7 +85,6 @@ export class LeavePage {
   protected readonly year = signal(this.thisYear);
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
-  /** Raised after a change, so the balance and the list load again. */
   private readonly version = signal(0);
   protected readonly page = signal(1);
   protected readonly pageSize = REQUEST_PAGE_SIZE;
@@ -202,7 +195,6 @@ export class LeavePage {
     );
   }
 
-  /** In a dialog, uploads a file straight to S3, then makes it the request's file, replacing any. */
   protected attach(request: LeaveRequest): void {
     this.errorKey.set(null);
     const path = { id: request.id };

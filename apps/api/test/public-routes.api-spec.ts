@@ -4,7 +4,6 @@ import { MetadataScanner, ModulesContainer, Reflector } from '@nestjs/core';
 import { PUBLIC_KEY } from '@api/common/auth/roles.decorator';
 import { createTestApp } from './support/test-app';
 
-/** Every route the app registers, as `<METHOD> /<path>`, with whether it is `@Public`. */
 function listRoutes(app: INestApplication): { route: string; isPublic: boolean }[] {
   const reflector = app.get(Reflector);
   const scanner = new MetadataScanner();
@@ -40,7 +39,6 @@ function listRoutes(app: INestApplication): { route: string; isPublic: boolean }
   return routes;
 }
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('public routes', () => {
   let app: INestApplication;
 

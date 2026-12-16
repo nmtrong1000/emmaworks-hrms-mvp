@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard } from '@app/core/auth/auth.guards';
 
-/** `/employees`: HR's employee profiles. */
 export const EMPLOYEES_ROUTES: Routes = [
   {
     path: '',
@@ -26,7 +25,6 @@ export const EMPLOYEES_ROUTES: Routes = [
   },
 ];
 
-/** `/departments`: Admin's list of departments; HR views it under `/policies`. */
 export const DEPARTMENTS_ROUTES: Routes = [
   {
     path: '',
@@ -37,7 +35,6 @@ export const DEPARTMENTS_ROUTES: Routes = [
   },
 ];
 
-/** `/positions`: Admin's list of positions; HR views it under `/policies`. */
 export const POSITIONS_ROUTES: Routes = [
   {
     path: '',
@@ -48,7 +45,6 @@ export const POSITIONS_ROUTES: Routes = [
   },
 ];
 
-/** `/profile`: "Hồ sơ của tôi", the user's own profile and change requests. */
 export const PROFILE_ROUTES: Routes = [
   {
     path: '',
@@ -59,7 +55,6 @@ export const PROFILE_ROUTES: Routes = [
   },
 ];
 
-/** `/approvals`: "Duyệt yêu cầu", HR decides on profile change requests. */
 export const APPROVALS_ROUTES: Routes = [
   {
     path: '',
@@ -70,7 +65,6 @@ export const APPROVALS_ROUTES: Routes = [
   },
 ];
 
-/** `/shifts`: Admin's list of shifts; HR views it under `/policies`. */
 export const SHIFTS_ROUTES: Routes = [
   {
     path: '',

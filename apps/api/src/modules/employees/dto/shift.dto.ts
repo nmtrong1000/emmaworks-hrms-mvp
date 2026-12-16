@@ -3,7 +3,6 @@ import { Transform } from 'class-transformer';
 import { IsDateString, IsNotEmpty, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { TIME_OF_DAY_PATTERN } from '@api/common/datetime/time';
 
-/** A working shift. */
 export class ShiftDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
@@ -21,7 +20,6 @@ export class ShiftDto {
   readonly employeeCount!: number;
 }
 
-/** The body that adds or changes a shift. */
 export class SaveShiftDto {
   @ApiProperty({ maxLength: 100 })
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
@@ -39,7 +37,6 @@ export class SaveShiftDto {
   readonly endTime!: string;
 }
 
-/** The shift of an employee from a date. */
 export class ShiftAssignmentDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
@@ -60,7 +57,6 @@ export class ShiftAssignmentDto {
   readonly endTime!: string;
 }
 
-/** The body that gives an employee a shift from a date, today or later. */
 export class AssignShiftDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()

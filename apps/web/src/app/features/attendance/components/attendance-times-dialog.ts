@@ -20,7 +20,6 @@ import { ServerError } from '@app/shared/directives/server-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { required } from '@app/shared/validators';
 
-/** What the dialog saves: two moments of one company day and the reason or note. */
 export interface AttendanceTimes {
   readonly workDate: string;
   readonly startAt: string;
@@ -29,26 +28,20 @@ export interface AttendanceTimes {
 }
 
 export interface AttendanceTimesDialogData {
-  /** Translation keys of the title, the two times and the reason. */
   readonly title: string;
   readonly startLabel: string;
   readonly endLabel: string;
   readonly reasonLabel: string;
-  /** Parameters of the title, such as the employee name. */
   readonly parameters?: Readonly<Record<string, string>>;
-  /** The day as `YYYY-MM-DD`; it cannot be changed when `fixedDate` is true. */
   readonly workDate: string;
   readonly fixedDate: boolean;
-  /** The last day that may be chosen, or null for none. */
   readonly maxDate: string | null;
-  /** The first values as `HH:mm`; an empty end means none. */
   readonly start: string;
   readonly end: string;
   readonly endRequired: boolean;
   readonly save: (times: AttendanceTimes) => Observable<unknown>;
 }
 
-/** The time of a moment in Asia/Ho_Chi_Minh as `HH:mm`; empty for none. */
 export function toCompanyTime(moment: string | null): string {
   if (moment === null) return '';
   return new Intl.DateTimeFormat('en-GB', {
@@ -59,7 +52,6 @@ export function toCompanyTime(moment: string | null): string {
   }).format(new Date(moment));
 }
 
-/** A company day and an `HH:mm` time as an ISO moment (Asia/Ho_Chi_Minh is UTC+7 all year). */
 function toMoment(day: string, time: string): string {
   return new Date(`${day}T${time}:00+07:00`).toISOString();
 }
@@ -72,10 +64,6 @@ function endsBeforeStart(group: AbstractControl): ValidationErrors | null {
     : null;
 }
 
-/**
- * Asks for a day, two times and a reason: a correction request, overtime or HR's direct
- * correction; closes with `true` once saved.
- */
 @Component({
   selector: 'app-attendance-times-dialog',
   host: { class: 'dialog-medium' },

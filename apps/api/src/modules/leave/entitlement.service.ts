@@ -37,7 +37,6 @@ import {
 } from './helpers/entitlement';
 import { LeaveErrorCode } from './leave.errors';
 
-/** The annual leave of one year, in half days. */
 export interface Balance {
   readonly year: number;
   readonly status: EntitlementStatus;
@@ -78,12 +77,6 @@ function toSnapshot(row: LeaveEntitlement) {
   };
 }
 
-/**
- * Annual leave entitlements: stored per employee and year, so a later policy change does not
- * move them; carry-over, used and available days are worked out when read. A stored row that
- * no longer fits the profile, after HR changed the gender or official start, is recalculated
- * when read.
- */
 @Injectable()
 export class EntitlementService {
   constructor(
@@ -95,7 +88,6 @@ export class EntitlementService {
     private readonly administration: AdministrationService,
   ) {}
 
-  /** The logged-in user's annual leave of a year; this year by default. */
   async getOwnBalance(
     user: CurrentUser,
     year: number = getYear(getToday()),
@@ -160,8 +152,8 @@ export class EntitlementService {
   }
 
   /**
-   * The annual leave of a year. The year's row is made if missing, and every row up to it is
-   * recalculated if it no longer fits the profile.
+   * Makes the year's row if missing, and recalculates every row up to it that no longer fits the
+   * profile.
    */
   async getBalance(
     client: DatabaseClient,
@@ -217,10 +209,6 @@ export class EntitlementService {
     return balance;
   }
 
-  /**
-   * The stored row of a year, made or recalculated to fit the profile; null when the profile
-   * cannot be calculated. A past year is only read, and an opening balance is never changed.
-   */
   async ensure(
     client: DatabaseClient,
     profile: LeaveProfile,
@@ -248,11 +236,6 @@ export class EntitlementService {
     return this.save(client, profile, year, policy, row, actorAccountId);
   }
 
-  /**
-   * The 1 January job: every active employee's row of the year, with the policy of the day; a
-   * row made ahead is recalculated, an opening balance is kept. Running it twice gives the same
-   * result.
-   */
   async grantYear(year: number): Promise<{ granted: number; notCalculated: number }> {
     const policy = await this.leaveTypes.getPolicyValues();
     const profiles = await this.employees.listLeaveProfiles(EmployeeStatus.ACTIVE);
@@ -283,7 +266,6 @@ export class EntitlementService {
     return { granted, notCalculated };
   }
 
-  /** HR enters the remaining annual leave at go-live, until the employee's first request. */
   async setOpeningBalance(
     profile: LeaveProfile,
     year: number,
@@ -324,10 +306,6 @@ export class EntitlementService {
     });
   }
 
-  /**
-   * An opening balance can be set for this year, for an employee past probation, until they send
-   * a leave request.
-   */
   async isOpeningBalanceEditable(profile: LeaveProfile, year: number): Promise<boolean> {
     if (year !== getYear(getToday()) || profile.contractType === ContractType.PROBATION) {
       return false;
@@ -401,7 +379,6 @@ export class EntitlementService {
     });
   }
 
-  /** Approved and pending annual leave per year, in half days of working days. */
   private async countAnnualUsage(
     client: DatabaseClient,
     employeeId: string,

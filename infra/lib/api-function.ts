@@ -10,18 +10,13 @@ import { FileStorage } from './file-storage';
 
 export interface ApiFunctionProps {
   readonly settings: EnvironmentSettings;
-  /** Folder holding the bundled API: apps/api/dist/lambda-bundle. */
   readonly bundlePath: string;
-  /** User pool and web app client whose access tokens the API verifies (ADR 0012). */
   readonly userPool: IUserPool;
   readonly userPoolClient: IUserPoolClient;
-  /** Domain of the SES identity the Mail Service sends from (EmailStack). */
   readonly emailDomain: string;
-  /** Bucket of employee documents (File Service). */
   readonly fileStorage: FileStorage;
 }
 
-/** Cognito admin calls the Administration module makes (apps/api/src/modules/administration/user-directory.ts). */
 export const USER_ADMIN_ACTIONS = [
   'cognito-idp:AdminCreateUser',
   'cognito-idp:AdminAddUserToGroup',
@@ -35,7 +30,7 @@ export const USER_ADMIN_ACTIONS = [
   'cognito-idp:AdminDeleteUser',
 ];
 
-/** The NestJS API on Lambda, outside any VPC (ADR 0004). */
+/** The NestJS API on Lambda, outside any VPC. */
 export class ApiFunction extends Construct {
   readonly function: Function;
   readonly logGroup: LogGroup;
@@ -44,9 +39,9 @@ export class ApiFunction extends Construct {
     super(scope, id);
 
     // The connection string is a SecureString created by hand before the first deploy;
-    // the stack only knows its name (NFR-14).
+    // the stack only knows its name.
     const databaseUrlParam = getParameterName(props.settings.name, 'database-url');
-    // Master key of the column encryption (ADR 0017), created by hand like the database URL.
+    // Master key of the column encryption, created by hand like the database URL.
     const columnKeyParam = getParameterName(props.settings.name, 'column-encryption-key');
 
     this.logGroup = new LogGroup(this, 'Logs', {

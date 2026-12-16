@@ -15,7 +15,6 @@ interface Assignment {
   shiftName: string;
 }
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('shifts', () => {
   const world = new TestWorld();
   let admin: Actor;

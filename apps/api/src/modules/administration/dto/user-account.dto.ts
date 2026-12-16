@@ -39,7 +39,6 @@ export class ListUserAccountsQueryDto extends ListQueryDto {
   readonly status?: AccountStatus;
 }
 
-/** Invites an Admin, who has no employee profile. */
 export class InviteAdminDto {
   @ApiProperty({ format: 'email' })
   @IsEmail()
@@ -51,7 +50,6 @@ export class InviteAdminDto {
   readonly language!: Language;
 }
 
-/** A role change goes only between HR and Employee. */
 export class ChangeRoleDto {
   @ApiProperty({ enum: STAFF_ROLES, enumName: 'StaffRole' })
   @IsIn(STAFF_ROLES)

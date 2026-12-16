@@ -4,16 +4,12 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { ApiError, ClientErrorCode } from '@app/core/api/api-error';
 
-/** A pre-signed POST form from the API: where to post the file and the fields S3 checks. */
 export interface UploadTarget {
   readonly url: string;
   readonly fields: Readonly<Record<string, string>>;
 }
 
-/**
- * Moves files straight between the browser and S3 with pre-signed URLs
- * the API gives (NFR-12, NFR-13). The requests go to S3, not to the API, so they carry no token.
- */
+/** The requests go to S3, not to the API, so they carry no token. */
 @Injectable({ providedIn: 'root' })
 export class FileTransfer {
   private readonly http = inject(HttpClient);

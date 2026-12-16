@@ -19,12 +19,10 @@ import type { Shift } from '@app/features/employees/models/shift';
 export interface AssignShiftDialogData {
   readonly fullName: string;
   readonly shifts: readonly Shift[];
-  /** The first day that may be chosen, `YYYY-MM-DD`: today (Open question 4). */
   readonly today: string;
   readonly save: (shiftId: string, effectiveFrom: string) => Observable<unknown>;
 }
 
-/** Gives an employee a shift from today or a later date (AC-5.03); closes with `true`. */
 @Component({
   selector: 'app-assign-shift-dialog',
   host: { class: 'dialog-small' },

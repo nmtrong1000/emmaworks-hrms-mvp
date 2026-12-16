@@ -54,10 +54,6 @@ import { PositionService } from './position.service';
 import { ProfileChangeRequestService } from './profile-change-request.service';
 import { ShiftService } from './shift.service';
 
-/**
- * Departments, positions, shifts, employee profiles, their shifts, documents and profile change
- * requests.
- */
 @ApiTags('employees')
 @ApiBearerAuth()
 @Controller()

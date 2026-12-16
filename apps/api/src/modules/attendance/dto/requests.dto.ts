@@ -8,7 +8,6 @@ const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? val
 
 export const OVERTIME_GROUPS = ['WEEKDAY', 'REST_DAY', 'PUBLIC_HOLIDAY'] as const;
 
-/** The OT groups; the accountant applies the pay rate of each. */
 export type OvertimeGroup = (typeof OVERTIME_GROUPS)[number];
 
 export class CreateCorrectionRequestDto {

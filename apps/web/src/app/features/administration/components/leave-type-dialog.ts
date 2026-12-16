@@ -22,10 +22,8 @@ import {
   type SaveLeaveType,
 } from '@app/features/administration/models/leave-settings';
 
-/** The genders a yearly step can be limited to; empty means everyone. */
 const GENDERS: readonly Gender[] = ['MALE', 'FEMALE'];
 
-/** "16,5" or "16.5" as the API takes it. */
 function toApiDays(value: string): string {
   return value.trim().replace(',', '.');
 }
@@ -35,19 +33,13 @@ function toFormGender(gender: Gender | null): Gender | '' {
 }
 
 export interface LeaveTypeDialogData {
-  /** Translation key of the title. */
   readonly title: string;
   readonly type: LeaveType | null;
   readonly save: (type: SaveLeaveType) => Observable<unknown>;
 }
 
-/**
- * Adds or edits a leave type; for annual leave also how it is earned: days a month under 1 year,
- * the carry-over cap and yearly steps by gender and service. Closes with `true`.
- */
 @Component({
   selector: 'app-leave-type-dialog',
-  // Annual leave has steps of three fields each, laid out as a page form.
   host: {
     '[class.dialog-large]': 'data.type?.balanceRule',
     '[class.dialog-medium]': '!data.type?.balanceRule',
@@ -202,7 +194,6 @@ export class LeaveTypeDialog {
   protected readonly busy = signal(false);
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
-  /** The balance rule of the type being edited; null for every type but annual leave. */
   protected readonly rule: BalanceRule | null = this.data.type?.balanceRule ?? null;
   protected readonly dayFields = ['daysPerMonth', 'carryOverCap'] as const;
   protected readonly genders = GENDERS;

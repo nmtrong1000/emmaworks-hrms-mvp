@@ -41,7 +41,6 @@ import {
   type DailyAttendanceItem,
 } from '@app/features/attendance/models/attendance';
 
-/** Most departments one company has; one page holds them all. */
 const DEPARTMENT_PAGE_SIZE = 100;
 
 type LeaveDay = components['schemas']['LeaveDayDto'];
@@ -55,7 +54,6 @@ interface ListFilter {
   readonly pageSize: number;
 }
 
-/** HR's daily attendance list: one date, all employees or one department (AC-5.08). */
 @Component({
   selector: 'app-team-attendance-page',
   imports: [
@@ -87,7 +85,6 @@ export class TeamAttendancePage {
 
   protected readonly columns = ['person', 'department', 'shift', 'checkIn', 'checkOut', 'status'];
   protected readonly statuses = ATTENDANCE_STATUSES;
-  /** The list shows today and earlier days only. */
   protected readonly maxDate = fromDay(getCompanyToday());
   protected readonly filter = signal<ListFilter>({
     date: getCompanyToday(),
@@ -147,7 +144,6 @@ export class TeamAttendancePage {
     { initialValue: { kind: 'loading' } satisfies ListState<DailyAttendanceItem> },
   );
 
-  /** "Phép năm · Nghỉ sáng" for an employee on approved leave that day; null otherwise. */
   protected leaveLabel(employeeId: string): { type: string; part: string } | null {
     const leave = this.leaveByEmployee().get(employeeId);
     if (leave === undefined) return null;

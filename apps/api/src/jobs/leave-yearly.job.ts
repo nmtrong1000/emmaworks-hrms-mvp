@@ -3,10 +3,6 @@ import { getToday } from '@api/common/datetime/date';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { EntitlementService } from '@api/modules/leave/entitlement.service';
 
-/**
- * On 1 January, Asia/Ho_Chi_Minh: every active employee's annual leave of the new year, by
- * service and the policy of the day. Running it twice on the same day gives the same result.
- */
 @Injectable()
 export class LeaveYearlyJob {
   constructor(

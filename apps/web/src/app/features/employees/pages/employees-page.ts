@@ -43,7 +43,6 @@ const DEFAULT_FILTER: ListFilter = {
   pageSize: 20,
 };
 
-/** HR's list of employee profiles (AC-3.02). */
 @Component({
   selector: 'app-employees-page',
   imports: [

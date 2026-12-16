@@ -14,7 +14,6 @@ const CODE_BY_STATUS: Readonly<Partial<Record<number, CommonErrorCode>>> = {
   [HttpStatus.CONFLICT]: CommonErrorCode.CONFLICT,
 };
 
-/** Business exceptions carry their own code: `throw new BusinessException('LEAVE_X', '...')`. */
 export class BusinessException extends HttpException {
   constructor(
     readonly code: string,
@@ -24,7 +23,6 @@ export class BusinessException extends HttpException {
   }
 }
 
-/** Turns every exception into the { error, meta } envelope. Only unexpected errors are logged as errors. */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   constructor(private readonly logger: JsonLogger) {}

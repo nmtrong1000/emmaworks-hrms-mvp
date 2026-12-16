@@ -3,7 +3,6 @@ import { Transform } from 'class-transformer';
 import { IsDateString, IsIn, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 import { WorkingCalendarEntryType } from '@api/generated/prisma/enums';
 
-/** A public holiday or day off (DAY_OFF), or a make-up working day (WORKING_DAY). */
 export class WorkingCalendarEntryDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
@@ -21,7 +20,6 @@ export class WorkingCalendarEntryDto {
   readonly endDate!: string;
 }
 
-/** The body that adds or changes a working calendar entry. */
 export class SaveWorkingCalendarEntryDto {
   @ApiProperty({ maxLength: 100 })
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
@@ -46,7 +44,6 @@ export class SaveWorkingCalendarEntryDto {
   readonly endDate!: string;
 }
 
-/** One day of a month in the working calendar. */
 export class CalendarDayDto {
   @ApiProperty({ format: 'date' })
   readonly date!: string;

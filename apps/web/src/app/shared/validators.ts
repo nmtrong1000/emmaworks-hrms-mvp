@@ -1,9 +1,6 @@
 import { type ValidatorFn, Validators } from '@angular/forms';
 
-/**
- * Angular's built-in validators as plain functions, so forms do not pass unbound methods.
- * Messages: `validation.<error key>`.
- */
+/** Plain functions, so forms do not pass unbound methods. */
 export const required: ValidatorFn = (control) => Validators.required(control);
 /** Angular's email rule plus a dot in the domain, as the API's `IsEmail` asks. */
 export const email: ValidatorFn = (control) => {

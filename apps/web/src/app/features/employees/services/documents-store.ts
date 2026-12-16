@@ -9,22 +9,18 @@ import type {
   EmployeeDocument,
 } from '@app/features/employees/models/employee-document';
 
-/** A profile has a few documents: one page holds them all. */
 const PAGE_SIZE = 100;
 
-/** Whose documents: any profile through HR's routes, or the logged-in user's own. */
 export type DocumentSource =
   { readonly kind: 'employee'; readonly employeeId: string } | { readonly kind: 'own' };
 
 type DownloadLink = ResponseData<'/me/documents/{documentId}/download-url', 'get'>;
 
-/** The documents of a profile through the API Client, and their files through File Transfer. */
 @Injectable({ providedIn: 'root' })
 export class DocumentsStore {
   private readonly api = inject(ApiClient);
   private readonly files = inject(FileTransfer);
 
-  /** The list as states; each emission of `sources` loads it again. */
   watch(sources: Observable<DocumentSource>): Observable<ListState<EmployeeDocument>> {
     return sources.pipe(
       switchMap((source) => loadList<EmployeeDocument>(this.list(source))),
@@ -32,7 +28,6 @@ export class DocumentsStore {
     );
   }
 
-  /** Asks for a 5-minute link (AC-4.02) and starts the download. */
   download(source: DocumentSource, documentId: string): Observable<void> {
     const link: Observable<DownloadLink> =
       source.kind === 'own'
@@ -53,10 +48,6 @@ export class DocumentsStore {
     });
   }
 
-  /**
-   * The three steps of an upload (AC-4.01): a form from the API, the file posted to S3 with it,
-   * then the file added to the profile.
-   */
   upload(
     employeeId: string,
     type: DocumentType,

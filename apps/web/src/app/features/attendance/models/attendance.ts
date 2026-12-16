@@ -17,7 +17,6 @@ export const ATTENDANCE_STATUSES: readonly AttendanceStatus[] = [
   'OFF',
 ];
 
-/** Status colors of apps/web/docs/DESIGN.md. */
 export const ATTENDANCE_STATUS_TONE: Readonly<Record<AttendanceStatus, StatusTone>> = {
   PRESENT: 'approved',
   WORKING: 'approved',
@@ -27,7 +26,6 @@ export const ATTENDANCE_STATUS_TONE: Readonly<Record<AttendanceStatus, StatusTon
   OFF: 'cancelled',
 };
 
-/** The month before or after a `YYYY-MM` month. */
 export function shiftMonth(month: string, by: -1 | 1): string {
   const [year, number] = month.split('-').map(Number);
   const date = new Date(Date.UTC(year, number - 1 + by, 1));

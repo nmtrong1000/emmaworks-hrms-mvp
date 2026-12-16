@@ -3,13 +3,8 @@ import { Observable, defer, map, of, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import type { Shift } from '@app/features/employees/models/shift';
 
-/** Most shifts one company has; one page holds them all. */
 const PAGE_SIZE = 100;
 
-/**
- * Shifts, fetched once per session for the employee form and the change of shift.
- * A change on the shifts page reloads them.
- */
 @Injectable({ providedIn: 'root' })
 export class ShiftsStore {
   private readonly api = inject(ApiClient);
@@ -17,7 +12,6 @@ export class ShiftsStore {
 
   readonly items = signal<readonly Shift[]>([]);
 
-  /** Loads the shifts unless they are loaded already. */
   load(): Observable<void> {
     return defer(() =>
       this.isLoaded
@@ -32,7 +26,6 @@ export class ShiftsStore {
     );
   }
 
-  /** Forgets the shifts, so the next load fetches them again. */
   invalidate(): void {
     this.isLoaded = false;
   }

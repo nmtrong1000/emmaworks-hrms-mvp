@@ -15,7 +15,6 @@ import {
 import type { ShiftAssignment } from '@app/features/employees/models/shift';
 import { ShiftsStore } from './shifts-store';
 
-/** An employee has a handful of shifts over the years; one page holds them all. */
 const PAGE_SIZE = 100;
 
 interface Employee {
@@ -23,10 +22,6 @@ interface Employee {
   readonly fullName: string;
 }
 
-/**
- * State and actions of the shift section of a profile (AC-5.03): provide it in the page's
- * `providers` and set the employee once the profile is known.
- */
 @Injectable()
 export class ShiftSection {
   private readonly api = inject(ApiClient);
@@ -39,7 +34,6 @@ export class ShiftSection {
   private readonly request = signal<{ employee: Employee; version: number } | null>(null);
   readonly busy = signal(false);
   readonly errorKey = signal<string | null>(null);
-  /** Today in Asia/Ho_Chi_Minh: shifts from a later day have not started. */
   readonly today = signal(getCompanyToday());
 
   readonly state = toSignal(
@@ -57,7 +51,6 @@ export class ShiftSection {
     { initialValue: { kind: 'loading' } satisfies ListState<ShiftAssignment> },
   );
 
-  /** Loads the shifts of this employee; again when it is set again. */
   setEmployee(employee: Employee): void {
     this.request.update((current) => ({ employee, version: (current?.version ?? 0) + 1 }));
   }

@@ -9,7 +9,6 @@ import { UserDirectory } from '@api/modules/administration/adapter/user-director
 import { FakeFileService, FakeMailSender, FakeUserDirectory } from './support/fakes';
 import { clearDatabase, setTestSettings } from './support/test-app';
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('yearly leave job', () => {
   let context: INestApplicationContext;
   let prisma: PrismaService;

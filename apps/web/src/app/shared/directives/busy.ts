@@ -10,12 +10,6 @@ import {
 } from '@angular/core';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
-/**
- * The loading state of a button that sends a request: while `appBusy` is true the button shows a
- * small spinner before its label and tells screen readers it is busy. Disable the button too.
- *
- * `<button mat-flat-button type="submit" [appBusy]="saving()" [disabled]="saving()">`
- */
 @Directive({
   selector: 'button[appBusy]',
   host: { '[attr.aria-busy]': 'appBusy() || null' },

@@ -21,7 +21,6 @@ const TEN_YEARS = 10 * 365 * 24 * 60 * 60;
 
 export { FakeFileService, FakeMailSender, FakeUserDirectory };
 
-/** A response as the API envelope types it (docs/conventions/API_DESIGN.md). */
 interface ResponseLike {
   readonly body: unknown;
 }
@@ -31,7 +30,6 @@ export interface ErrorBody {
   readonly details: readonly { field: string; code: string }[];
 }
 
-/** `data` of a success response, typed by the test. */
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- the test names the shape it expects.
 export function readData<T = unknown>(response: ResponseLike): T {
   return (response.body as { data: T }).data;
@@ -48,7 +46,6 @@ export function readError(response: ResponseLike): ErrorBody {
   return (response.body as { error: ErrorBody }).error;
 }
 
-/** The app with its fakes, and helpers to set up users and data for one test file. */
 export class TestWorld {
   readonly directory = new FakeUserDirectory();
   readonly mail = new FakeMailSender();
@@ -71,10 +68,7 @@ export class TestWorld {
     jest.useRealTimers();
   }
 
-  /**
-   * Sets the time the app reads with `new Date()`: `2027-03-10T08:01:00+07:00`. Only `Date` is
-   * faked; timers stay real, so the database driver and Supertest keep working.
-   */
+  /** Only `Date` is faked; timers stay real, so the database driver and Supertest keep working. */
   setNow(moment: string): void {
     jest.useFakeTimers({
       now: new Date(moment),
@@ -105,7 +99,6 @@ export class TestWorld {
     return this.app.get(PrismaService);
   }
 
-  /** A user who exists in Cognito and has an account, logged in. */
   async addActor(email: string, role: Role, employeeId: string | null = null): Promise<Actor> {
     const user = this.directory.addUser(email, role);
     const account = await this.prisma.userAccount.create({
@@ -131,7 +124,6 @@ export class TestWorld {
     return (await this.prisma.position.create({ data: { name } })).id;
   }
 
-  /** A shift written straight to the database; times are `HH:mm`. */
   async addShift(name = 'Ca hành chính', startTime = '08:00', endTime = '17:00'): Promise<string> {
     const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
     const shift = await this.prisma.shift.create({
@@ -140,7 +132,6 @@ export class TestWorld {
     return shift.id;
   }
 
-  /** An employee profile written straight to the database. */
   async addEmployee(
     fields: { code: string; fullName: string; workEmail: string },
     units?: { departmentId: string; positionId: string },

@@ -6,9 +6,8 @@ import { TranslatedPaginatorIntl } from '@app/core/i18n/paginator-intl';
 import { DayDateAdapter } from './day-date-adapter';
 
 /**
- * Material defaults of docs/DESIGN.md: outlined fields, translated paginator, yyyy-MM-dd
- * dates. Given to the lazily loaded shell and login pages, so Material stays out of the
- * initial bundle; dialogs, created outside them, set `appearance="outline"` themselves.
+ * Given to the lazy shell and login pages, so Material stays out of the initial bundle; dialogs,
+ * created outside them, set `appearance="outline"` themselves.
  */
 export const UI_PROVIDERS: Provider[] = [
   { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'outline' } },

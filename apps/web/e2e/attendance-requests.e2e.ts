@@ -5,7 +5,6 @@ import { getRecord } from './support/records';
 
 let api: FakeApi;
 
-/** Today and tomorrow in Asia/Ho_Chi_Minh, as the app shows them. */
 const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 const TODAY = DAY.format(new Date());
 const TOMORROW = DAY.format(new Date(Date.now() + 24 * 60 * 60 * 1000));
@@ -26,7 +25,6 @@ async function start(page: Page, user: FakeUser, role: 'HR' | 'EMPLOYEE'): Promi
   await expect(page).toHaveURL('/');
 }
 
-/** One request under "Yêu cầu của tôi" on "Chấm công", a list on every screen size. */
 function getOwnRequest(page: Page, text: string) {
   return page.getByRole('listitem').filter({ hasText: text });
 }

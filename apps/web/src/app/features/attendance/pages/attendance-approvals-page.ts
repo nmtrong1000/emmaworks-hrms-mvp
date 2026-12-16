@@ -45,22 +45,15 @@ import {
 } from '@app/features/attendance/models/attendance-requests';
 
 interface ListFilter {
-  /** Empty: every status. */
   readonly status: RequestStatus | '';
   readonly q: string;
   readonly page: number;
   readonly pageSize: number;
-  /** Raised after a change, so the list loads again. */
   readonly version: number;
 }
 
 type RowPage = Observable<Page<readonly RequestRow[]>>;
 
-/**
- * The "Sửa công" and "Tăng ca" tabs of "Duyệt yêu cầu": HR approves or rejects correction and
- * overtime requests, their own only as the only active HR user. The route data
- * sets the kind. Staff send and follow theirs on "Chấm công".
- */
 @Component({
   selector: 'app-attendance-approvals-page',
   imports: [
@@ -97,7 +90,6 @@ export class AttendanceApprovalsPage {
   protected readonly statuses = REQUEST_STATUSES;
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
-  // HR opens the review on what waits for them.
   protected readonly filter = signal<ListFilter>({
     status: 'PENDING',
     q: '',
@@ -106,11 +98,9 @@ export class AttendanceApprovalsPage {
     version: 0,
   });
   protected readonly tabs = APPROVAL_TABS;
-  /** A filter beyond the default: a search, or a status other than "pending". */
   protected readonly isFiltered = computed(
     () => this.filter().q.trim() !== '' || !['', 'PENDING'].includes(this.filter().status),
   );
-  /** Translation key of the message under an empty list; null for none. */
   protected readonly emptyMessage = computed(() => {
     if (this.isFiltered()) return 'attendance.requests.emptyFiltered';
     return this.filter().status === 'PENDING' ? 'attendance.requests.emptyReview' : null;
@@ -205,7 +195,6 @@ export class AttendanceApprovalsPage {
       : this.api.getPage('/correction-requests', { query }).pipe(map(corrections));
   }
 
-  /** Emits once the user confirms, and marks the page busy. */
   private confirm(row: RequestRow, title: string, confirm: string): Observable<true> {
     return this.dialog
       .open<ConfirmDialog, ConfirmDialogData, boolean>(

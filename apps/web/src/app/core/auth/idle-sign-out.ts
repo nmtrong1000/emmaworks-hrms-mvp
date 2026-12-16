@@ -2,9 +2,7 @@ import { DOCUMENT, Injectable, type OnDestroy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
-/** NFR-16: signed out after 30 minutes without activity. */
 export const IDLE_LIMIT_MS = 30 * 60 * 1000;
-/** How often the time since the last activity is checked. */
 const CHECK_EVERY_MS = 30 * 1000;
 /** Activity is written at most this often, so moving the mouse does not write on every event. */
 const WRITE_EVERY_MS = 5 * 1000;
@@ -12,7 +10,7 @@ const WRITE_EVERY_MS = 5 * 1000;
 export const LAST_ACTIVITY_KEY = 'emmaworks.lastActivity';
 const ACTIVITY_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'];
 
-/** Signs the user out after 30 minutes without activity, in every tab. Cognito does not track idle time (ADR 0006). */
+/** Signs the user out after 30 minutes without activity, in every tab. Cognito does not track idle time. */
 @Injectable({ providedIn: 'root' })
 export class IdleSignOut implements OnDestroy {
   private readonly document = inject(DOCUMENT);
@@ -28,7 +26,6 @@ export class IdleSignOut implements OnDestroy {
     }
   };
 
-  /** Starts watching right after a login: the login itself is the latest activity. */
   start(): void {
     if (this.timer !== null) {
       return;
@@ -38,7 +35,6 @@ export class IdleSignOut implements OnDestroy {
     this.watch();
   }
 
-  /** Starts watching a session kept from an earlier visit; it ends at once if it has been idle too long. */
   async resume(): Promise<void> {
     if (this.timer !== null) {
       return;
@@ -61,7 +57,6 @@ export class IdleSignOut implements OnDestroy {
     }, CHECK_EVERY_MS);
   }
 
-  /** Stops watching, at logout. */
   stop(): void {
     if (this.timer !== null) {
       clearInterval(this.timer);

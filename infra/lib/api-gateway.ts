@@ -15,19 +15,14 @@ import { Construct } from 'constructs';
 
 export interface ApiGatewayProps {
   readonly handler: IFunction;
-  /** Host name of the API. */
   readonly domainName: string;
-  /** Origin of the web app, allowed by CORS: https://<web domain>. */
   readonly webOrigin: string;
-  /** User pool and web app client whose access tokens the API accepts. */
   readonly userPool: IUserPool;
   readonly userPoolClient: IUserPoolClient;
 }
 
-/** NFR-17: 50 requests / s steady, 100 burst. */
 export const API_THROTTLE = { rateLimit: 50, burstLimit: 100 } as const;
 
-/** The HTTP API in front of the API Function. */
 export class ApiGateway extends Construct {
   readonly httpApi: HttpApi;
   readonly domainName: DomainName;
@@ -35,8 +30,7 @@ export class ApiGateway extends Construct {
   constructor(scope: Construct, id: string, props: ApiGatewayProps) {
     super(scope, id);
 
-    // API Gateway is regional, so its certificate is in the stack's region. The DNS validation
-    // record is added by hand in GoDaddy (docs/DEPLOY_RUNBOOK.md).
+    // API Gateway is regional, so its certificate is in the stack's region.
     const certificate = new Certificate(this, 'Certificate', {
       domainName: props.domainName,
       validation: CertificateValidation.fromDns(),
@@ -73,16 +67,13 @@ export class ApiGateway extends Construct {
     };
 
     const integration = new HttpLambdaIntegration('ApiFunction', props.handler);
-    // The health route is the only one without a token (NFR-08).
     this.httpApi.addRoutes({
       path: '/health',
       methods: [HttpMethod.GET],
       integration,
     });
-    // Every other route needs a valid access token of the web app client (ADR 0006); the API
-    // routes them itself, so a new route needs no change here. Not ANY: ANY matches the browser's
-    // OPTIONS preflight, which carries no token and would get 401. With no OPTIONS route,
-    // API Gateway answers the preflight from corsPreflight.
+    // Methods listed, not ANY: ANY matches the OPTIONS preflight, which carries no token and
+    // would get 401; API Gateway answers the preflight from corsPreflight.
     this.httpApi.addRoutes({
       path: '/{proxy+}',
       methods: [

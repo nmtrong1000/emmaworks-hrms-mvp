@@ -13,16 +13,12 @@ import { ServerError } from '@app/shared/directives/server-error';
 import { required } from '@app/shared/validators';
 
 export interface NameDialogData {
-  /** Translation key of the title. */
   readonly title: string;
-  /** Translation key of the name field. */
   readonly label: string;
   readonly name: string;
-  /** Sends the trimmed name to the API. */
   readonly save: (name: string) => Observable<unknown>;
 }
 
-/** Asks for the name of a department or position and saves it; closes with `true` once saved. */
 @Component({
   selector: 'app-name-dialog',
   host: { class: 'dialog-small' },

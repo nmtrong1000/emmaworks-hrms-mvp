@@ -8,11 +8,6 @@ import type { ShiftAssignment } from '@app/features/employees/models/shift';
 
 let nextId = 0;
 
-/**
- * The shift section of a profile: the current shift, the shifts to come and the
- * past ones, with a change of shift and the deletion of one that has not started. The page loads
- * the list and runs the actions.
- */
 @Component({
   selector: 'app-employee-shifts',
   imports: [MatButtonModule, MatIconModule, MatProgressBarModule, TranslatePipe],
@@ -80,9 +75,7 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeShifts {
-  /** Newest first. */
   readonly state = input.required<ListState<ShiftAssignment>>();
-  /** Today in Asia/Ho_Chi_Minh, `YYYY-MM-DD`. */
   readonly today = input.required<string>();
   readonly canManage = input(false);
   readonly busy = input(false);
@@ -93,7 +86,6 @@ export class EmployeeShifts {
 
   protected readonly headingId = `shifts-${++nextId}`;
 
-  /** The shift of today: the newest one that has started. */
   protected readonly currentId = computed(() => {
     const current = this.state();
     return current.kind === 'loaded'

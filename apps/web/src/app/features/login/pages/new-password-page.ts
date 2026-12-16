@@ -15,7 +15,6 @@ import { LoginCard } from '@app/features/login/components/login-card';
 import { passwordRules, passwordsMatch } from '@app/features/login/models/password-rules';
 import { getSafeReturnUrl } from '@app/features/login/models/return-url';
 
-/** First login with a temporary password: the user sets their own password (AC-2.02). */
 @Component({
   selector: 'app-new-password-page',
   imports: [

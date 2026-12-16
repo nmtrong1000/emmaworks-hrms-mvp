@@ -13,10 +13,6 @@ import {
 import type { EmployeeDocument } from '@app/features/employees/models/employee-document';
 import { type DocumentSource, DocumentsStore } from './documents-store';
 
-/**
- * State and actions of the documents section on a page: provide it in the page's `providers`,
- * set the source once the profile is known, and bind the section to it (AC-4.01, AC-4.02).
- */
 @Injectable()
 export class DocumentsSection {
   private readonly store = inject(DocumentsStore);
@@ -39,7 +35,6 @@ export class DocumentsSection {
     { initialValue: { kind: 'loading' } satisfies ListState<EmployeeDocument> },
   );
 
-  /** Loads the documents of this source; again when it is set again. */
   setSource(source: DocumentSource): void {
     this.request.update((current) => ({ source, version: (current?.version ?? 0) + 1 }));
   }

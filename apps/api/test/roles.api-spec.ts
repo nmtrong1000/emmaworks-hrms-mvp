@@ -3,7 +3,6 @@ import { TestWorld } from './support/world';
 
 const ID = '00000000-0000-4000-8000-000000000001';
 
-/** Every route with the roles allowed to call it. */
 const ROUTES: readonly {
   method: 'get' | 'post' | 'patch' | 'delete';
   path: string;
@@ -93,7 +92,6 @@ const CASES = ROUTES.flatMap((route) =>
   ROLES.map((role) => [`${route.method.toUpperCase()} ${route.path}`, role, route] as const),
 );
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('roles on every route', () => {
   const world = new TestWorld();
 

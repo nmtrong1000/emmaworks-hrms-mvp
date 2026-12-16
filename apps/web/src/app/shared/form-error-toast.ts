@@ -6,19 +6,10 @@ import { Notifier } from '@app/core/ui/notifier';
 import { markServerErrors } from './form-error';
 
 export interface FormErrorOptions {
-  /** The form sent: the fields the API refused get their message under them. */
   readonly form?: AbstractControl;
-  /**
-   * Prefix of the translation keys of the field labels, such as `employees.fields.`, to name the
-   * refused fields in the toast; a field named `departmentId` takes the label of `department`.
-   */
   readonly labelPrefix?: string;
 }
 
-/**
- * The error of a form's request: a toast that stays until it is closed, so it is seen wherever the
- * form is scrolled, and the message of each refused field under that field.
- */
 @Injectable({ providedIn: 'root' })
 export class FormErrorToast {
   private readonly notifier = inject(Notifier);
@@ -35,7 +26,6 @@ export class FormErrorToast {
     this.notifier.showUntilClosed(parts.join(' '));
   }
 
-  /** A message of the form itself, by translation key, such as a check made before sending. */
   showKey(key: string): void {
     this.notifier.showUntilClosed(this.translateKey(key));
   }

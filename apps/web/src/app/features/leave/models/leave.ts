@@ -24,7 +24,6 @@ export const LEAVE_STATUS_TONE: Readonly<Record<LeaveRequestStatus, StatusTone>>
   CANCELLED: 'cancelled',
 };
 
-/** Files a request accepts, as the API checks them. */
 export const ATTACHMENT_ACCEPT = '.pdf,.jpg,.jpeg,.png';
 export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
 const ATTACHMENT_TYPES: Readonly<Record<string, 'application/pdf' | 'image/jpeg' | 'image/png'>> = {
@@ -34,7 +33,6 @@ const ATTACHMENT_TYPES: Readonly<Record<string, 'application/pdf' | 'image/jpeg'
   png: 'image/png',
 };
 
-/** The content type of an allowed file name; null for any other file. */
 export function getAttachmentContentType(
   fileName: string,
 ): 'application/pdf' | 'image/jpeg' | 'image/png' | null {
@@ -42,20 +40,14 @@ export function getAttachmentContentType(
   return ATTACHMENT_TYPES[extension] ?? null;
 }
 
-/** `2027-09` of a `YYYY-MM-DD` day. */
 export function getMonth(day: string): string {
   return day.slice(0, 7);
 }
 
-/** "1.5" as the user's language writes it: "1,5" in Vietnamese. */
 export function formatDays(days: string, language: Language): string {
   return language === 'vi' ? days.replace('.', ',') : days;
 }
 
-/**
- * "10/09 (chiều) – 13/09/2027": the dates of a request, with a half only where the day is not
- * whole. `halfLabel` translates MORNING and AFTERNOON.
- */
 export function describePeriod(
   request: Pick<LeaveRequest, 'startDate' | 'startHalf' | 'endDate' | 'endHalf'>,
   halfLabel: (half: DayHalf) => string,

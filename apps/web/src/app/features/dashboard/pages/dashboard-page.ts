@@ -12,7 +12,6 @@ type HealthState =
   | { readonly kind: 'loaded'; readonly health: Health }
   | { readonly kind: 'failed' };
 
-/** Dashboard, the page opened at /: the greeting, and whether the API and the database answer (phase 1). */
 @Component({
   selector: 'app-dashboard-page',
   imports: [DatePipe, MatCardModule, TranslatePipe],

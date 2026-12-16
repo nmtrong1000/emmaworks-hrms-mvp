@@ -2,7 +2,6 @@ import { Observable, catchError, map, of, scan, startWith } from 'rxjs';
 import type { Page } from './api-client';
 import { getErrorKey } from './api-error';
 
-/** A paged list as a page shows it. `isLoading` is true while a newer page is on its way. */
 export type ListState<T> =
   | { readonly kind: 'loading' }
   | {
@@ -13,7 +12,6 @@ export type ListState<T> =
     }
   | { readonly kind: 'failed'; readonly errorKey: string };
 
-/** One request of a list as states: loading, then loaded or failed. */
 export function loadList<T>(request: Observable<Page<readonly T[]>>): Observable<ListState<T>> {
   return request.pipe(
     map((page): ListState<T> => ({

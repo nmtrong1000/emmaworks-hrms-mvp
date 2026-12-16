@@ -13,10 +13,8 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { APP_CONFIG, type AppConfig } from '@api/common/config/app-config';
 
-/** Pre-signed URLs expire after 5 minutes (NFR-13). */
 export const LINK_VALID_SECONDS = 5 * 60;
 
-/** A form the browser posts a file with, straight to S3. */
 export interface UploadForm {
   readonly url: string;
   readonly fields: Readonly<Record<string, string>>;
@@ -36,24 +34,16 @@ function toContentDisposition(fileName: string): string {
   return `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(fileName)}`;
 }
 
-/**
- * Files go straight between the browser and S3 with pre-signed URLs;
- * the API only signs, checks, moves and deletes them. S3 in the app; a fake in tests.
- */
 export abstract class FileService {
-  /** A form for one file at `key`, of this content type and at most `maxBytes`. */
   abstract createUploadForm(
     key: string,
     contentType: string,
     maxBytes: number,
   ): Promise<UploadForm>;
-  /** Size and type of a stored file; null if there is none. */
   abstract findFile(key: string): Promise<StoredFile | null>;
   abstract moveFile(from: string, to: string): Promise<void>;
-  /** A link that downloads the file under `fileName`. */
   abstract createDownloadUrl(key: string, fileName: string): Promise<string>;
   abstract deleteFile(key: string): Promise<void>;
-  /** Deletes every file whose key starts with `prefix`. */
   abstract deleteFolder(prefix: string): Promise<void>;
 }
 

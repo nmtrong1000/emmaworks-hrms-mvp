@@ -1,23 +1,16 @@
 import type { Role } from '@app/core/auth/role';
 
-/** One item of the side menu. */
 export interface MenuItem {
-  /** Path without the leading slash; '' is the home page. */
   readonly path: string;
-  /** Translation key of the label, also the page title. */
   readonly label: string;
-  /** Material Symbols name. */
   readonly icon: string;
-  /** Roles that see the item and may open the page. */
   readonly roles: readonly Role[];
-  /** Items of one group are shown together under the group's heading. */
   readonly group: 'own' | 'manage' | 'admin';
 }
 
 const EVERYONE: readonly Role[] = ['ADMIN', 'HR', 'EMPLOYEE'];
 const STAFF: readonly Role[] = ['HR', 'EMPLOYEE'];
 
-/** The menu of every role. Screens of later phases open the "under construction" page until built. */
 export const MENU_ITEMS: readonly MenuItem[] = [
   { path: '', label: 'shell.menu.home', icon: 'home', roles: EVERYONE, group: 'own' },
   {

@@ -30,7 +30,6 @@ const errorResponse = ApiDefaultResponse({
   schema: { $ref: getSchemaPath(ErrorResponseDto) },
 });
 
-/** 200 with { data: <model>, meta }. */
 export function ApiOkEnvelope(model: Type): MethodDecorator {
   return applyDecorators(
     ApiExtraModels(model, ResponseMetaDto, PaginationDto, ErrorResponseDto),
@@ -39,7 +38,6 @@ export function ApiOkEnvelope(model: Type): MethodDecorator {
   );
 }
 
-/** 201 with { data: <model>, meta }. */
 export function ApiCreatedEnvelope(model: Type): MethodDecorator {
   return applyDecorators(
     ApiExtraModels(model, ResponseMetaDto, PaginationDto, ErrorResponseDto),
@@ -48,7 +46,6 @@ export function ApiCreatedEnvelope(model: Type): MethodDecorator {
   );
 }
 
-/** 200 with { data: <model>[], meta: { pagination } }. */
 export function ApiPagedEnvelope(model: Type): MethodDecorator {
   return applyDecorators(
     ApiExtraModels(model, ResponseMetaDto, PaginationDto, ErrorResponseDto),

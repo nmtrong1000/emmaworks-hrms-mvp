@@ -9,7 +9,6 @@ interface ChangeRequest {
   canDecide: boolean;
 }
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('profile change requests', () => {
   const world = new TestWorld();
   let hr: Actor;

@@ -3,10 +3,7 @@ import { Observable, defer, map, of, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import type { LeaveType } from '@app/features/leave/models/leave';
 
-/**
- * Leave types, fetched once per session for the request dialog. Only Admin changes them, and
- * Admin does not request leave, so the list needs no reload.
- */
+/** Only Admin changes them, and Admin does not request leave, so the list is never reloaded. */
 @Injectable({ providedIn: 'root' })
 export class LeaveTypesStore {
   private readonly api = inject(ApiClient);
@@ -14,7 +11,6 @@ export class LeaveTypesStore {
 
   readonly items = signal<readonly LeaveType[]>([]);
 
-  /** Loads the leave types unless they are loaded already. */
   load(): Observable<void> {
     return defer(() =>
       this.isLoaded

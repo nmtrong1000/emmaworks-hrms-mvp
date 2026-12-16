@@ -34,10 +34,6 @@ type ProfileState =
   | { readonly kind: 'none' }
   | { readonly kind: 'failed'; readonly errorKey: string };
 
-/**
- * "Hồ sơ của tôi": the user's own profile and documents; they ask HR to change their
- * personal details, see the pending change next to each value and can cancel it (AC-4.05).
- */
 @Component({
   selector: 'app-profile-page',
   imports: [
@@ -70,13 +66,11 @@ export class ProfilePage {
     { initialValue: { kind: 'loading' } satisfies ProfileState },
   );
 
-  /** The pending change request; an employee has at most one. */
   protected readonly pending = toSignal(
     toObservable(this.version).pipe(switchMap(() => this.loadPending())),
     { initialValue: null },
   );
 
-  /** The proposed value of each field in the pending request. */
   protected readonly proposedValues = computed(
     () =>
       new Map<ProfileChangeField, string | null>(

@@ -99,7 +99,6 @@ describe('calculateEntitlementUntil', () => {
 
   it('under 1 year of service, 1 day for each full month worked', () => {
     const an = { gender: 'MALE' as const, officialStartDate: '2027-07-15' };
-    // August to October.
     expect(calculateEntitlementUntil(an, '2027-11-10', POLICY)).toBe(6);
   });
 

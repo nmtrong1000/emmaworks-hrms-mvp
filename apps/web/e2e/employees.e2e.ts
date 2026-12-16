@@ -105,7 +105,6 @@ test('AC-3.02 HR sees which fields are wrong, from the form or from the API', as
   await toast.getByRole('button', { name: 'Đóng' }).click();
   await expect(toast).toHaveCount(0);
 
-  // Editing the field clears its error.
   await page.getByLabel('Số CCCD').fill('001095012345');
   await expect(page.getByLabel('Số CCCD')).toHaveAttribute('aria-invalid', 'false');
 });

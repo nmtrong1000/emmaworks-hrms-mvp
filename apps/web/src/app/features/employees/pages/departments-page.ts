@@ -36,11 +36,9 @@ interface ListFilter {
   readonly q: string;
   readonly page: number;
   readonly pageSize: number;
-  /** Raised after a change, so the list loads again. */
   readonly version: number;
 }
 
-/** Admin adds, renames and deletes departments (AC-3.01). */
 @Component({
   selector: 'app-departments-page',
   imports: [
@@ -69,7 +67,6 @@ export class DepartmentsPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly store = inject(DepartmentsStore);
 
-  /** Admin changes the company policies; HR only views them, under "Quy định công ty". */
   protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
   protected readonly policyTabs = POLICY_TABS;
   protected readonly columns = ['name', 'employeeCount', ...(this.canEdit ? ['actions'] : [])];
@@ -150,7 +147,6 @@ export class DepartmentsPage {
       .subscribe(this.handle('employees.departments.deleted'));
   }
 
-  /** Asks for the name and saves it with `save`; the dialog shows the errors of the API. */
   private askName(title: string, name: string, save: NameDialogData['save']): void {
     this.dialog
       .open<NameDialog, NameDialogData, true>(
