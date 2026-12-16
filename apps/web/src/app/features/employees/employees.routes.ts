@@ -1,22 +1,14 @@
 import { Routes } from '@angular/router';
-import { allowRoles, roleGuard, roleMatch } from '@app/core/auth/auth.guards';
+import { allowRoles, roleGuard } from '@app/core/auth/auth.guards';
 
-/** `/employees`: HR's profiles; Admin's list of names and work emails. */
+/** `/employees`: HR's employee profiles. */
 export const EMPLOYEES_ROUTES: Routes = [
   {
     path: '',
     title: 'shell.menu.employees',
-    canMatch: [roleMatch],
+    canActivate: [roleGuard],
     data: allowRoles('HR'),
     loadComponent: () => import('./pages/employees-page').then((m) => m.EmployeesPage),
-  },
-  {
-    path: '',
-    title: 'shell.menu.employees',
-    canMatch: [roleMatch],
-    data: allowRoles('ADMIN'),
-    loadComponent: () =>
-      import('./pages/employee-directory-page').then((m) => m.EmployeeDirectoryPage),
   },
   {
     path: 'new',
@@ -34,24 +26,24 @@ export const EMPLOYEES_ROUTES: Routes = [
   },
 ];
 
-/** `/departments`: HR's list of departments. */
+/** `/departments`: Admin's list of departments; HR views it under `/policies`. */
 export const DEPARTMENTS_ROUTES: Routes = [
   {
     path: '',
     title: 'shell.menu.departments',
     canActivate: [roleGuard],
-    data: allowRoles('HR'),
+    data: allowRoles('ADMIN'),
     loadComponent: () => import('./pages/departments-page').then((m) => m.DepartmentsPage),
   },
 ];
 
-/** `/positions`: HR's list of positions. */
+/** `/positions`: Admin's list of positions; HR views it under `/policies`. */
 export const POSITIONS_ROUTES: Routes = [
   {
     path: '',
     title: 'shell.menu.positions',
     canActivate: [roleGuard],
-    data: allowRoles('HR'),
+    data: allowRoles('ADMIN'),
     loadComponent: () => import('./pages/positions-page').then((m) => m.PositionsPage),
   },
 ];
@@ -78,13 +70,13 @@ export const APPROVALS_ROUTES: Routes = [
   },
 ];
 
-/** `/shifts`: HR's list of shifts. */
+/** `/shifts`: Admin's list of shifts; HR views it under `/policies`. */
 export const SHIFTS_ROUTES: Routes = [
   {
     path: '',
     title: 'shell.menu.shifts',
     canActivate: [roleGuard],
-    data: allowRoles('HR'),
+    data: allowRoles('ADMIN'),
     loadComponent: () => import('./pages/shifts-page').then((m) => m.ShiftsPage),
   },
 ];

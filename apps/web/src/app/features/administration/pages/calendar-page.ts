@@ -14,9 +14,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '@app/core/auth/auth.service';
+import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { filter, switchMap } from 'rxjs';
-import { PageTabs } from '@app/shared/components/page-tabs';
-import { SETTINGS_TABS } from '@app/features/administration/models/leave-settings';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
@@ -39,11 +39,11 @@ import {
 const PAGE_SIZE = 100;
 
 /**
- * "Cài đặt": the working calendar, public holidays and make-up working days in one list by year
- * (AC-5.01). Leave types come in phase 7.
+ * "Lịch nghỉ lễ & làm bù": the working calendar, public holidays and make-up working days in one
+ * list by year (AC-5.01).
  */
 @Component({
-  selector: 'app-settings-page',
+  selector: 'app-calendar-page',
   imports: [
     EmptyState,
     MatButtonModule,
@@ -51,23 +51,31 @@ const PAGE_SIZE = 100;
     MatProgressBarModule,
     MatTableModule,
     NgTemplateOutlet,
-    PageTabs,
     StatusChip,
+    PageTabs,
     TranslatePipe,
   ],
-  templateUrl: './settings-page.html',
-  styleUrl: './settings-page.scss',
+  templateUrl: './calendar-page.html',
+  styleUrl: './calendar-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SettingsPage {
+export class CalendarPage {
   private readonly api = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly tabs = SETTINGS_TABS;
-  protected readonly columns = ['name', 'type', 'dates', 'days', 'actions'];
+  /** Admin changes the company policies; HR only views them, under "Quy định công ty". */
+  protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
+  protected readonly policyTabs = POLICY_TABS;
+  protected readonly columns = [
+    'name',
+    'type',
+    'dates',
+    'days',
+    ...(this.canEdit ? ['actions'] : []),
+  ];
   /** The entry being deleted; only its menu waits, the rest of the page stays as it is. */
   protected readonly deletingId = signal<string | null>(null);
   protected readonly filter = signal({ year: Number(getCompanyToday().slice(0, 4)), version: 0 });

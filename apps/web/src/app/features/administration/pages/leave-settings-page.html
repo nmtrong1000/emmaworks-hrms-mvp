@@ -1,12 +1,18 @@
 <div class="page-head">
-  <h1>{{ 'administration.settings.tabs.leave' | translate }}</h1>
-  <button mat-flat-button type="button" (click)="add()">
-    <mat-icon>add</mat-icon>
-    {{ 'administration.leave.add' | translate }}
-  </button>
+  @if (canEdit) {
+    <h1>{{ 'administration.leave.title' | translate }}</h1>
+    <button mat-flat-button type="button" (click)="add()">
+      <mat-icon>add</mat-icon>
+      {{ 'administration.leave.add' | translate }}
+    </button>
+  } @else {
+    <h1>{{ 'shell.menu.policies' | translate }}</h1>
+  }
 </div>
 
-<app-page-tabs [tabs]="tabs" />
+@if (!canEdit) {
+  <app-page-tabs [tabs]="policyTabs" />
+}
 
 @if (errorKey(); as key) {
   <p class="page-notice error" role="alert">{{ key | translate }}</p>
@@ -28,14 +34,18 @@
             {{ 'administration.leave.fields.name' | translate }}
           </th>
           <td mat-cell *matCellDef="let type" class="row-name">
-            <button
-              type="button"
-              class="row-link"
-              (click)="edit(type)"
-              [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
-            >
+            @if (canEdit) {
+              <button
+                type="button"
+                class="row-link"
+                (click)="edit(type)"
+                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
+              >
+                {{ type.name }}
+              </button>
+            } @else {
               {{ type.name }}
-            </button>
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="maxDays">
@@ -88,23 +98,27 @@
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let type; columns: columns" class="clickable"></tr>
+        <tr mat-row *matRowDef="let type; columns: columns" [class.clickable]="canEdit"></tr>
       </table>
     </div>
 
     <ul class="card-list">
       @for (type of items; track type.id) {
-        <li class="clickable">
+        <li [class.clickable]="canEdit">
           <div class="card-top row-card">
             <span class="row-text">
-              <button
-                type="button"
-                class="row-link row-name"
-                (click)="edit(type)"
-                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
-              >
-                {{ type.name }}
-              </button>
+              @if (canEdit) {
+                <button
+                  type="button"
+                  class="row-link row-name"
+                  (click)="edit(type)"
+                  [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
+                >
+                  {{ type.name }}
+                </button>
+              } @else {
+                <span class="row-name">{{ type.name }}</span>
+              }
               <span class="muted">
                 {{ 'administration.leave.fields.maxDaysPerRequest' | translate }}:
                 <ng-container *ngTemplateOutlet="maxDays; context: { $implicit: type }" />
@@ -145,17 +159,19 @@
 </ng-template>
 
 <ng-template #actions let-type>
-  @if (type.balanceRule === null) {
-    <button
-      mat-button
-      type="button"
-      [disabled]="changingId() === type.id"
-      (click)="setActive(type, !type.active)"
-    >
-      {{
-        (type.active ? 'administration.leave.deactivate' : 'administration.leave.activate')
-          | translate
-      }}
-    </button>
+  @if (canEdit) {
+    @if (type.balanceRule === null) {
+      <button
+        mat-button
+        type="button"
+        [disabled]="changingId() === type.id"
+        (click)="setActive(type, !type.active)"
+      >
+        {{
+          (type.active ? 'administration.leave.deactivate' : 'administration.leave.activate')
+            | translate
+        }}
+      </button>
+    }
   }
 </ng-template>

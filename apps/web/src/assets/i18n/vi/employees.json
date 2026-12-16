@@ -10,8 +10,7 @@
       "all": "Tất cả",
       "emptyFiltered": "Không có kết quả khớp với tìm kiếm hoặc bộ lọc.",
       "emptyAll": "Thêm nhân viên đầu tiên bằng nút Thêm nhân viên.",
-      "clearFilters": "Xoá bộ lọc",
-      "searchNameEmail": "Tìm theo tên hoặc email"
+      "clearFilters": "Xoá bộ lọc"
     },
     "fields": {
       "code": "Mã nhân viên",

@@ -21,11 +21,13 @@
       "departments": "Phòng ban",
       "positions": "Chức vụ",
       "shifts": "Ca làm việc",
+      "policies": "Quy định công ty",
       "teamAttendance": "Chấm công nhân viên",
       "approvals": "Duyệt yêu cầu",
       "reports": "Báo cáo",
       "accounts": "Tài khoản",
-      "settings": "Cài đặt công ty",
+      "calendar": "Lịch nghỉ lễ & làm bù",
+      "leaveSettings": "Loại nghỉ phép",
       "auditLog": "Nhật ký"
     },
     "underConstruction": {

@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -12,6 +11,7 @@ import { Busy } from '@app/shared/directives/busy';
 import type { Observable } from 'rxjs';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
+import { Person } from '@app/shared/components/person';
 import { email, required } from '@app/shared/validators';
 import {
   type AccountLanguage,
@@ -20,17 +20,13 @@ import {
   type StaffRole,
 } from '@app/features/administration/models/account';
 
-type InviteKind = 'employee' | 'admin';
-
-/** An active employee whose profile has no account yet. */
-export interface InviteCandidate {
-  readonly id: string;
-  readonly fullName: string;
-  readonly workEmail: string;
-}
-
+/** The profile to invite, or null to invite an Admin by email. */
 export interface InviteDialogData {
-  readonly candidates: readonly InviteCandidate[];
+  readonly employee: {
+    readonly id: string;
+    readonly fullName: string;
+    readonly workEmail: string;
+  } | null;
   /** Sends the invitation. */
   readonly send: (invitation: Invitation) => Observable<unknown>;
 }
@@ -51,16 +47,16 @@ export type Invitation =
  */
 @Component({
   selector: 'app-invite-dialog',
-  host: { class: 'dialog-medium' },
+  host: { class: 'dialog-small' },
   imports: [
     Busy,
     ServerError,
     MatButtonModule,
-    MatButtonToggleModule,
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    Person,
     ReactiveFormsModule,
     TranslatePipe,
   ],
@@ -72,17 +68,15 @@ export class InviteDialog {
   private readonly dialogRef = inject<MatDialogRef<InviteDialog, true>>(MatDialogRef);
   private readonly data = inject<InviteDialogData>(MAT_DIALOG_DATA);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly candidates = this.data.candidates;
+  protected readonly employee = this.data.employee;
   protected readonly busy = signal(false);
   private readonly errorToast = inject(FormErrorToast);
 
   protected readonly languages = LANGUAGES;
   protected readonly roles = STAFF_ROLES;
-  protected readonly kind = signal<InviteKind>('employee');
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly employeeForm = this.formBuilder.group({
-    employeeId: ['', required],
     role: this.formBuilder.control<StaffRole>('EMPLOYEE', required),
     language: this.formBuilder.control<AccountLanguage>('VI', required),
   });
@@ -91,19 +85,19 @@ export class InviteDialog {
     language: this.formBuilder.control<AccountLanguage>('VI', required),
   });
 
-  protected setKind(kind: InviteKind): void {
-    this.kind.set(kind);
-  }
-
   protected send(): void {
-    const form = this.kind() === 'employee' ? this.employeeForm : this.adminForm;
+    const form = this.employee === null ? this.adminForm : this.employeeForm;
     if (form.invalid) {
       form.markAllAsTouched();
       return;
     }
     let invitation: Invitation;
-    if (this.kind() === 'employee') {
-      invitation = { kind: 'employee', ...this.employeeForm.getRawValue() };
+    if (this.employee !== null) {
+      invitation = {
+        kind: 'employee',
+        employeeId: this.employee.id,
+        ...this.employeeForm.getRawValue(),
+      };
     } else {
       const { email, language } = this.adminForm.getRawValue();
       invitation = { kind: 'admin', email: email.trim().toLowerCase(), language };

@@ -10,7 +10,11 @@
     },
     "accounts": {
       "title": "Accounts",
-      "invite": "Invite user",
+      "invite": "Invite Admin",
+      "inviteAction": "Invite",
+      "search": "Search by name or email",
+      "all": "All",
+      "notInvited": "Not invited",
       "invited": "Invitation sent.",
       "roleChanged": "Role changed. The user has the new role within 1 hour.",
       "makeHr": "Make HR",
@@ -36,15 +40,11 @@
         "confirm": "Send again",
         "done": "Invitation sent again."
       },
-      "empty": "No accounts yet"
+      "empty": "No accounts"
     },
     "invite": {
-      "title": "Invite a user",
-      "kind": "Account kind",
-      "employee": "Employee or HR",
-      "admin": "Admin",
-      "profile": "Employee profile",
-      "noProfiles": "Every active profile has an account.",
+      "employeeTitle": "Invite an employee",
+      "adminTitle": "Invite an Admin",
       "send": "Send invitation"
     },
     "auditLog": {
@@ -151,13 +151,8 @@
       "deleted": "Deleted.",
       "deleteConfirm": "Delete \"{name}\"?"
     },
-    "settings": {
-      "tabs": {
-        "calendar": "Holidays & make-up days",
-        "leave": "Leave"
-      }
-    },
     "leave": {
+      "title": "Leave types",
       "balanceTitle": "How annual leave is earned",
       "balanceIntro": "A change applies to entitlements calculated afterwards; days already granted stay. Each gender needs a step from 1 year of service.",
       "add": "Add leave type",

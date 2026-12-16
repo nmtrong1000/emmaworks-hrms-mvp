@@ -1,12 +1,18 @@
 <div class="page-head">
-  <h1>{{ 'administration.calendar.title' | translate }}</h1>
-  <button mat-flat-button type="button" (click)="add()">
-    <mat-icon>add</mat-icon>
-    {{ 'administration.calendar.add' | translate }}
-  </button>
+  @if (canEdit) {
+    <h1>{{ 'administration.calendar.title' | translate }}</h1>
+    <button mat-flat-button type="button" (click)="add()">
+      <mat-icon>add</mat-icon>
+      {{ 'administration.calendar.add' | translate }}
+    </button>
+  } @else {
+    <h1>{{ 'shell.menu.policies' | translate }}</h1>
+  }
 </div>
 
-<app-page-tabs [tabs]="tabs" />
+@if (!canEdit) {
+  <app-page-tabs [tabs]="policyTabs" />
+}
 
 <p class="muted intro">{{ 'administration.calendar.intro' | translate }}</p>
 
@@ -31,9 +37,11 @@
 </div>
 
 <ng-template #actions let-entry>
-  <button mat-button type="button" [disabled]="deletingId() === entry.id" (click)="remove(entry)">
-    {{ 'common.actions.delete' | translate }}
-  </button>
+  @if (canEdit) {
+    <button mat-button type="button" [disabled]="deletingId() === entry.id" (click)="remove(entry)">
+      {{ 'common.actions.delete' | translate }}
+    </button>
+  }
 </ng-template>
 
 <ng-template #dates let-entry>
@@ -59,14 +67,18 @@
             {{ 'administration.calendar.name' | translate }}
           </th>
           <td mat-cell *matCellDef="let entry" class="row-name">
-            <button
-              type="button"
-              class="row-link"
-              (click)="edit(entry)"
-              [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
-            >
+            @if (canEdit) {
+              <button
+                type="button"
+                class="row-link"
+                (click)="edit(entry)"
+                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
+              >
+                {{ entry.name }}
+              </button>
+            } @else {
               {{ entry.name }}
-            </button>
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="type">
@@ -103,23 +115,27 @@
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let entry; columns: columns" class="clickable"></tr>
+        <tr mat-row *matRowDef="let entry; columns: columns" [class.clickable]="canEdit"></tr>
       </table>
     </div>
 
     <ul class="card-list">
       @for (entry of items; track entry.id) {
-        <li class="clickable">
+        <li [class.clickable]="canEdit">
           <div class="card-top row-card">
             <span class="row-text">
-              <button
-                type="button"
-                class="row-link row-name"
-                (click)="edit(entry)"
-                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
-              >
-                {{ entry.name }}
-              </button>
+              @if (canEdit) {
+                <button
+                  type="button"
+                  class="row-link row-name"
+                  (click)="edit(entry)"
+                  [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
+                >
+                  {{ entry.name }}
+                </button>
+              } @else {
+                <span class="row-name">{{ entry.name }}</span>
+              }
               <span class="muted time">
                 <ng-container *ngTemplateOutlet="dates; context: { $implicit: entry }" />
               </span>
@@ -140,7 +156,7 @@
       <app-empty-state
         icon="calendar_month"
         [title]="'administration.calendar.empty' | translate: { year: filter().year }"
-        [message]="'administration.calendar.emptyAll' | translate"
+        [message]="canEdit ? ('administration.calendar.emptyAll' | translate) : null"
       />
     }
   </div>

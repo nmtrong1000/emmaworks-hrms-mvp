@@ -208,7 +208,7 @@ test.describe('Admin', () => {
     page,
     isMobile,
   }) => {
-    await page.goto('/settings/leave');
+    await page.goto('/leave-settings');
     await getRecord(page, isMobile, 'Phép năm').click();
 
     const dialog = page.getByRole('dialog');

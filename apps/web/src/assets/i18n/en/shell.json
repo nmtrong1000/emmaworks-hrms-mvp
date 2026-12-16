@@ -21,11 +21,13 @@
       "departments": "Departments",
       "positions": "Positions",
       "shifts": "Shifts",
+      "policies": "Company policies",
       "teamAttendance": "Team attendance",
       "approvals": "Approvals",
       "reports": "Reports",
       "accounts": "Accounts",
-      "settings": "Company settings",
+      "calendar": "Holidays & make-up days",
+      "leaveSettings": "Leave types",
       "auditLog": "Audit log"
     },
     "underConstruction": {
