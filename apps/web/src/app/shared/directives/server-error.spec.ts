@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -22,26 +22,43 @@ class Host {
 }
 
 describe('ServerError', () => {
-  it('shows the message of the API error under the field until the field is edited', () => {
-    TestBed.configureTestingModule({
-      providers: [provideTranslateService()],
+  let fixture: ComponentFixture<Host>;
+
+  const readErrors = () =>
+    fixture.debugElement
+      .queryAll(By.css('mat-error'))
+      .map((error) => (error.nativeElement as HTMLElement).textContent.trim());
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+  });
+
+  describe('given the field holds a national ID', () => {
+    it('when the API refuses the field, then its message shows under the field', () => {
+      const { control } = fixture.componentInstance;
+
+      control.setErrors({ server: 'errors.EMPLOYEES_NATIONAL_ID_MISMATCH' });
+      control.markAsTouched();
+      fixture.detectChanges();
+
+      expect(readErrors()).toEqual(['errors.EMPLOYEES_NATIONAL_ID_MISMATCH']);
     });
-    const fixture = TestBed.createComponent(Host);
-    fixture.detectChanges();
-    const { control } = fixture.componentInstance;
-    const readError = () =>
-      fixture.debugElement.queryAll(By.css('mat-error')).map((error) => {
-        const element = error.nativeElement as HTMLElement;
-        return element.textContent.trim();
-      });
+  });
+  describe('given the API refused the field', () => {
+    beforeEach(() => {
+      const { control } = fixture.componentInstance;
+      control.setErrors({ server: 'errors.EMPLOYEES_NATIONAL_ID_MISMATCH' });
+      control.markAsTouched();
+      fixture.detectChanges();
+    });
 
-    control.setErrors({ server: 'errors.EMPLOYEES_NATIONAL_ID_MISMATCH' });
-    control.markAsTouched();
-    fixture.detectChanges();
-    expect(readError()).toEqual(['errors.EMPLOYEES_NATIONAL_ID_MISMATCH']);
+    it('when the field is edited, then the message hides', () => {
+      fixture.componentInstance.control.setValue('001095012345');
+      fixture.detectChanges();
 
-    control.setValue('001095012345');
-    fixture.detectChanges();
-    expect(readError()).toEqual([]);
+      expect(readErrors()).toEqual([]);
+    });
   });
 });

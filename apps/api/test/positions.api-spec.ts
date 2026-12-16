@@ -1,92 +1,103 @@
 import { type Actor, TestWorld, readData, readError, readMeta } from './support/world';
 
-describe('positions', () => {
-  const world = new TestWorld();
-  let admin: Actor;
-  let hr: Actor;
+const world = new TestWorld();
+let admin: Actor;
+let hr: Actor;
 
-  beforeAll(() => world.start());
-  afterAll(() => world.stop());
+beforeAll(() => world.start());
+afterAll(() => world.stop());
 
-  beforeEach(async () => {
-    await world.reset();
-    admin = await world.addActor('owner@gmail.com', 'ADMIN');
-    hr = await world.addActor('hr@emmaworks.store', 'HR');
-  });
+beforeEach(async () => {
+  await world.reset();
+  admin = await world.addActor('owner@gmail.com', 'ADMIN');
+  hr = await world.addActor('hr@emmaworks.store', 'HR');
+});
 
-  it('AC-3.01 Admin adds and renames positions; HR lists them', async () => {
-    const created = await world
-      .http()
-      .post('/positions')
-      .set('Authorization', admin.token)
-      .send({ name: '  Kế toán viên ' })
-      .expect(201);
-    expect(readData(created)).toEqual({
-      id: expect.any(String),
-      name: 'Kế toán viên',
-      employeeCount: 0,
+function postPosition(actor: Actor, name: string) {
+  return world.http().post('/positions').set('Authorization', actor.token).send({ name });
+}
+
+function deletePosition(id: string) {
+  return world.http().delete(`/positions/${id}`).set('Authorization', admin.token);
+}
+
+describe('AC-3.01 Admin manages positions', () => {
+  describe('given no position exists', () => {
+    it('when Admin adds “  Kế toán viên ”, then it is saved without the spaces', async () => {
+      const response = await postPosition(admin, '  Kế toán viên ').expect(201);
+
+      expect(readData(response)).toEqual({
+        id: expect.any(String),
+        name: 'Kế toán viên',
+        employeeCount: 0,
+      });
     });
 
-    await world
-      .http()
-      .patch(`/positions/${readData<{ id: string }>(created).id}`)
-      .set('Authorization', admin.token)
-      .send({ name: 'Kế toán trưởng' })
-      .expect(200);
+    it('when HR adds one, then it is forbidden', async () => {
+      await postPosition(hr, 'X').expect(403);
+    });
 
-    const list = await world.http().get('/positions').set('Authorization', hr.token).expect(200);
-    expect(readData(list)).toEqual([
-      { id: readData<{ id: string }>(created).id, name: 'Kế toán trưởng', employeeCount: 0 },
-    ]);
-    expect(readMeta(list).pagination).toEqual({ page: 1, pageSize: 20, total: 1 });
+    it('when an employee lists them, then it is forbidden', async () => {
+      const employee = await world.addActor('an@emmaworks.store', 'EMPLOYEE');
+
+      await world.http().get('/positions').set('Authorization', employee.token).expect(403);
+    });
   });
 
-  it('AC-3.01 refuses a second position with the same name', async () => {
-    await world
-      .http()
-      .post('/positions')
-      .set('Authorization', admin.token)
-      .send({ name: 'Kế toán viên' })
-      .expect(201);
+  describe('given “Kế toán viên” exists', () => {
+    let id: string;
 
-    const response = await world
-      .http()
-      .post('/positions')
-      .set('Authorization', admin.token)
-      .send({ name: 'Kế toán viên' })
-      .expect(409);
-    expect(readError(response).code).toBe('CONFLICT');
+    beforeEach(async () => {
+      id = readData<{ id: string }>(await postPosition(admin, 'Kế toán viên').expect(201)).id;
+    });
+
+    it('when Admin renames it to “Kế toán trưởng”, then HR sees the new name', async () => {
+      await world
+        .http()
+        .patch(`/positions/${id}`)
+        .set('Authorization', admin.token)
+        .send({ name: 'Kế toán trưởng' })
+        .expect(200);
+      const response = await world
+        .http()
+        .get('/positions')
+        .set('Authorization', hr.token)
+        .expect(200);
+
+      expect(readData(response)).toEqual([{ id, name: 'Kế toán trưởng', employeeCount: 0 }]);
+      expect(readMeta(response).pagination).toEqual({ page: 1, pageSize: 20, total: 1 });
+    });
+
+    it('when Admin adds another with the same name, then it is refused', async () => {
+      const response = await postPosition(admin, 'Kế toán viên').expect(409);
+
+      expect(readError(response).code).toBe('CONFLICT');
+    });
+
+    it('when Admin deletes it while nobody holds it, then it is deleted', async () => {
+      await deletePosition(id).expect(204);
+
+      expect(await world.prisma.position.count()).toBe(0);
+    });
   });
 
-  it('AC-3.01 refuses to delete a position an employee holds, and deletes an empty one', async () => {
-    const departmentId = await world.addDepartment('Kỹ thuật');
-    const positionId = await world.addPosition('Lập trình viên');
-    await world.addEmployee(
-      { code: 'NV001', fullName: 'Nguyễn Văn An', workEmail: 'an@emmaworks.store' },
-      { departmentId, positionId },
-    );
-    const empty = await world.addPosition('Kế toán viên');
+  describe('given An holds “Lập trình viên”', () => {
+    let departmentId: string;
+    let positionId: string;
 
-    const refused = await world
-      .http()
-      .delete(`/positions/${positionId}`)
-      .set('Authorization', admin.token)
-      .expect(422);
-    expect(readError(refused).code).toBe('EMPLOYEES_POSITION_IN_USE');
+    beforeEach(async () => {
+      departmentId = await world.addDepartment('Kỹ thuật');
+      positionId = await world.addPosition('Lập trình viên');
+      await world.addEmployee(
+        { code: 'NV001', fullName: 'Nguyễn Văn An', workEmail: 'an@emmaworks.store' },
+        { departmentId, positionId },
+      );
+    });
 
-    await world.http().delete(`/positions/${empty}`).set('Authorization', admin.token).expect(204);
-    expect(await world.prisma.position.count()).toBe(1);
-  });
+    it('when Admin deletes it, then it is refused', async () => {
+      const response = await deletePosition(positionId).expect(422);
 
-  it('refuses changes from HR and any access from Employee', async () => {
-    const employee = await world.addActor('an@emmaworks.store', 'EMPLOYEE');
-
-    await world.http().get('/positions').set('Authorization', employee.token).expect(403);
-    await world
-      .http()
-      .post('/positions')
-      .set('Authorization', hr.token)
-      .send({ name: 'X' })
-      .expect(403);
+      expect(readError(response).code).toBe('EMPLOYEES_POSITION_IN_USE');
+    });
   });
 });

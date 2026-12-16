@@ -13,154 +13,197 @@ function createCognitoError(name: string): Error {
   return error;
 }
 
-function setUp(cognito: Partial<Record<keyof CognitoClient, jest.Mock>>): AuthService {
-  const fake = {
+let cognito: Record<keyof CognitoClient, jest.Mock>;
+let auth: AuthService;
+
+beforeEach(() => {
+  cognito = {
     signIn: jest.fn(),
     setNewPassword: jest.fn(),
     requestPasswordReset: jest.fn(),
     confirmPasswordReset: jest.fn(),
     fetchSession: jest.fn().mockResolvedValue(null),
     signOut: jest.fn().mockResolvedValue(undefined),
-    ...cognito,
   };
-  TestBed.configureTestingModule({ providers: [{ provide: CognitoClient, useValue: fake }] });
-  return TestBed.inject(AuthService);
-}
+  TestBed.configureTestingModule({ providers: [{ provide: CognitoClient, useValue: cognito }] });
+  auth = TestBed.inject(AuthService);
+});
+
+describe('AC-2.01 a user logs in with email and password', () => {
+  describe('given Cognito accepts the password of an HR user', () => {
+    beforeEach(() => {
+      cognito.signIn.mockResolvedValue('DONE');
+      cognito.fetchSession.mockResolvedValue(createSession(['HR']));
+    });
+
+    it('when the user logs in, then the email and the role come from the ID token', async () => {
+      const result = await auth.signIn('hr@emmaworks.store', 'Abc12345');
+
+      expect(result).toBe('DONE');
+      expect(auth.user()).toEqual({ email: 'hr@emmaworks.store', role: 'HR' });
+    });
+  });
+
+  describe('given Cognito refuses the credentials', () => {
+    it.each(['NotAuthorizedException', 'UserNotFoundException'])(
+      'when the refusal is %s, then the error is INVALID_CREDENTIALS',
+      async (name) => {
+        cognito.signIn.mockRejectedValue(createCognitoError(name));
+
+        const error: unknown = await auth
+          .signIn('x@emmaworks.store', 'wrong')
+          .catch((e: unknown) => e);
+
+        expect(error).toEqual(new AuthError('INVALID_CREDENTIALS'));
+        expect(auth.isLoggedIn()).toBe(false);
+      },
+    );
+  });
+});
+
+describe('AC-2.02 a temporary password is changed at the first login', () => {
+  describe('given the user has a temporary password', () => {
+    beforeEach(() => {
+      cognito.signIn.mockResolvedValue('NEW_PASSWORD_REQUIRED');
+    });
+
+    it('when the user logs in with it, then a new password is awaited', async () => {
+      const result = await auth.signIn('e@emmaworks.store', 'Temp1234');
+
+      expect(result).toBe('NEW_PASSWORD_REQUIRED');
+      expect(auth.isNewPasswordPending()).toBe(true);
+      expect(auth.isLoggedIn()).toBe(false);
+    });
+  });
+
+  describe('given a login waits for a new password', () => {
+    beforeEach(async () => {
+      cognito.signIn.mockResolvedValue('NEW_PASSWORD_REQUIRED');
+      cognito.setNewPassword.mockResolvedValue('DONE');
+      cognito.fetchSession.mockResolvedValue(createSession(['Employee']));
+      await auth.signIn('e@emmaworks.store', 'Temp1234');
+    });
+
+    it('when the user sets one, then they are logged in', async () => {
+      const result = await auth.setNewPassword('Abc12345');
+
+      expect(result).toBe('DONE');
+      expect(auth.isNewPasswordPending()).toBe(false);
+      expect(auth.user()?.role).toBe('EMPLOYEE');
+    });
+  });
+});
+
+describe('AC-2.03 a user resets a forgotten password', () => {
+  describe('given the reset code 123456 is not the emailed one', () => {
+    beforeEach(() => {
+      cognito.confirmPasswordReset.mockRejectedValue(createCognitoError('CodeMismatchException'));
+    });
+
+    it('when the user resets with it, then the error is INVALID_CODE', async () => {
+      const error: unknown = await auth
+        .confirmPasswordReset('e@emmaworks.store', '123456', 'Abc12345')
+        .catch((e: unknown) => e);
+
+      expect(error).toEqual(new AuthError('INVALID_CODE'));
+    });
+  });
+});
+
+describe('AC-2.05 a user logs out', () => {
+  describe('given HR is logged in and Cognito cannot be reached', () => {
+    beforeEach(async () => {
+      cognito.fetchSession.mockResolvedValue(createSession(['HR']));
+      cognito.signOut.mockRejectedValue(createCognitoError('NetworkError'));
+      await auth.restore();
+    });
+
+    it('when the user logs out, then they are logged out on this device', async () => {
+      await auth.signOut();
+
+      expect(auth.isLoggedIn()).toBe(false);
+    });
+  });
+});
 
 describe('AuthService', () => {
-  it('AC-2.01 logs in and holds the email and the role from the ID token', async () => {
-    const auth = setUp({
-      signIn: jest.fn().mockResolvedValue('DONE'),
-      fetchSession: jest.fn().mockResolvedValue(createSession(['HR'])),
+  describe('given Cognito accepts the password', () => {
+    beforeEach(() => {
+      cognito.signIn.mockResolvedValue('DONE');
     });
 
-    await expect(auth.signIn('hr@emmaworks.store', 'Abc12345')).resolves.toBe('DONE');
+    it.each([[[]], [['HR', 'Employee']]])(
+      'when the account has the groups %j, then it is refused as NO_ROLE and signed out',
+      async (groups) => {
+        cognito.fetchSession.mockResolvedValue(createSession(groups));
 
-    expect(auth.user()).toEqual({ email: 'hr@emmaworks.store', role: 'HR' });
-  });
+        const error: unknown = await auth
+          .signIn('x@emmaworks.store', 'Abc12345')
+          .catch((e: unknown) => e);
 
-  it.each(['NotAuthorizedException', 'UserNotFoundException'])(
-    'AC-2.01 gives the same error for %s',
-    async (name) => {
-      const auth = setUp({ signIn: jest.fn().mockRejectedValue(createCognitoError(name)) });
-
-      await expect(auth.signIn('x@emmaworks.store', 'wrong')).rejects.toEqual(
-        new AuthError('INVALID_CREDENTIALS'),
-      );
-      expect(auth.isLoggedIn()).toBe(false);
-    },
-  );
-
-  it('AC-2.02 waits for a new password after a login with a temporary password', async () => {
-    const auth = setUp({
-      signIn: jest.fn().mockResolvedValue('NEW_PASSWORD_REQUIRED'),
-      setNewPassword: jest.fn().mockResolvedValue('DONE'),
-      fetchSession: jest.fn().mockResolvedValue(createSession(['Employee'])),
-    });
-
-    await expect(auth.signIn('e@emmaworks.store', 'Temp1234')).resolves.toBe(
-      'NEW_PASSWORD_REQUIRED',
+        expect(error).toEqual(new AuthError('NO_ROLE'));
+        expect(auth.isLoggedIn()).toBe(false);
+        expect(cognito.signOut).toHaveBeenCalled();
+      },
     );
-    expect(auth.isNewPasswordPending()).toBe(true);
-    expect(auth.isLoggedIn()).toBe(false);
-
-    await expect(auth.setNewPassword('Abc12345')).resolves.toBe('DONE');
-    expect(auth.isNewPasswordPending()).toBe(false);
-    expect(auth.user()?.role).toBe('EMPLOYEE');
   });
 
-  it.each([[[]], [['HR', 'Employee']]])(
-    'refuses an account whose groups %j do not give exactly one role',
-    async (groups) => {
-      const signOut = jest.fn().mockResolvedValue(undefined);
-      const auth = setUp({
-        signIn: jest.fn().mockResolvedValue('DONE'),
-        fetchSession: jest.fn().mockResolvedValue(createSession(groups)),
-        signOut,
-      });
+  describe('given an Admin session kept from an earlier visit', () => {
+    beforeEach(() => {
+      cognito.fetchSession.mockResolvedValue(createSession(['Admin']));
+    });
 
-      await expect(auth.signIn('x@emmaworks.store', 'Abc12345')).rejects.toEqual(
-        new AuthError('NO_ROLE'),
-      );
+    it('when the app restores it, then the user is back', async () => {
+      await auth.restore();
+
+      expect(auth.user()).toEqual({ email: 'hr@emmaworks.store', role: 'ADMIN' });
+    });
+  });
+
+  describe('given a kept session that cannot be renewed', () => {
+    beforeEach(() => {
+      cognito.fetchSession.mockRejectedValue(createCognitoError('NotAuthorizedException'));
+    });
+
+    it('when the app restores it, then the user is logged out', async () => {
+      await auth.restore();
+
       expect(auth.isLoggedIn()).toBe(false);
-      expect(signOut).toHaveBeenCalled();
-    },
-  );
-
-  it('restores a session kept from an earlier visit', async () => {
-    const auth = setUp({ fetchSession: jest.fn().mockResolvedValue(createSession(['Admin'])) });
-
-    await auth.restore();
-
-    expect(auth.user()).toEqual({ email: 'hr@emmaworks.store', role: 'ADMIN' });
+    });
   });
 
-  it('treats a session that cannot be renewed as logged out', async () => {
-    const auth = setUp({
-      fetchSession: jest.fn().mockRejectedValue(createCognitoError('NotAuthorizedException')),
+  describe('given HR is logged in', () => {
+    beforeEach(async () => {
+      cognito.fetchSession.mockResolvedValue(createSession(['HR']));
+      await auth.restore();
     });
 
-    await auth.restore();
+    it('when the renewed token has another role, then the user takes it', async () => {
+      cognito.fetchSession.mockResolvedValue(createSession(['Employee']));
 
-    expect(auth.isLoggedIn()).toBe(false);
-  });
+      const token = await auth.getAccessToken();
 
-  it('AC-2.05 logs out on this device even when Cognito cannot be reached', async () => {
-    const auth = setUp({
-      fetchSession: jest.fn().mockResolvedValue(createSession(['HR'])),
-      signOut: jest.fn().mockRejectedValue(createCognitoError('NetworkError')),
-    });
-    await auth.restore();
-
-    await auth.signOut();
-
-    expect(auth.isLoggedIn()).toBe(false);
-  });
-
-  it('takes a role changed in Cognito from the renewed token (NFR-09)', async () => {
-    const sessionMock = jest.fn().mockResolvedValue(createSession(['HR']));
-    const auth = setUp({ fetchSession: sessionMock });
-    await auth.restore();
-
-    sessionMock.mockResolvedValue(createSession(['Employee']));
-    await expect(auth.getAccessToken()).resolves.toBe('access-token');
-
-    expect(auth.user()?.role).toBe('EMPLOYEE');
-  });
-
-  it('logs out a user whose renewed token no longer gives a role', async () => {
-    const sessionMock = jest.fn().mockResolvedValue(createSession(['HR']));
-    const signOut = jest.fn().mockResolvedValue(undefined);
-    const auth = setUp({ fetchSession: sessionMock, signOut });
-    await auth.restore();
-
-    sessionMock.mockResolvedValue(createSession([]));
-    await expect(auth.getAccessToken()).resolves.toBeNull();
-
-    expect(auth.isLoggedIn()).toBe(false);
-    expect(signOut).toHaveBeenCalled();
-  });
-
-  it('keeps the user when the token cannot be renewed for now (no connection)', async () => {
-    const sessionMock = jest.fn().mockResolvedValue(createSession(['HR']));
-    const auth = setUp({ fetchSession: sessionMock });
-    await auth.restore();
-
-    sessionMock.mockRejectedValue(createCognitoError('NetworkError'));
-    await expect(auth.getAccessToken()).resolves.toBeNull();
-
-    expect(auth.user()?.role).toBe('HR');
-  });
-
-  it('AC-2.03 maps a wrong reset code to INVALID_CODE', async () => {
-    const auth = setUp({
-      confirmPasswordReset: jest
-        .fn()
-        .mockRejectedValue(createCognitoError('CodeMismatchException')),
+      expect(token).toBe('access-token');
+      expect(auth.user()?.role).toBe('EMPLOYEE');
     });
 
-    await expect(
-      auth.confirmPasswordReset('e@emmaworks.store', '123456', 'Abc12345'),
-    ).rejects.toEqual(new AuthError('INVALID_CODE'));
+    it('when the renewed token gives no role, then the user is logged out', async () => {
+      cognito.fetchSession.mockResolvedValue(createSession([]));
+
+      const token = await auth.getAccessToken();
+
+      expect(token).toBeNull();
+      expect(auth.isLoggedIn()).toBe(false);
+      expect(cognito.signOut).toHaveBeenCalled();
+    });
+
+    it('when the token cannot be renewed for now, then the user stays', async () => {
+      cognito.fetchSession.mockRejectedValue(createCognitoError('NetworkError'));
+
+      const token = await auth.getAccessToken();
+
+      expect(token).toBeNull();
+      expect(auth.user()?.role).toBe('HR');
+    });
   });
 });

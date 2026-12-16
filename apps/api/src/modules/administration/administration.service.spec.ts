@@ -5,33 +5,58 @@ import {
   isSelfApproval,
 } from './administration.service';
 
-describe('generateTemporaryPassword', () => {
-  it('meets the password policy: 12 characters with upper case, lower case and a number (NFR-15)', () => {
-    for (let index = 0; index < 200; index += 1) {
-      expect(generateTemporaryPassword()).toMatch(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d]{12}$/);
-    }
-  });
+function hr(isOnlyActiveHr: boolean): Approver {
+  return { accountId: 'account-mai', employeeId: 'employee-mai', isOnlyActiveHr };
+}
 
-  it('gives a different password each time', () => {
-    expect(generateTemporaryPassword()).not.toBe(generateTemporaryPassword());
+describe('generateTemporaryPassword', () => {
+  describe('given the rule of 12 letters and digits with upper case, lower case and a number', () => {
+    it('when 200 passwords are made, then each has 12 letters and digits with upper case, lower case and a number', () => {
+      const passwords = Array.from({ length: 200 }, () => generateTemporaryPassword());
+
+      for (const password of passwords) {
+        expect(password).toMatch(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d]{12}$/);
+      }
+    });
+
+    it('when two passwords are made, then they differ', () => {
+      const first = generateTemporaryPassword();
+      const second = generateTemporaryPassword();
+
+      expect(first).not.toBe(second);
+    });
   });
 });
 
-describe('approval policy', () => {
-  const hr = (isOnlyActiveHr: boolean): Approver => ({
-    accountId: 'account-mai',
-    employeeId: 'employee-mai',
-    isOnlyActiveHr,
-  });
+describe('canApprove', () => {
+  describe('given Mai is an HR user with a profile', () => {
+    it.each([
+      ['another employee’s request', false, 'employee-an', true],
+      ['her own request while another HR user is active', false, 'employee-mai', false],
+      ['her own request as the only active HR user', true, 'employee-mai', true],
+    ])(
+      'when Mai approves %s, then it is allowed: %s',
+      (_case, isOnlyActiveHr, employeeId, allowed) => {
+        const result = canApprove(hr(isOnlyActiveHr), employeeId);
 
-  it('lets HR approve another employee’s request', () => {
-    expect(canApprove(hr(false), 'employee-an')).toBe(true);
-    expect(isSelfApproval(hr(false), 'employee-an')).toBe(false);
+        expect(result).toBe(allowed);
+      },
+    );
   });
+});
 
-  it('lets HR approve their own request only as the only active HR user', () => {
-    expect(canApprove(hr(false), 'employee-mai')).toBe(false);
-    expect(canApprove(hr(true), 'employee-mai')).toBe(true);
-    expect(isSelfApproval(hr(true), 'employee-mai')).toBe(true);
+describe('isSelfApproval', () => {
+  describe('given Mai is an HR user with a profile', () => {
+    it.each([
+      ['another employee’s request', false, 'employee-an', false],
+      ['her own request as the only active HR user', true, 'employee-mai', true],
+    ])(
+      'when Mai approves %s, then it is a self approval: %s',
+      (_case, isOnlyActiveHr, employeeId, self) => {
+        const result = isSelfApproval(hr(isOnlyActiveHr), employeeId);
+
+        expect(result).toBe(self);
+      },
+    );
   });
 });

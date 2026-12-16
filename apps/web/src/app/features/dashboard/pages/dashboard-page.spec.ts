@@ -20,33 +20,6 @@ const TRANSLATIONS = {
   enums: { HealthStatus: { UP: 'Up', DOWN: 'Unreachable' } },
 };
 
-interface Rendered {
-  readonly fixture: ComponentFixture<DashboardPage>;
-  readonly element: HTMLElement;
-  readonly http: HttpTestingController;
-}
-
-async function render(): Promise<Rendered> {
-  TestBed.configureTestingModule({
-    providers: [
-      provideHttpClient(),
-      provideHttpClientTesting(),
-      provideDateFormat(),
-      provideTranslateService({
-        loader: { provide: TranslateLoader, useValue: { getTranslation: () => of(TRANSLATIONS) } },
-        lang: 'en',
-      }),
-    ],
-  });
-  const fixture = TestBed.createComponent(DashboardPage);
-  await fixture.whenStable();
-  return {
-    fixture,
-    element: fixture.nativeElement as HTMLElement,
-    http: TestBed.inject(HttpTestingController),
-  };
-}
-
 function getRowValue(element: HTMLElement, label: string): string | undefined {
   const term = Array.from(element.querySelectorAll('dt')).find(
     (item) => item.textContent.trim() === label,
@@ -55,52 +28,73 @@ function getRowValue(element: HTMLElement, label: string): string | undefined {
 }
 
 describe('DashboardPage', () => {
-  it('shows Hello and checks the status while the API answers', async () => {
-    const { element, http } = await render();
+  let fixture: ComponentFixture<DashboardPage>;
+  let element: HTMLElement;
+  let http: HttpTestingController;
 
-    expect(element.querySelector('h1')?.textContent).toContain('Hello');
-    expect(getRowValue(element, 'API')).toBe('Checking…');
-    http.expectOne('http://localhost:3000/health');
-  });
-
-  it('shows the API and the database as up, with the database time in Asia/Ho_Chi_Minh', async () => {
-    const { fixture, element, http } = await render();
-
-    http.expectOne('http://localhost:3000/health').flush({
-      data: { status: 'UP', database: { status: 'UP', serverTime: '2026-12-31T17:30:05.000Z' } },
-      meta: { requestId: 'req-1' },
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideDateFormat(),
+        provideTranslateService({
+          loader: {
+            provide: TranslateLoader,
+            useValue: { getTranslation: () => of(TRANSLATIONS) },
+          },
+          lang: 'en',
+        }),
+      ],
     });
+    fixture = TestBed.createComponent(DashboardPage);
+    element = fixture.nativeElement as HTMLElement;
+    http = TestBed.inject(HttpTestingController);
     await fixture.whenStable();
-
-    expect(getRowValue(element, 'API')).toBe('Up');
-    expect(getRowValue(element, 'Database')).toBe('Up');
-    // 17:30 UTC on 31 December is 00:30 on 1 January in Vietnam.
-    expect(getRowValue(element, 'Database time')).toBe('2027-01-01 00:30:05');
   });
 
-  it('shows the database as unreachable when the health route says so', async () => {
-    const { fixture, element, http } = await render();
+  describe('given the page opened and asked the API for its health', () => {
+    it('when the page opens, then it greets and checks the status while the API answers', () => {
+      const heading = element.querySelector('h1')?.textContent;
 
-    http.expectOne('http://localhost:3000/health').flush({
-      data: { status: 'UP', database: { status: 'DOWN', serverTime: null } },
-      meta: { requestId: 'req-1' },
+      expect(heading).toContain('Hello');
+      expect(getRowValue(element, 'API')).toBe('Checking…');
+      http.expectOne('http://localhost:3000/health');
     });
-    await fixture.whenStable();
 
-    expect(getRowValue(element, 'API')).toBe('Up');
-    expect(getRowValue(element, 'Database')).toBe('Unreachable');
-    expect(getRowValue(element, 'Database time')).toBeUndefined();
-  });
+    it('when the API and the database are up, then both show as up with the database time in Vietnam', async () => {
+      http.expectOne('http://localhost:3000/health').flush({
+        data: { status: 'UP', database: { status: 'UP', serverTime: '2026-12-31T17:30:05.000Z' } },
+        meta: { requestId: 'req-1' },
+      });
+      await fixture.whenStable();
 
-  it('shows the API and the database as unreachable when the API does not answer', async () => {
-    const { fixture, element, http } = await render();
+      expect(getRowValue(element, 'API')).toBe('Up');
+      expect(getRowValue(element, 'Database')).toBe('Up');
+      // 17:30 UTC on 31 December is 00:30 on 1 January in Vietnam.
+      expect(getRowValue(element, 'Database time')).toBe('2027-01-01 00:30:05');
+    });
 
-    http
-      .expectOne('http://localhost:3000/health')
-      .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
-    await fixture.whenStable();
+    it('when the health route says the database is down, then it shows as unreachable', async () => {
+      http.expectOne('http://localhost:3000/health').flush({
+        data: { status: 'UP', database: { status: 'DOWN', serverTime: null } },
+        meta: { requestId: 'req-1' },
+      });
+      await fixture.whenStable();
 
-    expect(getRowValue(element, 'API')).toBe('Unreachable');
-    expect(getRowValue(element, 'Database')).toBe('Unreachable');
+      expect(getRowValue(element, 'API')).toBe('Up');
+      expect(getRowValue(element, 'Database')).toBe('Unreachable');
+      expect(getRowValue(element, 'Database time')).toBeUndefined();
+    });
+
+    it('when the API does not answer, then the API and the database show as unreachable', async () => {
+      http
+        .expectOne('http://localhost:3000/health')
+        .error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
+      await fixture.whenStable();
+
+      expect(getRowValue(element, 'API')).toBe('Unreachable');
+      expect(getRowValue(element, 'Database')).toBe('Unreachable');
+    });
   });
 });

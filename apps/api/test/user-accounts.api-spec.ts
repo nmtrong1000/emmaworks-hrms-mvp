@@ -1,245 +1,325 @@
 import { type Actor, TestWorld, readData, readError } from './support/world';
 
-describe('user accounts', () => {
-  const world = new TestWorld();
-  let admin: Actor;
-  let employeeId: string;
+const world = new TestWorld();
+let admin: Actor;
+let employeeId: string;
 
-  beforeAll(() => world.start());
-  afterAll(() => world.stop());
+beforeAll(() => world.start());
+afterAll(() => world.stop());
 
-  beforeEach(async () => {
-    await world.reset();
-    admin = await world.addActor('owner@gmail.com', 'ADMIN');
-    employeeId = await world.addEmployee({
-      code: 'NV001',
-      fullName: 'Nguyễn Văn An',
-      workEmail: 'an@emmaworks.store',
+beforeEach(async () => {
+  await world.reset();
+  admin = await world.addActor('owner@gmail.com', 'ADMIN');
+  employeeId = await world.addEmployee({
+    code: 'NV001',
+    fullName: 'Nguyễn Văn An',
+    workEmail: 'an@emmaworks.store',
+  });
+});
+
+function postInvite(actor: Actor, id: string, body: object) {
+  return world.http().post(`/employees/${id}/account`).set('Authorization', actor.token).send(body);
+}
+
+async function inviteAn(language: 'VI' | 'EN' = 'VI'): Promise<string> {
+  const response = await postInvite(admin, employeeId, { role: 'EMPLOYEE', language }).expect(201);
+  return readData<{ account: { id: string } }>(response).account.id;
+}
+
+function inviteAdmin(email: string, language: 'VI' | 'EN') {
+  return world
+    .http()
+    .post('/user-accounts')
+    .set('Authorization', admin.token)
+    .send({ email, language });
+}
+
+function changeRole(accountId: string, role: string) {
+  return world
+    .http()
+    .patch(`/user-accounts/${accountId}`)
+    .set('Authorization', admin.token)
+    .send({ role });
+}
+
+function postAccountAction(accountId: string, action: string) {
+  return world
+    .http()
+    .post(`/user-accounts/${accountId}/${action}`)
+    .set('Authorization', admin.token);
+}
+
+describe('AC-3.03 Admin invites an employee by email', () => {
+  describe('given An has a profile and no account', () => {
+    it('when Admin invites An in Vietnamese, then Cognito has him with a pending invitation', async () => {
+      await inviteAn('VI');
+
+      const user = world.directory.findByEmail('an@emmaworks.store');
+      expect(user).toMatchObject({ role: 'EMPLOYEE', enabled: true, invitationPending: true });
+    });
+
+    it('when Admin invites An in Vietnamese, then he gets one email with the role, the login link and a temporary password', async () => {
+      await inviteAn('VI');
+
+      const user = world.directory.findByEmail('an@emmaworks.store');
+      expect(world.mail.sent).toHaveLength(1);
+      const [mail] = world.mail.sent;
+      expect(mail.to).toBe('an@emmaworks.store');
+      expect(mail.subject).toBe('Lời mời sử dụng Emmaworks HRMS');
+      expect(mail.text).toContain(`Mật khẩu tạm: ${user?.temporaryPassword ?? 'missing'}`);
+      expect(mail.text).toContain('Nhân viên');
+      expect(mail.text).toContain('http://localhost:4200/login');
+    });
+
+    it('when Admin invites An, then the temporary password has 12 characters with upper case, lower case and a number', async () => {
+      await inviteAn();
+
+      expect(world.directory.findByEmail('an@emmaworks.store')?.temporaryPassword).toMatch(
+        /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{12}$/,
+      );
+    });
+
+    it('when Admin invites An in English, then the email is in English', async () => {
+      await inviteAn('EN');
+
+      expect(world.mail.sent[0].subject).toBe('Your invitation to Emmaworks HRMS');
+      expect(world.mail.sent[0].text).toContain('as Employee');
     });
   });
 
-  async function inviteAn(language: 'VI' | 'EN' = 'VI'): Promise<string> {
-    const response = await world
-      .http()
-      .post(`/employees/${employeeId}/account`)
-      .set('Authorization', admin.token)
-      .send({ role: 'EMPLOYEE', language })
-      .expect(201);
-    return readData<{ account: { id: string } }>(response).account.id;
-  }
-
-  it('AC-3.03 Admin invites an employee, who gets an email in the chosen language with a temporary password', async () => {
-    await inviteAn('VI');
-
-    const user = world.directory.findByEmail('an@emmaworks.store');
-    expect(user).toMatchObject({ role: 'EMPLOYEE', enabled: true, invitationPending: true });
-    expect(world.mail.sent).toHaveLength(1);
-    const [mail] = world.mail.sent;
-    expect(mail.to).toBe('an@emmaworks.store');
-    expect(mail.subject).toBe('Lời mời sử dụng Emmaworks HRMS');
-    expect(mail.text).toContain(`Mật khẩu tạm: ${user?.temporaryPassword ?? 'missing'}`);
-    expect(mail.text).toContain('Nhân viên');
-    expect(mail.text).toContain('http://localhost:4200/login');
-    expect(user?.temporaryPassword).toMatch(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{12}$/);
-  });
-
-  it('AC-3.03 the invitation is in English when Admin picks English', async () => {
-    await inviteAn('EN');
-
-    expect(world.mail.sent[0].subject).toBe('Your invitation to Emmaworks HRMS');
-    expect(world.mail.sent[0].text).toContain('as Employee');
-  });
-
-  it('AC-3.04 an employee is invited only once, and an Admin is invited without a profile', async () => {
-    await inviteAn();
-
-    await world
-      .http()
-      .post(`/employees/${employeeId}/account`)
-      .set('Authorization', admin.token)
-      .send({ role: 'HR', language: 'VI' })
-      .expect(409);
-
-    const adminInvite = await world
-      .http()
-      .post('/user-accounts')
-      .set('Authorization', admin.token)
-      .send({ email: 'Second.Owner@gmail.com', language: 'EN' })
-      .expect(201);
-    expect(readData(adminInvite)).toMatchObject({
-      email: 'second.owner@gmail.com',
-      role: 'ADMIN',
-      status: 'ACTIVE',
-      employeeId: null,
+  describe('given An has a profile and the email will fail', () => {
+    beforeEach(() => {
+      world.mail.failNext = true;
     });
 
-    const again = await world
-      .http()
-      .post('/user-accounts')
-      .set('Authorization', admin.token)
-      .send({ email: 'an@emmaworks.store', language: 'VI' })
-      .expect(409);
-    expect(readError(again).code).toBe('CONFLICT');
-  });
+    it('when Admin invites An, then it is refused and the account is kept to be resent', async () => {
+      const response = await postInvite(admin, employeeId, {
+        role: 'EMPLOYEE',
+        language: 'VI',
+      }).expect(422);
 
-  it('AC-3.05 Admin changes a role between HR and Employee, but not to or from Admin', async () => {
-    const accountId = await inviteAn();
-
-    const changed = await world
-      .http()
-      .patch(`/user-accounts/${accountId}`)
-      .set('Authorization', admin.token)
-      .send({ role: 'HR' })
-      .expect(200);
-    expect(readData<{ role: unknown }>(changed).role).toBe('HR');
-    expect(world.directory.findByEmail('an@emmaworks.store')?.role).toBe('HR');
-
-    await world
-      .http()
-      .patch(`/user-accounts/${accountId}`)
-      .set('Authorization', admin.token)
-      .send({ role: 'ADMIN' })
-      .expect(400);
-
-    const other = await world.addActor('other.owner@gmail.com', 'ADMIN');
-    const refused = await world
-      .http()
-      .patch(`/user-accounts/${other.accountId}`)
-      .set('Authorization', admin.token)
-      .send({ role: 'HR' })
-      .expect(422);
-    expect(readError(refused).code).toBe('ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED');
-  });
-
-  it('AC-3.06 Admin deactivates an account and activates it again', async () => {
-    const accountId = await inviteAn();
-    const user = world.directory.findByEmail('an@emmaworks.store');
-
-    const deactivated = await world
-      .http()
-      .post(`/user-accounts/${accountId}/deactivate`)
-      .set('Authorization', admin.token)
-      .expect(200);
-    expect(readData<{ status: unknown }>(deactivated).status).toBe('DEACTIVATED');
-    expect(user).toMatchObject({ enabled: false, signOuts: 1 });
-
-    const activated = await world
-      .http()
-      .post(`/user-accounts/${accountId}/activate`)
-      .set('Authorization', admin.token)
-      .expect(200);
-    expect(readData<{ status: unknown }>(activated).status).toBe('ACTIVE');
-    expect(user?.enabled).toBe(true);
-  });
-
-  it('AC-3.06 the account of a resigned employee cannot be activated again', async () => {
-    const accountId = await inviteAn();
-    const hr = await world.addActor('hr@emmaworks.store', 'HR');
-    await world
-      .http()
-      .post(`/employees/${employeeId}/resign`)
-      .set('Authorization', hr.token)
-      .send({ lastWorkingDay: '2027-06-30' })
-      .expect(200);
-
-    const response = await world
-      .http()
-      .post(`/user-accounts/${accountId}/activate`)
-      .set('Authorization', admin.token)
-      .expect(422);
-    expect(readError(response).code).toBe('ADMINISTRATION_ACCOUNT_CLOSED');
-  });
-
-  it('AC-3.06 Admin cannot deactivate or change their own account', async () => {
-    const deactivate = await world
-      .http()
-      .post(`/user-accounts/${admin.accountId}/deactivate`)
-      .set('Authorization', admin.token)
-      .expect(422);
-    expect(readError(deactivate).code).toBe('ADMINISTRATION_OWN_ACCOUNT');
-
-    const change = await world
-      .http()
-      .patch(`/user-accounts/${admin.accountId}`)
-      .set('Authorization', admin.token)
-      .send({ role: 'HR' })
-      .expect(422);
-    expect(readError(change).code).toBe('ADMINISTRATION_OWN_ACCOUNT');
-  });
-
-  it('T-3.18 Admin resends an invitation with a new temporary password until the user logs in', async () => {
-    const accountId = await inviteAn();
-    const user = world.directory.findByEmail('an@emmaworks.store');
-    const firstPassword = user?.temporaryPassword;
-
-    await world
-      .http()
-      .post(`/user-accounts/${accountId}/resend-invitation`)
-      .set('Authorization', admin.token)
-      .expect(200);
-    expect(world.mail.sent).toHaveLength(2);
-    expect(user?.temporaryPassword).not.toBe(firstPassword);
-    expect(world.mail.sent[1].text).toContain(user?.temporaryPassword ?? '');
-    const entry = await world.prisma.auditLogEntry.findFirstOrThrow({
-      where: { entityId: accountId, actorAccountId: admin.accountId },
-      orderBy: { createdAt: 'desc' },
+      expect(readError(response).code).toBe('ADMINISTRATION_INVITATION_NOT_SENT');
+      expect(await world.prisma.userAccount.count({ where: { employeeId } })).toBe(1);
     });
-    expect(entry.changes).toEqual([{ field: 'invitation', old: null, new: null }]);
-
-    if (user !== undefined) {
-      user.invitationPending = false;
-    }
-    const refused = await world
-      .http()
-      .post(`/user-accounts/${accountId}/resend-invitation`)
-      .set('Authorization', admin.token)
-      .expect(422);
-    expect(readError(refused).code).toBe('ADMINISTRATION_INVITATION_ACCEPTED');
   });
 
-  it('T-3.09 an invitation email that fails leaves the account, to be resent', async () => {
-    world.mail.failNext = true;
+  describe('given another account is saved for Bình at the same moment', () => {
+    let binhId: string;
 
-    const response = await world
-      .http()
-      .post(`/employees/${employeeId}/account`)
-      .set('Authorization', admin.token)
-      .send({ role: 'EMPLOYEE', language: 'VI' })
-      .expect(422);
-
-    expect(readError(response).code).toBe('ADMINISTRATION_INVITATION_NOT_SENT');
-    expect(await world.prisma.userAccount.count({ where: { employeeId } })).toBe(1);
-  });
-
-  it('T-3.09 a Cognito user is removed again when the account cannot be saved', async () => {
-    const taken = await world.addEmployee({
-      code: 'NV002',
-      fullName: 'Lê Bình',
-      workEmail: 'binh@emmaworks.store',
+    beforeEach(async () => {
+      binhId = await world.addEmployee({
+        code: 'NV002',
+        fullName: 'Lê Bình',
+        workEmail: 'binh@emmaworks.store',
+      });
+      await world.addActor('someone@emmaworks.store', 'EMPLOYEE', binhId);
+      jest.spyOn(world.prisma.userAccount, 'findMany').mockResolvedValueOnce([]);
     });
-    await world.addActor('someone@emmaworks.store', 'EMPLOYEE', taken);
-    // A race: the account row for this employee appears between the check and the insert.
-    jest.spyOn(world.prisma.userAccount, 'findMany').mockResolvedValueOnce([]);
 
-    await world
-      .http()
-      .post(`/employees/${taken}/account`)
-      .set('Authorization', admin.token)
-      .send({ role: 'EMPLOYEE', language: 'VI' })
-      .expect(409);
+    it('when Admin invites Bình, then his Cognito user is removed again', async () => {
+      await postInvite(admin, binhId, { role: 'EMPLOYEE', language: 'VI' }).expect(409);
 
-    expect(world.directory.findByEmail('binh@emmaworks.store')).toBeUndefined();
+      expect(world.directory.findByEmail('binh@emmaworks.store')).toBeUndefined();
+    });
   });
 
-  it('refuses HR and Employee', async () => {
-    const hr = await world.addActor('hr@emmaworks.store', 'HR');
+  describe('given HR is signed in', () => {
+    let hr: Actor;
 
-    await world.http().get('/user-accounts').set('Authorization', hr.token).expect(403);
-    await world
-      .http()
-      .post(`/employees/${employeeId}/account`)
-      .set('Authorization', hr.token)
-      .send({ role: 'EMPLOYEE', language: 'VI' })
-      .expect(403);
+    beforeEach(async () => {
+      hr = await world.addActor('hr@emmaworks.store', 'HR');
+    });
+
+    it('when HR lists the accounts, then it is forbidden', async () => {
+      await world.http().get('/user-accounts').set('Authorization', hr.token).expect(403);
+    });
+
+    it('when HR invites An, then it is forbidden', async () => {
+      await postInvite(hr, employeeId, { role: 'EMPLOYEE', language: 'VI' }).expect(403);
+    });
+  });
+});
+
+describe('AC-3.04 each person has one account; an Admin has no profile', () => {
+  describe('given no other Admin exists', () => {
+    it('when Admin invites another Admin by email, then the account has no profile and a lower-case email', async () => {
+      const response = await inviteAdmin('Second.Owner@gmail.com', 'EN').expect(201);
+
+      expect(readData(response)).toMatchObject({
+        email: 'second.owner@gmail.com',
+        role: 'ADMIN',
+        status: 'ACTIVE',
+        employeeId: null,
+      });
+    });
+  });
+
+  describe('given An is invited', () => {
+    beforeEach(async () => {
+      await inviteAn();
+    });
+
+    it('when Admin invites him again as HR, then it is refused', async () => {
+      await postInvite(admin, employeeId, { role: 'HR', language: 'VI' }).expect(409);
+    });
+
+    it('when Admin invites an Admin with An’s email, then it is refused', async () => {
+      const response = await inviteAdmin('an@emmaworks.store', 'VI').expect(409);
+
+      expect(readError(response).code).toBe('CONFLICT');
+    });
+  });
+});
+
+describe('AC-3.05 Admin changes a role between HR and Employee', () => {
+  describe('given An is invited as an employee', () => {
+    let accountId: string;
+
+    beforeEach(async () => {
+      accountId = await inviteAn();
+    });
+
+    it('when Admin makes An HR, then the account and Cognito both have HR', async () => {
+      const response = await changeRole(accountId, 'HR').expect(200);
+
+      expect(readData<{ role: unknown }>(response).role).toBe('HR');
+      expect(world.directory.findByEmail('an@emmaworks.store')?.role).toBe('HR');
+    });
+
+    it('when Admin makes An an Admin, then it is refused', async () => {
+      await changeRole(accountId, 'ADMIN').expect(400);
+    });
+  });
+
+  describe('given another Admin exists', () => {
+    let other: Actor;
+
+    beforeEach(async () => {
+      other = await world.addActor('other.owner@gmail.com', 'ADMIN');
+    });
+
+    it('when Admin makes them HR, then it is refused', async () => {
+      const response = await changeRole(other.accountId, 'HR').expect(422);
+
+      expect(readError(response).code).toBe('ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED');
+    });
+  });
+});
+
+describe('AC-3.06 Admin deactivates and activates accounts', () => {
+  describe('given An is invited', () => {
+    let accountId: string;
+
+    beforeEach(async () => {
+      accountId = await inviteAn();
+    });
+
+    it('when Admin deactivates An, then he is disabled and signed out', async () => {
+      const response = await postAccountAction(accountId, 'deactivate').expect(200);
+
+      expect(readData<{ status: unknown }>(response).status).toBe('DEACTIVATED');
+      expect(world.directory.findByEmail('an@emmaworks.store')).toMatchObject({
+        enabled: false,
+        signOuts: 1,
+      });
+    });
+  });
+
+  describe('given An is invited and deactivated', () => {
+    let accountId: string;
+
+    beforeEach(async () => {
+      accountId = await inviteAn();
+      await postAccountAction(accountId, 'deactivate').expect(200);
+    });
+
+    it('when Admin activates him, then he is enabled again', async () => {
+      const response = await postAccountAction(accountId, 'activate').expect(200);
+
+      expect(readData<{ status: unknown }>(response).status).toBe('ACTIVE');
+      expect(world.directory.findByEmail('an@emmaworks.store')?.enabled).toBe(true);
+    });
+  });
+
+  describe('given An is invited and resigned', () => {
+    let accountId: string;
+
+    beforeEach(async () => {
+      accountId = await inviteAn();
+      const hr = await world.addActor('hr@emmaworks.store', 'HR');
+      await world
+        .http()
+        .post(`/employees/${employeeId}/resign`)
+        .set('Authorization', hr.token)
+        .send({ lastWorkingDay: '2027-06-30' })
+        .expect(200);
+    });
+
+    it('when Admin activates him, then it is refused', async () => {
+      const response = await postAccountAction(accountId, 'activate').expect(422);
+
+      expect(readError(response).code).toBe('ADMINISTRATION_ACCOUNT_CLOSED');
+    });
+  });
+
+  describe('given Admin is logged in', () => {
+    it('when Admin deactivates their own account, then it is refused', async () => {
+      const response = await postAccountAction(admin.accountId, 'deactivate').expect(422);
+
+      expect(readError(response).code).toBe('ADMINISTRATION_OWN_ACCOUNT');
+    });
+
+    it('when Admin changes the role of their own account, then it is refused', async () => {
+      const response = await changeRole(admin.accountId, 'HR').expect(422);
+
+      expect(readError(response).code).toBe('ADMINISTRATION_OWN_ACCOUNT');
+    });
+  });
+});
+
+describe('resending an invitation', () => {
+  describe('given An is invited and has not logged in', () => {
+    let accountId: string;
+
+    beforeEach(async () => {
+      accountId = await inviteAn();
+    });
+
+    it('when Admin resends it, then An gets a second email with a new temporary password', async () => {
+      const firstPassword = world.directory.findByEmail('an@emmaworks.store')?.temporaryPassword;
+
+      await postAccountAction(accountId, 'resend-invitation').expect(200);
+
+      const newPassword = world.directory.findByEmail('an@emmaworks.store')?.temporaryPassword;
+      expect(world.mail.sent).toHaveLength(2);
+      expect(newPassword).not.toBe(firstPassword);
+      expect(world.mail.sent[1].text).toContain(newPassword ?? 'missing');
+    });
+
+    it('when Admin resends it, then the audit log records it', async () => {
+      await postAccountAction(accountId, 'resend-invitation').expect(200);
+
+      const entry = await world.prisma.auditLogEntry.findFirstOrThrow({
+        where: { entityId: accountId, actorAccountId: admin.accountId },
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(entry.changes).toEqual([{ field: 'invitation', old: null, new: null }]);
+    });
+  });
+
+  describe('given An is invited and has logged in', () => {
+    let accountId: string;
+
+    beforeEach(async () => {
+      accountId = await inviteAn();
+      const user = world.directory.findByEmail('an@emmaworks.store');
+      if (user !== undefined) user.invitationPending = false;
+    });
+
+    it('when Admin resends it, then it is refused', async () => {
+      const response = await postAccountAction(accountId, 'resend-invitation').expect(422);
+
+      expect(readError(response).code).toBe('ADMINISTRATION_INVITATION_ACCEPTED');
+    });
   });
 });

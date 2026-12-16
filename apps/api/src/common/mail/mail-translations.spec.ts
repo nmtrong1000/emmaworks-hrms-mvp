@@ -12,15 +12,23 @@ function listKeys(node: unknown, prefix = ''): string[] {
 }
 
 describe('email translations', () => {
-  it('has the same keys in vi and en (docs/conventions/I18N.md)', () => {
-    expect(listKeys(vi).sort()).toEqual(listKeys(en).sort());
-  });
+  describe('given the vi and en email texts', () => {
+    it('when the vi and en files are read, then they have the same keys', () => {
+      const keys = listKeys(vi).sort();
 
-  it('fills in named parameters', () => {
-    expect(translate('VI', 'email.invitation.expiry', { days: 7 })).toContain('hết hạn sau 7 ngày');
-  });
+      expect(keys).toEqual(listKeys(en).sort());
+    });
 
-  it('refuses a missing key', () => {
-    expect(() => translate('EN', 'email.unknown')).toThrow('email.unknown');
+    it('when a text has a named parameter, then it is filled', () => {
+      const text = translate('VI', 'email.invitation.expiry', { days: 7 });
+
+      expect(text).toContain('hết hạn sau 7 ngày');
+    });
+
+    it('when a key is missing, then it is refused', () => {
+      const translateMissing = () => translate('EN', 'email.unknown');
+
+      expect(translateMissing).toThrow('email.unknown');
+    });
   });
 });

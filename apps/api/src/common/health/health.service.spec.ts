@@ -2,45 +2,52 @@ import { PrismaService } from '@api/common/database/prisma.service';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { HealthService } from './health.service';
 
-function createService(queryRaw: jest.Mock): { service: HealthService; lines: string[] } {
-  const lines: string[] = [];
-  const prisma = { $queryRaw: queryRaw } as unknown as PrismaService;
-  const logger = new JsonLogger('debug', (line) => lines.push(line));
-  return { service: new HealthService(prisma, logger), lines };
-}
-
 describe('HealthService', () => {
-  it('reports the database as up with the time it returned', async () => {
-    const { service } = createService(
-      jest.fn().mockResolvedValue([{ now: new Date('2026-12-01T03:04:05.000Z') }]),
-    );
+  let queryRaw: jest.Mock;
+  let lines: string[];
+  let service: HealthService;
 
-    await expect(service.check()).resolves.toEqual({
-      status: 'UP',
-      database: { status: 'UP', serverTime: '2026-12-01T03:04:05.000Z' },
-    });
+  beforeEach(() => {
+    queryRaw = jest.fn();
+    lines = [];
+    const prisma = { $queryRaw: queryRaw } as unknown as PrismaService;
+    service = new HealthService(prisma, new JsonLogger('debug', (line) => lines.push(line)));
   });
 
-  it('reports the database as down and logs an error when the query fails', async () => {
-    const { service, lines } = createService(jest.fn().mockRejectedValue(new Error('refused')));
+  describe('given the service asks the database for its time', () => {
+    it('when the database returns its time, then it is up with that time', async () => {
+      queryRaw.mockResolvedValue([{ now: new Date('2026-12-01T03:04:05.000Z') }]);
 
-    await expect(service.check()).resolves.toEqual({
-      status: 'UP',
-      database: { status: 'DOWN', serverTime: null },
+      const health = await service.check();
+
+      expect(health).toEqual({
+        status: 'UP',
+        database: { status: 'UP', serverTime: '2026-12-01T03:04:05.000Z' },
+      });
     });
-    expect(lines.map((line) => JSON.parse(line) as unknown)).toEqual([
-      expect.objectContaining({
-        level: 'error',
-        module: 'health',
-        event: 'health.database_unreachable',
-        errorMessage: 'refused',
-      }),
-    ]);
-  });
 
-  it('reports the database as down when it returns no time', async () => {
-    const { service } = createService(jest.fn().mockResolvedValue([]));
+    it('when the query fails, then the database is down and an error is logged', async () => {
+      queryRaw.mockRejectedValue(new Error('refused'));
 
-    await expect(service.check()).resolves.toMatchObject({ database: { status: 'DOWN' } });
+      const health = await service.check();
+
+      expect(health).toEqual({ status: 'UP', database: { status: 'DOWN', serverTime: null } });
+      expect(lines.map((line) => JSON.parse(line) as unknown)).toEqual([
+        expect.objectContaining({
+          level: 'error',
+          module: 'health',
+          event: 'health.database_unreachable',
+          errorMessage: 'refused',
+        }),
+      ]);
+    });
+
+    it('when the database returns no time, then it is down', async () => {
+      queryRaw.mockResolvedValue([]);
+
+      const health = await service.check();
+
+      expect(health).toMatchObject({ database: { status: 'DOWN' } });
+    });
   });
 });

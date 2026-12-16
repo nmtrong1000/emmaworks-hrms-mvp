@@ -50,14 +50,16 @@ describe('public routes', () => {
     await app.close();
   });
 
-  it('NFR-08 only GET /health is reachable without a token', () => {
-    const routes = listRoutes(app);
+  describe('given the routes of the whole API', () => {
+    it('when every route is listed, then only GET /health is public', () => {
+      const routes = listRoutes(app);
 
-    expect(routes.map(({ route }) => route)).toEqual(
-      expect.arrayContaining(['GET /health', 'GET /me']),
-    );
-    expect(routes.filter(({ isPublic }) => isPublic).map(({ route }) => route)).toEqual([
-      'GET /health',
-    ]);
+      expect(routes.map(({ route }) => route)).toEqual(
+        expect.arrayContaining(['GET /health', 'GET /me']),
+      );
+      expect(routes.filter(({ isPublic }) => isPublic).map(({ route }) => route)).toEqual([
+        'GET /health',
+      ]);
+    });
   });
 });

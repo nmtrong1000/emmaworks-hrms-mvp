@@ -4,22 +4,34 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { LeaveTypesStore } from './leave-types-store';
 
+const ANNUAL = { id: 't1', code: 'ANNUAL', active: true };
+
 describe('LeaveTypesStore', () => {
-  it('fetches the leave types once and reuses them', async () => {
+  let store: LeaveTypesStore;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-    const http = TestBed.inject(HttpTestingController);
-    const store = TestBed.inject(LeaveTypesStore);
+    store = TestBed.inject(LeaveTypesStore);
+    http = TestBed.inject(HttpTestingController);
+  });
 
-    const first = firstValueFrom(store.load());
-    http
-      .expectOne((request) => request.url.endsWith('/leave-types'))
-      .flush({ data: [{ id: 't1', code: 'ANNUAL', active: true }], meta: { requestId: 'r' } });
-    await first;
-    await firstValueFrom(store.load());
+  describe('given the leave types are loaded', () => {
+    beforeEach(async () => {
+      const loaded = firstValueFrom(store.load());
+      http
+        .expectOne((request) => request.url.endsWith('/leave-types'))
+        .flush({ data: [ANNUAL], meta: { requestId: 'r' } });
+      await loaded;
+    });
 
-    http.verify();
-    expect(store.items()).toEqual([{ id: 't1', code: 'ANNUAL', active: true }]);
+    it('when they are loaded again, then they are not fetched again', async () => {
+      await firstValueFrom(store.load());
+
+      http.verify();
+      expect(store.items()).toEqual([ANNUAL]);
+    });
   });
 });

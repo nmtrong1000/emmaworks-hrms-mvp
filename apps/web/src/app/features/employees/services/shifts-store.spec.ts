@@ -13,13 +13,6 @@ const SHIFT = {
   employeeCount: 3,
 };
 
-function setUp(): { store: ShiftsStore; http: HttpTestingController } {
-  TestBed.configureTestingModule({
-    providers: [provideHttpClient(), provideHttpClientTesting()],
-  });
-  return { store: TestBed.inject(ShiftsStore), http: TestBed.inject(HttpTestingController) };
-}
-
 function flushPage(http: HttpTestingController, items: readonly object[]): void {
   http.expectOne(`${API}/shifts?pageSize=100`).flush({
     data: items,
@@ -28,21 +21,38 @@ function flushPage(http: HttpTestingController, items: readonly object[]): void 
 }
 
 describe('ShiftsStore', () => {
-  it('fetches the shifts once, and again after invalidate', async () => {
-    const { store, http } = setUp();
+  let store: ShiftsStore;
+  let http: HttpTestingController;
 
-    const first = firstValueFrom(store.load());
-    flushPage(http, [SHIFT]);
-    await first;
-    await firstValueFrom(store.load());
-    http.expectNone(`${API}/shifts?pageSize=100`);
-    expect(store.items()).toEqual([SHIFT]);
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    store = TestBed.inject(ShiftsStore);
+    http = TestBed.inject(HttpTestingController);
+  });
 
-    store.invalidate();
-    const again = firstValueFrom(store.load());
-    flushPage(http, []);
-    await again;
-    expect(store.items()).toEqual([]);
-    http.verify();
+  describe('given the shifts are loaded', () => {
+    beforeEach(async () => {
+      const loaded = firstValueFrom(store.load());
+      flushPage(http, [SHIFT]);
+      await loaded;
+    });
+
+    it('when they are loaded again, then they are not fetched again', async () => {
+      await firstValueFrom(store.load());
+
+      http.expectNone(`${API}/shifts?pageSize=100`);
+      expect(store.items()).toEqual([SHIFT]);
+    });
+
+    it('when they are invalidated and loaded, then they are fetched again', async () => {
+      store.invalidate();
+      const loaded = firstValueFrom(store.load());
+      flushPage(http, []);
+      await loaded;
+
+      expect(store.items()).toEqual([]);
+    });
   });
 });
