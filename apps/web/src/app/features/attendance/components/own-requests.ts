@@ -97,7 +97,7 @@ export class OwnRequests {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.notifier.show('attendance.requests.cancelled', 3000);
+          this.notifier.show('attendance.requests.cancelled');
           this.cancelled.update((count) => count + 1);
         },
         error: (error: unknown) => {

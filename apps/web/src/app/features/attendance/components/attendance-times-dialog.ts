@@ -78,6 +78,7 @@ function endsBeforeStart(group: AbstractControl): ValidationErrors | null {
  */
 @Component({
   selector: 'app-attendance-times-dialog',
+  host: { class: 'dialog-medium' },
   imports: [
     Busy,
     MatButtonModule,
@@ -147,23 +148,7 @@ function endsBeforeStart(group: AbstractControl): ValidationErrors | null {
       </mat-dialog-actions>
     </form>
   `,
-  styles: `
-    .field {
-      display: block;
-      width: 100%;
-      min-width: 280px;
-    }
-    .times {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .form-error {
-      margin: 0 0 12px;
-      color: var(--mat-sys-error);
-      font: var(--mat-sys-body-small);
-    }
-  `,
+  styleUrl: './attendance-times-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttendanceTimesDialog {

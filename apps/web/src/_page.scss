@@ -1,4 +1,4 @@
-// Page parts shared by every feature, as in apps/web/docs/ui-mockup.html.
+// Page parts shared by every feature, as apps/web/docs/DESIGN.md describes them.
 
 .page-head {
   display: flex;
@@ -62,14 +62,6 @@
     white-space: nowrap;
   }
 
-  tr.clickable {
-    cursor: pointer;
-
-    &:hover {
-      background: var(--mat-sys-surface-container-low);
-    }
-  }
-
   .mat-mdc-paginator {
     border-top: 1px solid var(--mat-sys-outline-variant);
     background: transparent;
@@ -94,12 +86,24 @@
   padding: 0;
   list-style: none;
 
+  // The parts of a card, one under the other, are always 12px apart, also inside a card that is
+  // a link; a part sets no margin.
   > li {
     padding: 16px;
     border-bottom: 1px solid var(--mat-sys-outline-variant);
 
     &:last-child {
       border-bottom: 0;
+    }
+  }
+
+  > li,
+  > li > a {
+    display: grid;
+    gap: 12px;
+
+    > * {
+      margin: 0;
     }
   }
 
@@ -111,7 +115,6 @@
   }
 
   .card-meta {
-    margin-top: 8px;
     padding-left: 44px;
     color: var(--mat-sys-on-surface-variant);
     font: var(--mat-sys-body-small);
@@ -121,7 +124,6 @@
     display: flex;
     justify-content: flex-end;
     gap: 4px;
-    margin-top: 8px;
   }
 
   a,
@@ -211,6 +213,51 @@
 .row-name,
 .table-card td.row-name {
   font: var(--mat-sys-title-small);
+}
+
+// A row or card whose main action runs on a click anywhere on it. Its name is a .row-link, a link
+// or a button that does the action: the keyboard reaches it, and the layer it draws over the row
+// takes the clicks. The other links and buttons of the row sit above that layer.
+tr.clickable,
+li.clickable {
+  position: relative;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  :is(a, button):not(.row-link) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.row-link {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: inherit;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  .clickable &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .clickable &:focus-visible::after {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -2px;
+  }
 }
 
 .card-list .row-card {

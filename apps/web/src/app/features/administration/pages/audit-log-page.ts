@@ -132,20 +132,16 @@ export class AuditLogPage {
   /** The employee's name; a translation key when there is none or the profile is deleted. */
   protected getEmployeeLabel(entry: AuditLogEntry): string {
     if (entry.employeeId === null) {
-      return '—';
+      return 'common.none';
     }
     return this.lookups().names.get(entry.employeeId) ?? 'administration.auditLog.deletedEmployee';
   }
 
-  /** ": old → new"; values of employee profile changes come as null and are not shown. */
-  protected formatValues(change: AuditLogEntry['changes'][number]): string {
-    const show = (value: typeof change.old): string => {
-      if (value === null) return '—';
-      if (typeof value === 'string' && DATE_TIME.test(value)) {
-        return this.datePipe.transform(value) ?? value;
-      }
-      return String(value);
-    };
-    return `: ${show(change.old)} → ${show(change.new)}`;
+  /** An old or new value; values of employee profile changes come as null and are not shown. */
+  protected formatValue(value: AuditLogEntry['changes'][number]['old']): string {
+    if (typeof value === 'string' && DATE_TIME.test(value)) {
+      return this.datePipe.transform(value) ?? value;
+    }
+    return String(value);
   }
 }

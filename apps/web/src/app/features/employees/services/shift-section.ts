@@ -97,7 +97,7 @@ export class ShiftSection {
       )
       .subscribe({
         next: () => {
-          this.notifier.show('employees.employeeShifts.saved', 3000);
+          this.notifier.show('employees.employeeShifts.saved');
           this.reload();
         },
         error: (error: unknown) => {
@@ -141,7 +141,7 @@ export class ShiftSection {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.notifier.show('employees.employeeShifts.deleted', 3000);
+          this.notifier.show('employees.employeeShifts.deleted');
           this.reload();
         },
         error: (error: unknown) => {

@@ -6,7 +6,6 @@
       "role": "Role",
       "status": "Status",
       "language": "Email language",
-      "actions": "Actions",
       "user": "User"
     },
     "accounts": {
@@ -171,6 +170,7 @@
       "deactivated": "Leave type no longer in use.",
       "active": "In use",
       "inactive": "Not in use",
+      "noLimit": "No limit",
       "byBalance": "By balance",
       "maxDaysHint": "Leave empty for no limit.",
       "halfDays": "Enter days in steps of 0.5 (such as 3 or 16.5).",

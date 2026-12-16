@@ -191,7 +191,7 @@ export class AttendancePage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        this.notifier.show('attendance.requests.sent', 3000);
+        this.notifier.show('attendance.requests.sent');
         this.requestsVersion.update((version) => version + 1);
       });
   }
@@ -202,7 +202,7 @@ export class AttendancePage {
       next: (day) => {
         this.busy.set(false);
         this.today.set({ kind: 'loaded', value: day, isLoading: false });
-        this.notifier.show(successKey, 3000);
+        this.notifier.show(successKey);
         this.version.update((version) => version + 1);
       },
       error: (error: unknown) => {

@@ -51,6 +51,7 @@ export type Invitation =
  */
 @Component({
   selector: 'app-invite-dialog',
+  host: { class: 'dialog-medium' },
   imports: [
     Busy,
     ServerError,

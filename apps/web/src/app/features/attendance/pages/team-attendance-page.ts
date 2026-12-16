@@ -85,15 +85,7 @@ export class TeamAttendancePage {
   private readonly injector = inject(Injector);
   private readonly notifier = inject(Notifier);
 
-  protected readonly columns = [
-    'person',
-    'department',
-    'shift',
-    'checkIn',
-    'checkOut',
-    'status',
-    'actions',
-  ];
+  protected readonly columns = ['person', 'department', 'shift', 'checkIn', 'checkOut', 'status'];
   protected readonly statuses = ATTENDANCE_STATUSES;
   /** The list shows today and earlier days only. */
   protected readonly maxDate = fromDay(getCompanyToday());
@@ -207,7 +199,7 @@ export class TeamAttendancePage {
       .afterClosed()
       .pipe(filter((saved) => saved === true))
       .subscribe(() => {
-        this.notifier.show('attendance.requests.corrected', 3000);
+        this.notifier.show('attendance.requests.corrected');
         this.filter.update((current) => ({ ...current }));
       });
   }

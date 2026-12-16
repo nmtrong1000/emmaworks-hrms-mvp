@@ -198,7 +198,7 @@ export class ApprovalsPage {
     decision.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.busy.set(false);
-        this.notifier.show(doneKey, 3000);
+        this.notifier.show(doneKey);
         this.filter.update((current) => ({ ...current, version: current.version + 1 }));
       },
       error: (error: unknown) => {

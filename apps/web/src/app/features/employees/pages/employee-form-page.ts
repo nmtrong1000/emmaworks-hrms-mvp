@@ -15,16 +15,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Busy } from '@app/shared/directives/busy';
 import { filter, forkJoin, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
+import { Breadcrumb } from '@app/shared/components/breadcrumb';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
 import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
 import { getErrorKey } from '@app/core/api/api-error';
@@ -71,6 +71,7 @@ const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
 @Component({
   selector: 'app-employee-form-page',
   imports: [
+    Breadcrumb,
     EmployeeLeaveBalance,
     EmployeeShifts,
     Busy,
@@ -80,11 +81,9 @@ const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
     MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
-    MatIconModule,
     MatInputModule,
     MatSelectModule,
     ReactiveFormsModule,
-    RouterLink,
     StatusChip,
     TranslatePipe,
   ],
@@ -339,6 +338,6 @@ export class EmployeeFormPage implements OnInit {
   }
 
   private notify(key: string): void {
-    this.notifier.show(key, 3000);
+    this.notifier.show(key);
   }
 }

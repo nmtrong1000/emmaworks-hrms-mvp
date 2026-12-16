@@ -1,17 +1,20 @@
 .field {
   width: 100%;
-  min-width: 280px;
 }
 .types {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
 }
 .dates {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--form-field-gap) 16px;
+}
+@media (max-width: 599px) {
+  .dates {
+    grid-template-columns: 1fr;
+  }
 }
 .form-error {
   margin: 0;

@@ -47,6 +47,11 @@ export interface LeaveTypeDialogData {
  */
 @Component({
   selector: 'app-leave-type-dialog',
+  // Annual leave has steps of three fields each, laid out as a page form.
+  host: {
+    '[class.dialog-large]': 'data.type?.balanceRule',
+    '[class.dialog-medium]': '!data.type?.balanceRule',
+  },
   imports: [
     Busy,
     MatButtonModule,
@@ -64,121 +69,117 @@ export interface LeaveTypeDialogData {
     <form [formGroup]="form" (ngSubmit)="save()">
       <h2 mat-dialog-title>{{ data.title | translate }}</h2>
       <mat-dialog-content>
-        <div class="fields">
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'administration.leave.fields.name' | translate }}</mat-label>
-            <input matInput formControlName="name" maxlength="100" />
-            @if (form.controls.name.hasError('required')) {
-              <mat-error>{{ 'validation.required' | translate }}</mat-error>
-            }
-            <mat-error [appServerError]="form.controls.name" />
-          </mat-form-field>
-          @if (rule === null) {
-            <mat-form-field appearance="outline">
-              <mat-label>{{
-                'administration.leave.fields.maxDaysPerRequest' | translate
-              }}</mat-label>
-              <input matInput inputmode="decimal" formControlName="maxDaysPerRequest" />
-              <mat-hint>{{ 'administration.leave.maxDaysHint' | translate }}</mat-hint>
-              @if (form.controls.maxDaysPerRequest.hasError('pattern')) {
-                <mat-error>{{ 'administration.leave.halfDays' | translate }}</mat-error>
-              }
-              <mat-error [appServerError]="form.controls.maxDaysPerRequest" />
-            </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'administration.leave.fields.name' | translate }}</mat-label>
+          <input matInput formControlName="name" maxlength="100" />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
           }
-          <div class="checks">
-            <mat-checkbox formControlName="paid">
-              {{ 'administration.leave.fields.paid' | translate }}
-            </mat-checkbox>
-            <mat-checkbox formControlName="attachmentsAllowed">
-              {{ 'administration.leave.fields.attachmentsAllowed' | translate }}
-            </mat-checkbox>
-          </div>
-          @if (rule !== null) {
-            <section class="balance" formGroupName="balanceRule" aria-labelledby="balance-title">
-              <h3 id="balance-title">{{ 'administration.leave.balanceTitle' | translate }}</h3>
-              <p class="muted hint">{{ 'administration.leave.balanceIntro' | translate }}</p>
-              <div class="pair">
-                @for (field of dayFields; track field) {
+          <mat-error [appServerError]="form.controls.name" />
+        </mat-form-field>
+        @if (rule === null) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'administration.leave.fields.maxDaysPerRequest' | translate }}</mat-label>
+            <input matInput inputmode="decimal" formControlName="maxDaysPerRequest" />
+            <mat-hint>{{ 'administration.leave.maxDaysHint' | translate }}</mat-hint>
+            @if (form.controls.maxDaysPerRequest.hasError('pattern')) {
+              <mat-error>{{ 'administration.leave.halfDays' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="form.controls.maxDaysPerRequest" />
+          </mat-form-field>
+        }
+        <div class="checks">
+          <mat-checkbox formControlName="paid">
+            {{ 'administration.leave.fields.paid' | translate }}
+          </mat-checkbox>
+          <mat-checkbox formControlName="attachmentsAllowed">
+            {{ 'administration.leave.fields.attachmentsAllowed' | translate }}
+          </mat-checkbox>
+        </div>
+        @if (rule !== null) {
+          <section class="balance" formGroupName="balanceRule" aria-labelledby="balance-title">
+            <h3 id="balance-title">{{ 'administration.leave.balanceTitle' | translate }}</h3>
+            <p class="muted hint">{{ 'administration.leave.balanceIntro' | translate }}</p>
+            <div class="pair">
+              @for (field of dayFields; track field) {
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'administration.leave.fields.' + field | translate }}</mat-label>
+                  <input matInput inputmode="decimal" [formControlName]="field" />
+                  @if (form.controls.balanceRule.controls[field].hasError('required')) {
+                    <mat-error>{{ 'validation.required' | translate }}</mat-error>
+                  } @else if (form.controls.balanceRule.controls[field].hasError('pattern')) {
+                    <mat-error>{{ 'administration.leave.halfDays' | translate }}</mat-error>
+                  }
+                  <mat-error [appServerError]="form.controls.balanceRule.controls[field]" />
+                </mat-form-field>
+              }
+            </div>
+            <div class="steps" formArrayName="yearlyRules">
+              @for (step of steps.controls; track step; let index = $index) {
+                <div class="step" [formGroupName]="index">
+                  <mat-form-field class="gender" appearance="outline">
+                    <mat-label>{{ 'administration.leave.fields.gender' | translate }}</mat-label>
+                    <mat-select formControlName="gender">
+                      <mat-option value="">{{
+                        'administration.leave.everyone' | translate
+                      }}</mat-option>
+                      @for (gender of genders; track gender) {
+                        <mat-option [value]="gender">{{
+                          'enums.Gender.' + gender | translate
+                        }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
                   <mat-form-field appearance="outline">
-                    <mat-label>{{ 'administration.leave.fields.' + field | translate }}</mat-label>
-                    <input matInput inputmode="decimal" [formControlName]="field" />
-                    @if (form.controls.balanceRule.controls[field].hasError('required')) {
+                    <mat-label>{{
+                      'administration.leave.fields.minServiceYears' | translate
+                    }}</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      min="1"
+                      max="50"
+                      formControlName="minServiceYears"
+                    />
+                    @if (step.controls.minServiceYears.invalid) {
+                      <mat-error>{{ 'administration.leave.serviceYears' | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>{{
+                      'administration.leave.fields.yearlyDays' | translate
+                    }}</mat-label>
+                    <input matInput inputmode="decimal" formControlName="yearlyDays" />
+                    @if (step.controls.yearlyDays.hasError('required')) {
                       <mat-error>{{ 'validation.required' | translate }}</mat-error>
-                    } @else if (form.controls.balanceRule.controls[field].hasError('pattern')) {
+                    } @else if (step.controls.yearlyDays.hasError('pattern')) {
                       <mat-error>{{ 'administration.leave.halfDays' | translate }}</mat-error>
                     }
-                    <mat-error [appServerError]="form.controls.balanceRule.controls[field]" />
                   </mat-form-field>
-                }
-              </div>
-              <div class="steps" formArrayName="yearlyRules">
-                @for (step of steps.controls; track step; let index = $index) {
-                  <div class="step" [formGroupName]="index">
-                    <mat-form-field class="gender" appearance="outline">
-                      <mat-label>{{ 'administration.leave.fields.gender' | translate }}</mat-label>
-                      <mat-select formControlName="gender">
-                        <mat-option value="">{{
-                          'administration.leave.everyone' | translate
-                        }}</mat-option>
-                        @for (gender of genders; track gender) {
-                          <mat-option [value]="gender">{{
-                            'enums.Gender.' + gender | translate
-                          }}</mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                    <mat-form-field appearance="outline">
-                      <mat-label>{{
-                        'administration.leave.fields.minServiceYears' | translate
-                      }}</mat-label>
-                      <input
-                        matInput
-                        type="number"
-                        min="1"
-                        max="50"
-                        formControlName="minServiceYears"
-                      />
-                      @if (step.controls.minServiceYears.invalid) {
-                        <mat-error>{{ 'administration.leave.serviceYears' | translate }}</mat-error>
-                      }
-                    </mat-form-field>
-                    <mat-form-field appearance="outline">
-                      <mat-label>{{
-                        'administration.leave.fields.yearlyDays' | translate
-                      }}</mat-label>
-                      <input matInput inputmode="decimal" formControlName="yearlyDays" />
-                      @if (step.controls.yearlyDays.hasError('required')) {
-                        <mat-error>{{ 'validation.required' | translate }}</mat-error>
-                      } @else if (step.controls.yearlyDays.hasError('pattern')) {
-                        <mat-error>{{ 'administration.leave.halfDays' | translate }}</mat-error>
-                      }
-                    </mat-form-field>
-                    <button
-                      mat-icon-button
-                      type="button"
-                      [disabled]="steps.length === 1"
-                      [attr.aria-label]="'administration.leave.removeRule' | translate"
-                      (click)="removeStep(index)"
-                    >
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  </div>
-                }
-              </div>
-              <button
-                class="add-step"
-                mat-stroked-button
-                type="button"
-                [disabled]="steps.length >= 20"
-                (click)="addStep()"
-              >
-                <mat-icon>add</mat-icon>
-                {{ 'administration.leave.addRule' | translate }}
-              </button>
-            </section>
-          }
-        </div>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [disabled]="steps.length === 1"
+                    [attr.aria-label]="'administration.leave.removeRule' | translate"
+                    (click)="removeStep(index)"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              }
+            </div>
+            <button
+              class="add-step"
+              mat-stroked-button
+              type="button"
+              [disabled]="steps.length >= 20"
+              (click)="addStep()"
+            >
+              <mat-icon>add</mat-icon>
+              {{ 'administration.leave.addRule' | translate }}
+            </button>
+          </section>
+        }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">

@@ -40,11 +40,23 @@
     <dl class="times">
       <div>
         <dt>{{ 'attendance.fields.checkIn' | translate }}</dt>
-        <dd>{{ day.checkInAt === null ? '–' : (day.checkInAt | date: 'HH:mm') }}</dd>
+        <dd>
+          @if (day.checkInAt === null) {
+            <span class="muted">{{ 'common.none' | translate }}</span>
+          } @else {
+            {{ day.checkInAt | date: 'HH:mm' }}
+          }
+        </dd>
       </div>
       <div>
         <dt>{{ 'attendance.fields.checkOut' | translate }}</dt>
-        <dd>{{ day.checkOutAt === null ? '–' : (day.checkOutAt | date: 'HH:mm') }}</dd>
+        <dd>
+          @if (day.checkOutAt === null) {
+            <span class="muted">{{ 'common.none' | translate }}</span>
+          } @else {
+            {{ day.checkOutAt | date: 'HH:mm' }}
+          }
+        </dd>
       </div>
     </dl>
     <div class="form-actions">
@@ -119,13 +131,21 @@
         <ng-container matColumnDef="checkIn">
           <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.checkIn' | translate }}</th>
           <td mat-cell *matCellDef="let day" class="time">
-            {{ day.checkInAt === null ? '–' : (day.checkInAt | date: 'HH:mm') }}
+            @if (day.checkInAt === null) {
+              <span class="muted">{{ 'common.none' | translate }}</span>
+            } @else {
+              {{ day.checkInAt | date: 'HH:mm' }}
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="checkOut">
           <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.checkOut' | translate }}</th>
           <td mat-cell *matCellDef="let day" class="time">
-            {{ day.checkOutAt === null ? '–' : (day.checkOutAt | date: 'HH:mm') }}
+            @if (day.checkOutAt === null) {
+              <span class="muted">{{ 'common.none' | translate }}</span>
+            } @else {
+              {{ day.checkOutAt | date: 'HH:mm' }}
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="status">
@@ -144,8 +164,17 @@
             <span class="row-text">
               <span class="row-name time">{{ day.date }}</span>
               <span class="muted time">
-                {{ day.checkInAt === null ? '–' : (day.checkInAt | date: 'HH:mm') }} →
-                {{ day.checkOutAt === null ? '–' : (day.checkOutAt | date: 'HH:mm') }}
+                @if (day.checkInAt === null) {
+                  <span class="muted">{{ 'common.none' | translate }}</span>
+                } @else {
+                  {{ day.checkInAt | date: 'HH:mm' }}
+                }
+                →
+                @if (day.checkOutAt === null) {
+                  <span class="muted">{{ 'common.none' | translate }}</span>
+                } @else {
+                  {{ day.checkOutAt | date: 'HH:mm' }}
+                }
               </span>
             </span>
             <app-attendance-status [day]="day" />

@@ -11,7 +11,6 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -49,7 +48,6 @@ const PAGE_SIZE = 100;
     EmptyState,
     MatButtonModule,
     MatIconModule,
-    MatMenuModule,
     MatProgressBarModule,
     MatTableModule,
     NgTemplateOutlet,
@@ -169,7 +167,7 @@ export class SettingsPage {
       },
       error: (error: unknown) => {
         this.deletingId.set(null);
-        this.notifier.show(getErrorKey(error), 5000);
+        this.notifier.showError(getErrorKey(error));
       },
     };
   }

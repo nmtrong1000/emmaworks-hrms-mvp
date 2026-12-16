@@ -18,8 +18,6 @@ export default tseslint.config(
       '**/test-results/',
       'apps/api/src/generated/',
       'apps/web/src/app/core/api/schema.d.ts',
-      // The approved UI mockup: a reference page, not app code.
-      'apps/web/docs/ui-mockup.html',
     ],
   },
   {

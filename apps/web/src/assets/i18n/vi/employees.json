@@ -40,7 +40,6 @@
     "form": {
       "newTitle": "Thêm nhân viên",
       "editTitle": "Hồ sơ nhân viên",
-      "back": "Danh sách nhân viên",
       "saved": "Đã lưu hồ sơ.",
       "ownProfile": "Đây là hồ sơ của bạn. Bạn không thể tự sửa; hãy gửi yêu cầu thay đổi.",
       "resignedOn": "Đã nghỉ việc, ngày làm việc cuối {day}.",

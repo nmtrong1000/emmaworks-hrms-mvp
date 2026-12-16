@@ -23,6 +23,7 @@ export interface RejectDialogData {
 /** Asks for the reason of a rejection and rejects the request; closes with `true` once rejected. */
 @Component({
   selector: 'app-reject-dialog',
+  host: { class: 'dialog-small' },
   imports: [
     Busy,
     ServerError,

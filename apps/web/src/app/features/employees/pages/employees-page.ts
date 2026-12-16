@@ -9,7 +9,7 @@ import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator'
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
@@ -68,7 +68,6 @@ const DEFAULT_FILTER: ListFilter = {
 })
 export class EmployeesPage {
   private readonly api = inject(ApiClient);
-  private readonly router = inject(Router);
 
   protected readonly statuses = EMPLOYEE_STATUSES;
   protected readonly columns = ['person', 'department', 'position', 'status', 'account'];
@@ -131,9 +130,5 @@ export class EmployeesPage {
       page: event.pageIndex + 1,
       pageSize: event.pageSize,
     }));
-  }
-
-  protected open(employee: EmployeeListItem): void {
-    void this.router.navigate(['/employees', employee.id]);
   }
 }

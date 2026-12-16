@@ -68,6 +68,7 @@ export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
  */
 @Component({
   selector: 'app-leave-request-dialog',
+  host: { class: 'dialog-medium' },
   imports: [
     Busy,
     MatButtonModule,
@@ -86,150 +87,146 @@ export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
     <form [formGroup]="form" (ngSubmit)="save()">
       <h2 mat-dialog-title>{{ 'leave.request.title' | translate }}</h2>
       <mat-dialog-content>
-        <div class="fields">
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'leave.fields.type' | translate }}</mat-label>
-            <mat-select formControlName="leaveTypeId">
-              @for (type of data.types; track type.id) {
-                <mat-option [value]="type.id">{{ type.name }}</mat-option>
-              }
-            </mat-select>
-            @if (selectedType(); as type) {
-              <mat-hint>
-                {{ (type.paid ? 'leave.types.paid' : 'leave.types.unpaid') | translate }}
-                @if (type.maxDaysPerRequest !== null) {
-                  · {{ 'leave.types.maxDays' | translate: { days: days(type.maxDaysPerRequest) } }}
-                }
-              </mat-hint>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'leave.fields.type' | translate }}</mat-label>
+          <mat-select formControlName="leaveTypeId">
+            @for (type of data.types; track type.id) {
+              <mat-option [value]="type.id">{{ type.name }}</mat-option>
             }
-            @if (form.controls.leaveTypeId.hasError('required')) {
+          </mat-select>
+          @if (selectedType(); as type) {
+            <mat-hint>
+              {{ (type.paid ? 'leave.types.paid' : 'leave.types.unpaid') | translate }}
+              @if (type.maxDaysPerRequest !== null) {
+                · {{ 'leave.types.maxDays' | translate: { days: days(type.maxDaysPerRequest) } }}
+              }
+            </mat-hint>
+          }
+          @if (form.controls.leaveTypeId.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="form.controls.leaveTypeId" />
+        </mat-form-field>
+
+        <div class="choice">
+          <span class="choice-label" id="leave-length">{{
+            'leave.request.length' | translate
+          }}</span>
+          <mat-button-toggle-group formControlName="length" aria-labelledby="leave-length">
+            @for (length of lengths; track length) {
+              <mat-button-toggle [value]="length">{{
+                'leave.request.lengths.' + length | translate
+              }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        </div>
+
+        @let length = value().length;
+        <div class="dates" [class.two]="length === 'DAYS'">
+          <mat-form-field appearance="outline">
+            <mat-label>{{
+              (length === 'DAYS' ? 'leave.fields.startDate' : 'leave.fields.date') | translate
+            }}</mat-label>
+            <input
+              matInput
+              [matDatepicker]="startPicker"
+              [matDatepickerFilter]="dateFilter()"
+              [min]="minDate"
+              formControlName="startDate"
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+            <mat-datepicker #startPicker />
+            @if (form.controls.startDate.hasError('matDatepickerParse')) {
+              <mat-error>{{ 'validation.date' | translate }}</mat-error>
+            } @else if (form.controls.startDate.hasError('matDatepickerFilter')) {
+              <mat-error>{{ 'leave.request.notWorkingDay' | translate }}</mat-error>
+            } @else if (form.controls.startDate.hasError('matDatepickerMin')) {
+              <mat-error>{{ 'leave.request.tooLate' | translate }}</mat-error>
+            } @else if (form.controls.startDate.hasError('required')) {
               <mat-error>{{ 'validation.required' | translate }}</mat-error>
             }
-            <mat-error [appServerError]="form.controls.leaveTypeId" />
+            <mat-error [appServerError]="form.controls.startDate" />
           </mat-form-field>
-
-          <div class="choice">
-            <span class="choice-label" id="leave-length">{{
-              'leave.request.length' | translate
-            }}</span>
-            <mat-button-toggle-group formControlName="length" aria-labelledby="leave-length">
-              @for (length of lengths; track length) {
-                <mat-button-toggle [value]="length">{{
-                  'leave.request.lengths.' + length | translate
-                }}</mat-button-toggle>
-              }
-            </mat-button-toggle-group>
-          </div>
-
-          @let length = value().length;
-          <div class="dates" [class.two]="length === 'DAYS'">
+          @if (length === 'DAYS') {
             <mat-form-field appearance="outline">
-              <mat-label>{{
-                (length === 'DAYS' ? 'leave.fields.startDate' : 'leave.fields.date') | translate
-              }}</mat-label>
+              <mat-label>{{ 'leave.fields.endDate' | translate }}</mat-label>
               <input
                 matInput
-                [matDatepicker]="startPicker"
+                [matDatepicker]="endPicker"
                 [matDatepickerFilter]="dateFilter()"
-                [min]="minDate"
-                formControlName="startDate"
+                [min]="endMin()"
+                formControlName="endDate"
               />
-              <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
-              <mat-datepicker #startPicker />
-              @if (form.controls.startDate.hasError('matDatepickerParse')) {
+              <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+              <mat-datepicker #endPicker [startAt]="endMin()" />
+              @if (form.controls.endDate.hasError('matDatepickerParse')) {
                 <mat-error>{{ 'validation.date' | translate }}</mat-error>
-              } @else if (form.controls.startDate.hasError('matDatepickerFilter')) {
+              } @else if (form.controls.endDate.hasError('matDatepickerFilter')) {
                 <mat-error>{{ 'leave.request.notWorkingDay' | translate }}</mat-error>
-              } @else if (form.controls.startDate.hasError('matDatepickerMin')) {
-                <mat-error>{{ 'leave.request.tooLate' | translate }}</mat-error>
-              } @else if (form.controls.startDate.hasError('required')) {
+              } @else if (form.controls.endDate.hasError('matDatepickerMin')) {
+                <mat-error>{{ 'leave.request.endBeforeStart' | translate }}</mat-error>
+              } @else if (form.controls.endDate.hasError('required')) {
                 <mat-error>{{ 'validation.required' | translate }}</mat-error>
               }
-              <mat-error [appServerError]="form.controls.startDate" />
+              <mat-error [appServerError]="form.controls.endDate" />
             </mat-form-field>
-            @if (length === 'DAYS') {
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'leave.fields.endDate' | translate }}</mat-label>
-                <input
-                  matInput
-                  [matDatepicker]="endPicker"
-                  [matDatepickerFilter]="dateFilter()"
-                  [min]="endMin()"
-                  formControlName="endDate"
-                />
-                <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
-                <mat-datepicker #endPicker [startAt]="endMin()" />
-                @if (form.controls.endDate.hasError('matDatepickerParse')) {
-                  <mat-error>{{ 'validation.date' | translate }}</mat-error>
-                } @else if (form.controls.endDate.hasError('matDatepickerFilter')) {
-                  <mat-error>{{ 'leave.request.notWorkingDay' | translate }}</mat-error>
-                } @else if (form.controls.endDate.hasError('matDatepickerMin')) {
-                  <mat-error>{{ 'leave.request.endBeforeStart' | translate }}</mat-error>
-                } @else if (form.controls.endDate.hasError('required')) {
-                  <mat-error>{{ 'validation.required' | translate }}</mat-error>
-                }
-                <mat-error [appServerError]="form.controls.endDate" />
-              </mat-form-field>
-            }
-          </div>
-
-          @if (length === 'HALF') {
-            <div class="choice">
-              <span class="choice-label" id="leave-half">{{
-                'leave.request.half' | translate
-              }}</span>
-              <mat-button-toggle-group formControlName="half" aria-labelledby="leave-half">
-                <mat-button-toggle value="MORNING">{{
-                  'enums.DayHalf.MORNING' | translate
-                }}</mat-button-toggle>
-                <mat-button-toggle value="AFTERNOON">{{
-                  'enums.DayHalf.AFTERNOON' | translate
-                }}</mat-button-toggle>
-              </mat-button-toggle-group>
-            </div>
-          } @else if (length === 'DAYS') {
-            <div class="checks">
-              <mat-checkbox formControlName="startAfternoon">
-                {{ 'leave.request.startAfternoon' | translate }}
-              </mat-checkbox>
-              <mat-checkbox formControlName="endMorning">
-                {{ 'leave.request.endMorning' | translate }}
-              </mat-checkbox>
-            </div>
-          }
-
-          @let count = dayCount();
-          @if (count.kind === 'counted') {
-            <div class="summary" aria-live="polite">
-              <p>
-                {{
-                  'leave.request.summary' | translate: { days: days(count.days), period: period() }
-                }}
-              </p>
-              @if (count.availableAfter !== null) {
-                <p class="muted">
-                  {{
-                    'leave.request.availableAfter' | translate: { days: days(count.availableAfter) }
-                  }}
-                </p>
-              }
-            </div>
-          } @else if (count.kind === 'failed') {
-            <p class="summary error" role="alert">{{ count.errorKey | translate }}</p>
-          }
-
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'leave.fields.reason' | translate }}</mat-label>
-            <textarea matInput formControlName="reason" rows="3" maxlength="500"></textarea>
-            @if (form.controls.reason.hasError('required')) {
-              <mat-error>{{ 'validation.required' | translate }}</mat-error>
-            }
-            <mat-error [appServerError]="form.controls.reason" />
-          </mat-form-field>
-          @if (selectedType()?.attachmentsAllowed) {
-            <p class="muted hint">{{ 'leave.request.attachLater' | translate }}</p>
           }
         </div>
+
+        @if (length === 'HALF') {
+          <div class="choice">
+            <span class="choice-label" id="leave-half">{{ 'leave.request.half' | translate }}</span>
+            <mat-button-toggle-group formControlName="half" aria-labelledby="leave-half">
+              <mat-button-toggle value="MORNING">{{
+                'enums.DayHalf.MORNING' | translate
+              }}</mat-button-toggle>
+              <mat-button-toggle value="AFTERNOON">{{
+                'enums.DayHalf.AFTERNOON' | translate
+              }}</mat-button-toggle>
+            </mat-button-toggle-group>
+          </div>
+        } @else if (length === 'DAYS') {
+          <div class="checks">
+            <mat-checkbox formControlName="startAfternoon">
+              {{ 'leave.request.startAfternoon' | translate }}
+            </mat-checkbox>
+            <mat-checkbox formControlName="endMorning">
+              {{ 'leave.request.endMorning' | translate }}
+            </mat-checkbox>
+          </div>
+        }
+
+        @let count = dayCount();
+        @if (count.kind === 'counted') {
+          <div class="summary" aria-live="polite">
+            <p>
+              {{
+                'leave.request.summary' | translate: { days: days(count.days), period: period() }
+              }}
+            </p>
+            @if (count.availableAfter !== null) {
+              <p class="muted">
+                {{
+                  'leave.request.availableAfter' | translate: { days: days(count.availableAfter) }
+                }}
+              </p>
+            }
+          </div>
+        } @else if (count.kind === 'failed') {
+          <p class="summary error" role="alert">{{ count.errorKey | translate }}</p>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'leave.fields.reason' | translate }}</mat-label>
+          <textarea matInput formControlName="reason" rows="3" maxlength="500"></textarea>
+          @if (form.controls.reason.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="form.controls.reason" />
+        </mat-form-field>
+        @if (selectedType()?.attachmentsAllowed) {
+          <p class="muted hint">{{ 'leave.request.attachLater' | translate }}</p>
+        }
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">

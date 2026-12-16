@@ -60,7 +60,7 @@ export class DocumentsSection {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        this.notifier.show('employees.documents.uploaded', 3000);
+        this.notifier.show('employees.documents.uploaded');
         this.reload();
       });
   }
@@ -117,7 +117,7 @@ export class DocumentsSection {
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.notifier.show('employees.documents.deleted', 3000);
+          this.notifier.show('employees.documents.deleted');
           this.reload();
         },
         error: (error: unknown) => {

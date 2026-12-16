@@ -126,6 +126,6 @@ test('AC-3.08 Admin sees who changed an employee profile and which fields, witho
   await expect(row).not.toContainText('→');
 
   const correction = getRecord(page, isMobile, '2027-03-05 09:00:00');
-  await expect(correction).toContainText('Giờ ra: — → 2027-03-04 17:00:00');
-  await expect(correction).toContainText('Ghi chú: — → Quên check-out');
+  await expect(correction).toContainText('Giờ ra: Không có → 2027-03-04 17:00:00');
+  await expect(correction).toContainText('Ghi chú: Không có → Quên check-out');
 });

@@ -27,7 +27,16 @@
           <th mat-header-cell *matHeaderCellDef>
             {{ 'administration.leave.fields.name' | translate }}
           </th>
-          <td mat-cell *matCellDef="let type" class="row-name">{{ type.name }}</td>
+          <td mat-cell *matCellDef="let type" class="row-name">
+            <button
+              type="button"
+              class="row-link"
+              (click)="edit(type)"
+              [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
+            >
+              {{ type.name }}
+            </button>
+          </td>
         </ng-container>
         <ng-container matColumnDef="maxDays">
           <th mat-header-cell *matHeaderCellDef class="number">
@@ -79,16 +88,23 @@
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let type; columns: columns"></tr>
+        <tr mat-row *matRowDef="let type; columns: columns" class="clickable"></tr>
       </table>
     </div>
 
     <ul class="card-list">
       @for (type of items; track type.id) {
-        <li>
+        <li class="clickable">
           <div class="card-top row-card">
             <span class="row-text">
-              <span class="row-name">{{ type.name }}</span>
+              <button
+                type="button"
+                class="row-link row-name"
+                (click)="edit(type)"
+                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
+              >
+                {{ type.name }}
+              </button>
               <span class="muted">
                 {{ 'administration.leave.fields.maxDaysPerRequest' | translate }}:
                 <ng-container *ngTemplateOutlet="maxDays; context: { $implicit: type }" />
@@ -120,31 +136,26 @@
   @if (type.balanceRule !== null) {
     {{ 'administration.leave.byBalance' | translate }}
   } @else {
-    {{ type.maxDaysPerRequest ?? '–' }}
+    @if (type.maxDaysPerRequest === null) {
+      <span class="muted">{{ 'administration.leave.noLimit' | translate }}</span>
+    } @else {
+      {{ type.maxDaysPerRequest }}
+    }
   }
 </ng-template>
 
 <ng-template #actions let-type>
-  <button
-    mat-icon-button
-    type="button"
-    [matMenuTriggerFor]="menu"
-    [disabled]="changingId() === type.id"
-    [attr.aria-label]="('common.actions.label' | translate) + ' ' + type.name"
-  >
-    <mat-icon>more_vert</mat-icon>
-  </button>
-  <mat-menu #menu="matMenu" xPosition="before">
-    <button mat-menu-item type="button" (click)="edit(type)">
-      {{ 'common.actions.edit' | translate }}
+  @if (type.balanceRule === null) {
+    <button
+      mat-button
+      type="button"
+      [disabled]="changingId() === type.id"
+      (click)="setActive(type, !type.active)"
+    >
+      {{
+        (type.active ? 'administration.leave.deactivate' : 'administration.leave.activate')
+          | translate
+      }}
     </button>
-    @if (type.balanceRule === null) {
-      <button mat-menu-item type="button" (click)="setActive(type, !type.active)">
-        {{
-          (type.active ? 'administration.leave.deactivate' : 'administration.leave.activate')
-            | translate
-        }}
-      </button>
-    }
-  </mat-menu>
+  }
 </ng-template>

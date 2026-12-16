@@ -6,7 +6,6 @@
       "role": "Vai trò",
       "status": "Trạng thái",
       "language": "Ngôn ngữ email",
-      "actions": "Thao tác",
       "user": "Người dùng"
     },
     "accounts": {
@@ -171,6 +170,7 @@
       "deactivated": "Đã ngừng dùng loại nghỉ.",
       "active": "Đang dùng",
       "inactive": "Ngừng dùng",
+      "noLimit": "Không giới hạn",
       "byBalance": "Theo số dư",
       "maxDaysHint": "Để trống nếu không giới hạn.",
       "halfDays": "Nhập số ngày theo bước 0,5 (ví dụ 3 hoặc 16,5).",

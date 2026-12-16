@@ -28,9 +28,12 @@
               }}
             </strong>
             <span class="time">
-              {{ row.workDate }} · {{ row.startAt | date: 'HH:mm' }}–{{
-                row.endAt === null ? '…' : (row.endAt | date: 'HH:mm')
-              }}
+              {{ row.workDate }} · {{ row.startAt | date: 'HH:mm' }}–<span
+                [class.muted]="row.endAt === null"
+                >{{
+                  row.endAt === null ? ('common.none' | translate) : (row.endAt | date: 'HH:mm')
+                }}</span
+              >
             </span>
             <app-status-chip
               [tone]="getTone(row)"

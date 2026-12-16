@@ -14,6 +14,7 @@ export interface ConfirmDialogData {
 /** Asks the user to confirm an action; closes with true when confirmed. */
 @Component({
   selector: 'app-confirm-dialog',
+  host: { class: 'dialog-small' },
   imports: [MatButtonModule, MatDialogModule, TranslatePipe],
   template: `
     <h2 mat-dialog-title>{{ data.title | translate: data.parameters }}</h2>
