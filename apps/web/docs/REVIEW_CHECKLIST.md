@@ -5,7 +5,7 @@
 ### Best practices
 
 - [ ] New files are in the folder that `docs/PROJECT_STRUCTURE.md` gives them.
-- [ ] Names, texts and API use follow `docs/conventions/`; screens follow `apps/web/docs/DESIGN.md`.
+- [ ] Names, texts and API use follow `docs/conventions/`; screens follow `apps/web/docs/DESIGN.md`, and a new screen or layout change is checked with screenshots at 1280 and 360 px wide before HUMAN REVIEW.
 - [ ] Every route that only some roles may open has a role guard.
 - [ ] The menu shows only the items the user's role allows.
 - [ ] Features call the API only through the API Client in `core/` and never see the response envelope.

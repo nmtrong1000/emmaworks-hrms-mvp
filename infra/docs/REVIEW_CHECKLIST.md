@@ -28,6 +28,7 @@
 - DON'T hard-code account ids or ARNs.
 - DON'T put secret values in code, `cdk.json` or Lambda environment variables.
 - DON'T use `*` for IAM actions or resources.
+- DON'T add AWS Budgets, cost alerts or CloudWatch alarms: the accounts have budgets set outside this repo.
 - DON'T create or change resources by hand in the AWS console.
 
 ## Testing

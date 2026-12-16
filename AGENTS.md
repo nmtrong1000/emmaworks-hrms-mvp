@@ -27,8 +27,10 @@ Read only the files the task needs. When two files disagree, say so instead of p
 - Before any phase work, read [docs/WORKFLOW.md](docs/WORKFLOW.md) in full and follow it from PLANNING to DEPLOY STAGING.
 - Branches, commits, pull requests and approvals follow [docs/conventions/GIT.md](docs/conventions/GIT.md).
 - Change only what the user asked for. Point out other problems you find; do not fix them unasked.
-- A new decision about technology or architecture gets an ADR in [docs/decisions/](docs/decisions/).
-- Each fact lives in one file. Link to it instead of copying it; convention files say what to name, which rule to follow and where to put it, not how the technology works.
+- A technology choice (database, auth, region, ORM, encryption and the like) gets an ADR in [docs/decisions/](docs/decisions/). A design change the HLD already shows (a module, an arrow, an event) gets none.
+- Edit the HLD, the BRD or an ADR, or add an AWS resource, only when the user asks for it or the approved design lists it.
+- `docs/HLD.html` stays at the most general level: no ADR or BRD citations, no field names.
+- Each fact lives in one file. When a fact moves, delete it from the old file; link to it only where the reader needs it. Convention files say what to name, which rule to follow and where to put it, not how the technology works.
 - Docs cite a BRD rule with its version: `BRD v1.4.5` is section 4.5 of version 1. Code comments do not cite the BRD or the HLD; phase files trace rules to tasks.
 
 ## Writing
@@ -39,6 +41,7 @@ Read only the files the task needs. When two files disagree, say so instead of p
 
 ## Blocked commands
 
+- Never run the `aws` CLI. To check an AWS resource, tell the user what to look at in the AWS console.
 - If a command cannot run because of environment access, network, DNS, credentials, or an unavailable tool, say so plainly and ask the user to run the exact command or provide the specific access needed.
 - Do not send the user through speculative settings changes, mirrors, or workarounds. Do not claim a permission change will fix a failure unless the failure confirms that.
 - After a failed attempt, report the concrete error and stop retrying unless a clear, safe diagnostic step can distinguish the cause.
