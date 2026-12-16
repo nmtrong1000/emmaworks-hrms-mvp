@@ -84,6 +84,7 @@ Status colors are fixed and do not follow the primary or tertiary color. A statu
 ### Tabs
 
 - Related pages of one area are tabs under the page head (`app-page-tabs`), such as the kinds of request in "Approvals". Each tab is its own route.
+- Pages that one role edits one by one and another role only views can be tabs of one menu item for the viewer, such as "Company policies" for HR. The page head then shows the menu item's name.
 
 ## Showing data
 
@@ -109,6 +110,7 @@ These rules hold for the rows of a table and for the cards of a card list alike.
 - An action that changes with the state, such as "Deactivate" or "Activate", counts as one action.
 - The kind is chosen for the whole list, by the row with the most actions. A row hides the actions it may not do.
 - A click on a button of the actions column does that action only, never the row's main action.
+- A list that the user may only view, such as the company policies Admin sets and HR views, is the same list with no add button, no main action and no actions column.
 
 ### Filters and search
 

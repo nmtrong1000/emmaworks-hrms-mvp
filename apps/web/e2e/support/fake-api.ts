@@ -976,7 +976,7 @@ export class FakeApi {
     };
   }
 
-  /** HR's `/shifts`. */
+  /** `/shifts`. */
   private handleShifts(
     route: Route,
     method: string,

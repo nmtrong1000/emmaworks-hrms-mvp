@@ -1,38 +1,13 @@
-<h2 mat-dialog-title>{{ 'administration.invite.title' | translate }}</h2>
+<h2 mat-dialog-title>
+  {{
+    (employee === null ? 'administration.invite.adminTitle' : 'administration.invite.employeeTitle')
+      | translate
+  }}
+</h2>
 <mat-dialog-content>
-  <mat-button-toggle-group
-    class="kind"
-    [value]="kind()"
-    (change)="setKind($event.value)"
-    [attr.aria-label]="'administration.invite.kind' | translate"
-  >
-    <mat-button-toggle value="employee">{{
-      'administration.invite.employee' | translate
-    }}</mat-button-toggle>
-    <mat-button-toggle value="admin">{{
-      'administration.invite.admin' | translate
-    }}</mat-button-toggle>
-  </mat-button-toggle-group>
-
-  @if (kind() === 'employee') {
+  @if (employee; as profile) {
+    <app-person [name]="profile.fullName" [detail]="profile.workEmail" />
     <form id="invite-form" class="form" [formGroup]="employeeForm" (ngSubmit)="send()">
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'administration.invite.profile' | translate }}</mat-label>
-        <mat-select formControlName="employeeId">
-          @for (candidate of candidates; track candidate.id) {
-            <mat-option [value]="candidate.id"
-              >{{ candidate.fullName }} · {{ candidate.workEmail }}</mat-option
-            >
-          }
-        </mat-select>
-        @if (candidates.length === 0) {
-          <mat-hint>{{ 'administration.invite.noProfiles' | translate }}</mat-hint>
-        }
-        @if (employeeForm.controls.employeeId.hasError('required')) {
-          <mat-error>{{ 'validation.required' | translate }}</mat-error>
-        }
-        <mat-error [appServerError]="employeeForm.controls.employeeId" />
-      </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'administration.fields.role' | translate }}</mat-label>
         <mat-select formControlName="role">

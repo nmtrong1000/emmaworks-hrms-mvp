@@ -37,7 +37,7 @@ import {
 } from './dto/working-calendar-entry.dto';
 import { WorkingCalendarService } from './working-calendar.service';
 
-/** User accounts, the working calendar and the audit log, for Admin; staff read the calendar. */
+/** User accounts, the working calendar and the audit log, for Admin; HR and staff read the calendar. */
 @ApiTags('administration')
 @ApiBearerAuth()
 @Roles(Role.ADMIN)
@@ -113,6 +113,7 @@ export class AdministrationController {
   }
 
   @Get('working-calendar-entries')
+  @Roles(Role.ADMIN, Role.HR)
   @ApiOperation({ summary: 'List public holidays and make-up working days in a date range' })
   @ApiPagedEnvelope(WorkingCalendarEntryDto)
   listCalendarEntries(

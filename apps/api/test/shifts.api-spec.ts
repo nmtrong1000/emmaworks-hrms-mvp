@@ -18,6 +18,7 @@ interface Assignment {
 // Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('shifts', () => {
   const world = new TestWorld();
+  let admin: Actor;
   let hr: Actor;
 
   beforeAll(() => world.start());
@@ -26,6 +27,7 @@ describe('shifts', () => {
   beforeEach(async () => {
     await world.reset();
     world.setNow('2027-03-10T09:00:00+07:00');
+    admin = await world.addActor('owner@gmail.com', 'ADMIN');
     hr = await world.addActor('hr@emmaworks.store', 'HR');
   });
 
@@ -33,7 +35,7 @@ describe('shifts', () => {
     const response = await world
       .http()
       .post('/shifts')
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name, startTime, endTime })
       .expect(201);
     return readData<Shift>(response);
@@ -48,7 +50,7 @@ describe('shifts', () => {
     return readData<Assignment[]>(response);
   }
 
-  it('AC-5.02 HR creates a shift with a name, start time and end time', async () => {
+  it('AC-5.02 Admin creates a shift with a name, start time and end time', async () => {
     const shift = await createShift('Ca hành chính', '08:00', '17:00');
 
     expect(shift).toMatchObject({ name: 'Ca hành chính', startTime: '08:00', endTime: '17:00' });
@@ -79,7 +81,7 @@ describe('shifts', () => {
     const response = await world
       .http()
       .post('/shifts')
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name: 'Ca lỗi', ...times })
       .expect(status);
 
@@ -92,7 +94,7 @@ describe('shifts', () => {
     await world
       .http()
       .post('/shifts')
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name: 'Ca hành chính', startTime: '09:00', endTime: '18:00' })
       .expect(409);
   });
@@ -238,7 +240,7 @@ describe('shifts', () => {
     expect(readError(refused).code).toBe('EMPLOYEES_SHIFT_ASSIGNMENT_STARTED');
   });
 
-  it('AC-5.02 HR changes a shift, and deletes it only when no employee has or had it', async () => {
+  it('AC-5.02 Admin changes a shift, and deletes it only when no employee has or had it', async () => {
     await world.addEmployee({
       code: 'NV001',
       fullName: 'Nguyễn Văn An',
@@ -250,28 +252,30 @@ describe('shifts', () => {
     const changed = await world
       .http()
       .patch(`/shifts/${used.id}`)
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name: 'Ca hành chính', startTime: '08:30', endTime: '17:30' })
       .expect(200);
     const refused = await world
       .http()
       .delete(`/shifts/${used.id}`)
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .expect(422);
 
     expect(readData<Shift>(changed)).toMatchObject({ startTime: '08:30', employeeCount: 1 });
     expect(readError(refused).code).toBe('EMPLOYEES_SHIFT_IN_USE');
-    await world.http().delete(`/shifts/${unused.id}`).set('Authorization', hr.token).expect(204);
+    await world.http().delete(`/shifts/${unused.id}`).set('Authorization', admin.token).expect(204);
   });
 
-  it('lets only HR manage shifts', async () => {
+  it('lets only Admin manage shifts', async () => {
     const employee = await world.addActor('an@emmaworks.store', 'EMPLOYEE');
 
-    await world
-      .http()
-      .post('/shifts')
-      .set('Authorization', employee.token)
-      .send({ name: 'Ca hành chính', startTime: '08:00', endTime: '17:00' })
-      .expect(403);
+    for (const token of [hr.token, employee.token]) {
+      await world
+        .http()
+        .post('/shifts')
+        .set('Authorization', token)
+        .send({ name: 'Ca hành chính', startTime: '08:00', endTime: '17:00' })
+        .expect(403);
+    }
   });
 });

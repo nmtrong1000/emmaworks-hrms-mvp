@@ -10,7 +10,11 @@
     },
     "accounts": {
       "title": "Tài khoản",
-      "invite": "Mời người dùng",
+      "invite": "Mời quản trị",
+      "inviteAction": "Mời",
+      "search": "Tìm theo tên hoặc email",
+      "all": "Tất cả",
+      "notInvited": "Chưa mời",
       "invited": "Đã gửi lời mời.",
       "roleChanged": "Đã đổi vai trò. Người dùng thấy vai trò mới trong vòng 1 giờ.",
       "makeHr": "Đổi thành Nhân sự",
@@ -36,15 +40,11 @@
         "confirm": "Gửi lại",
         "done": "Đã gửi lại lời mời."
       },
-      "empty": "Chưa có tài khoản nào"
+      "empty": "Không có tài khoản nào"
     },
     "invite": {
-      "title": "Mời người dùng",
-      "kind": "Loại tài khoản",
-      "employee": "Nhân viên hoặc Nhân sự",
-      "admin": "Quản trị",
-      "profile": "Hồ sơ nhân viên",
-      "noProfiles": "Mọi hồ sơ đang làm việc đều đã có tài khoản.",
+      "employeeTitle": "Mời nhân viên",
+      "adminTitle": "Mời quản trị",
       "send": "Gửi lời mời"
     },
     "auditLog": {
@@ -151,13 +151,8 @@
       "deleted": "Đã xoá.",
       "deleteConfirm": "Xoá \"{name}\"?"
     },
-    "settings": {
-      "tabs": {
-        "calendar": "Lịch nghỉ lễ & làm bù",
-        "leave": "Nghỉ phép"
-      }
-    },
     "leave": {
+      "title": "Loại nghỉ phép",
       "balanceTitle": "Cách tính phép năm",
       "balanceIntro": "Thay đổi chỉ áp dụng cho các lần tính phép sau, không đổi phép đã cấp. Mỗi giới tính cần một mức từ 1 năm thâm niên.",
       "add": "Thêm loại nghỉ",

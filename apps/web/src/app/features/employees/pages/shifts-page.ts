@@ -19,6 +19,8 @@ import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator'
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '@app/core/auth/auth.service';
+import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { debounceTime, filter, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
@@ -38,7 +40,7 @@ interface ListFilter {
   readonly version: number;
 }
 
-/** HR adds, changes and deletes shifts (AC-5.02). */
+/** Admin adds, changes and deletes shifts (AC-5.02). */
 @Component({
   selector: 'app-shifts-page',
   imports: [
@@ -52,6 +54,7 @@ interface ListFilter {
     MatProgressBarModule,
     MatTableModule,
     NgTemplateOutlet,
+    PageTabs,
     TranslatePipe,
   ],
   templateUrl: './shifts-page.html',
@@ -66,7 +69,15 @@ export class ShiftsPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly store = inject(ShiftsStore);
 
-  protected readonly columns = ['name', 'time', 'employeeCount', 'actions'];
+  /** Admin changes the company policies; HR only views them, under "Quy định công ty". */
+  protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
+  protected readonly policyTabs = POLICY_TABS;
+  protected readonly columns = [
+    'name',
+    'time',
+    'employeeCount',
+    ...(this.canEdit ? ['actions'] : []),
+  ];
   protected readonly busy = signal(false);
   protected readonly filter = signal<ListFilter>({ q: '', page: 1, pageSize: 20, version: 0 });
   protected readonly isFiltered = computed(() => this.filter().q.trim() !== '');

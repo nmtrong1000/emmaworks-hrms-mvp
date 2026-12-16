@@ -142,10 +142,11 @@ test('AC-2.07 the menu shows only the screens of the role, with the email and ro
 
   const menu = page.getByRole('navigation');
   await expect(menu.getByRole('link', { name: 'Tài khoản' })).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'Cài đặt công ty' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Phòng ban' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Loại nghỉ phép' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Nhật ký' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Chấm công' })).toHaveCount(0);
-  await expect(menu.getByRole('link', { name: 'Nghỉ phép' })).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: 'Nghỉ phép', exact: true })).toHaveCount(0);
 
   if (isMobile) {
     // The drawer takes focus once it has opened; Escape closes it from there.

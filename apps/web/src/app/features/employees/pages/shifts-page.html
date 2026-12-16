@@ -1,10 +1,18 @@
 <div class="page-head">
-  <h1>{{ 'employees.shifts.title' | translate }}</h1>
-  <button mat-flat-button type="button" (click)="add()">
-    <mat-icon>add</mat-icon>
-    {{ 'employees.shifts.add' | translate }}
-  </button>
+  @if (canEdit) {
+    <h1>{{ 'employees.shifts.title' | translate }}</h1>
+    <button mat-flat-button type="button" (click)="add()">
+      <mat-icon>add</mat-icon>
+      {{ 'employees.shifts.add' | translate }}
+    </button>
+  } @else {
+    <h1>{{ 'shell.menu.policies' | translate }}</h1>
+  }
 </div>
+
+@if (!canEdit) {
+  <app-page-tabs [tabs]="policyTabs" />
+}
 
 <div class="toolbar compact-fields">
   <mat-form-field class="grow" subscriptSizing="dynamic">
@@ -21,9 +29,11 @@
 </div>
 
 <ng-template #actions let-shift>
-  <button mat-button type="button" [disabled]="busy()" (click)="remove(shift)">
-    {{ 'common.actions.delete' | translate }}
-  </button>
+  @if (canEdit) {
+    <button mat-button type="button" [disabled]="busy()" (click)="remove(shift)">
+      {{ 'common.actions.delete' | translate }}
+    </button>
+  }
 </ng-template>
 
 @let current = state();
@@ -40,14 +50,18 @@
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>{{ 'employees.shifts.name' | translate }}</th>
           <td mat-cell *matCellDef="let shift" class="row-name">
-            <button
-              type="button"
-              class="row-link"
-              (click)="edit(shift)"
-              [attr.aria-label]="('common.actions.edit' | translate) + ': ' + shift.name"
-            >
+            @if (canEdit) {
+              <button
+                type="button"
+                class="row-link"
+                (click)="edit(shift)"
+                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + shift.name"
+              >
+                {{ shift.name }}
+              </button>
+            } @else {
               {{ shift.name }}
-            </button>
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="time">
@@ -71,23 +85,27 @@
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let shift; columns: columns" class="clickable"></tr>
+        <tr mat-row *matRowDef="let shift; columns: columns" [class.clickable]="canEdit"></tr>
       </table>
     </div>
 
     <ul class="card-list">
       @for (shift of items; track shift.id) {
-        <li class="clickable">
+        <li [class.clickable]="canEdit">
           <div class="card-top row-card">
             <span class="row-text">
-              <button
-                type="button"
-                class="row-link row-name"
-                (click)="edit(shift)"
-                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + shift.name"
-              >
-                {{ shift.name }}
-              </button>
+              @if (canEdit) {
+                <button
+                  type="button"
+                  class="row-link row-name"
+                  (click)="edit(shift)"
+                  [attr.aria-label]="('common.actions.edit' | translate) + ': ' + shift.name"
+                >
+                  {{ shift.name }}
+                </button>
+              } @else {
+                <span class="row-name">{{ shift.name }}</span>
+              }
               <span class="time">{{ shift.startTime }}–{{ shift.endTime }}</span>
               <span class="muted">{{
                 'employees.shifts.employeeCount' | translate: { count: shift.employeeCount }
@@ -106,7 +124,11 @@
         icon="event_repeat"
         [title]="'employees.shifts.empty' | translate"
         [message]="
-          (isFiltered() ? 'employees.list.emptyFiltered' : 'employees.shifts.emptyAll') | translate
+          isFiltered()
+            ? ('employees.list.emptyFiltered' | translate)
+            : canEdit
+              ? ('employees.shifts.emptyAll' | translate)
+              : null
         "
       >
         @if (isFiltered()) {

@@ -72,7 +72,7 @@ export class EmployeesController {
   ) {}
 
   @Get('departments')
-  @Roles(Role.HR)
+  @Roles(Role.HR, Role.ADMIN)
   @ApiOperation({ summary: 'List departments' })
   @ApiPagedEnvelope(DepartmentDto)
   listDepartments(@Query() query: ListQueryDto): Promise<Paged<DepartmentDto>> {
@@ -80,7 +80,7 @@ export class EmployeesController {
   }
 
   @Post('departments')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Add a department' })
   @ApiCreatedEnvelope(DepartmentDto)
   createDepartment(
@@ -91,7 +91,7 @@ export class EmployeesController {
   }
 
   @Patch('departments/:id')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Rename a department' })
   @ApiOkEnvelope(DepartmentDto)
   renameDepartment(
@@ -103,7 +103,7 @@ export class EmployeesController {
   }
 
   @Delete('departments/:id')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a department that no employee belongs to' })
   @ApiNoContentResponse()
@@ -115,7 +115,7 @@ export class EmployeesController {
   }
 
   @Get('positions')
-  @Roles(Role.HR)
+  @Roles(Role.HR, Role.ADMIN)
   @ApiOperation({ summary: 'List positions' })
   @ApiPagedEnvelope(PositionDto)
   listPositions(@Query() query: ListQueryDto): Promise<Paged<PositionDto>> {
@@ -123,7 +123,7 @@ export class EmployeesController {
   }
 
   @Post('positions')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Add a position' })
   @ApiCreatedEnvelope(PositionDto)
   createPosition(
@@ -134,7 +134,7 @@ export class EmployeesController {
   }
 
   @Patch('positions/:id')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Rename a position' })
   @ApiOkEnvelope(PositionDto)
   renamePosition(
@@ -146,7 +146,7 @@ export class EmployeesController {
   }
 
   @Delete('positions/:id')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a position that no employee holds' })
   @ApiNoContentResponse()
@@ -158,7 +158,7 @@ export class EmployeesController {
   }
 
   @Get('shifts')
-  @Roles(Role.HR)
+  @Roles(Role.HR, Role.ADMIN)
   @ApiOperation({ summary: 'List shifts' })
   @ApiPagedEnvelope(ShiftDto)
   listShifts(@Query() query: ListQueryDto): Promise<Paged<ShiftDto>> {
@@ -166,7 +166,7 @@ export class EmployeesController {
   }
 
   @Post('shifts')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Add a shift; employees without a shift get it from their start date' })
   @ApiCreatedEnvelope(ShiftDto)
   createShift(@Body() body: SaveShiftDto, @LoggedInUser() user: CurrentUser): Promise<ShiftDto> {
@@ -174,7 +174,7 @@ export class EmployeesController {
   }
 
   @Patch('shifts/:id')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Change a shift; past days keep the times they had' })
   @ApiOkEnvelope(ShiftDto)
   updateShift(
@@ -186,7 +186,7 @@ export class EmployeesController {
   }
 
   @Delete('shifts/:id')
-  @Roles(Role.HR)
+  @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a shift that no employee has or had' })
   @ApiNoContentResponse()

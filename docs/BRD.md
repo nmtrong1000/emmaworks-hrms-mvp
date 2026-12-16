@@ -1,7 +1,7 @@
 ---
-version: 2
+version: 3
 status: active
-date: 2026-12-15
+date: 2026-12-16
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -37,8 +37,8 @@ Emmaworks does only these jobs, and does them simply.
 
 | Role | Who | What they do |
 | --- | --- | --- |
-| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (public holidays, leave types). System administrator, not an employee |
-| **HR** | HR staff (1–3 people) | Manages employee records, departments and shifts, reviews attendance, approves requests, exports monthly reports |
+| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (departments, positions, shifts, public holidays, leave types). System administrator, not an employee |
+| **HR** | HR staff (1–3 people) | Manages employee records and assigns their shifts, reviews attendance, approves requests, exports monthly reports |
 | **Employee** | Every staff member | Views own profile and documents, checks in and out, views own timesheet, requests leave, overtime and corrections |
 
 Rules:
@@ -60,7 +60,7 @@ Rules:
 
 ### 4.1 Employees
 - Employee profile: personal info, contact, gender (male or female, as on the national ID), department, position, shift, start date, official contract start date, contract type (probation / official / …), status (active / resigned), last working day.
-- Departments and positions.
+- Departments and positions, set by Admin.
 - Upload documents to the profile (contract, ID copy). The employee can view and download their own documents but cannot change them.
 - Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date, contract type and official contract start date.
 
@@ -80,8 +80,8 @@ Rules:
 - Leave calendar: who is off this week.
 
 ### 4.4 Administration
-- User accounts: invite by email, assign role (Admin / HR / Employee), deactivate.
-- Company settings: public holidays and make-up working days.
+- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Employee) and deactivates.
+- Company settings: departments, positions, shifts, public holidays and make-up working days.
 - Audit log: who changed what and when.
 
 ### 4.5 Permissions
@@ -89,10 +89,11 @@ Rules:
 | Feature | Admin | HR | Employee |
 | --- | :---: | :---: | :---: |
 | Manage user accounts and roles | ✓ | – | – |
-| Company settings (holidays, leave types, leave policy) | ✓ | – | – |
-| Manage shifts and assign them to employees | – | ✓ | – |
+| Manage company settings (departments, positions, shifts, holidays, leave types, leave policy) | ✓ | – | – |
+| View company settings | ✓ | ✓ | – |
+| Assign shifts to employees | – | ✓ | – |
 | View audit log | ✓ | – | – |
-| Create / edit employee profiles, departments, documents | – | ✓ | – |
+| Create / edit employee profiles, documents | – | ✓ | – |
 | View all employees | ✓ (name and email only) | ✓ | – |
 | View own profile and documents | – | ✓ | ✓ |
 | Request profile change | – | ✓ | ✓ |
@@ -112,7 +113,7 @@ Rules:
 
 ### 5.1 Working calendar
 - The work week is **Monday to Friday**. Saturday and Sunday are rest days.
-- **Shifts:** HR defines shifts (name, start time, end time) and assigns **one fixed shift** to each employee. A shift change takes effect from a given date; earlier days keep the old shift.
+- **Shifts:** Admin defines shifts (name, start time, end time); HR assigns **one fixed shift** to each employee. A shift change takes effect from a given date; earlier days keep the old shift.
 - **Public holidays:** Admin enters them by hand each year, including Lunar New Year and compensatory days off. Admin can also mark a weekend date as a **make-up working day**.
 - A **working day** for an employee is a Monday to Friday that is not a public holiday, plus any make-up working day.
 - Assumption: shifts do not cross midnight.
@@ -177,6 +178,11 @@ Rules:
 - Inform employees how their personal data is processed.
 
 ## Changelog
+
+### Version 3 — 2026-12-16
+
+- **Company settings:** Admin sets departments, positions and shifts, as well as public holidays and leave types. HR views them, picks them on a profile and still assigns shifts to employees.
+- **User accounts:** Admin sees every active employee profile with its account, and invites a profile that has none from there.
 
 ### Version 2 — 2026-12-15
 

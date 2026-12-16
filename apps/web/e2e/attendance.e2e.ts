@@ -18,25 +18,6 @@ async function start(page: Page, user: FakeUser, role: 'ADMIN' | 'HR' | 'EMPLOYE
 test.describe('HR', () => {
   test.beforeEach(({ page }) => start(page, USERS.hr, 'HR'));
 
-  test('AC-5.02 HR adds a shift', async ({ page, isMobile }) => {
-    await page.goto('/shifts');
-
-    await page.getByRole('button', { name: 'Thêm ca' }).first().click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Tên ca').fill('Hành chính');
-    await dialog.getByLabel('Giờ vào').fill('17:30');
-    await dialog.getByLabel('Giờ ra').fill('08:30');
-    await dialog.getByRole('button', { name: 'Lưu' }).click();
-    await expect(dialog.getByText('Giờ ra phải sau giờ vào.')).toBeVisible();
-
-    await dialog.getByLabel('Giờ vào').fill('08:30');
-    await dialog.getByLabel('Giờ ra').fill('17:30');
-    await dialog.getByRole('button', { name: 'Lưu' }).click();
-
-    await expect(getRecord(page, isMobile, 'Hành chính')).toContainText('08:30');
-    expect(api.shifts[0]).toMatchObject({ startTime: '08:30', endTime: '17:30' });
-  });
-
   test('AC-5.03 HR changes the shift of an employee from a later date', async ({ page }) => {
     const office = api.addShift('Hành chính', '08:30', '17:30');
     api.addShift('Ca sớm', '07:00', '16:00');
@@ -135,8 +116,27 @@ test.describe('Employee', () => {
 test.describe('Admin', () => {
   test.beforeEach(({ page }) => start(page, USERS.admin, 'ADMIN'));
 
+  test('AC-5.02 Admin adds a shift', async ({ page, isMobile }) => {
+    await page.goto('/shifts');
+
+    await page.getByRole('button', { name: 'Thêm ca' }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Tên ca').fill('Hành chính');
+    await dialog.getByLabel('Giờ vào').fill('17:30');
+    await dialog.getByLabel('Giờ ra').fill('08:30');
+    await dialog.getByRole('button', { name: 'Lưu' }).click();
+    await expect(dialog.getByText('Giờ ra phải sau giờ vào.')).toBeVisible();
+
+    await dialog.getByLabel('Giờ vào').fill('08:30');
+    await dialog.getByLabel('Giờ ra').fill('17:30');
+    await dialog.getByRole('button', { name: 'Lưu' }).click();
+
+    await expect(getRecord(page, isMobile, 'Hành chính')).toContainText('08:30');
+    expect(api.shifts[0]).toMatchObject({ startTime: '08:30', endTime: '17:30' });
+  });
+
   test('AC-5.01 Admin adds a public holiday of several days', async ({ page, isMobile }) => {
-    await page.goto('/settings');
+    await page.goto('/calendar');
 
     await page.getByRole('button', { name: 'Thêm ngày' }).click();
     const dialog = page.getByRole('dialog');

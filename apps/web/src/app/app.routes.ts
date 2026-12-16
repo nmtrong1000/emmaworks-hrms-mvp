@@ -69,9 +69,52 @@ const FEATURE_ROUTES: Routes = [
       import('./features/administration/administration.routes').then((m) => m.ACCOUNTS_ROUTES),
   },
   {
-    path: 'settings',
+    path: 'calendar',
     loadChildren: () =>
-      import('./features/administration/administration.routes').then((m) => m.SETTINGS_ROUTES),
+      import('./features/administration/administration.routes').then((m) => m.CALENDAR_ROUTES),
+  },
+  {
+    path: 'leave-settings',
+    loadChildren: () =>
+      import('./features/administration/administration.routes').then(
+        (m) => m.LEAVE_SETTINGS_ROUTES,
+      ),
+  },
+  {
+    path: 'policies',
+    title: 'shell.menu.policies',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'departments' },
+      {
+        path: 'departments',
+        loadComponent: () =>
+          import('./features/employees/pages/departments-page').then((m) => m.DepartmentsPage),
+      },
+      {
+        path: 'positions',
+        loadComponent: () =>
+          import('./features/employees/pages/positions-page').then((m) => m.PositionsPage),
+      },
+      {
+        path: 'shifts',
+        loadComponent: () =>
+          import('./features/employees/pages/shifts-page').then((m) => m.ShiftsPage),
+      },
+      {
+        path: 'calendar',
+        loadComponent: () =>
+          import('./features/administration/pages/calendar-page').then((m) => m.CalendarPage),
+      },
+      {
+        path: 'leave-types',
+        loadComponent: () =>
+          import('./features/administration/pages/leave-settings-page').then(
+            (m) => m.LeaveSettingsPage,
+          ),
+      },
+    ],
   },
   {
     path: 'audit-log',

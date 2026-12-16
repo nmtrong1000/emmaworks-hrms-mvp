@@ -123,9 +123,16 @@ describe('working calendar', () => {
     expect(readError(response).code).toBe(code);
   });
 
-  it('lets only Admin manage the working calendar', async () => {
+  it('lets only Admin manage the working calendar; HR reads it', async () => {
     const hr = await world.addActor('hr@emmaworks.store', 'HR');
+    await addEntry(TET);
 
+    const list = await world
+      .http()
+      .get('/working-calendar-entries?from=2027-01-01&to=2027-12-31')
+      .set('Authorization', hr.token)
+      .expect(200);
+    expect(readData<Entry[]>(list).map(({ name }) => name)).toEqual(['Tết Nguyên đán']);
     await world
       .http()
       .post('/working-calendar-entries')

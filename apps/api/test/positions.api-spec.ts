@@ -3,6 +3,7 @@ import { type Actor, TestWorld, readData, readError, readMeta } from './support/
 // Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('positions', () => {
   const world = new TestWorld();
+  let admin: Actor;
   let hr: Actor;
 
   beforeAll(() => world.start());
@@ -10,14 +11,15 @@ describe('positions', () => {
 
   beforeEach(async () => {
     await world.reset();
+    admin = await world.addActor('owner@gmail.com', 'ADMIN');
     hr = await world.addActor('hr@emmaworks.store', 'HR');
   });
 
-  it('AC-3.01 HR adds, renames and lists positions', async () => {
+  it('AC-3.01 Admin adds and renames positions; HR lists them', async () => {
     const created = await world
       .http()
       .post('/positions')
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name: '  Kế toán viên ' })
       .expect(201);
     expect(readData(created)).toEqual({
@@ -29,7 +31,7 @@ describe('positions', () => {
     await world
       .http()
       .patch(`/positions/${readData<{ id: string }>(created).id}`)
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name: 'Kế toán trưởng' })
       .expect(200);
 
@@ -44,14 +46,14 @@ describe('positions', () => {
     await world
       .http()
       .post('/positions')
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name: 'Kế toán viên' })
       .expect(201);
 
     const response = await world
       .http()
       .post('/positions')
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name: 'Kế toán viên' })
       .expect(409);
     expect(readError(response).code).toBe('CONFLICT');
@@ -69,22 +71,22 @@ describe('positions', () => {
     const refused = await world
       .http()
       .delete(`/positions/${positionId}`)
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .expect(422);
     expect(readError(refused).code).toBe('EMPLOYEES_POSITION_IN_USE');
 
-    await world.http().delete(`/positions/${empty}`).set('Authorization', hr.token).expect(204);
+    await world.http().delete(`/positions/${empty}`).set('Authorization', admin.token).expect(204);
     expect(await world.prisma.position.count()).toBe(1);
   });
 
-  it.each(['ADMIN', 'EMPLOYEE'] as const)('refuses %s', async (role) => {
-    const other = await world.addActor('other@emmaworks.store', role);
+  it('refuses changes from HR and any access from Employee', async () => {
+    const employee = await world.addActor('an@emmaworks.store', 'EMPLOYEE');
 
-    await world.http().get('/positions').set('Authorization', other.token).expect(403);
+    await world.http().get('/positions').set('Authorization', employee.token).expect(403);
     await world
       .http()
       .post('/positions')
-      .set('Authorization', other.token)
+      .set('Authorization', hr.token)
       .send({ name: 'X' })
       .expect(403);
   });

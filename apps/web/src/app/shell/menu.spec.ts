@@ -4,12 +4,15 @@ const getLabels = (role: Parameters<typeof buildMenu>[0]) =>
   buildMenu(role).map((item) => item.label);
 
 describe('buildMenu', () => {
-  it('AC-2.07 gives Admin the account, settings and audit log screens, without attendance or leave', () => {
+  it('AC-2.07 gives Admin the account, company setup and audit log screens, without attendance or leave', () => {
     expect(getLabels('ADMIN')).toEqual([
       'shell.menu.home',
-      'shell.menu.employees',
       'shell.menu.accounts',
-      'shell.menu.settings',
+      'shell.menu.departments',
+      'shell.menu.positions',
+      'shell.menu.shifts',
+      'shell.menu.calendar',
+      'shell.menu.leaveSettings',
       'shell.menu.auditLog',
     ]);
   });
@@ -32,13 +35,13 @@ describe('buildMenu', () => {
     expect(hr).not.toContain('shell.menu.auditLog');
   });
 
-  it('AC-3.01 gives only HR the departments and positions screens, one each', () => {
-    expect(getLabels('HR')).toEqual(
-      expect.arrayContaining(['shell.menu.departments', 'shell.menu.positions']),
-    );
-    for (const role of ['ADMIN', 'EMPLOYEE'] as const) {
+  it('AC-3.01 gives Admin the departments, positions and shifts screens; HR views them in one', () => {
+    for (const role of ['HR', 'EMPLOYEE'] as const) {
       expect(getLabels(role)).not.toContain('shell.menu.departments');
       expect(getLabels(role)).not.toContain('shell.menu.positions');
+      expect(getLabels(role)).not.toContain('shell.menu.shifts');
     }
+    expect(getLabels('HR')).toContain('shell.menu.policies');
+    expect(getLabels('EMPLOYEE')).not.toContain('shell.menu.policies');
   });
 });

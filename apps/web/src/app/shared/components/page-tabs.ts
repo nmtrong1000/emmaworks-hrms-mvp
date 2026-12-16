@@ -18,6 +18,15 @@ export const APPROVAL_TABS: readonly PageTab[] = [
   { path: '/approvals/leave', label: 'common.approvals.tabs.leave' },
 ];
 
+/** The company policies Admin sets, as HR views them in "Quy định công ty". */
+export const POLICY_TABS: readonly PageTab[] = [
+  { path: '/policies/departments', label: 'shell.menu.departments' },
+  { path: '/policies/positions', label: 'shell.menu.positions' },
+  { path: '/policies/shifts', label: 'shell.menu.shifts' },
+  { path: '/policies/calendar', label: 'shell.menu.calendar' },
+  { path: '/policies/leave-types', label: 'shell.menu.leaveSettings' },
+];
+
 /** Tabs that are links to sibling pages, under the page head. */
 @Component({
   selector: 'app-page-tabs',

@@ -23,18 +23,22 @@ export const AUDIT_LOG_ROUTES: Routes = [
   },
 ];
 
-/** `/settings`: company settings for Admin, the working calendar first. */
-export const SETTINGS_ROUTES: Routes = [
+/** `/calendar`: holidays and make-up working days, for Admin; HR views them under `/policies`. */
+export const CALENDAR_ROUTES: Routes = [
   {
     path: '',
-    title: 'shell.menu.settings',
+    title: 'shell.menu.calendar',
     canActivate: [roleGuard],
     data: allowRoles('ADMIN'),
-    loadComponent: () => import('./pages/settings-page').then((m) => m.SettingsPage),
+    loadComponent: () => import('./pages/calendar-page').then((m) => m.CalendarPage),
   },
+];
+
+/** `/leave-settings`: leave types, for Admin; HR views them under `/policies`. */
+export const LEAVE_SETTINGS_ROUTES: Routes = [
   {
-    path: 'leave',
-    title: 'shell.menu.settings',
+    path: '',
+    title: 'shell.menu.leaveSettings',
     canActivate: [roleGuard],
     data: allowRoles('ADMIN'),
     loadComponent: () => import('./pages/leave-settings-page').then((m) => m.LeaveSettingsPage),

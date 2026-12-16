@@ -1,9 +1,35 @@
 <div class="page-head">
   <h1>{{ 'administration.accounts.title' | translate }}</h1>
-  <button mat-flat-button type="button" (click)="invite()">
+  <button mat-flat-button type="button" (click)="invite(null)">
     <mat-icon>person_add</mat-icon>
     {{ 'administration.accounts.invite' | translate }}
   </button>
+</div>
+
+<div class="toolbar compact-fields">
+  <mat-form-field class="grow" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input
+      matInput
+      type="search"
+      [placeholder]="'administration.accounts.search' | translate"
+      [attr.aria-label]="'administration.accounts.search' | translate"
+      [ngModel]="filter().q"
+      (ngModelChange)="setFilter({ q: $event })"
+    />
+  </mat-form-field>
+  <mat-form-field class="fixed" subscriptSizing="dynamic">
+    <mat-label>{{ 'administration.fields.status' | translate }}</mat-label>
+    <mat-select [ngModel]="filter().status" (ngModelChange)="setFilter({ status: $event })">
+      <mat-option value="">{{ 'administration.accounts.all' | translate }}</mat-option>
+      <mat-option value="NOT_INVITED">{{
+        'administration.accounts.notInvited' | translate
+      }}</mat-option>
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">{{ 'enums.AccountStatus.' + status | translate }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
 </div>
 
 @if (errorKey(); as key) {
@@ -11,7 +37,11 @@
 }
 
 <ng-template #actions let-row>
-  @if (!row.isOwn && row.account.status !== 'CLOSED') {
+  @if (row.profile) {
+    <button mat-button type="button" [disabled]="busy()" (click)="invite(row.profile)">
+      {{ 'administration.accounts.inviteAction' | translate }}
+    </button>
+  } @else if (!row.isOwn && row.account.status !== 'CLOSED') {
     <button
       mat-icon-button
       type="button"
@@ -58,28 +88,35 @@
       <ng-container matColumnDef="person">
         <th mat-header-cell *matHeaderCellDef>{{ 'administration.fields.user' | translate }}</th>
         <td mat-cell *matCellDef="let row">
-          <app-person [name]="row.name ?? row.account.email" [detail]="row.account.email" />
+          <app-person [name]="row.name ?? row.email" [detail]="row.email" />
         </td>
       </ng-container>
       <ng-container matColumnDef="role">
         <th mat-header-cell *matHeaderCellDef>{{ 'administration.fields.role' | translate }}</th>
-        <td mat-cell *matCellDef="let row">{{ 'enums.Role.' + row.account.role | translate }}</td>
+        <td mat-cell *matCellDef="let row">
+          @if (row.account) {
+            {{ 'enums.Role.' + row.account.role | translate }}
+          } @else {
+            <span class="muted">{{ 'common.none' | translate }}</span>
+          }
+        </td>
       </ng-container>
       <ng-container matColumnDef="language">
         <th mat-header-cell *matHeaderCellDef class="hide-narrow">
           {{ 'administration.fields.language' | translate }}
         </th>
         <td mat-cell *matCellDef="let row" class="hide-narrow">
-          {{ 'enums.Language.' + row.account.language | translate }}
+          @if (row.account) {
+            {{ 'enums.Language.' + row.account.language | translate }}
+          } @else {
+            <span class="muted">{{ 'common.none' | translate }}</span>
+          }
         </td>
       </ng-container>
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef>{{ 'administration.fields.status' | translate }}</th>
         <td mat-cell *matCellDef="let row">
-          <app-status-chip
-            [tone]="getStatusTone(row.account.status)"
-            [label]="'enums.AccountStatus.' + row.account.status | translate"
-          />
+          <app-status-chip [tone]="getStatusTone(row)" [label]="getStatusKey(row) | translate" />
         </td>
       </ng-container>
       <ng-container matColumnDef="actions">
@@ -96,19 +133,18 @@
   </div>
 
   <ul class="card-list">
-    @for (row of rows(); track row.account.id) {
+    @for (row of rows(); track row.key) {
       <li>
         <div class="card-top">
-          <app-person [name]="row.name ?? row.account.email" [detail]="row.account.email" />
-          <app-status-chip
-            [tone]="getStatusTone(row.account.status)"
-            [label]="'enums.AccountStatus.' + row.account.status | translate"
-          />
+          <app-person [name]="row.name ?? row.email" [detail]="row.email" />
+          <app-status-chip [tone]="getStatusTone(row)" [label]="getStatusKey(row) | translate" />
         </div>
-        <div class="card-meta">
-          {{ 'enums.Role.' + row.account.role | translate }} ·
-          {{ 'enums.Language.' + row.account.language | translate }}
-        </div>
+        @if (row.account) {
+          <div class="card-meta">
+            {{ 'enums.Role.' + row.account.role | translate }} ·
+            {{ 'enums.Language.' + row.account.language | translate }}
+          </div>
+        }
         <div class="card-actions">
           <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
         </div>

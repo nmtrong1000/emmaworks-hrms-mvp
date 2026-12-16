@@ -10,8 +10,7 @@
       "all": "All",
       "emptyFiltered": "Nothing matches the search or filters.",
       "emptyAll": "Add the first employee with Add employee.",
-      "clearFilters": "Clear filters",
-      "searchNameEmail": "Search by name or email"
+      "clearFilters": "Clear filters"
     },
     "fields": {
       "code": "Employee code",

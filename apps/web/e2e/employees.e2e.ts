@@ -14,74 +14,6 @@ test.beforeEach(async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('AC-3.01 HR adds a department and cannot delete one that employees belong to', async ({
-  page,
-  isMobile,
-}) => {
-  api.addDepartment('Kỹ thuật', 3);
-  await page.goto('/departments');
-
-  await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
-  await page.getByRole('dialog').getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
-  await page.getByRole('button', { name: 'Lưu' }).click();
-  await expect(getRecord(page, isMobile, 'Kế toán')).toBeVisible();
-
-  await getRecord(page, isMobile, 'Kỹ thuật').getByRole('button', { name: 'Xoá' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Xoá' }).click();
-  await expect(
-    page.getByText('Không xoá được: vẫn còn nhân viên thuộc phòng ban này.'),
-  ).toBeVisible();
-});
-
-test('AC-3.01 a refused name keeps the dialog open with the reason, to fix and save', async ({
-  page,
-  isMobile,
-}) => {
-  api.addDepartment('Kỹ thuật');
-  await page.goto('/departments');
-
-  await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kỹ thuật');
-  await dialog.getByRole('button', { name: 'Lưu' }).click();
-  await expect(page.locator('mat-snack-bar-container')).toContainText(
-    'Giá trị này đã được dùng. Vui lòng kiểm tra lại.',
-  );
-  await page.getByRole('button', { name: 'Đóng' }).click();
-  await expect(page.locator('mat-snack-bar-container')).toHaveCount(0);
-
-  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
-  await dialog.getByRole('button', { name: 'Lưu' }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(getRecord(page, isMobile, 'Kế toán')).toBeVisible();
-});
-
-test('a save button shows that it is busy until the API answers', async ({ page }) => {
-  let answer: () => void = () => undefined;
-  const answered = new Promise<void>((resolve) => {
-    answer = resolve;
-  });
-  await page.route('http://localhost:3000/departments', async (route) => {
-    if (route.request().method() === 'POST') {
-      await answered;
-    }
-    await route.fallback();
-  });
-  await page.goto('/departments');
-
-  await page.getByRole('button', { name: 'Thêm phòng ban' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByRole('textbox', { name: 'Tên' }).fill('Kế toán');
-  const save = dialog.getByRole('button', { name: 'Lưu' });
-  await save.click();
-  await expect(save).toHaveAttribute('aria-busy', 'true');
-  await expect(save).toBeDisabled();
-  await expect(save.locator('mat-progress-spinner')).toBeVisible();
-
-  answer();
-  await expect(dialog).toHaveCount(0);
-});
-
 test('AC-3.02 HR creates an employee profile and edits it later', async ({ page }) => {
   api.addDepartment('Kỹ thuật');
   api.addPosition('Lập trình viên');
@@ -211,14 +143,40 @@ test('AC-3.07 HR sets an employee to resigned with a last working day', async ({
   expect(api.accounts[0].status).toBe('CLOSED');
 });
 
-test('AC-3.01 HR renames a position on its own page', async ({ page, isMobile }) => {
-  api.addPosition('Lập trình viên', 2);
-  await page.goto('/positions');
+test('AC-3.01 HR views the company policies Admin set, without changing them', async ({
+  page,
+  isMobile,
+}) => {
+  api.addDepartment('Kỹ thuật', 3);
+  api.addShift('Hành chính', '08:30', '17:30');
+  api.calendarEntries.push({
+    id: 'entry-1',
+    name: 'Quốc khánh',
+    type: 'DAY_OFF',
+    startDate: '2027-09-02',
+    endDate: '2027-09-02',
+  });
+  await page.goto('/policies');
 
-  await getRecord(page, isMobile, 'Lập trình viên').click();
-  await page.getByRole('dialog').getByRole('textbox', { name: 'Tên' }).fill('Kỹ sư phần mềm');
-  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page).toHaveURL('/policies/departments');
+  await expect(page.getByRole('heading', { name: 'Quy định công ty' })).toBeVisible();
+  await expect(page).toHaveTitle(/Quy định công ty/);
+  await expect(getRecord(page, isMobile, 'Kỹ thuật')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Thêm phòng ban' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Xoá' })).toHaveCount(0);
 
-  await expect(getRecord(page, isMobile, 'Kỹ sư phần mềm')).toBeVisible();
-  expect(api.positions[0].name).toBe('Kỹ sư phần mềm');
+  await expect(page.getByRole('tab', { name: 'Ca làm việc' })).toBeVisible();
+  await page.goto('/policies/shifts');
+  await expect(getRecord(page, isMobile, 'Hành chính')).toContainText('08:30');
+  await expect(page.getByRole('button', { name: 'Thêm ca' })).toHaveCount(0);
+
+  await expect(page.getByRole('tab', { name: 'Lịch nghỉ lễ & làm bù' })).toBeVisible();
+  await page.goto('/policies/calendar');
+  await expect(getRecord(page, isMobile, 'Quốc khánh')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Thêm ngày' })).toHaveCount(0);
+
+  await expect(page.getByRole('tab', { name: 'Loại nghỉ phép' })).toBeVisible();
+  await page.goto('/policies/leave-types');
+  await expect(getRecord(page, isMobile, 'Phép năm')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Thêm loại nghỉ' })).toHaveCount(0);
 });

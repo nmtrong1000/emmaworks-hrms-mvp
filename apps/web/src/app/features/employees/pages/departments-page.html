@@ -1,10 +1,18 @@
 <div class="page-head">
-  <h1>{{ 'employees.departments.title' | translate }}</h1>
-  <button mat-flat-button type="button" (click)="add()">
-    <mat-icon>add</mat-icon>
-    {{ 'employees.departments.add' | translate }}
-  </button>
+  @if (canEdit) {
+    <h1>{{ 'employees.departments.title' | translate }}</h1>
+    <button mat-flat-button type="button" (click)="add()">
+      <mat-icon>add</mat-icon>
+      {{ 'employees.departments.add' | translate }}
+    </button>
+  } @else {
+    <h1>{{ 'shell.menu.policies' | translate }}</h1>
+  }
 </div>
+
+@if (!canEdit) {
+  <app-page-tabs [tabs]="policyTabs" />
+}
 
 <div class="toolbar compact-fields">
   <mat-form-field class="grow" subscriptSizing="dynamic">
@@ -21,9 +29,11 @@
 </div>
 
 <ng-template #actions let-department>
-  <button mat-button type="button" [disabled]="busy()" (click)="remove(department)">
-    {{ 'common.actions.delete' | translate }}
-  </button>
+  @if (canEdit) {
+    <button mat-button type="button" [disabled]="busy()" (click)="remove(department)">
+      {{ 'common.actions.delete' | translate }}
+    </button>
+  }
 </ng-template>
 
 @let current = state();
@@ -40,14 +50,18 @@
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>{{ 'employees.departments.name' | translate }}</th>
           <td mat-cell *matCellDef="let department" class="row-name">
-            <button
-              type="button"
-              class="row-link"
-              (click)="rename(department)"
-              [attr.aria-label]="('common.actions.rename' | translate) + ': ' + department.name"
-            >
+            @if (canEdit) {
+              <button
+                type="button"
+                class="row-link"
+                (click)="rename(department)"
+                [attr.aria-label]="('common.actions.rename' | translate) + ': ' + department.name"
+              >
+                {{ department.name }}
+              </button>
+            } @else {
               {{ department.name }}
-            </button>
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="employeeCount">
@@ -67,23 +81,27 @@
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let department; columns: columns" class="clickable"></tr>
+        <tr mat-row *matRowDef="let department; columns: columns" [class.clickable]="canEdit"></tr>
       </table>
     </div>
 
     <ul class="card-list">
       @for (department of items; track department.id) {
-        <li class="clickable">
+        <li [class.clickable]="canEdit">
           <div class="card-top row-card">
             <span class="row-text">
-              <button
-                type="button"
-                class="row-link row-name"
-                (click)="rename(department)"
-                [attr.aria-label]="('common.actions.rename' | translate) + ': ' + department.name"
-              >
-                {{ department.name }}
-              </button>
+              @if (canEdit) {
+                <button
+                  type="button"
+                  class="row-link row-name"
+                  (click)="rename(department)"
+                  [attr.aria-label]="('common.actions.rename' | translate) + ': ' + department.name"
+                >
+                  {{ department.name }}
+                </button>
+              } @else {
+                <span class="row-name">{{ department.name }}</span>
+              }
               <span class="muted">{{
                 'employees.departments.employeeCount'
                   | translate: { count: department.employeeCount }
@@ -102,8 +120,11 @@
         icon="account_tree"
         [title]="'employees.departments.empty' | translate"
         [message]="
-          (isFiltered() ? 'employees.list.emptyFiltered' : 'employees.departments.emptyAll')
-            | translate
+          isFiltered()
+            ? ('employees.list.emptyFiltered' | translate)
+            : canEdit
+              ? ('employees.departments.emptyAll' | translate)
+              : null
         "
       >
         @if (isFiltered()) {

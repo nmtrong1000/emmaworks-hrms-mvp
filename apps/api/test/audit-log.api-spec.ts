@@ -32,7 +32,7 @@ describe('audit log', () => {
     await world
       .http()
       .patch(`/departments/${departmentId}`)
-      .set('Authorization', hr.token)
+      .set('Authorization', admin.token)
       .send({ name: 'Công nghệ' })
       .expect(200);
 
@@ -46,8 +46,8 @@ describe('audit log', () => {
       {
         id: expect.any(String),
         createdAt: expect.any(String),
-        actorAccountId: hr.accountId,
-        actorEmail: 'hr@emmaworks.store',
+        actorAccountId: admin.accountId,
+        actorEmail: 'owner@gmail.com',
         action: 'UPDATE',
         entityType: 'DEPARTMENT',
         entityId: departmentId,
@@ -73,17 +73,17 @@ describe('audit log', () => {
   });
 
   it('AC-3.08 Admin filters by date and by user', async () => {
-    await world
-      .http()
-      .post('/departments')
-      .set('Authorization', hr.token)
-      .send({ name: 'Kế toán' })
-      .expect(201);
     const employeeId = await world.addEmployee({
       code: 'NV001',
       fullName: 'Nguyễn Văn An',
       workEmail: 'an@emmaworks.store',
     });
+    await world
+      .http()
+      .patch(`/employees/${employeeId}`)
+      .set('Authorization', hr.token)
+      .send({ fullName: 'Nguyễn Văn Ân' })
+      .expect(200);
     await world
       .http()
       .post(`/employees/${employeeId}/account`)

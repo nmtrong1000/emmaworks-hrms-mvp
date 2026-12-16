@@ -14,12 +14,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '@app/core/auth/auth.service';
+import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { type Observable, filter, map, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
-import { PageTabs } from '@app/shared/components/page-tabs';
 import { StatusChip } from '@app/shared/components/status-chip';
 import {
   LeaveTypeDialog,
@@ -27,13 +28,12 @@ import {
 } from '@app/features/administration/components/leave-type-dialog';
 import {
   type LeaveType,
-  SETTINGS_TABS,
   type SaveLeaveType,
 } from '@app/features/administration/models/leave-settings';
 
 /**
- * The "Nghỉ phép" tab of "Cài đặt": the leave types. How annual leave is earned is edited with
- * the annual leave type.
+ * "Nghỉ phép": the leave types, for Admin. How annual leave is earned is edited with the annual
+ * leave type.
  */
 @Component({
   selector: 'app-leave-settings-page',
@@ -43,8 +43,8 @@ import {
     MatProgressBarModule,
     MatTableModule,
     NgTemplateOutlet,
-    PageTabs,
     StatusChip,
+    PageTabs,
     TranslatePipe,
   ],
   templateUrl: './leave-settings-page.html',
@@ -58,8 +58,17 @@ export class LeaveSettingsPage {
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly tabs = SETTINGS_TABS;
-  protected readonly columns = ['name', 'maxDays', 'paid', 'attachments', 'status', 'actions'];
+  /** Admin changes the company policies; HR only views them, under "Quy định công ty". */
+  protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
+  protected readonly policyTabs = POLICY_TABS;
+  protected readonly columns = [
+    'name',
+    'maxDays',
+    'paid',
+    'attachments',
+    'status',
+    ...(this.canEdit ? ['actions'] : []),
+  ];
   /** The type being turned on or off; only its menu waits, the rest of the page stays as it is. */
   protected readonly changingId = signal<string | null>(null);
   protected readonly errorKey = signal<string | null>(null);
