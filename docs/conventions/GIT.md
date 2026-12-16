@@ -26,7 +26,7 @@ Rules for writing branch names, commits and pull requests.
 
 - Description: English, imperative, lower case, no full stop: `feat(api): add leave approval route`.
 - A breaking API change has `!` after the scope and a `BREAKING CHANGE:` footer.
-- A change to `README.md`, `docs/BRD.md`, `docs/NFR.md`, `docs/HLD.html` or a file in `docs/phases/` is committed together with the code change that caused it.
+- A phase's doc changes are never committed with its code: they wait until the phase is done and go in one `docs` commit, the last one on the phase branch.
 - Never commit secret files: tokens, keys, `.env`.
 
 ## Pull requests
