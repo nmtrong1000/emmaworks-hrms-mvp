@@ -6,7 +6,6 @@ import { MeDto } from './me.dto';
 import { Role } from './role';
 import { Roles } from './roles.decorator';
 
-/** The logged-in user. Phase 3 adds the linked employee record. */
 @ApiTags('me')
 @ApiBearerAuth()
 @Controller('me')

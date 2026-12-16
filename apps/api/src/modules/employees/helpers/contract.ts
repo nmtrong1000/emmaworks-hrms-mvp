@@ -2,16 +2,11 @@ import { BusinessException } from '@api/common/http/http-exception.filter';
 import { ContractType } from '@api/generated/prisma/enums';
 import { EmployeesErrorCode } from '@api/modules/employees/employees.errors';
 
-/**
- * The official start after a create or update: none on probation, the start date when a
- * contract without probation does not give one, and never before the start date. Ending
- * probation needs it; an older profile without probation may stay without it until HR adds it.
- */
+/** An older profile without probation may stay without an official start until HR adds it. */
 export function resolveOfficialStart(input: {
   readonly startDate: string;
   readonly contractType: ContractType;
   readonly officialStartDate: string | null | undefined;
-  /** Null when creating. */
   readonly before: {
     readonly contractType: ContractType;
     readonly officialStartDate: string | null;

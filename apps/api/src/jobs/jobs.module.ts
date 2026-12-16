@@ -12,7 +12,6 @@ import { CleanupJob } from './cleanup.job';
 import { CheckoutReminderJob } from './checkout-reminder.job';
 import { LeaveYearlyJob } from './leave-yearly.job';
 
-/** The modules the jobs use, without HTTP. */
 @Module({
   imports: [
     ConfigModule,

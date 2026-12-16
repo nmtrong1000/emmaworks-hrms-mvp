@@ -198,7 +198,6 @@ test.describe('Employee', () => {
     await expect(page.getByText('hop-dong.pdf')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Tải lên tài liệu' })).toHaveCount(0);
 
-    // Closing the dialog with "Huỷ" sends nothing.
     await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Huỷ', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -220,7 +219,6 @@ test.describe('Employee', () => {
     ]);
     await expect(page.getByText('Bạn có một yêu cầu thay đổi đang chờ duyệt.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Yêu cầu thay đổi' })).toBeDisabled();
-    // The value now is struck out, followed by the proposed one.
     const phone = page.getByRole('definition').filter({ hasText: '0901234567' });
     await expect(phone.getByRole('deletion')).toHaveText('0900000000');
     await expect(phone.getByRole('insertion')).toHaveText('0901234567 (Chờ duyệt)');

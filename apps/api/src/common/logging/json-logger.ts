@@ -34,10 +34,6 @@ function describeError(error: unknown): LogFields {
   return { errorMessage: truncate(String(error), MAX_MESSAGE_LENGTH) };
 }
 
-/**
- * Writes one JSON object per line (docs/conventions/LOGGING.md).
- * Also serves as Nest's logger, so framework messages use the same format.
- */
 export class JsonLogger implements LoggerService {
   constructor(
     private readonly minimumLevel: LogLevel = 'info',

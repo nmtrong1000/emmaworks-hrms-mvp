@@ -7,7 +7,6 @@ import type { ContractType, Gender } from '@api/generated/prisma/enums';
 import { EmployeesErrorCode } from '@api/modules/employees/employees.errors';
 import { isNationalIdOfHolder, maskLastFour } from './national-id';
 
-/** The fields an employee may ask to change (docs/phases/P4_EMPLOYEE_SELF_SERVICE.md, Open question 1). */
 export const PERSONAL_FIELDS = [
   'dateOfBirth',
   'gender',
@@ -22,7 +21,6 @@ export const PERSONAL_FIELDS = [
 ] as const;
 export type PersonalField = (typeof PERSONAL_FIELDS)[number];
 
-/** The fields of a change request: the personal fields, and for HR their own contract. */
 export const PROFILE_CHANGE_FIELDS = [
   ...PERSONAL_FIELDS,
   'startDate',
@@ -31,13 +29,11 @@ export const PROFILE_CHANGE_FIELDS = [
 ] as const;
 export type ProfileChangeField = (typeof PROFILE_CHANGE_FIELDS)[number];
 
-/** Encrypted in the database (ADR 0017) and masked in the audit log. */
 export const ENCRYPTED_FIELDS: ReadonlySet<string> = new Set<PersonalField>([
   'nationalIdNumber',
   'bankAccountNumber',
 ]);
 
-/** Values as the API reads and writes them: days as `YYYY-MM-DD`, numbers in clear. */
 export interface PersonalDetails {
   readonly dateOfBirth: string | null;
   readonly gender: Gender | null;
@@ -51,10 +47,8 @@ export interface PersonalDetails {
   readonly bankAccountHolder: string | null;
 }
 
-/** Some fields to change; a field left out stays as it is. */
 export type PersonalDetailsChange = Partial<PersonalDetails>;
 
-/** The values a change request shows and changes; days as `YYYY-MM-DD`. */
 export interface ProfileChangeValues extends PersonalDetails {
   readonly startDate: string;
   readonly contractType: ContractType;
@@ -63,7 +57,6 @@ export interface ProfileChangeValues extends PersonalDetails {
 
 export type ProfileChange = Partial<ProfileChangeValues>;
 
-/** The personal details of a profile, decrypted. */
 export function readPersonalDetails(employee: Employee, cipher: ColumnCipher): PersonalDetails {
   const decrypt = (value: string | null) => (value === null ? null : cipher.decrypt(value));
   return {
@@ -84,12 +77,10 @@ function copyField(target: ProfileChange, source: ProfileChange, field: ProfileC
   Object.assign(target, { [field]: source[field] });
 }
 
-/** The fields a change gives a value for, null included. */
 export function listGivenFields(change: ProfileChange): ProfileChangeField[] {
   return PROFILE_CHANGE_FIELDS.filter((field) => change[field] !== undefined);
 }
 
-/** Only the personal fields given, out of a request body that may hold others. */
 export function pickPersonalDetails(input: PersonalDetailsChange): PersonalDetailsChange {
   const picked: PersonalDetailsChange = {};
   for (const field of PERSONAL_FIELDS) {
@@ -100,7 +91,6 @@ export function pickPersonalDetails(input: PersonalDetailsChange): PersonalDetai
   return picked;
 }
 
-/** The fields of `change` whose value differs from `current`. */
 export function keepChangedDetails(
   current: ProfileChangeValues,
   change: ProfileChange,
@@ -114,10 +104,6 @@ export function keepChangedDetails(
   return changed;
 }
 
-/**
- * Refuses a national ID number that does not fit the date of birth and gender (step 2 of the check
- * in docs/phases/P4_EMPLOYEE_SELF_SERVICE.md, DESIGN), with the values after the change.
- */
 export function checkNationalIdFits(after: PersonalDetails): void {
   if (after.nationalIdNumber !== null && !isNationalIdOfHolder(after.nationalIdNumber, after)) {
     throw new BusinessException(
@@ -127,7 +113,6 @@ export function checkNationalIdFits(after: PersonalDetails): void {
   }
 }
 
-/** The database columns for a change: numbers encrypted, the national ID with its blind index. */
 export function toEmployeeColumns(
   change: PersonalDetailsChange,
   cipher: ColumnCipher,
@@ -156,7 +141,6 @@ export function toEmployeeColumns(
   };
 }
 
-/** Audit log changes with the encrypted fields masked to their last 4 digits. */
 export function maskAuditChanges(changes: readonly AuditChange[]): AuditChange[] {
   return changes.map((change) =>
     ENCRYPTED_FIELDS.has(change.field)

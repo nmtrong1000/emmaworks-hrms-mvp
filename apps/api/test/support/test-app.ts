@@ -16,7 +16,7 @@ const CLIENT_ID = 'test-web-client';
 const ISSUER = `https://cognito-idp.ap-southeast-1.amazonaws.com/${USER_POOL_ID}`;
 const KEY_ID = 'test-key';
 
-// Tokens are signed with this key pair; the API is given its public key instead of Cognito's (ADR 0012).
+// Tokens are signed with this key pair; the API is given its public key instead of Cognito's.
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const otherKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
 
@@ -27,15 +27,12 @@ function encodeBase64Url(value: object): string {
 export interface TokenOptions {
   readonly groups?: readonly string[];
   readonly sub?: string;
-  /** Seconds from now; negative for an expired token. */
   readonly expiresIn?: number;
   readonly tokenUse?: 'access' | 'id';
   readonly clientId?: string;
-  /** Signs with a key the API does not know. */
   readonly wrongKey?: boolean;
 }
 
-/** A Cognito-shaped access token signed with the test key. */
 export function signToken(options: TokenOptions = {}): string {
   const now = Math.floor(Date.now() / 1000);
   const header = encodeBase64Url({ alg: 'RS256', kid: KEY_ID, typ: 'JWT' });
@@ -59,20 +56,15 @@ export function signToken(options: TokenOptions = {}): string {
   return `${header}.${payload}.${signature}`;
 }
 
-/** Cognito, SES and S3 as API tests see them. */
 export interface TestFakes {
   readonly directory: FakeUserDirectory;
   readonly mail: FakeMailSender;
   readonly files: FakeFileService;
 }
 
-/** Column encryption key of the tests (ADR 0017): 32 bytes, not a secret. */
+/** Column encryption key of the tests: 32 bytes, not a secret. */
 export const TEST_COLUMN_KEY = Buffer.alloc(32, 7).toString('base64');
 
-/**
- * Settings of the test user pool, as tests sign their own tokens (ADR 0012), the test column key,
- * a bucket name the fake S3 ignores, and the tests' own database.
- */
 export function setTestSettings(): void {
   process.env['DB_URL'] = getTestDatabaseUrl();
   process.env['COGNITO_USER_POOL_ID'] = USER_POOL_ID;
@@ -81,10 +73,6 @@ export function setTestSettings(): void {
   process.env['DOCUMENTS_BUCKET'] = 'test-documents';
 }
 
-/**
- * The app as tests use it: Cognito settings of the test pool, the test key in place of
- * Cognito's, and fakes in place of the Cognito admin calls, SES and S3.
- */
 export async function createTestApp(
   fakes: TestFakes = {
     directory: new FakeUserDirectory(),
@@ -113,8 +101,6 @@ export async function createTestApp(
   return app;
 }
 
-/** Empties every table, so each test starts from nothing, and puts the leave reference data back. */
-/** The balance rule of annual leave that the migration seeds. */
 const ANNUAL_BALANCE_RULE = {
   daysPerMonth: '1',
   carryOverCap: '6',

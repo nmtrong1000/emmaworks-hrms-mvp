@@ -32,10 +32,6 @@ import {
 /** The latest requests of each kind; older ones are rarely needed. */
 const REQUEST_PAGE_SIZE = 20;
 
-/**
- * "Yêu cầu của tôi" on "Chấm công": the user's correction and overtime requests, newest first,
- * and cancelling a pending one. Like the requests on "Hồ sơ của tôi".
- */
 @Component({
   selector: 'app-own-requests',
   imports: [DatePipe, EmptyState, MatButtonModule, MatProgressBarModule, StatusChip, TranslatePipe],
@@ -44,7 +40,6 @@ const REQUEST_PAGE_SIZE = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OwnRequests {
-  /** Raised by the page after it sends a request, so the list loads again. */
   readonly version = input(0);
 
   private readonly api = inject(ApiClient);
@@ -55,7 +50,6 @@ export class OwnRequests {
 
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
-  /** Raised after a cancel. */
   private readonly cancelled = signal(0);
 
   protected readonly requests = toSignal(
@@ -109,7 +103,6 @@ export class OwnRequests {
       });
   }
 
-  /** Both kinds together, newest first. */
   private loadRequests(): Observable<Page<readonly RequestRow[]>> {
     const query = { page: 1, pageSize: REQUEST_PAGE_SIZE };
     return forkJoin([

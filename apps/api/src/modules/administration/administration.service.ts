@@ -26,7 +26,7 @@ import type { AuditLogEntryDto, ListAuditLogQueryDto } from './dto/audit-log-ent
 import type { ListUserAccountsQueryDto, UserAccountDto } from './dto/user-account.dto';
 import { UserAlreadyExistsError, UserDirectory } from './adapter/user-directory';
 
-/** Days a temporary password is valid: tempPasswordValidity in infra/lib/auth.ts. */
+/** Days a temporary password is valid; must match the user pool's setting. */
 export const TEMPORARY_PASSWORD_VALID_DAYS = 7;
 
 // No look-alike characters (0/O, 1/l/I), so the password can be typed from the email.
@@ -39,7 +39,6 @@ function pick(characters: string): string {
   return characters[randomInt(characters.length)];
 }
 
-/** A random password that meets the user pool policy (NFR-15). */
 export function generateTemporaryPassword(): string {
   const all = UPPER + LOWER + DIGITS;
   const characters = [pick(UPPER), pick(LOWER), pick(DIGITS)];
@@ -57,23 +56,19 @@ export interface InvitationInput {
   readonly email: string;
   readonly role: Role;
   readonly language: Language;
-  /** Required for HR and Employee, null for Admin. */
   readonly employeeId: string | null;
 }
 
-/** What another module needs to know about the account of an employee. */
 export interface EmployeeAccount {
   readonly id: string;
   readonly role: Role;
   readonly status: AccountStatus;
 }
 
-/** Where another module sends an email to a user (NFR-23). */
 export interface AccountContact {
   readonly accountId: string;
   readonly email: string;
   readonly language: Language;
-  /** Null for Admin. */
   readonly employeeId: string | null;
 }
 
@@ -89,7 +84,6 @@ function toUserAccountDto(account: UserAccount): UserAccountDto {
   };
 }
 
-/** The account fields the audit log records. */
 function toAuditSnapshot(account: UserAccount) {
   return {
     email: account.email,
@@ -117,33 +111,23 @@ function readChanges(value: Prisma.JsonValue): AuditChange[] {
   });
 }
 
-/** The logged-in HR user as the one who approves requests and changes employee records. */
 export interface Approver {
-  /** For the audit log; null without an account. */
   readonly accountId: string | null;
-  /** Their own employee profile; null for Admin. */
   readonly employeeId: string | null;
   readonly isOnlyActiveHr: boolean;
 }
 
-/**
- * The one place that says whose records an HR user may act on: approving a request, or
- * changing attendance, a shift or documents. Another employee's always; their own only as the only
- * active HR user, which the audit log marks as self-approved.
- */
 export function canApprove(approver: Approver, employeeId: string): boolean {
   return !isSelfApproval(approver, employeeId) || approver.isOnlyActiveHr;
 }
 
-/** True when the approver acts on their own record; the audit log marks it as self-approved. */
 export function isSelfApproval(approver: Approver, employeeId: string): boolean {
   return employeeId === approver.employeeId;
 }
 
 /**
- * User accounts and roles, and the audit log view.
- * Cognito is changed first, then the database: a failure in between leaves the user no more
- * access than the database says, and repeating the action completes it.
+ * Cognito is changed first, then the database: a failure in between leaves the user no more access
+ * than the database says, and repeating the action completes it.
  */
 @Injectable()
 export class AdministrationService {
@@ -155,7 +139,6 @@ export class AdministrationService {
     private readonly logger: JsonLogger,
   ) {}
 
-  /** The account id of the logged-in user, for the audit log; null if they have none. */
   async getActorAccountId(user: CurrentUser): Promise<string | null> {
     const account = await this.prisma.userAccount.findUnique({
       where: { cognitoSub: user.id },
@@ -164,7 +147,6 @@ export class AdministrationService {
     return account?.id ?? null;
   }
 
-  /** The employee profile id of the logged-in user; null for Admin or without an account. */
   async getEmployeeIdOf(user: CurrentUser): Promise<string | null> {
     const account = await this.prisma.userAccount.findUnique({
       where: { cognitoSub: user.id },
@@ -190,7 +172,6 @@ export class AdministrationService {
     return Paged.of(accounts.map(toUserAccountDto), total, query);
   }
 
-  /** Creates the Cognito user and the account, then emails the invitation. */
   async invite(input: InvitationInput, actor: CurrentUser): Promise<UserAccountDto> {
     const email = input.email.trim().toLowerCase();
     if ((input.role === Role.ADMIN) !== (input.employeeId === null)) {
@@ -242,7 +223,6 @@ export class AdministrationService {
     return toUserAccountDto(account);
   }
 
-  /** A new temporary password and a new invitation email, while the user has not logged in. */
   async resendInvitation(id: string, actor: CurrentUser): Promise<UserAccountDto> {
     const account = await this.findAccount(id);
     if (account.status !== AccountStatus.ACTIVE) {
@@ -259,7 +239,6 @@ export class AdministrationService {
     }
     const temporaryPassword = generateTemporaryPassword();
     await this.directory.setTemporaryPassword(account.cognitoSub, temporaryPassword);
-    // Recorded without the password: who sent the invitation again, and when.
     const actorAccountId = await this.getActorAccountId(actor);
     await this.prisma.$transaction((client) =>
       this.auditLog.record(client, {
@@ -275,7 +254,7 @@ export class AdministrationService {
     return toUserAccountDto(account);
   }
 
-  /** Moves a user between HR and Employee; applies when their token is renewed (NFR-09). */
+  /** Moves a user between HR and Employee; applies when their token is renewed. */
   async changeRole(id: string, role: StaffRole, actor: CurrentUser): Promise<UserAccountDto> {
     const account = await this.findAccount(id);
     this.refuseOwnAccount(account, actor);
@@ -298,7 +277,7 @@ export class AdministrationService {
     return this.update(account, { role }, await this.getActorAccountId(actor));
   }
 
-  /** The user cannot log in again and loses access within 1 hour (NFR-09). */
+  /** The user cannot log in again and loses access within 1 hour. */
   async deactivate(id: string, actor: CurrentUser): Promise<UserAccountDto> {
     const account = await this.findAccount(id);
     this.refuseOwnAccount(account, actor);
@@ -313,7 +292,6 @@ export class AdministrationService {
     );
   }
 
-  /** Activates a deactivated account again, except the account of a resigned employee. */
   async activate(id: string, actor: CurrentUser): Promise<UserAccountDto> {
     const account = await this.findAccount(id);
     if (account.status === AccountStatus.CLOSED) {
@@ -333,7 +311,6 @@ export class AdministrationService {
     );
   }
 
-  /** The accounts of these employees, by employee id. */
   async findByEmployeeIds(employeeIds: readonly string[]): Promise<Map<string, EmployeeAccount>> {
     const accounts = await this.prisma.userAccount.findMany({
       where: { employeeId: { in: [...employeeIds] } },
@@ -346,7 +323,6 @@ export class AdministrationService {
     );
   }
 
-  /** Ids of the employees that have an account. */
   async listLinkedEmployeeIds(): Promise<string[]> {
     const accounts = await this.prisma.userAccount.findMany({
       where: { employeeId: { not: null } },
@@ -355,10 +331,6 @@ export class AdministrationService {
     return accounts.flatMap(({ employeeId }) => employeeId ?? []);
   }
 
-  /**
-   * Who to tell about a new request of an employee: the users who may approve it by
-   * `canApprove`, except the requester, who knows already.
-   */
   async listApproverContacts(employeeId: string): Promise<AccountContact[]> {
     const accounts = await this.prisma.userAccount.findMany({
       where: { role: Role.HR, status: AccountStatus.ACTIVE },
@@ -373,7 +345,6 @@ export class AdministrationService {
       });
   }
 
-  /** True when the logged-in user is the only active HR user: they approve their own requests. */
   private async isOnlyActiveHr(user: CurrentUser): Promise<boolean> {
     const hrUsers = await this.prisma.userAccount.findMany({
       where: { role: Role.HR, status: AccountStatus.ACTIVE },
@@ -392,7 +363,6 @@ export class AdministrationService {
     return { accountId, employeeId, isOnlyActiveHr };
   }
 
-  /** The active account of an employee, to email them; null without one. */
   async findContactOfEmployee(employeeId: string): Promise<AccountContact | null> {
     const account = await this.prisma.userAccount.findFirst({
       where: { employeeId, status: AccountStatus.ACTIVE },
@@ -405,7 +375,6 @@ export class AdministrationService {
     return { accountId: id, ...contact };
   }
 
-  /** The employee and email of each account, to show who acted on a request. */
   async findAccountOwners(
     accountIds: readonly string[],
   ): Promise<Map<string, { employeeId: string | null; email: string }>> {
@@ -416,7 +385,6 @@ export class AdministrationService {
     return new Map(accounts.map(({ id, ...owner }) => [id, owner]));
   }
 
-  /** True if an account, other than the one of `exceptEmployeeId`, uses this email. */
   async isEmailTaken(email: string, exceptEmployeeId?: string): Promise<boolean> {
     const account = await this.prisma.userAccount.findUnique({
       where: { email: email.trim().toLowerCase() },
@@ -428,7 +396,6 @@ export class AdministrationService {
     );
   }
 
-  /** Called by Employees when the employee resigns: the account is deactivated for good. */
   async closeForEmployee(employeeId: string, actorAccountId: string | null): Promise<void> {
     const account = await this.prisma.userAccount.findUnique({ where: { employeeId } });
     if (account === null || account.status === AccountStatus.CLOSED) {
@@ -438,7 +405,6 @@ export class AdministrationService {
     await this.update(account, { status: AccountStatus.CLOSED }, actorAccountId);
   }
 
-  /** Called by Employees when HR changes the work email: the login email follows. */
   async changeEmailForEmployee(
     employeeId: string,
     email: string,
@@ -453,7 +419,6 @@ export class AdministrationService {
     await this.update(account, { email: normalized }, actorAccountId);
   }
 
-  /** Called by the clean-up job: deletes the Cognito users and the accounts. */
   async deleteForEmployees(employeeIds: readonly string[]): Promise<void> {
     const accounts = await this.prisma.userAccount.findMany({
       where: { employeeId: { in: [...employeeIds] } },
@@ -479,7 +444,6 @@ export class AdministrationService {
     });
   }
 
-  /** The audit log for Admin; employee profile values are left out. */
   async listAuditLog(query: ListAuditLogQueryDto): Promise<Paged<AuditLogEntryDto>> {
     const where: Prisma.AuditLogEntryWhereInput = {
       actorAccountId: query.actorAccountId,

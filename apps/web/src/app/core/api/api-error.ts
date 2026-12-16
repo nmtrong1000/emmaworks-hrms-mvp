@@ -1,4 +1,3 @@
-/** Codes the API Client sets for responses that never reached the API (docs/conventions/API_DESIGN.md). */
 export const ClientErrorCode = {
   UNAUTHENTICATED: 'UNAUTHENTICATED',
   PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
@@ -6,18 +5,14 @@ export const ClientErrorCode = {
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
   TIMEOUT: 'TIMEOUT',
   NETWORK_ERROR: 'NETWORK_ERROR',
-  /** S3 refused or did not receive a file the browser posted (File Transfer). */
   UPLOAD_FAILED: 'UPLOAD_FAILED',
 } as const;
 
-/** A field the API refused and the rule it broke, from `error.details` of VALIDATION_FAILED. */
 export interface ApiErrorDetail {
   readonly field: string;
-  /** The class-validator rule, such as `isEmail` or `matches`. */
   readonly code: string;
 }
 
-/** Codes with a message in `errors.<code>` (assets/i18n/<language>/common.json). */
 const TRANSLATED_CODES: ReadonlySet<string> = new Set([
   'CONFLICT',
   'NOT_FOUND',
@@ -96,7 +91,6 @@ const TRANSLATED_CODES: ReadonlySet<string> = new Set([
   'ATTENDANCE_REQUEST_NO_SHIFT',
 ]);
 
-/** Translation key of the message for an error; `errors.UNKNOWN` for anything else. */
 export function getErrorKey(error: unknown): string {
   return error instanceof ApiError && TRANSLATED_CODES.has(error.code)
     ? `errors.${error.code}`

@@ -3,7 +3,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { DEFAULT_LANGUAGE, LANGUAGES, type Language } from './translation-loader';
 
-/** Cookie holding the chosen language, kept in the browser (phase 2 decision). */
 export const LANGUAGE_COOKIE = 'lang';
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 
@@ -11,7 +10,6 @@ function isLanguage(value: string | undefined): value is Language {
   return LANGUAGES.some((language) => language === value);
 }
 
-/** The UI language: Vietnamese by default, switched by the user and kept in a cookie (NFR-22). */
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
@@ -20,7 +18,6 @@ export class LanguageService {
 
   readonly current = this.language.asReadonly();
 
-  /** Runs once when the app starts. */
   async restore(): Promise<void> {
     const saved = this.document.cookie
       .split('; ')

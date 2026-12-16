@@ -23,7 +23,6 @@ interface Profile {
   bankAccountNumber: string | null;
 }
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('national ID and bank account', () => {
   const world = new TestWorld();
   let hr: Actor;

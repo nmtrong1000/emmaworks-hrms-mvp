@@ -55,7 +55,6 @@ import {
 } from '@api/modules/employees/helpers/personal-details';
 import { resolveOfficialStart } from '@api/modules/employees/helpers/contract';
 
-/** Years a resigned employee's data is kept after the last working day (NFR-20). */
 export const RESIGNED_RETENTION_YEARS = 5;
 
 export type EmployeeWithUnits = Employee & {
@@ -63,7 +62,6 @@ export type EmployeeWithUnits = Employee & {
   position: Pick<Position, 'name'>;
 };
 
-/** Only the names of the department and position, not the whole rows. */
 export const UNIT_NAMES = {
   department: { select: { name: true } },
   position: { select: { name: true } },
@@ -82,10 +80,7 @@ const NO_PERSONAL_DETAILS: PersonalDetails = {
   bankAccountHolder: null,
 };
 
-/**
- * The profile fields the audit log records, in clear; `maskAuditChanges` masks the numbers.
- * Values are kept, but Admin does not see them.
- */
+/** Admin never sees these values; `maskAuditChanges` masks the numbers. */
 function toAuditSnapshot(
   employee: Employee,
   details: PersonalDetails,
@@ -110,7 +105,6 @@ export function toEmployeeDto(
   details: PersonalDetails,
   account: EmployeeAccount | undefined,
   isOwnProfile: boolean,
-  /** `canApprove` of the logged-in HR user for this employee. */
   canApproveEmployee = true,
 ): EmployeeDto {
   return {
@@ -135,7 +129,6 @@ export function toEmployeeDto(
   };
 }
 
-/** What the Leave module reads about an employee. */
 export interface LeaveProfile {
   readonly id: string;
   readonly code: string;
@@ -143,7 +136,6 @@ export interface LeaveProfile {
   readonly status: EmployeeStatus;
   readonly contractType: ContractType;
   readonly gender: Gender | null;
-  /** `YYYY-MM-DD` for every date. */
   readonly startDate: string;
   readonly officialStartDate: string | null;
   readonly lastWorkingDay: string | null;
@@ -172,7 +164,6 @@ function toLeaveProfile(
   };
 }
 
-/** Employee profiles; departments and positions have their own services. */
 @Injectable()
 export class EmployeesService {
   constructor(
@@ -184,8 +175,6 @@ export class EmployeesService {
     private readonly shifts: ShiftService,
   ) {}
 
-  // For the Leave module
-
   async findLeaveProfile(id: string): Promise<LeaveProfile | null> {
     const employee = await this.prisma.employee.findUnique({
       where: { id },
@@ -194,7 +183,6 @@ export class EmployeesService {
     return employee === null ? null : toLeaveProfile(employee);
   }
 
-  /** The full name of each employee. */
   async findNames(ids: readonly string[]): Promise<Map<string, string>> {
     const employees = await this.prisma.employee.findMany({
       where: { id: { in: [...ids] } },
@@ -203,7 +191,6 @@ export class EmployeesService {
     return new Map(employees.map(({ id, fullName }) => [id, fullName]));
   }
 
-  /** Employees with this status, by code. */
   async listLeaveProfiles(status: EmployeeStatus): Promise<LeaveProfile[]> {
     const employees = await this.prisma.employee.findMany({
       where: { status },
@@ -213,9 +200,6 @@ export class EmployeesService {
     return employees.map(toLeaveProfile);
   }
 
-  // Employee profiles
-
-  /** HR sees every column; Admin sees only name, work email and account. */
   async listEmployees(
     query: ListEmployeesQueryDto,
     user: CurrentUser,
@@ -409,7 +393,6 @@ export class EmployeesService {
     return toEmployeeDto(employee, detailsAfter, accounts.get(id), false);
   }
 
-  /** Resignation deactivates the account at once. */
   async resignEmployee(
     id: string,
     lastWorkingDay: string,
@@ -450,7 +433,6 @@ export class EmployeesService {
     );
   }
 
-  /** Only a profile without an account; one with an account ends by resignation. */
   async deleteEmployee(id: string, actor: CurrentUser): Promise<void> {
     const employee = await this.findEmployee(id);
     const accounts = await this.administration.findByEmployeeIds([id]);
@@ -478,7 +460,6 @@ export class EmployeesService {
     });
   }
 
-  /** Admin invites the employee to an account at the profile's work email. */
   async inviteEmployee(
     id: string,
     input: InviteEmployeeDto,
@@ -496,7 +477,6 @@ export class EmployeesService {
       actor,
     );
     const accounts = await this.administration.findByEmployeeIds([id]);
-    // Admin sees only name, work email and account.
     return {
       id: employee.id,
       fullName: employee.fullName,
@@ -509,17 +489,13 @@ export class EmployeesService {
     };
   }
 
-  /**
-   * Clean-up job: deletes employees whose last working day is more than 5 years ago, with
-   * their accounts (NFR-20). Running it twice gives the same result.
-   */
   async deleteExpiredEmployees(today: string = getToday()): Promise<number> {
     const ids = await this.listExpiredEmployeeIds(today);
     if (ids.length === 0) {
       return 0;
     }
     await this.administration.deleteForEmployees(ids);
-    // Files first: if this fails, the rows stay and the next run tries again (AC-4.08).
+    // Files first: if this fails, the rows stay and the next run tries again.
     await this.documents.deleteFilesOf(ids);
     await this.prisma.$transaction(async (client) => {
       await client.employee.deleteMany({ where: { id: { in: ids } } });
@@ -538,7 +514,6 @@ export class EmployeesService {
     return ids.length;
   }
 
-  /** Resigned employees whose data the clean-up job deletes today. */
   async listExpiredEmployeeIds(today: string = getToday()): Promise<string[]> {
     const cutoff = parseDay(subtractYears(today, RESIGNED_RETENTION_YEARS));
     const expired = await this.prisma.employee.findMany({
@@ -548,10 +523,6 @@ export class EmployeesService {
     return expired.map(({ id }) => id);
   }
 
-  /**
-   * Steps 2 and 3 of the national ID check (DESIGN): when the number, the date of birth or the
-   * gender changes, the number must fit them, and no other employee may have it.
-   */
   async checkNationalId(
     employeeId: string,
     before: PersonalDetails,
@@ -605,7 +576,6 @@ export class EmployeesService {
     }
   }
 
-  /** Unique values give 409; a department, position or shift that does not exist gives 404. */
   private readonly rethrowWriteError = (error: unknown): never => {
     // Another save took the number between the check and the write.
     if (isUniqueViolationOn(error, 'national_id_index')) {

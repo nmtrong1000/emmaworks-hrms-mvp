@@ -5,7 +5,6 @@ import { DocumentType } from '@api/generated/prisma/enums';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-/** Allowed files, by content type, with their file name extensions (Open question 4). */
 export const DOCUMENT_CONTENT_TYPES = {
   'application/pdf': ['pdf'],
   'application/msword': ['doc'],
@@ -15,10 +14,8 @@ export const DOCUMENT_CONTENT_TYPES = {
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 export type DocumentContentType = keyof typeof DOCUMENT_CONTENT_TYPES;
 
-/** Largest document, 10 MB (Open question 4). */
 export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
-/** A file name without folders or control characters, ending in an allowed extension. */
 const FILE_NAME = /^[^\\/\p{Cc}]+\.(pdf|doc|docx|jpg|jpeg|png)$/iu;
 
 export class CreateDocumentUploadDto {
@@ -34,7 +31,6 @@ export class CreateDocumentUploadDto {
   readonly contentType!: DocumentContentType;
 }
 
-/** Where the browser posts the file: a form S3 accepts for 5 minutes (NFR-13). */
 export class DocumentUploadDto {
   @ApiProperty({ example: 'uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c' })
   readonly uploadKey!: string;

@@ -17,11 +17,9 @@ import type { Employee } from '@app/features/employees/models/employee';
 
 export interface ResignDialogData {
   readonly fullName: string;
-  /** Sets the employee to resigned with this last working day, as `YYYY-MM-DD`. */
   readonly save: (lastWorkingDay: string) => Observable<Employee>;
 }
 
-/** Asks for the last working day and saves it; closes with the updated profile. */
 @Component({
   selector: 'app-resign-dialog',
   host: { class: 'dialog-small' },

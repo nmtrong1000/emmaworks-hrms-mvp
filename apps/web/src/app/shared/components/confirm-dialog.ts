@@ -4,14 +4,12 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 
 export interface ConfirmDialogData {
-  /** Translation keys. */
   readonly title: string;
   readonly message: string;
   readonly confirm: string;
   readonly parameters?: Readonly<Record<string, string>>;
 }
 
-/** Asks the user to confirm an action; closes with true when confirmed. */
 @Component({
   selector: 'app-confirm-dialog',
   host: { class: 'dialog-small' },

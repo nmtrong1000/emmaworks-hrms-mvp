@@ -34,7 +34,6 @@
 .step mat-form-field {
   flex: 1 1 112px;
 }
-// Wide enough for its label, "Áp dụng cho".
 .step .gender {
   flex-basis: 168px;
 }
@@ -44,7 +43,6 @@
 .add-step {
   justify-self: start;
 }
-// On a phone each field of a step takes a row; a line marks where the next step starts.
 @media (max-width: 599px) {
   .step {
     padding-top: 16px;

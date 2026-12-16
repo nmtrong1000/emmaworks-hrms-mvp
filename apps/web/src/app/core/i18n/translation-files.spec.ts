@@ -2,7 +2,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_LANGUAGE, LANGUAGES, TRANSLATION_MODULES } from './translation-loader';
 
-/** apps/web/src/assets/i18n */
 const I18N_DIR = join(__dirname, '../../../assets/i18n');
 
 function listKeys(node: unknown, prefix = ''): string[] {

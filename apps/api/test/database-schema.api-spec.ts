@@ -1,6 +1,5 @@
 import { TestWorld } from './support/world';
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('database schema', () => {
   const world = new TestWorld();
 

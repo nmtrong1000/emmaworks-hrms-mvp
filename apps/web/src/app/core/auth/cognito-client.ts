@@ -3,13 +3,11 @@ import { environment } from '@env/environment';
 
 type AmplifyAuth = typeof import('aws-amplify/auth');
 
-/** Days the token cookies live; the refresh token lasts 30 days (infra/lib/auth.ts). */
+/** Days the token cookies live; the refresh token lasts 30 days. */
 const COOKIE_DAYS = 30;
 
-/** Where a sign-in stands after a call. */
 export type SignInStep = 'DONE' | 'NEW_PASSWORD_REQUIRED' | 'OTHER';
 
-/** Claims of the ID token the web app reads. */
 export interface IdTokenClaims {
   readonly email: unknown;
   readonly groups: readonly unknown[];
@@ -44,17 +42,14 @@ async function loadAmplify(): Promise<AmplifyAuth> {
       },
     },
   });
-  // Cookies, not localStorage: the ID token holds the email (ADR 0011).
+  // Cookies, not localStorage: the ID token holds the email.
   cognitoUserPoolsTokenProvider.setKeyValueStorage(
     new CookieStorage({ secure: true, sameSite: 'strict', expires: COOKIE_DAYS }),
   );
   return auth;
 }
 
-/**
- * The only code that calls Amplify (ADR 0011). The Auth Service uses it; tests replace it.
- * Amplify is loaded on first use, outside the initial bundle.
- */
+/** Amplify is loaded on first use, outside the initial bundle. */
 @Injectable({ providedIn: 'root' })
 export class CognitoClient {
   private amplify: Promise<AmplifyAuth> | null = null;
@@ -85,7 +80,6 @@ export class CognitoClient {
     });
   }
 
-  /** The current tokens, renewed first when the access token has expired; null when logged out. */
   async fetchSession(): Promise<Session | null> {
     const auth = await this.load();
     const { tokens } = await auth.fetchAuthSession();

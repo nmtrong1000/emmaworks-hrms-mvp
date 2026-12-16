@@ -2,12 +2,10 @@ import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } f
 import { Inject, Injectable } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '@api/common/config/app-config';
 
-/** Version of the master key; a stored value starts with it (ADR 0017). */
 const KEY_VERSION = 'v1';
 const MASTER_KEY_BYTES = 32;
 const IV_BYTES = 12;
 const ALGORITHM = 'aes-256-gcm';
-// HKDF labels: one derived key per purpose.
 const ENCRYPTION_LABEL = 'emmaworks column encryption';
 const BLIND_INDEX_LABEL = 'emmaworks blind index';
 
@@ -20,7 +18,6 @@ function deriveKey(masterKey: Buffer, label: string): Buffer {
   return Buffer.from(hkdfSync('sha256', masterKey, Buffer.alloc(0), label, MASTER_KEY_BYTES));
 }
 
-/** Reads the base64 master key; refuses anything but 32 bytes. */
 export function deriveKeys(masterKeyBase64: string): DerivedKeys {
   const masterKey = Buffer.from(masterKeyBase64, 'base64');
   if (masterKey.length !== MASTER_KEY_BYTES) {
@@ -32,17 +29,12 @@ export function deriveKeys(masterKeyBase64: string): DerivedKeys {
   };
 }
 
-/**
- * Encrypts sensitive columns (NFR-11) and gives a blind index to find duplicates,
- * with keys derived from the master key in Parameter Store (ADR 0017).
- */
 @Injectable()
 export class ColumnCipher {
   private keys: DerivedKeys | null = null;
 
   constructor(@Inject(APP_CONFIG) private readonly config: AppConfig) {}
 
-  /** `v1:<iv>:<tag>:<ciphertext>`, base64; a new random IV each time. */
   encrypt(value: string): string {
     const iv = randomBytes(IV_BYTES);
     const cipher = createCipheriv(ALGORITHM, this.getKeys().encryption, iv);
@@ -52,7 +44,6 @@ export class ColumnCipher {
       .join(':');
   }
 
-  /** Throws if the value was changed or encrypted with another key. */
   decrypt(stored: string): string {
     const parts = stored.split(':');
     if (parts.length !== 4 || parts[0] !== KEY_VERSION) {
@@ -71,7 +62,6 @@ export class ColumnCipher {
     ]).toString('utf8');
   }
 
-  /** The same value always gives the same index; the index does not give the value back. */
   computeBlindIndex(value: string): string {
     return createHmac('sha256', this.getKeys().blindIndex).update(value, 'utf8').digest('hex');
   }

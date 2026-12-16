@@ -1,5 +1,3 @@
-// The data model. Naming and schema rules: docs/conventions/NAMING.md and docs/conventions/DATABASE.md.
-
 generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
@@ -9,11 +7,9 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // The Supabase Data API exposes only `public`, so the app's tables live elsewhere (ADR 0014).
+  // The Supabase Data API exposes only `public`, so the app's tables live elsewhere.
   schemas  = ["hrms"]
 }
-
-// Employees module.
 
 model Department {
   id        String     @id @default(uuid()) @db.Uuid
@@ -45,7 +41,6 @@ enum Gender {
   @@schema("hrms")
 }
 
-// Labour Code 2019, Art. 20 and 24.
 enum ContractType {
   PROBATION
   DEFINITE_TERM
@@ -82,9 +77,9 @@ model Employee {
   status            EmployeeStatus @default(ACTIVE)
   lastWorkingDay    DateTime?      @map("last_working_day") @db.Date
 
-  // Sensitive fields: the numbers are encrypted by the API, never stored in clear (ADR 0017).
+  // Sensitive fields: the numbers are encrypted by the API, never stored in clear.
   nationalIdNumber     String?   @map("national_id_number")
-  // HMAC of the national ID number, so two employees cannot have the same one (ADR 0017).
+  // HMAC of the national ID number, so two employees cannot have the same one.
   nationalIdIndex      String?   @unique @map("national_id_index")
   nationalIdIssueDate  DateTime? @map("national_id_issue_date") @db.Date
   nationalIdIssuePlace String?   @map("national_id_issue_place")
@@ -122,7 +117,6 @@ enum DocumentType {
   @@schema("hrms")
 }
 
-// A file on the profile. The file is in S3 at employees/<employeeId>/<id>.
 model EmployeeDocument {
   id                  String       @id @default(uuid()) @db.Uuid
   employee            Employee     @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -151,8 +145,7 @@ enum ProfileChangeRequestStatus {
   @@schema("hrms")
 }
 
-// An employee's proposal to change some profile fields. At most one PENDING per employee,
-// by a partial unique index in the migration.
+// At most one PENDING per employee: a partial unique index in the migration enforces it.
 model ProfileChangeRequest {
   id                 String                     @id @default(uuid()) @db.Uuid
   employee           Employee                   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -164,7 +157,6 @@ model ProfileChangeRequest {
   // Not a foreign key: accounts belong to another module.
   decidedByAccountId String?                    @map("decided_by_account_id") @db.Uuid
   decidedAt          DateTime?                  @map("decided_at") @db.Timestamptz(3)
-  // The only active HR user approved their own request.
   selfApproved       Boolean                    @default(false) @map("self_approved")
   createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -179,7 +171,6 @@ model ProfileChangeRequest {
 model Shift {
   id          String            @id @default(uuid()) @db.Uuid
   name        String            @unique
-  // 480 is 08:00.
   startMinute Int               @map("start_minute")
   endMinute   Int               @map("end_minute")
   assignments ShiftAssignment[]
@@ -190,8 +181,7 @@ model Shift {
   @@schema("hrms")
 }
 
-// The shift of an employee from a date. The shift of a day is the assignment with the
-// latest effectiveFrom on or before it, so earlier days keep the old shift.
+// A day's shift is the assignment with the latest effectiveFrom on or before it.
 model ShiftAssignment {
   id            String   @id @default(uuid()) @db.Uuid
   employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -208,11 +198,8 @@ model ShiftAssignment {
   @@schema("hrms")
 }
 
-// Attendance module.
-
-// The first check-in and last check-out of an employee on one day. A day without a check-in has no
-// row; its status is worked out when read. The foreign key deletes the rows with the employee,
-// so the Employees module never calls Attendance.
+// A day without a check-in has no row. The foreign key deletes the rows with the employee, so the
+// Employees module never calls Attendance.
 model AttendanceRecord {
   id                     String    @id @default(uuid()) @db.Uuid
   employee               Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -299,8 +286,6 @@ model OvertimeRequest {
   @@schema("hrms")
 }
 
-// Administration module.
-
 enum Role {
   ADMIN
   HR
@@ -334,7 +319,7 @@ model UserAccount {
   email      String        @unique
   role       Role
   status     AccountStatus @default(ACTIVE)
-  // Language of the emails the user receives (NFR-23).
+  // Language of the emails the user receives.
   language   Language
   // Null for Admin accounts. Not a foreign key: employees belong to another module.
   employeeId String?       @unique @map("employee_id") @db.Uuid
@@ -346,17 +331,13 @@ model UserAccount {
 }
 
 enum WorkingCalendarEntryType {
-  // Monday to Friday days in the range are not working days: public holidays, days off in lieu.
   DAY_OFF
-  // A Saturday or Sunday that is a working day: a make-up working day.
   WORKING_DAY
 
   @@map("working_calendar_entry_type")
   @@schema("hrms")
 }
 
-// A change to the Monday to Friday work week. Entries never overlap; a WORKING_DAY entry
-// is one Saturday or Sunday.
 model WorkingCalendarEntry {
   id        String                   @id @default(uuid()) @db.Uuid
   name      String
@@ -371,22 +352,18 @@ model WorkingCalendarEntry {
   @@schema("hrms")
 }
 
-// Leave module.
-
-// A kind of leave and its policy. Only annual leave has a balance, earned by its balance rule.
 model LeaveType {
   id                 String         @id @default(uuid()) @db.Uuid
   // Set for the seeded types, which the code knows; null for types Admin adds.
   code               String?        @unique
   name               String
-  // Null: no limit.
   maxDaysPerRequest  Decimal?       @map("max_days_per_request") @db.Decimal(4, 1)
   paid               Boolean
   attachmentsAllowed Boolean        @map("attachments_allowed")
   active             Boolean        @default(true)
   sortOrder          Int            @default(0) @map("sort_order")
-  // How the type's balance is earned, for annual leave only; null: no balance. The API checks
-  // its shape: { daysPerMonth, carryOverCap, yearlyRules: [{ gender, minServiceYears, yearlyDays }] }.
+  // Null: no balance. The API checks the JSON: { daysPerMonth, carryOverCap, yearlyRules: [{
+  // gender, minServiceYears, yearlyDays }] }.
   balanceRule        Json?          @map("balance_rule")
   requests           LeaveRequest[]
   createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -397,7 +374,6 @@ model LeaveType {
 }
 
 enum LeaveEntitlementSource {
-  // From the policy and the employee's gender and official start.
   CALCULATED
   // Entered by HR at go-live; carry-over from earlier years is included.
   OPENING_BALANCE
@@ -406,8 +382,8 @@ enum LeaveEntitlementSource {
   @@schema("hrms")
 }
 
-// An employee's annual leave for one year. Stored, so a later policy change does not move it;
-// carry-over, used and available days are worked out when read.
+// Stored, so a later policy change does not move it; carry-over, used and available days are worked
+// out when read.
 model LeaveEntitlement {
   id                String                 @id @default(uuid()) @db.Uuid
   employee          Employee               @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -455,8 +431,7 @@ enum LeaveCancelCause {
   @@schema("hrms")
 }
 
-// A leave request. Its days are counted when read, from the working calendar, so a public
-// holiday added later is not deducted. A full day is MORNING to AFTERNOON.
+// Days are counted when read, so a public holiday added later is not deducted.
 model LeaveRequest {
   id                    String             @id @default(uuid()) @db.Uuid
   employee              Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -477,8 +452,7 @@ model LeaveRequest {
   cancelledByAccountId  String?            @map("cancelled_by_account_id") @db.Uuid
   cancelledAt           DateTime?          @map("cancelled_at") @db.Timestamptz(3)
   cancelCause           LeaveCancelCause?  @map("cancel_cause")
-  // The one attachment, in S3 at leave-requests/<id>/attachment; a new upload replaces it.
-  // Null name: no attachment.
+  // A new upload replaces the one attachment. Null name: no attachment.
   attachmentFileName    String?            @map("attachment_file_name")
   attachmentContentType String?            @map("attachment_content_type")
   attachmentSizeBytes   Int?               @map("attachment_size_bytes")
@@ -492,8 +466,6 @@ model LeaveRequest {
   @@map("leave_requests")
   @@schema("hrms")
 }
-
-// Audit Log (NFR-18, NFR-19).
 
 enum AuditAction {
   CREATE
@@ -532,7 +504,6 @@ model AuditLogEntry {
   action         AuditAction
   entityType     AuditEntityType @map("entity_type")
   entityId       String          @map("entity_id") @db.Uuid
-  // The employee the change concerns, if any.
   employeeId     String?         @map("employee_id") @db.Uuid
   // [{ field, old, new }]
   changes        Json

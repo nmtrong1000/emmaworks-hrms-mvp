@@ -26,13 +26,9 @@ import type {
   WorkingCalendarEntryDto,
 } from './dto/working-calendar-entry.dto';
 
-/** What a day is in the working calendar. */
 export const CalendarDayType = {
-  /** Monday to Friday, or a make-up working day. */
   WORKING_DAY: 'WORKING_DAY',
-  /** Saturday or Sunday. */
   REST_DAY: 'REST_DAY',
-  /** A day in a public holiday or day-off entry. */
   DAY_OFF: 'DAY_OFF',
 } as const;
 export type CalendarDayType = (typeof CalendarDayType)[keyof typeof CalendarDayType];
@@ -40,7 +36,6 @@ export type CalendarDayType = (typeof CalendarDayType)[keyof typeof CalendarDayT
 export interface CalendarDay {
   readonly date: string;
   readonly type: CalendarDayType;
-  /** Name of the entry that sets the day, such as "Tết Nguyên đán"; null for a normal day. */
   readonly name: string | null;
 }
 
@@ -67,7 +62,6 @@ function toSnapshot(entry: SaveWorkingCalendarEntryDto | WorkingCalendarEntryDto
   };
 }
 
-/** Entries that share at least one day with `from` to `to`. */
 function overlapping(from: string, to: string): Prisma.WorkingCalendarEntryWhereInput {
   return { startDate: { lte: parseDay(to) }, endDate: { gte: parseDay(from) } };
 }
@@ -81,7 +75,6 @@ function toData(input: SaveWorkingCalendarEntryDto) {
   };
 }
 
-/** An entry does not end before it starts; a make-up working day is one Saturday or Sunday. */
 function checkDates(input: SaveWorkingCalendarEntryDto): void {
   if (input.endDate < input.startDate) {
     throw new BusinessException(
@@ -100,10 +93,6 @@ function checkDates(input: SaveWorkingCalendarEntryDto): void {
   }
 }
 
-/**
- * Public holidays and make-up working days: Admin keeps them, other modules ask
- * which days are working days.
- */
 @Injectable()
 export class WorkingCalendarService {
   constructor(
@@ -145,7 +134,7 @@ export class WorkingCalendarService {
     });
   }
 
-  /** Days in the past may change too: their attendance is counted again (Open question 10). */
+  /** Days in the past may change too: their attendance is counted again. */
   async update(
     id: string,
     input: SaveWorkingCalendarEntryDto,
@@ -192,10 +181,6 @@ export class WorkingCalendarService {
     });
   }
 
-  /**
-   * Every day from `from` to `to` with its type: Monday to Friday is a working day,
-   * except in a DAY_OFF entry; a WORKING_DAY entry makes its weekend day a working day.
-   */
   async getDays(from: string, to: string): Promise<CalendarDay[]> {
     const entries = await this.prisma.workingCalendarEntry.findMany({
       where: overlapping(from, to),
@@ -219,7 +204,6 @@ export class WorkingCalendarService {
     });
   }
 
-  /** The days of a `YYYY-MM` month, for the date pickers of staff. */
   async getMonth(month: string): Promise<CalendarMonthDto> {
     const days = await this.getDays(`${month}-01`, getLastDayOfMonth(month));
     return {

@@ -19,7 +19,6 @@ import { HALF_DAYS_PATTERN, LeaveDayPart } from '@api/modules/leave/helpers/leav
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-/** Files a request accepts, by content type, with their file name extensions. */
 export const ATTACHMENT_CONTENT_TYPES = {
   'application/pdf': ['pdf'],
   'image/jpeg': ['jpg', 'jpeg'],
@@ -27,15 +26,12 @@ export const ATTACHMENT_CONTENT_TYPES = {
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 export type AttachmentContentType = keyof typeof ATTACHMENT_CONTENT_TYPES;
 
-/** Largest attachment, 10 MB, as a profile document. */
 export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
 
 const ATTACHMENT_FILE_NAME = /^[^\\/\p{Cc}]+\.(pdf|jpg|jpeg|png)$/iu;
 
-/** Whether annual leave can be calculated for the employee. */
 export const EntitlementStatus = {
   CALCULATED: 'CALCULATED',
-  /** The profile has no gender or no official start date yet. */
   NOT_CALCULATED: 'NOT_CALCULATED',
 } as const;
 export type EntitlementStatus = (typeof EntitlementStatus)[keyof typeof EntitlementStatus];
@@ -121,7 +117,6 @@ export class UpdateLeaveBalanceDto {
   readonly openingDays!: string;
 }
 
-/** The dates and halves of a request; a full day is MORNING to AFTERNOON. */
 export class LeavePeriodDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
@@ -161,7 +156,6 @@ export class CreateLeaveRequestDto extends LeavePeriodDto {
   readonly reason!: string;
 }
 
-/** What a request would count, for the form, before it is sent. */
 export class LeaveDayCountDto {
   @ApiProperty({ example: '1.5', description: 'Working days the request covers.' })
   readonly days!: string;
@@ -196,7 +190,6 @@ export class LeaveRequestHistoryItemDto {
   readonly cancelCause!: LeaveCancelCause | null;
 }
 
-/** The one file of a request; a new upload replaces it. */
 export class LeaveAttachmentDto {
   @ApiProperty()
   readonly fileName!: string;
@@ -309,7 +302,6 @@ export class LeaveDaysQueryDto {
   readonly date!: string;
 }
 
-/** An employee's approved leave on one day, for the daily attendance list. */
 export class LeaveDayDto {
   @ApiProperty({ format: 'uuid' })
   readonly employeeId!: string;
@@ -345,7 +337,6 @@ export class CreateAttachmentUploadDto {
   readonly contentType!: AttachmentContentType;
 }
 
-/** Where the browser posts the file: a form S3 accepts for 5 minutes. */
 export class AttachmentUploadDto {
   @ApiProperty({ example: 'uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c' })
   readonly uploadKey!: string;

@@ -1,4 +1,3 @@
-/** Why a login, new password or password reset call failed; each has a `login.errors.<code>` text. */
 export const AuthErrorCode = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   PASSWORD_RESET_REQUIRED: 'PASSWORD_RESET_REQUIRED',
@@ -12,9 +11,8 @@ export const AuthErrorCode = {
 } as const;
 export type AuthErrorCode = (typeof AuthErrorCode)[keyof typeof AuthErrorCode];
 
-/** Cognito error names (the `name` of the error Amplify throws) and the code each one gives. */
 const CODE_BY_COGNITO_ERROR: Readonly<Record<string, AuthErrorCode>> = {
-  // A wrong email and a wrong password give the same answer (AC-2.01).
+  // A wrong email and a wrong password give the same answer.
   NotAuthorizedException: AuthErrorCode.INVALID_CREDENTIALS,
   UserNotFoundException: AuthErrorCode.INVALID_CREDENTIALS,
   PasswordResetRequiredException: AuthErrorCode.PASSWORD_RESET_REQUIRED,

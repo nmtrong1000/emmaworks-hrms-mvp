@@ -7,7 +7,6 @@ export const LANGUAGES = ['vi', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = 'vi';
 
-/** One translation file per language per module: assets/i18n/<language>/<module>.json. */
 export const TRANSLATION_MODULES = [
   'common',
   'shell',

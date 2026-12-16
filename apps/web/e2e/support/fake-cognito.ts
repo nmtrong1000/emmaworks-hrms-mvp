@@ -2,14 +2,12 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import type { Page, Route } from '@playwright/test';
 
 /**
- * Stands in for Cognito in end-to-end tests (phase 2 decision: no real user pool in CI).
- * It answers the calls Amplify makes but does not check passwords: SRP cannot be faked
- * without the password, so each user says how a login ends.
+ * Does not check passwords: SRP cannot be faked without the password, so each user says how a login
+ * ends.
  */
 export interface FakeUser {
   readonly email: string;
   readonly groups: readonly string[];
-  /** `wrongPassword`: every login fails as a wrong email or password. */
   readonly login?: 'ok' | 'newPasswordRequired' | 'wrongPassword';
 }
 
@@ -89,7 +87,6 @@ export const USERS = {
   wrongPassword: { email: 'wrong@emmaworks.store', groups: ['HR'], login: 'wrongPassword' },
 } as const satisfies Record<string, FakeUser>;
 
-/** Fakes Cognito for the page and logs in as `user` from the login page. */
 export async function logIn(page: Page, user: FakeUser, password = 'Abc12345'): Promise<void> {
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel(/^(Mật khẩu|Password)$/).fill(password);
@@ -97,7 +94,6 @@ export async function logIn(page: Page, user: FakeUser, password = 'Abc12345'): 
 }
 
 export class FakeCognito {
-  /** Calls Amplify made, by operation name. */
   readonly calls: string[] = [];
   private readonly users = new Map<string, FakeUser>();
   private readonly subs = new Map<string, string>();

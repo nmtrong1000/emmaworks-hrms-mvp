@@ -13,23 +13,15 @@ export interface AppConfig {
   readonly logLevel: LogLevel;
   readonly databaseUrl: string;
   readonly databasePoolMax: number;
-  /** User pool and web app client whose access tokens the API accepts (ADR 0012). */
   readonly cognitoUserPoolId: string;
   readonly cognitoClientId: string;
-  /** Address every email is sent from, on the SES identity of the company domain. */
   readonly sesFromAddress: string;
-  /** Address of the web app, used in links inside emails. */
   readonly webUrl: string;
-  /** S3 bucket of employee documents (File Service). */
   readonly documentsBucket: string;
-  /**
-   * Master key of the column encryption, base64 (ADR 0017). Null where nothing is encrypted or
-   * decrypted, such as the Scheduled Jobs.
-   */
+  /** Null in the Scheduled Jobs, which never encrypt or decrypt. */
   readonly columnEncryptionKey: string | null;
 }
 
-/** Injection token of the AppConfig provider. */
 export const APP_CONFIG = Symbol('APP_CONFIG');
 
 type Environment = Readonly<Record<string, string | undefined>>;
@@ -68,7 +60,6 @@ async function readSecureParameter(name: string): Promise<string> {
   return value;
 }
 
-/** A setting read from Parameter Store when `<name>_PARAM` is set, else from `<name>` itself. */
 async function readSecret(env: Environment, name: string): Promise<string | undefined> {
   const parameter = env[`${name}_PARAM`];
   if (parameter !== undefined && parameter !== '') {
@@ -78,11 +69,6 @@ async function readSecret(env: Environment, name: string): Promise<string | unde
   return value === '' ? undefined : value;
 }
 
-/**
- * Reads every setting once, when the app starts. The only place that reads process.env.
- * On Lambda the secrets come from Parameter Store (DB_URL_PARAM, COLUMN_KEY_PARAM); locally
- * from DB_URL and COLUMN_KEY.
- */
 export async function loadAppConfig(env: Environment = process.env): Promise<AppConfig> {
   const [databaseUrl, columnEncryptionKey] = await Promise.all([
     readSecret(env, 'DB_URL'),

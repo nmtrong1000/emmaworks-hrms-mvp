@@ -14,16 +14,13 @@ import {
 } from '@app/features/leave/models/leave';
 
 export interface AttachmentDialogData {
-  /** Translation key: add or replace. */
   readonly title: string;
-  /** Sends the chosen file, which has passed the checks below, with its content type. */
   readonly upload: (
     file: File,
     contentType: NonNullable<ReturnType<typeof getAttachmentContentType>>,
   ) => Observable<unknown>;
 }
 
-/** Adds or replaces the file of a leave request. Closes with true once it is saved. */
 @Component({
   selector: 'app-attachment-dialog',
   host: { class: 'dialog-small' },

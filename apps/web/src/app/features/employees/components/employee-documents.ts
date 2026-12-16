@@ -13,10 +13,6 @@ import {
 
 let nextId = 0;
 
-/**
- * The documents section of a profile: the list with download, and upload and delete
- * when the user manages the documents. The page loads the list and runs the actions.
- */
 @Component({
   selector: 'app-employee-documents',
   imports: [
@@ -100,7 +96,6 @@ let nextId = 0;
 })
 export class EmployeeDocuments {
   readonly state = input.required<ListState<EmployeeDocument>>();
-  /** True for HR, and for the only active HR user on their own profile. */
   readonly canManage = input(false);
   readonly busy = input(false);
   readonly errorKey = input<string | null>(null);

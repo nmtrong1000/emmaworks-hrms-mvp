@@ -13,7 +13,6 @@ interface Document {
   sizeBytes: number;
 }
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('employee documents', () => {
   const world = new TestWorld();
   let hr: Actor;
@@ -45,7 +44,6 @@ describe('employee documents', () => {
       .send({ fileName, contentType });
   }
 
-  /** The three steps of an upload: form, file to S3, document on the profile. */
   async function uploadDocument(
     actor: Actor,
     id: string,

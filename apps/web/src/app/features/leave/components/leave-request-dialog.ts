@@ -36,11 +36,9 @@ import {
 } from '@app/features/leave/models/leave';
 
 export interface LeaveRequestDialogData {
-  /** Active leave types, in their order. */
   readonly types: readonly LeaveType[];
 }
 
-/** What the form would send, for the day count. */
 interface Period {
   readonly leaveTypeId: string;
   readonly startDate: string;
@@ -56,16 +54,9 @@ type DayCount =
 
 const INITIAL_DAYCOUNT: DayCount = { kind: 'none' };
 
-/** How long the leave is; each shows only the fields it needs. */
 export const LEAVE_LENGTHS = ['HALF', 'DAY', 'DAYS'] as const;
 export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
 
-/**
- * "Gửi yêu cầu nghỉ phép": a type, how long (half a day, one day or several days) with only the
- * dates and halves that length needs, and a reason. Weekends and public holidays cannot be
- * picked; the dialog sums up the period with the working days counted and, for annual leave,
- * what is left. Closes with `true` once sent.
- */
 @Component({
   selector: 'app-leave-request-dialog',
   host: { class: 'dialog-medium' },
@@ -252,7 +243,6 @@ export class LeaveRequestDialog {
   protected readonly busy = signal(false);
   protected readonly minDate = fromDay(getCompanyToday());
 
-  /** Non-working days of each month loaded so far, by `YYYY-MM`. */
   private readonly closedDays = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
   private readonly loadingMonths = new Set<string>();
 
@@ -261,11 +251,8 @@ export class LeaveRequestDialog {
   protected readonly form = this.formBuilder.group({
     leaveTypeId: [this.data.types[0]?.id ?? '', required],
     length: this.formBuilder.control<LeaveLength>('DAY'),
-    /** The day, or the first day of several. */
     startDate: this.formBuilder.control<Date | null>(null, required),
-    /** Half a day: which half. */
     half: this.formBuilder.control<DayHalf>('MORNING'),
-    /** Several days: the last day, and whether the first and last are half days. */
     endDate: this.formBuilder.control<Date | null>({ value: null, disabled: true }, required),
     startAfternoon: [false],
     endMorning: [false],
@@ -283,13 +270,11 @@ export class LeaveRequestDialog {
   protected readonly selectedType = computed(
     () => this.data.types.find((type) => type.id === this.value().leaveTypeId) ?? null,
   );
-  /** Several days end at least the day after the first. */
   protected readonly endMin = computed(() => {
     const start = this.value().startDate ?? this.minDate;
     return new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
   });
 
-  /** The period in words, for the summary: "2027-09-10 (Buổi chiều) – 2027-09-13". */
   protected readonly period = computed(() => {
     // Read for its changes; the period itself comes from the form.
     this.value();
@@ -299,7 +284,6 @@ export class LeaveRequestDialog {
       : describePeriod(period, (half) => String(this.translate.instant(`enums.DayHalf.${half}`)));
   });
 
-  /** Allows a day unless its month is loaded and it is not a working day; loads the month. */
   protected readonly dateFilter = computed(() => {
     const closed = this.closedDays();
     return (date: Date | null): boolean => {
@@ -329,7 +313,6 @@ export class LeaveRequestDialog {
   constructor() {
     const today = getCompanyToday();
     this.loadMonth(getMonth(today));
-    // Only several days have a last day to check.
     this.form.controls.length.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((length) => {
@@ -368,7 +351,6 @@ export class LeaveRequestDialog {
       });
   }
 
-  /** The dates and halves the API takes, from the length and its fields. */
   private readPeriod(): Period | null {
     const value = this.form.getRawValue();
     if (value.leaveTypeId === '' || value.startDate === null) {
@@ -393,7 +375,6 @@ export class LeaveRequestDialog {
           endHalf: 'AFTERNOON',
         };
       case 'DAYS':
-        // No period to count until the last day is after the first.
         return value.endDate === null || toDay(value.endDate) <= startDate
           ? null
           : {

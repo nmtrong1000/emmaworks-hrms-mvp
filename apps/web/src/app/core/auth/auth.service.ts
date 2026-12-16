@@ -3,13 +3,11 @@ import { AuthError, AuthErrorCode, toAuthError } from './auth-error';
 import { CognitoClient, type Session, type SignInStep } from './cognito-client';
 import { type Role, getRoleFromGroups } from './role';
 
-/** The logged-in user, from the ID token. */
 export interface AuthUser {
   readonly email: string;
   readonly role: Role;
 }
 
-/** What a login screen does next. */
 export type SignInResult = 'DONE' | 'NEW_PASSWORD_REQUIRED';
 
 function toUser(session: Session | null): AuthUser | null {
@@ -20,10 +18,6 @@ function toUser(session: Session | null): AuthUser | null {
   return role === null ? null : { email: session.idToken.email, role };
 }
 
-/**
- * Login and password reset with Cognito; holds the user and the role.
- * Every error it throws is an AuthError.
- */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly cognito = inject(CognitoClient);
@@ -32,10 +26,8 @@ export class AuthService {
 
   readonly user = this.currentUser.asReadonly();
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
-  /** A login with a temporary password is waiting for a new password (AC-2.02). */
   readonly isNewPasswordPending = this.newPasswordPending.asReadonly();
 
-  /** Runs once when the app starts: picks up a session kept in the cookies. */
   async restore(): Promise<void> {
     // A session that cannot be renewed (refresh token expired or revoked) means logged out.
     const session = await this.cognito.fetchSession().catch(() => null);
@@ -68,10 +60,8 @@ export class AuthService {
   }
 
   /**
-   * The access token for an API request, renewed when needed; null when logged out.
-   * A renewed token carries the user's current groups, so a role changed in Cognito reaches the
-   * menu and the guards here at the same time as the API (NFR-09). A user left without exactly
-   * one role is logged out.
+   * A renewed token carries the user's current groups, so a role change reaches the menu and the
+   * guards together with the API.
    */
   async getAccessToken(): Promise<string | null> {
     const session = await this.cognito.fetchSession().catch(() => null);
@@ -115,7 +105,6 @@ export class AuthService {
     }
     const user = toUser(await this.cognito.fetchSession().catch(() => null));
     if (user === null) {
-      // Every user has exactly one role. Without one, the account cannot be used.
       await this.signOut();
       throw new AuthError(AuthErrorCode.NO_ROLE);
     }

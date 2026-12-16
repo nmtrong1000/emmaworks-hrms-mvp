@@ -1,6 +1,5 @@
 import { defineConfig } from 'prisma/config';
 
-/** The schema of every table, including Prisma's own `_prisma_migrations` (ADR 0014). */
 const DATABASE_SCHEMA = 'hrms';
 
 // The Prisma CLI (generate, migrate) runs outside Nest, so it reads the direct connection here.

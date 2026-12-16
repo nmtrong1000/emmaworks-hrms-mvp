@@ -42,7 +42,6 @@ import type {
 /** Every account and profile of one company fits one page. */
 const PAGE_SIZE = 100;
 
-/** An account, or an active profile without one that Admin can invite. */
 interface AccountRow {
   readonly key: string;
   readonly name: string | null;
@@ -62,10 +61,6 @@ const STATUS_TONE: Readonly<Record<UserAccount['status'], StatusTone>> = {
 
 type AccountAction = 'deactivate' | 'activate' | 'resendInvitation';
 
-/**
- * Every account, and every active profile not invited yet. Admin invites a profile or an Admin,
- * changes roles, deactivates and activates accounts (AC-3.03 to AC-3.06).
- */
 @Component({
   selector: 'app-accounts-page',
   imports: [
@@ -161,7 +156,6 @@ export class AccountsPage {
     this.filter.update((current) => ({ ...current, ...change }));
   }
 
-  /** Asks for the invitation of a profile, or of an Admin without one, then sends it. */
   protected invite(profile: ProfileListItem | null): void {
     this.dialog
       .open<InviteDialog, InviteDialogData, true>(

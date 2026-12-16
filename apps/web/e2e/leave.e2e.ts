@@ -5,7 +5,6 @@ import { getRecord } from './support/records';
 
 let api: FakeApi;
 
-/** The next Monday after today in Asia/Ho_Chi_Minh, and that week's Tuesday. */
 const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 function getNextWeekday(weekday: number): string {
   const date = new Date(`${DAY.format(new Date())}T00:00:00Z`);
@@ -29,7 +28,6 @@ async function start(page: Page, user: FakeUser, role: 'HR' | 'EMPLOYEE'): Promi
   await expect(page).toHaveURL('/');
 }
 
-/** Picks a day in the date picker of a field, as a user does. */
 async function pickDay(page: Page, label: string, day: string): Promise<void> {
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel(label, { exact: true }).fill(day);

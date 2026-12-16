@@ -35,7 +35,6 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       inject(ThemeService).restore();
-      // DESIGN.md: Material Symbols Rounded.
       inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-rounded');
       return Promise.all([inject(LanguageService).restore(), inject(AuthService).restore()]);
     }),

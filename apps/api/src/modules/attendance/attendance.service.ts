@@ -32,7 +32,6 @@ import type {
 import { getDayStatus } from './helpers/day-status';
 import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
 
-/** The check-in and check-out a correction sets on a day, with its note. */
 export interface Correction {
   readonly employeeId: string;
   readonly workDate: string;
@@ -52,7 +51,7 @@ function toDayDto(
     isToday: day.date === today,
     record: record ?? null,
   });
-  // A day with a check-in keeps the shift times it had then (Open question 5).
+  // A day with a check-in keeps the shift times it had then.
   const startMinute = record?.shiftStartMinute ?? shift?.startMinute;
   const endMinute = record?.shiftEndMinute ?? shift?.endMinute;
   return {
@@ -69,10 +68,6 @@ function toDayDto(
   };
 }
 
-/**
- * Check-in and check-out, the employee's own days and the daily list for HR. It reads working days
- * from Administration and employees with their shifts from Employees.
- */
 @Injectable()
 export class AttendanceService {
   constructor(
@@ -83,7 +78,7 @@ export class AttendanceService {
     private readonly shifts: ShiftService,
   ) {}
 
-  /** The first check-in of the day counts; the time is the server's (Decisions). */
+  /** The first check-in of the day counts; the time is the server's. */
   async checkIn(user: CurrentUser): Promise<AttendanceDayDto> {
     const employeeId = await this.requireOwnEmployeeId(user);
     const now = new Date();
@@ -115,7 +110,7 @@ export class AttendanceService {
     return this.getDay(employeeId, today);
   }
 
-  /** The employee may check out again; the last check-out counts (Open question 7). */
+  /** The employee may check out again; the last check-out counts. */
   async checkOut(user: CurrentUser): Promise<AttendanceDayDto> {
     const employeeId = await this.requireOwnEmployeeId(user);
     const now = new Date();
@@ -138,7 +133,6 @@ export class AttendanceService {
     return this.getDay(employeeId, getToday(new Date()));
   }
 
-  /** The days of the month from the start date to today, or to the last working day. */
   async getOwnMonth(user: CurrentUser, month: string): Promise<AttendanceMonthDto> {
     const employeeId = await this.requireOwnEmployeeId(user);
     const today = getToday(new Date());
@@ -174,8 +168,8 @@ export class AttendanceService {
   }
 
   /**
-   * Every employee who works on the day, with their status. Statuses are worked out
-   * here, so the status filter and paging run in memory: at most 100 employees (NFR-01).
+   * Statuses are worked out here, so the status filter and paging run in memory: at most 100
+   * employees.
    */
   async listDay(
     query: ListDailyAttendanceQueryDto,
@@ -212,10 +206,6 @@ export class AttendanceService {
     return Paged.of(items.slice(start, start + query.pageSize), items.length, query);
   }
 
-  /**
-   * HR sets the check-in and check-out of a day with a note, creating the day when there was no
-   * check-in; their own day only as the only active HR user.
-   */
   async correctDay(
     employeeId: string,
     date: string,
@@ -233,10 +223,6 @@ export class AttendanceService {
     return this.getDay(employeeId, date);
   }
 
-  /**
-   * Sets the times of a day, creating it with the shift of the day if there was no check-in, and
-   * keeps the old and new times, who changed them and the note in the audit log.
-   */
   async saveCorrection(
     client: Prisma.TransactionClient,
     correction: Correction,

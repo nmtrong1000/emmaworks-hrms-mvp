@@ -21,25 +21,21 @@ import {
 import type { AssignShiftDto, SaveShiftDto, ShiftAssignmentDto, ShiftDto } from './dto/shift.dto';
 import { EmployeesErrorCode } from './employees.errors';
 
-/** The times of a shift, in minutes after midnight. */
 export interface ShiftTimes {
   readonly name: string;
   readonly startMinute: number;
   readonly endMinute: number;
 }
 
-/** An employee who works on a day, as the Attendance module sees them. */
 export interface StaffMember {
   readonly id: string;
   readonly code: string;
   readonly fullName: string;
   readonly departmentId: string;
   readonly departmentName: string;
-  /** Null only for an employee who has no shift yet. */
   readonly shift: ShiftTimes | null;
 }
 
-/** An employee's working period and shifts, oldest first, as the Attendance module sees them. */
 export interface StaffHistory {
   readonly startDate: string;
   readonly lastWorkingDay: string | null;
@@ -51,7 +47,6 @@ export interface StaffFilter {
   readonly q?: string;
 }
 
-/** The fields of a shift that assignments and attendance need. */
 const SHIFT_TIMES = { select: { name: true, startMinute: true, endMinute: true } } as const;
 
 type AssignmentWithShift = Prisma.ShiftAssignmentGetPayload<{
@@ -107,7 +102,6 @@ function toAssignmentAudit(
   };
 }
 
-/** The latest assignment on or before `day`, from a list sorted newest first. */
 function pickShiftOn<T extends { effectiveFrom: Date }>(
   assignments: readonly T[],
   day: string,
@@ -115,7 +109,6 @@ function pickShiftOn<T extends { effectiveFrom: Date }>(
   return assignments.find((assignment) => formatDay(assignment.effectiveFrom) <= day);
 }
 
-/** A shift ends after it starts, on the same day. */
 function checkTimes(input: SaveShiftDto): void {
   if (toMinutes(input.endTime) <= toMinutes(input.startTime)) {
     throw new BusinessException(
@@ -125,10 +118,6 @@ function checkTimes(input: SaveShiftDto): void {
   }
 }
 
-/**
- * Shifts and each employee's shift from a date. The
- * Attendance module reads employees and their shifts through it.
- */
 @Injectable()
 export class ShiftService {
   constructor(
@@ -136,8 +125,6 @@ export class ShiftService {
     private readonly auditLog: AuditLogService,
     private readonly administration: AdministrationService,
   ) {}
-
-  // Shifts
 
   async list(query: ListQueryDto): Promise<Paged<ShiftDto>> {
     const where: Prisma.ShiftWhereInput =
@@ -154,7 +141,7 @@ export class ShiftService {
     );
   }
 
-  /** Employees who have no shift yet get this one from their start date (Open question 3). */
+  /** Employees who have no shift yet get this one from their start date. */
   async create(input: SaveShiftDto, actor: CurrentUser): Promise<ShiftDto> {
     checkTimes(input);
     const actorAccountId = await this.administration.getActorAccountId(actor);
@@ -184,7 +171,7 @@ export class ShiftService {
       .catch(rethrowConflict('A shift with this name exists'));
   }
 
-  /** Past days keep the times they had: attendance records copy them (Open question 5). */
+  /** Past days keep the times they had: attendance records copy them. */
   async update(id: string, input: SaveShiftDto, actor: CurrentUser): Promise<ShiftDto> {
     checkTimes(input);
     const actorAccountId = await this.administration.getActorAccountId(actor);
@@ -243,8 +230,6 @@ export class ShiftService {
     });
   }
 
-  // Shift assignments
-
   async listAssignments(
     employeeId: string,
     query: ListQueryDto,
@@ -263,10 +248,7 @@ export class ShiftService {
     return Paged.of(assignments.map(toAssignmentDto), total, query);
   }
 
-  /**
-   * Gives the employee a shift from today or a later date (Open question 4); a later date on the
-   * same day replaces the shift of that date.
-   */
+  /** A second assignment on the same date replaces the first. */
   async assign(
     employeeId: string,
     input: AssignShiftDto,
@@ -315,7 +297,6 @@ export class ShiftService {
       });
   }
 
-  /** Only a shift that has not started yet can be deleted; started days keep their shift. */
   async deleteAssignment(
     employeeId: string,
     assignmentId: string,
@@ -344,7 +325,6 @@ export class ShiftService {
     });
   }
 
-  /** The first shift of a new employee, from their start date, in the transaction that creates them. */
   async assignFirstShift(
     client: DatabaseClient,
     employee: { id: string; startDate: Date },
@@ -360,9 +340,6 @@ export class ShiftService {
     );
   }
 
-  // Read by the Attendance module
-
-  /** The shift of the employee on the day, or null when they have none. */
   async getShiftOn(employeeId: string, day: string): Promise<ShiftTimes | null> {
     const assignment = await this.prisma.shiftAssignment.findFirst({
       where: { employeeId, effectiveFrom: { lte: parseDay(day) } },
@@ -372,7 +349,6 @@ export class ShiftService {
     return assignment === null ? null : toShiftTimes(assignment.shift);
   }
 
-  /** Employees who work on the day: from their start date to their last working day. */
   async listStaffOn(day: string, filter: StaffFilter): Promise<StaffMember[]> {
     const date = parseDay(day);
     const employees = await this.prisma.employee.findMany({
@@ -421,7 +397,6 @@ export class ShiftService {
     });
   }
 
-  /** The employee's working period and every shift they had. */
   async getStaffHistory(employeeId: string): Promise<StaffHistory> {
     const employee = await this.prisma.employee.findUnique({
       where: { id: employeeId },
@@ -447,9 +422,6 @@ export class ShiftService {
     };
   }
 
-  // Helpers
-
-  /** How many employees are on each shift on the day. */
   private async countEmployeesByShift(day: string): Promise<Map<string, number>> {
     const assignments = await this.prisma.shiftAssignment.findMany({
       where: { effectiveFrom: { lte: parseDay(day) } },
@@ -488,7 +460,6 @@ export class ShiftService {
     return employees.length;
   }
 
-  /** Like documents: HR sets their own shift only as the only active HR user. */
   private async refuseOwnShift(employeeId: string, actor: CurrentUser): Promise<void> {
     if (!canApprove(await this.administration.getApprover(actor), employeeId)) {
       throw new BusinessException(

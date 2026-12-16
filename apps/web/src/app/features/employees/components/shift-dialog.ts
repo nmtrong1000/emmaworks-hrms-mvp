@@ -20,7 +20,6 @@ import { required } from '@app/shared/validators';
 import { type SaveShift, TIME_PATTERN } from '@app/features/employees/models/shift';
 
 export interface ShiftDialogData {
-  /** Translation key of the title. */
   readonly title: string;
   readonly shift: SaveShift;
   readonly save: (shift: SaveShift) => Observable<unknown>;
@@ -38,7 +37,6 @@ function endsAfterStart(group: AbstractControl): ValidationErrors | null {
     : null;
 }
 
-/** Asks for the name and times of a shift and saves them; closes with `true` once saved. */
 @Component({
   selector: 'app-shift-dialog',
   host: { class: 'dialog-medium' },

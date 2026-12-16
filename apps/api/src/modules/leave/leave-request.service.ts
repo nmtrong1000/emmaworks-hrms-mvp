@@ -64,16 +64,13 @@ const WITH_DETAILS = {
 } as const satisfies Prisma.LeaveRequestInclude;
 type RequestWithDetails = Prisma.LeaveRequestGetPayload<{ include: typeof WITH_DETAILS }>;
 
-/** Requests that hold days: pending and approved. */
 const OPEN_STATUSES = [LeaveRequestStatus.PENDING, LeaveRequestStatus.APPROVED];
 
 // Serializes one employee's requests, so two cannot both pass the balance and overlap checks.
 const LEAVE_LOCK_KEY = 5_010_002;
 
-/** Who looks at a request: the requester on their page, or HR on the approval page. */
 interface Viewer {
   readonly approver: Approver;
-  /** True on the requester's own page. */
   readonly own: boolean;
   readonly today: string;
 }
@@ -109,17 +106,14 @@ function fitsContentType(fileName: string, contentType: AttachmentContentType): 
   return ATTACHMENT_CONTENT_TYPES[contentType].some((allowed) => allowed === extension);
 }
 
-/** Where a request's files are in S3. */
 function getAttachmentFolder(requestId: string): string {
   return `leave-requests/${requestId}/`;
 }
 
-/** The request's one attachment; a new upload is written over it. */
 function getAttachmentKey(requestId: string): string {
   return `${getAttachmentFolder(requestId)}attachment`;
 }
 
-/** True when the two periods share a half day, on any date. */
 function overlaps(a: LeavePeriod, b: LeavePeriod): boolean {
   const from = a.startDate > b.startDate ? a.startDate : b.startDate;
   const to = a.endDate < b.endDate ? a.endDate : b.endDate;
@@ -137,10 +131,6 @@ function overlaps(a: LeavePeriod, b: LeavePeriod): boolean {
   });
 }
 
-/**
- * Leave requests: an employee asks for leave and HR approves or rejects it. Days are counted when
- * read, on working days only; annual leave stays within the balance (EntitlementService).
- */
 @Injectable()
 export class LeaveRequestService {
   constructor(
@@ -155,9 +145,6 @@ export class LeaveRequestService {
     private readonly logger: JsonLogger,
   ) {}
 
-  // The requester
-
-  /** What a request would count, before it is sent. */
   async countDays(input: LeavePeriodDto, user: CurrentUser): Promise<LeaveDayCountDto> {
     const profile = await this.requireOwnProfile(user);
     const type = await this.findType(input.leaveTypeId);
@@ -276,7 +263,6 @@ export class LeaveRequestService {
     return this.list({ ...this.getFilter(query), employeeId: profile.id }, query, viewer);
   }
 
-  /** The requester cancels a pending request, or an approved one before its start date. */
   async cancelOwn(id: string, user: CurrentUser): Promise<LeaveRequestDto> {
     const profile = await this.requireOwnProfile(user);
     const request = await this.find(id);
@@ -304,8 +290,6 @@ export class LeaveRequestService {
     );
     return (await this.toDtos([cancelled], { approver, own: true, today }))[0];
   }
-
-  // HR
 
   async listAll(
     query: ListLeaveRequestsQueryDto,
@@ -384,7 +368,6 @@ export class LeaveRequestService {
     return dto;
   }
 
-  /** HR cancels an approved request as a whole, at any time; its days return to the balance. */
   async cancelByHr(id: string, user: CurrentUser): Promise<LeaveRequestDto> {
     const approver = await this.administration.getApprover(user);
     const request = await this.find(id);
@@ -409,7 +392,6 @@ export class LeaveRequestService {
     return (await this.toDtos([cancelled], { approver, own: false, today: getToday() }))[0];
   }
 
-  /** Approved leave on a day, for the daily attendance list. */
   async listLeaveDays(date: string): Promise<LeaveDayListDto> {
     const day = parseDay(date);
     const requests = await this.prisma.leaveRequest.findMany({
@@ -437,9 +419,6 @@ export class LeaveRequestService {
     return { date, items };
   }
 
-  // Attachments
-
-  /** Step 1: a form the browser posts the file to S3 with. */
   async createAttachmentUpload(
     id: string,
     input: CreateAttachmentUploadDto,
@@ -461,10 +440,6 @@ export class LeaveRequestService {
     return { uploadKey, url: form.url, fields: { ...form.fields }, expiresAt: getExpiry() };
   }
 
-  /**
-   * Step 2, after the browser has posted the file: checks it and makes it the request's
-   * attachment, in place of the one there.
-   */
   async attach(id: string, input: SaveAttachmentDto, user: CurrentUser): Promise<LeaveRequestDto> {
     const request = await this.findOwnForAttachment(id, user);
     const file = await this.files.findFile(input.uploadKey);
@@ -532,12 +507,6 @@ export class LeaveRequestService {
     return this.createDownloadLink(await this.find(id));
   }
 
-  // Other modules and jobs
-
-  /**
-   * The daily clean-up job: every resigned employee's pending and approved requests that start
-   * after the last working day are cancelled by the system.
-   */
   async cancelAllAfterResignation(): Promise<number> {
     const lastDays = new Map(
       (await this.employees.listLeaveProfiles(EmployeeStatus.RESIGNED)).flatMap((profile) =>
@@ -577,7 +546,6 @@ export class LeaveRequestService {
     }
   }
 
-  /** Deletes the attachment files of these employees' requests; the rows go with the employees. */
   async deleteAttachmentFilesOf(employeeIds: readonly string[]): Promise<void> {
     const requests = await this.prisma.leaveRequest.findMany({
       where: { employeeId: { in: [...employeeIds] }, attachmentFileName: { not: null } },
@@ -587,8 +555,6 @@ export class LeaveRequestService {
       await this.files.deleteFolder(getAttachmentFolder(id));
     }
   }
-
-  // Helpers
 
   private async list(
     where: Prisma.LeaveRequestWhereInput,
@@ -608,7 +574,6 @@ export class LeaveRequestService {
     return Paged.of(await this.toDtos(requests, viewer), total, query);
   }
 
-  /** Requests that share a day with `from` to `to`, and of one status. */
   private getFilter(query: ListLeaveRequestsQueryDto): Prisma.LeaveRequestWhereInput {
     return {
       status: query.status,
@@ -712,7 +677,6 @@ export class LeaveRequestService {
     return history;
   }
 
-  /** The name of each account that decided or cancelled one of the requests. */
   private async findActorNames(
     requests: readonly RequestWithDetails[],
   ): Promise<Map<string, string>> {
@@ -872,7 +836,6 @@ export class LeaveRequestService {
     return { url, expiresAt: getExpiry() };
   }
 
-  /** Closes an open request; refuses one another user closed in the meantime. */
   private async close(
     request: RequestWithDetails,
     data: Prisma.LeaveRequestUncheckedUpdateManyInput,
@@ -939,7 +902,6 @@ export class LeaveRequestService {
     return profile;
   }
 
-  /** Emails the users who can approve. A failed email is logged; the request stays. */
   private async notifyApprovers(request: RequestWithDetails, halfDays: number): Promise<void> {
     const approvers = await this.administration.listApproverContacts(request.employeeId);
     for (const approver of approvers) {

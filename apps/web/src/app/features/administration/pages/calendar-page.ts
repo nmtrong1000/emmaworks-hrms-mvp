@@ -35,13 +35,8 @@ import {
   countDays,
 } from '@app/features/administration/models/working-calendar';
 
-/** A year has a few dozen entries at most; one page holds them all. */
 const PAGE_SIZE = 100;
 
-/**
- * "Lịch nghỉ lễ & làm bù": the working calendar, public holidays and make-up working days in one
- * list by year (AC-5.01).
- */
 @Component({
   selector: 'app-calendar-page',
   imports: [
@@ -66,7 +61,6 @@ export class CalendarPage {
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Admin changes the company policies; HR only views them, under "Quy định công ty". */
   protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
   protected readonly policyTabs = POLICY_TABS;
   protected readonly columns = [
@@ -76,7 +70,6 @@ export class CalendarPage {
     'days',
     ...(this.canEdit ? ['actions'] : []),
   ];
-  /** The entry being deleted; only its menu waits, the rest of the page stays as it is. */
   protected readonly deletingId = signal<string | null>(null);
   protected readonly filter = signal({ year: Number(getCompanyToday().slice(0, 4)), version: 0 });
 

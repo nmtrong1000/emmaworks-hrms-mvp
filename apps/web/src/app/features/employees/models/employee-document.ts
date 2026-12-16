@@ -14,7 +14,6 @@ export const DOCUMENT_TYPES: readonly DocumentType[] = [
   'OTHER',
 ];
 
-/** The files the API accepts (CreateDocumentUploadDto): content type by extension. */
 export const DOCUMENT_CONTENT_TYPES: Readonly<Partial<Record<string, DocumentContentType>>> = {
   pdf: 'application/pdf',
   doc: 'application/msword',
@@ -24,20 +23,17 @@ export const DOCUMENT_CONTENT_TYPES: Readonly<Partial<Record<string, DocumentCon
   png: 'image/png',
 };
 
-/** For the file picker. */
 export const DOCUMENT_ACCEPT = Object.keys(DOCUMENT_CONTENT_TYPES)
   .map((extension) => `.${extension}`)
   .join(',');
 
 export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
-/** The content type of an allowed file, by its extension; null for any other file. */
 export function getDocumentContentType(fileName: string): DocumentContentType | null {
   const extension = fileName.slice(fileName.lastIndexOf('.') + 1).toLowerCase();
   return fileName.includes('.') ? (DOCUMENT_CONTENT_TYPES[extension] ?? null) : null;
 }
 
-/** `2.4 MB`, `820 KB`. */
 export function formatFileSize(bytes: number): string {
   return bytes >= 1024 * 1024
     ? `${(bytes / 1024 / 1024).toFixed(1)} MB`

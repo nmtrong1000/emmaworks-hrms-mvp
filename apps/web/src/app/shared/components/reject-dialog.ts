@@ -14,13 +14,10 @@ import { required } from '@app/shared/validators';
 
 export interface RejectDialogData {
   readonly name: string;
-  /** Translation key of a hint under the reason, such as who gets it. */
   readonly hint?: string;
-  /** Rejects the request with this reason. */
   readonly save: (reason: string) => Observable<unknown>;
 }
 
-/** Asks for the reason of a rejection and rejects the request; closes with `true` once rejected. */
 @Component({
   selector: 'app-reject-dialog',
   host: { class: 'dialog-small' },

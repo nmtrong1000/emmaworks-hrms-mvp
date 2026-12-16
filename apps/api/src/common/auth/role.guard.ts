@@ -13,10 +13,7 @@ import { TokenVerifier } from './token-verifier';
 
 const BEARER = /^Bearer (\S+)$/;
 
-/**
- * Runs on every route. Verifies the access token, reads the role from it
- * and rejects roles the route does not allow. A route without @Roles or @Public is closed to all.
- */
+/** A route without @Roles or @Public is closed to all. */
 @Injectable()
 export class RoleGuard implements CanActivate {
   constructor(

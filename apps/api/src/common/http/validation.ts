@@ -21,7 +21,6 @@ export function createValidationPipe(): ValidationPipe {
   });
 }
 
-/** Raised by the global ValidationPipe; the exception filter turns it into VALIDATION_FAILED. */
 export class RequestValidationException extends BadRequestException {
   constructor(readonly details: readonly ValidationErrorDetailDto[]) {
     super('The request is not valid');

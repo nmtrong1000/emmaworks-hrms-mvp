@@ -20,18 +20,15 @@ import {
   type StaffRole,
 } from '@app/features/administration/models/account';
 
-/** The profile to invite, or null to invite an Admin by email. */
 export interface InviteDialogData {
   readonly employee: {
     readonly id: string;
     readonly fullName: string;
     readonly workEmail: string;
   } | null;
-  /** Sends the invitation. */
   readonly send: (invitation: Invitation) => Observable<unknown>;
 }
 
-/** What Admin filled in. */
 export type Invitation =
   | {
       readonly kind: 'employee';
@@ -41,10 +38,6 @@ export type Invitation =
     }
   | { readonly kind: 'admin'; readonly email: string; readonly language: AccountLanguage };
 
-/**
- * Admin invites an employee whose profile has no account, as HR or Employee, or an Admin by
- * email; the email language is picked here (AC-3.03, AC-3.04). Closes with `true` once sent.
- */
 @Component({
   selector: 'app-invite-dialog',
   host: { class: 'dialog-small' },

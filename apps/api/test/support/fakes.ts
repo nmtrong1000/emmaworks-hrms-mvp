@@ -17,24 +17,19 @@ export interface FakeUser {
   email: string;
   role: Role;
   enabled: boolean;
-  /** False once the user has set their own password. */
   invitationPending: boolean;
   temporaryPassword: string;
-  /** Times the user's refresh tokens were revoked. */
   signOuts: number;
 }
 
-/** Stands in for the Cognito user pool in API tests. */
 export class FakeUserDirectory extends UserDirectory {
   readonly users = new Map<string, FakeUser>();
-  /** The next call throws this, once. */
   failNext: Error | null = null;
 
   findByEmail(email: string): FakeUser | undefined {
     return [...this.users.values()].find((user) => user.email === email);
   }
 
-  /** Adds a user that exists in Cognito already, such as the logged-in Admin. */
   addUser(email: string, role: Role, sub: string = randomUUID()): FakeUser {
     const user: FakeUser = {
       sub,
@@ -125,7 +120,6 @@ export class FakeUserDirectory extends UserDirectory {
   }
 }
 
-/** Keeps sent emails instead of sending them. */
 export class FakeMailSender extends MailSender {
   readonly sent: Mail[] = [];
   failNext = false;
@@ -145,13 +139,10 @@ export class FakeMailSender extends MailSender {
   }
 }
 
-/** Stands in for S3 in API tests: files are a size and a content type under a key. */
 export class FakeFileService extends FileService {
   readonly files = new Map<string, StoredFile>();
-  /** Upload forms given out, by key, with the limits S3 would enforce. */
   readonly forms = new Map<string, { contentType: string; maxBytes: number; expiresAt: number }>();
 
-  /** What the browser does with an upload form: S3 refuses a file the form does not allow. */
   upload(key: string, file: StoredFile, now: number = Date.now()): boolean {
     const form = this.forms.get(key);
     if (
@@ -166,7 +157,6 @@ export class FakeFileService extends FileService {
     return true;
   }
 
-  /** Folders deleted, in order, to check which profiles needed a call to S3. */
   readonly deletedFolders: string[] = [];
 
   reset(): void {
@@ -210,7 +200,6 @@ export class FakeFileService extends FileService {
     return Promise.resolve(`https://documents.s3.ap-southeast-1.amazonaws.com/${key}?${query}`);
   }
 
-  /** Makes the next deleteFile fail, as when S3 does not answer. */
   failNextDelete = false;
 
   deleteFile(key: string): Promise<void> {

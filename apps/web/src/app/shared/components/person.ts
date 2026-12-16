@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Avatar } from './avatar';
 
-/** Avatar, name and a second line under it. */
 @Component({
   selector: 'app-person',
   imports: [Avatar],

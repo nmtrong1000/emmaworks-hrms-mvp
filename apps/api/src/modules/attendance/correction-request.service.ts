@@ -58,10 +58,6 @@ function toCorrectionRequestDto(
   };
 }
 
-/**
- * Correction requests: an employee asks for the times of a day, and HR approves them,
- * which sets the day like HR's direct correction, or rejects them with a reason.
- */
 @Injectable()
 export class CorrectionRequestService {
   constructor(
@@ -259,7 +255,6 @@ export class CorrectionRequestService {
     return request;
   }
 
-  /** Closes a pending request; refuses one another HR user closed in the meantime. */
   private async close(
     client: Prisma.TransactionClient,
     request: RequestWithEmployee,

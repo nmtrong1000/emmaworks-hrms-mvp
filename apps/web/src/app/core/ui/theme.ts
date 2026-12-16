@@ -9,10 +9,6 @@ function isThemeMode(value: string | null): value is ThemeMode {
   return value === 'light' || value === 'dark';
 }
 
-/**
- * Light or dark theme (DESIGN.md): the first visit follows the device setting; the top bar
- * toggle overrides it and is remembered on that device.
- */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);

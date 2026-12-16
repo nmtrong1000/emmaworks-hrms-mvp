@@ -18,12 +18,10 @@ interface ListItem extends Day {
   departmentName: string;
 }
 
-/** A moment in Asia/Ho_Chi_Minh. */
 function at(day: string, time: string): string {
   return `${day}T${time}+07:00`;
 }
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('daily attendance', () => {
   const world = new TestWorld();
   let hr: Actor;
@@ -36,7 +34,6 @@ describe('daily attendance', () => {
   beforeAll(() => world.start());
   afterAll(() => world.stop());
 
-  /** An employee with an account, on a shift from 2027-03-01. */
   async function addStaff(
     code: string,
     fullName: string,

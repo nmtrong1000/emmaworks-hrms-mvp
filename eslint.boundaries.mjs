@@ -2,17 +2,14 @@
 // of the elements below; an import between elements is an error unless a policy allows it.
 import boundaries from 'eslint-plugin-boundaries';
 
-/** A folder element; its path starts at the repo root. */
 function defineElement(type, pattern, options = {}) {
   return { type, pattern, partialMatch: false, ...options };
 }
 
-/** A group of single files outside the folder elements, such as an app's entry point. */
 function defineFileGroup(category, pattern) {
   return { category, pattern };
 }
 
-/** Selects an element type, or a file group when the name is one of `fileGroups`. */
 function select(name) {
   return fileGroups.some((group) => group.category === name)
     ? { file: { categories: name } }
@@ -24,12 +21,10 @@ function allow(from, to) {
 }
 
 const fileGroups = [
-  // Tool settings outside the apps' source code.
   defineFileGroup('tooling', 'eslint.{config,boundaries}.mjs'),
   defineFileGroup('tooling', '{apps/*,infra}/jest.config.js'),
   defineFileGroup('tooling', 'apps/web/{playwright.config,setup-jest}.ts'),
   defineFileGroup('tooling', 'apps/api/prisma.config.ts'),
-  // Entry points and root files of each app.
   defineFileGroup('web-app', 'apps/web/src/{main,app/app*}.ts'),
   defineFileGroup('api-app', 'apps/api/src/*.ts'),
 ];
@@ -37,7 +32,6 @@ const fileGroups = [
 const elements = [
   defineElement('tooling-scripts', 'apps/api/scripts'),
 
-  // Web app.
   defineElement('web-environments', 'apps/web/src/environments'),
   defineElement('web-core', 'apps/web/src/app/core'),
   defineElement('web-shared', 'apps/web/src/app/shared'),
@@ -45,20 +39,17 @@ const elements = [
   defineElement('web-feature', 'apps/web/src/app/features/*', { capture: ['name'] }),
   defineElement('web-e2e', 'apps/web/e2e'),
 
-  // API.
   defineElement('api-generated', 'apps/api/src/generated'),
   defineElement('api-common', 'apps/api/src/common'),
   defineElement('api-module', 'apps/api/src/modules/*', { capture: ['name'] }),
   defineElement('api-jobs', 'apps/api/src/jobs'),
   defineElement('api-test', 'apps/api/test'),
 
-  // Infrastructure.
   defineElement('infra-bin', 'infra/bin'),
   defineElement('infra-lib', 'infra/lib'),
   defineElement('infra-test', 'infra/test'),
 ];
 
-/** Each module and the modules it may use, from the arrows of HLD C3. */
 const moduleArrows = {
   employees: ['administration'],
   attendance: ['administration', 'employees'],
@@ -121,7 +112,7 @@ export default {
             allow: { to: { element: { type: 'web-feature', ...sameName } } },
           },
 
-          // API: a module uses another module only along an HLD C3 arrow, through its service.
+          // API: a module uses another module only as moduleArrows allows, through its service.
           allow('api-common', 'api-common'),
           allow('api-common', 'api-generated'),
           allow('api-generated', 'api-generated'),
@@ -145,7 +136,6 @@ export default {
           allow('api-jobs', 'api-generated'),
           allow('api-jobs', 'api-module'),
 
-          // Infrastructure.
           allow('infra-bin', 'infra-lib'),
           allow('infra-lib', 'infra-lib'),
         ],

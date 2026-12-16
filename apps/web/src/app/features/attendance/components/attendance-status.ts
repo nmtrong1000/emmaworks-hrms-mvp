@@ -6,10 +6,6 @@ import {
   type AttendanceDay,
 } from '@app/features/attendance/models/attendance';
 
-/**
- * The status of a day as chips: the status, and "late" beside it when the check-in was
- * after the shift start. A day off with no check-in shows its name.
- */
 @Component({
   selector: 'app-attendance-status',
   imports: [StatusChip, TranslatePipe],
@@ -32,7 +28,6 @@ export class AttendanceStatus {
 
   protected readonly tone = computed(() => ATTENDANCE_STATUS_TONE[this.day().status]);
 
-  /** A rest day reads "Weekend"; every other status its own name. */
   protected readonly labelKey = computed(() => {
     const day = this.day();
     return day.status === 'OFF'

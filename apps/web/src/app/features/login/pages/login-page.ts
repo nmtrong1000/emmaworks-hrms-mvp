@@ -14,7 +14,6 @@ import { email, required } from '@app/shared/validators';
 import { LoginCard } from '@app/features/login/components/login-card';
 import { getSafeReturnUrl } from '@app/features/login/models/return-url';
 
-/** Login with email and password (AC-2.01). */
 @Component({
   selector: 'app-login-page',
   imports: [
@@ -37,9 +36,7 @@ export class LoginPage {
   private readonly idle = inject(IdleSignOut);
   private readonly router = inject(Router);
 
-  /** Query parameters. */
   readonly returnUrl = input<string>();
-  /** `idle`: signed out after 30 minutes without activity (AC-2.06). `reset`: password changed. */
   readonly reason = input<string>();
 
   protected readonly form = inject(NonNullableFormBuilder).group({

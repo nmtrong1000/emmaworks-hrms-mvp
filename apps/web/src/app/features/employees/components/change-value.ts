@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { ProfileChangeField } from '@app/features/employees/models/employee';
 
-/** A value of a profile change: a gender or contract by its label, an empty value as "(empty)". */
 @Component({
   selector: 'app-change-value',
   imports: [TranslatePipe],

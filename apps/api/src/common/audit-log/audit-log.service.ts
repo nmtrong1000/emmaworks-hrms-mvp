@@ -3,7 +3,6 @@ import type { Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import { PrismaService } from '@api/common/database/prisma.service';
 
-/** A value as the audit log keeps it: JSON, with dates as `YYYY-MM-DD` or ISO strings. */
 export type AuditValue = string | number | boolean | null;
 
 export interface AuditChange {
@@ -13,7 +12,6 @@ export interface AuditChange {
 }
 
 export interface AuditEntryInput {
-  /** User account that made the change; null for a scheduled job. */
   readonly actorAccountId: string | null;
   readonly action: AuditAction;
   readonly entityType: AuditEntityType;
@@ -22,10 +20,8 @@ export interface AuditEntryInput {
   readonly changes: readonly AuditChange[];
 }
 
-/** The client to write with: the Prisma client, or the transaction the change runs in. */
 export type DatabaseClient = Prisma.TransactionClient;
 
-/** The fields whose values differ between two snapshots of a record. */
 export function listChanges<T extends Readonly<Record<string, AuditValue>>>(
   before: T | null,
   after: T | null,
@@ -38,7 +34,6 @@ export function listChanges<T extends Readonly<Record<string, AuditValue>>>(
   });
 }
 
-/** Who changed what and when (NFR-18). */
 @Injectable()
 export class AuditLogService {
   constructor(private readonly prisma: PrismaService) {}
@@ -57,7 +52,6 @@ export class AuditLogService {
     });
   }
 
-  /** Writes several entries in one query, with the client of the change. */
   async recordMany(client: DatabaseClient, entries: readonly AuditEntryInput[]): Promise<void> {
     if (entries.length === 0) {
       return;
@@ -74,7 +68,6 @@ export class AuditLogService {
     });
   }
 
-  /** Deletes entries created before `before` (NFR-19). Returns how many were deleted. */
   async deleteOlderThan(before: Date): Promise<number> {
     const result = await this.prisma.auditLogEntry.deleteMany({
       where: { createdAt: { lt: before } },

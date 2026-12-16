@@ -1,9 +1,7 @@
 import type { Gender } from '@api/generated/prisma/enums';
 
-/** 12 digits (Decree 137/2015, Art. 13). */
 export const NATIONAL_ID_PATTERN = /^\d{12}$/;
 
-/** What the profile says about the person, as `YYYY-MM-DD` and gender. */
 export interface NationalIdHolder {
   readonly dateOfBirth: string | null;
   readonly gender: Gender | null;
@@ -14,7 +12,7 @@ export interface NationalIdHolder {
  * century of birth and the gender (20th century: male 0, female 1; 21st: male 2, female 3; and so
  * on), the 5th and 6th digits the last two digits of the year of birth. A part the profile does
  * not give is not checked. The province code (digits 1 to 3) is not checked: it can be a country
- * code, and provinces merged in 2025 (docs/phases/P4_EMPLOYEE_SELF_SERVICE.md, DESIGN).
+ * code, and provinces merged in 2025.
  */
 export function isNationalIdOfHolder(number: string, holder: NationalIdHolder): boolean {
   if (!NATIONAL_ID_PATTERN.test(number)) {
@@ -41,7 +39,6 @@ export function isNationalIdOfHolder(number: string, holder: NationalIdHolder): 
   return true;
 }
 
-/** `******2345`: only the last 4 characters, for the audit log. */
 export function maskLastFour(value: string | null): string | null {
   if (value === null) {
     return null;

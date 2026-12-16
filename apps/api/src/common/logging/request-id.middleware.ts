@@ -15,7 +15,6 @@ function getApiGatewayRequestId(): string | null {
   return typeof context.requestId === 'string' ? context.requestId : null;
 }
 
-/** Gives each request an id: API Gateway's request id on Lambda, a new UUID locally. */
 export function requestIdMiddleware(
   _request: Request,
   _response: Response,

@@ -5,12 +5,10 @@ import type { Role } from '@api/common/auth/role';
 import { renderMail } from './mail-templates';
 import { type MailLanguage, translate } from './mail-translations';
 
-/** One email, ready to send. */
 export interface Mail {
   readonly to: string;
   readonly subject: string;
   readonly html: string;
-  /** The same content for clients that do not show HTML. */
   readonly text: string;
 }
 
@@ -19,7 +17,6 @@ export interface InvitationMail {
   readonly language: MailLanguage;
   readonly role: Role;
   readonly temporaryPassword: string;
-  /** Days the temporary password is valid (infra/lib/auth.ts). */
   readonly validDays: number;
 }
 
@@ -28,14 +25,12 @@ export interface ProfileChangeSubmittedMail {
   readonly language: MailLanguage;
   readonly employeeName: string;
   readonly employeeCode: string;
-  /** Keys of `enums.ProfileChangeField`. */
   readonly fields: readonly string[];
 }
 
 export interface ProfileChangeDecidedMail {
   readonly to: string;
   readonly language: MailLanguage;
-  /** Null when approved. */
   readonly rejectionReason: string | null;
 }
 
@@ -46,7 +41,6 @@ export interface MissingCheckoutReminderMail {
   readonly workDate: string;
 }
 
-/** A leave request as the email shows it; dates `YYYY-MM-DD`, days as "1.5". */
 export interface LeaveMailRequest {
   readonly leaveTypeName: string;
   readonly startDate: string;
@@ -65,11 +59,9 @@ export interface LeaveSubmittedMail extends LeaveMailRequest {
 export interface LeaveDecidedMail extends LeaveMailRequest {
   readonly to: string;
   readonly language: MailLanguage;
-  /** Null when approved. */
   readonly rejectionReason: string | null;
 }
 
-/** Sends a finished email. SES in the app; a fake in tests. */
 export abstract class MailSender {
   abstract send(mail: Mail): Promise<void>;
 }
@@ -101,7 +93,6 @@ export class SesMailSender extends MailSender {
   }
 }
 
-/** Emails in the recipient's language (NFR-23), sent through SES. */
 @Injectable()
 export class MailService {
   constructor(
@@ -109,7 +100,6 @@ export class MailService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
-  /** The invitation to a new user. */
   async sendInvitation(mail: InvitationMail): Promise<void> {
     const rendered = renderMail('invitation', mail.language, {
       role: translate(mail.language, `enums.Role.${mail.role}`),
@@ -121,7 +111,6 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  /** A profile change request waits for this HR user. */
   async sendProfileChangeSubmitted(mail: ProfileChangeSubmittedMail): Promise<void> {
     const rendered = renderMail('profile-change-submitted', mail.language, {
       employee: mail.employeeName,
@@ -134,7 +123,6 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  /** The decision on the requester's profile change request. */
   async sendProfileChangeDecided(mail: ProfileChangeDecidedMail): Promise<void> {
     const url = `${this.config.webUrl}/profile`;
     const rendered =
@@ -147,7 +135,6 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  /** Daily reminder for an employee who checked in but has not checked out. */
   async sendMissingCheckoutReminder(mail: MissingCheckoutReminderMail): Promise<void> {
     const rendered = renderMail('missing-checkout-reminder', mail.language, {
       employee: mail.employeeName,
@@ -157,7 +144,6 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  /** A leave request waits for this HR user. */
   async sendLeaveSubmitted(mail: LeaveSubmittedMail): Promise<void> {
     const rendered = renderMail('leave-submitted', mail.language, {
       employee: mail.employeeName,
@@ -169,7 +155,6 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  /** The decision on the requester's leave request. */
   async sendLeaveDecided(mail: LeaveDecidedMail): Promise<void> {
     const url = `${this.config.webUrl}/leave`;
     const leave = describeLeave(mail.language, mail);
@@ -185,7 +170,6 @@ export class MailService {
   }
 }
 
-/** "Nghỉ phép năm, 10/08/2027 – 11/08/2027 (1,5 ngày)", in the recipient's language. */
 function describeLeave(language: MailLanguage, request: LeaveMailRequest): string {
   const date = (day: string) => {
     const [year, month, dayOfMonth] = day.split('-');

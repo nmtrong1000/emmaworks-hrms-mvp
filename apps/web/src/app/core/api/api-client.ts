@@ -7,7 +7,6 @@ import type { paths } from './schema';
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
-/** Paths that have an operation for this method. */
 export type PathOf<M extends Method> = {
   [P in keyof paths]: paths[P] extends Record<M, object> ? P : never;
 }[keyof paths];
@@ -17,7 +16,6 @@ type Operation<P extends keyof paths, M extends Method> =
 
 type JsonOf<R> = R extends { content: { 'application/json': infer B } } ? B : never;
 
-/** The body of the success response: 200 or 201. */
 type SuccessBody<O> = O extends { responses: infer R }
   ? R extends { 200: infer S }
     ? JsonOf<S>
@@ -26,11 +24,9 @@ type SuccessBody<O> = O extends { responses: infer R }
       : never
   : never;
 
-/** The `data` of an operation's success response; features never see the envelope. */
 export type ResponseData<P extends keyof paths, M extends Method> =
   SuccessBody<Operation<P, M>> extends { data: infer D } ? D : never;
 
-/** The `data` of a GET operation's 200 response. */
 export type GetData<P extends PathOf<'get'>> = ResponseData<P, 'get'>;
 
 export type RequestBody<P extends keyof paths, M extends Method> =
@@ -39,7 +35,6 @@ export type RequestBody<P extends keyof paths, M extends Method> =
 type QueryOf<O> = O extends { parameters: { query?: infer Q } } ? NonNullable<Q> : never;
 type PathParamsOf<O> = O extends { parameters: { path: infer T } } ? T : never;
 
-/** Path parameters and query of a request, typed by the operation. */
 export interface RequestOptions<P extends keyof paths, M extends Method> {
   readonly path?: PathParamsOf<Operation<P, M>>;
   readonly query?: QueryOf<Operation<P, M>>;
@@ -51,7 +46,6 @@ export interface Pagination {
   readonly total: number;
 }
 
-/** One page of a list route. */
 export interface Page<T> {
   readonly items: T;
   readonly pagination: Pagination;
@@ -103,7 +97,6 @@ function getErrorCode(body: unknown): string | null {
   return typeof error.code === 'string' ? error.code : null;
 }
 
-/** The entries of `error.details`. */
 function getErrorDetails(body: unknown): ApiErrorDetail[] {
   if (typeof body !== 'object' || body === null || !('error' in body)) {
     return [];
@@ -133,7 +126,6 @@ function toApiError(response: HttpErrorResponse): ApiError {
   return new ApiError(code, response.status, getErrorDetails(response.error));
 }
 
-/** `/employees/{id}` with { id: 'x' } becomes `/employees/x`. */
 function buildUrl(path: string, parameters: unknown): string {
   const filled = path.replace(/\{(\w+)\}/g, (_match, name: string) => {
     const value: unknown =
@@ -164,7 +156,6 @@ function rethrowAsApiError(error: unknown): Observable<never> {
   return throwError(() => (error instanceof HttpErrorResponse ? toApiError(error) : error));
 }
 
-/** The single API Client: every feature calls the API through it, typed by the generated schema. */
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
   private readonly http = inject(HttpClient);
@@ -181,7 +172,6 @@ export class ApiClient {
       );
   }
 
-  /** A list route: the items of the page and the paging from `meta`. */
   getPage<P extends PathOf<'get'>>(
     path: P,
     options: RequestOptions<P, 'get'> = {},

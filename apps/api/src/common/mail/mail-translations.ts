@@ -5,7 +5,6 @@ export type MailLanguage = 'VI' | 'EN';
 
 const TRANSLATIONS: Readonly<Record<MailLanguage, unknown>> = { VI: vi, EN: en };
 
-/** The text of a key such as `email.invitation.subject`, with `{name}` parameters filled in. */
 export function translate(
   language: MailLanguage,
   key: string,

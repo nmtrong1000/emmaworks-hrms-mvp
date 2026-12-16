@@ -4,9 +4,6 @@ import type { Prisma } from '@api/generated/prisma/client';
 import { type Approver, canApprove } from '@api/modules/administration/administration.service';
 import { AttendanceErrorCode } from '@api/modules/attendance/attendance.errors';
 
-/** Rules shared by correction requests, overtime requests and HR's own corrections. */
-
-/** HR decides on, or corrects, their own attendance only as the only active HR user. */
 export function refuseOwnRequest(approver: Approver, employeeId: string): void {
   if (!canApprove(approver, employeeId)) {
     throw new BusinessException(
@@ -16,7 +13,6 @@ export function refuseOwnRequest(approver: Approver, employeeId: string): void {
   }
 }
 
-/** Both times are on the work date, in order and not in the future. */
 export function refuseInvalidTimes(workDate: string, startAt: Date, endAt: Date | null): void {
   if (getToday(startAt) !== workDate || (endAt !== null && getToday(endAt) !== workDate)) {
     throw new BusinessException(
@@ -33,7 +29,6 @@ export function refuseInvalidTimes(workDate: string, startAt: Date, endAt: Date 
   }
 }
 
-/** The `from`–`to` filter of a request list, on the work date. */
 export function getWorkDateFilter(query: {
   readonly from?: string;
   readonly to?: string;
@@ -44,7 +39,6 @@ export function getWorkDateFilter(query: {
   };
 }
 
-/** The employee name or code filter of a request list. */
 export function getEmployeeFilter(q: string | undefined): Prisma.EmployeeWhereInput | undefined {
   return q === undefined
     ? undefined

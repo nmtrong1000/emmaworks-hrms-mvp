@@ -17,10 +17,6 @@ import { CreateEmployeeDto, PersonalDetailsDto } from './employee.dto';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-/**
- * The fields to change and their new values; at least one must differ from the profile. The
- * contract fields only from HR, for their own profile.
- */
 export class CreateProfileChangeRequestDto extends IntersectionType(
   PersonalDetailsDto,
   PartialType(PickType(CreateEmployeeDto, ['startDate', 'contractType', 'officialStartDate'])),

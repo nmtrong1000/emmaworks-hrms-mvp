@@ -64,10 +64,6 @@ import { ShiftsStore } from '@app/features/employees/services/shifts-store';
 /** The same rule as CreateEmployeeDto in the API. */
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
 
-/**
- * HR creates or edits a profile, other than their own; resigns or deletes it (AC-3.02, AC-3.07);
- * manages its documents (AC-4.01).
- */
 @Component({
   selector: 'app-employee-form-page',
   imports: [
@@ -105,19 +101,15 @@ export class EmployeeFormPage implements OnInit {
   protected readonly shifts = inject(ShiftsStore);
   protected readonly shiftSection = inject(ShiftSection);
 
-  /** Route parameter; absent for a new profile. */
   readonly id = input<string>();
 
-  /** Only HR sees and enters annual leave. */
   private readonly auth = inject(AuthService);
   protected readonly isHr = computed(() => this.auth.user()?.role === 'HR');
   protected readonly contractTypes = CONTRACT_TYPES;
   protected readonly genders = GENDERS;
   protected readonly employee = signal<Employee | null>(null);
   protected readonly busy = signal(false);
-  /** True while the profile is being saved, for the loading state of the save button. */
   protected readonly saving = signal(false);
-  /** Why the profile or the lists of the form could not be loaded. */
   protected readonly loadErrorKey = signal<string | null>(null);
   private readonly errorToast = inject(FormErrorToast);
   protected readonly isNew = computed(() => this.id() === undefined);

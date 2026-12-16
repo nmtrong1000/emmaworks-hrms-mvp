@@ -14,7 +14,7 @@ HR management for one company in Vietnam with fewer than 100 employees: employee
 | Which folder a file goes in | [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md) |
 | Run, test and build on a developer machine | [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md) |
 | Deploy the app | [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md) |
-| Names, API design, database, logging, i18n, git | [docs/conventions/](docs/conventions/) |
+| Names, API design, database, logging, i18n, git, comments | [docs/conventions/](docs/conventions/) |
 | How the web app looks | [apps/web/docs/DESIGN.md](apps/web/docs/DESIGN.md) |
 | What a review checks | [web](apps/web/docs/REVIEW_CHECKLIST.md), [api](apps/api/docs/REVIEW_CHECKLIST.md), [infra](infra/docs/REVIEW_CHECKLIST.md) review checklists |
 | How a phase runs, step by step | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
@@ -31,7 +31,7 @@ Read only the files the task needs. When two files disagree, say so instead of p
 - Edit the HLD, the BRD or an ADR, or add an AWS resource, only when the user asks for it or the approved design lists it.
 - `docs/HLD.html` stays at the most general level: no ADR or BRD citations, no field names.
 - Each fact lives in one file. When a fact moves, delete it from the old file; link to it only where the reader needs it. Convention files say what to name, which rule to follow and where to put it, not how the technology works.
-- Docs cite a BRD rule with its version: `BRD v1.4.5` is section 4.5 of version 1. Code comments do not cite the BRD or the HLD; phase files trace rules to tasks.
+- Docs cite a BRD rule with its version: `BRD v1.4.5` is section 4.5 of version 1. Phase files trace rules to tasks.
 
 ## Writing
 

@@ -42,7 +42,6 @@ interface EmployeeFields {
 
 const PERIOD = { startHalf: 'MORNING', endHalf: 'AFTERNOON' };
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('leave', () => {
   const world = new TestWorld();
   let admin: Actor;
@@ -157,7 +156,6 @@ describe('leave', () => {
     world.setNow('2027-02-01T09:00:00+07:00');
     expect((await getBalance(hr)).entitledDays).toBe('16.5');
     world.setNow('2027-03-01T09:00:00+07:00');
-    // The days stop depending on gender: one rule for everyone, and one more day from 5 years.
     const changeRule = (id: string, yearlyRules: readonly Record<string, unknown>[]) =>
       world
         .http()
@@ -372,7 +370,6 @@ describe('leave', () => {
     expect(request).toMatchObject({ status: 'PENDING', days: '1.5', canCancel: true });
     expect(await getBalance(an.actor)).toMatchObject({ pendingDays: '1.5', availableDays: '3.5' });
 
-    // Another employee's request is not visible.
     const list = await world
       .http()
       .get('/me/leave-requests')
@@ -437,7 +434,6 @@ describe('leave', () => {
       'LEAVE_MAX_DAYS_EXCEEDED',
     );
 
-    // A request sent on its start date is accepted.
     await submitOk(an.actor, {
       startDate: '2027-09-09',
       endDate: '2027-09-09',
@@ -639,7 +635,6 @@ describe('leave', () => {
     expect(first.attachment).toMatchObject({ fileName: 'giay-kham.pdf', sizeBytes: 1024 });
     expect(first.canUploadAttachment).toBe(true);
 
-    // A second file replaces the first, in S3 and on the request.
     await decide(sick.id, 'approve').expect(200);
     const second = readData<WithAttachment>(await attach(sick.id, 'giay-ra-vien.pdf', 200));
     expect(second.attachment).toMatchObject({ fileName: 'giay-ra-vien.pdf' });
@@ -662,7 +657,6 @@ describe('leave', () => {
     expect(readData<{ url: string }>(link).url).toContain(`leave-requests/${sick.id}/attachment`);
     expect(readData<{ url: string }>(link).url).toContain('giay-ra-vien.pdf');
 
-    // After the last day of the request, no more uploads.
     world.setNow('2027-08-04T09:00:00+07:00');
     const late = await world
       .http()

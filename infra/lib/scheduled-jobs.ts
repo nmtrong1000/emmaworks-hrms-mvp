@@ -13,17 +13,12 @@ import { FileStorage } from './file-storage';
 
 export interface ScheduledJobsProps {
   readonly settings: EnvironmentSettings;
-  /** Folder holding the bundled jobs: apps/api/dist/jobs-bundle. */
   readonly bundlePath: string;
   readonly userPool: IUserPool;
   readonly userPoolClient: IUserPoolClient;
   readonly fileStorage: FileStorage;
 }
 
-/**
- * A Lambda function run by EventBridge Scheduler.
- * Days are in Asia/Ho_Chi_Minh.
- */
 export class ScheduledJobs extends Construct {
   readonly function: Function;
 
@@ -63,7 +58,6 @@ export class ScheduledJobs extends Construct {
     StringParameter.fromSecureStringParameterAttributes(this, 'DatabaseUrl', {
       parameterName: databaseUrlParam,
     }).grantRead(this.function);
-    // The clean-up job deletes the users of employees it deletes.
     props.userPool.grant(this.function, 'cognito-idp:AdminDeleteUser');
     props.fileStorage.grantCleanup(this.function);
     EmailIdentity.fromEmailIdentityName(

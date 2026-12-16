@@ -24,12 +24,10 @@ import {
 } from './dto/employee-document.dto';
 import { EmployeesErrorCode } from './employees.errors';
 
-/** Where a document is kept in S3. */
 export function getDocumentKey(employeeId: string, documentId: string): string {
   return `${getDocumentFolder(employeeId)}${documentId}`;
 }
 
-/** The folder of an employee's documents in S3. */
 export function getDocumentFolder(employeeId: string): string {
   return `employees/${employeeId}/`;
 }
@@ -42,7 +40,6 @@ function isAllowedContentType(value: string): value is DocumentContentType {
   return Object.hasOwn(DOCUMENT_CONTENT_TYPES, value);
 }
 
-/** True when the file name ends in an extension of the content type. */
 function fitsContentType(fileName: string, contentType: DocumentContentType): boolean {
   const extension = fileName.slice(fileName.lastIndexOf('.') + 1).toLowerCase();
   return DOCUMENT_CONTENT_TYPES[contentType].some((allowed) => allowed === extension);
@@ -60,10 +57,6 @@ function toDocumentDto(document: EmployeeDocument): EmployeeDocumentDto {
   };
 }
 
-/**
- * Documents on an employee profile: HR uploads and deletes them; HR and the employee
- * download them. Files go straight between the browser and S3 (NFR-12, NFR-13).
- */
 @Injectable()
 export class EmployeeDocumentService {
   constructor(
@@ -73,7 +66,6 @@ export class EmployeeDocumentService {
     private readonly administration: AdministrationService,
   ) {}
 
-  /** Step 1: a form the browser posts the file to S3 with. */
   async createUpload(
     employeeId: string,
     input: CreateDocumentUploadDto,
@@ -96,7 +88,6 @@ export class EmployeeDocumentService {
     return { uploadKey, url: form.url, fields: { ...form.fields }, expiresAt: getExpiry() };
   }
 
-  /** Step 2, after the browser has posted the file: checks it and adds it to the profile. */
   async createDocument(
     employeeId: string,
     input: CreateDocumentDto,
@@ -178,7 +169,6 @@ export class EmployeeDocumentService {
     return Paged.of(documents.map(toDocumentDto), total, query);
   }
 
-  /** The logged-in user's own documents. */
   async listOwnDocuments(
     user: CurrentUser,
     query: ListQueryDto,
@@ -190,7 +180,6 @@ export class EmployeeDocumentService {
     return this.createDownloadLink(await this.requireOwnEmployeeId(user), documentId);
   }
 
-  /** A link that works for 5 minutes (NFR-13). */
   async createDownloadLink(employeeId: string, documentId: string): Promise<DownloadLinkDto> {
     const document = await this.findDocument(employeeId, documentId);
     const url = await this.files.createDownloadUrl(
@@ -223,7 +212,6 @@ export class EmployeeDocumentService {
     });
   }
 
-  /** Deletes every document file of these employees; the rows go with the employees. */
   async deleteFilesOf(employeeIds: readonly string[]): Promise<void> {
     // A file reaches a profile's folder only together with its row, so a profile without rows
     // has no files and needs no call to S3.
@@ -237,7 +225,6 @@ export class EmployeeDocumentService {
     }
   }
 
-  /** HR manages their own documents only as the only active HR user (Open question 6). */
   private async refuseOwnDocuments(employeeId: string, actor: CurrentUser): Promise<void> {
     if (!canApprove(await this.administration.getApprover(actor), employeeId)) {
       throw new BusinessException(

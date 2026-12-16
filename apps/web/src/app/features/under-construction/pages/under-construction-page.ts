@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 
-/** Opened by menu items whose screens come in a later phase. */
 @Component({
   selector: 'app-under-construction-page',
   imports: [MatIconModule, TranslatePipe],

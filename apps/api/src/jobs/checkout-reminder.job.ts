@@ -5,10 +5,7 @@ import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
 import { AccountStatus } from '@api/generated/prisma/enums';
 
-/**
- * Emails today's check-ins with no check-out, to employees with an active account, in
- * their language (NFR-23). A day is reminded once, so a retried run does not send it again.
- */
+/** A day is reminded once, so a retried run does not send it again. */
 @Injectable()
 export class CheckoutReminderJob {
   constructor(

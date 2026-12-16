@@ -9,14 +9,12 @@ import {
 import { Construct } from 'constructs';
 import { EnvironmentSettings } from './config';
 
-/** The three roles. A user belongs to exactly one of these groups. */
 export const ROLE_GROUPS = ['Admin', 'HR', 'Employee'] as const;
 
 export interface AuthProps {
   readonly settings: EnvironmentSettings;
 }
 
-/** Login, user accounts and role groups (ADR 0006). */
 export class Auth extends Construct {
   readonly userPool: UserPool;
   readonly webClient: UserPoolClient;
@@ -25,14 +23,12 @@ export class Auth extends Construct {
     super(scope, id);
 
     this.userPool = new UserPool(this, 'UserPool', {
-      // Essentials for refresh token rotation, which Lite lacks (ADR 0015).
+      // Essentials for refresh token rotation, which Lite lacks.
       featurePlan: FeaturePlan.ESSENTIALS,
-      // Accounts are created by Admin only.
       selfSignUpEnabled: false,
       signInAliases: { email: true },
       signInCaseSensitive: false,
       autoVerify: { email: true },
-      // NFR-15.
       passwordPolicy: {
         minLength: 8,
         requireUppercase: true,
@@ -43,7 +39,7 @@ export class Auth extends Construct {
       },
       accountRecovery: AccountRecovery.EMAIL_ONLY,
       // Cognito's own emails, such as the forgotten password code, go through our SES identity;
-      // invitations are sent by the Mail Service (ADR 0006).
+      // invitations are sent by the Mail Service.
       email: UserPoolEmail.withSES({
         fromEmail: props.settings.emailFromAddress,
         fromName: 'Emmaworks HRMS',
@@ -57,15 +53,15 @@ export class Auth extends Construct {
     this.webClient = this.userPool.addClient('WebClient', {
       generateSecret: false,
       authFlows: { userSrp: true },
-      // A login wrong in either the email or the password gives the same answer (AC-2.01).
+      // A login wrong in either the email or the password gives the same answer.
       preventUserExistenceErrors: true,
-      // NFR-09: a role change or deactivation applies when the token is renewed.
+      // A role change or deactivation applies when the token is renewed.
       accessTokenValidity: Duration.hours(1),
       idTokenValidity: Duration.hours(1),
       refreshTokenValidity: Duration.days(30),
       enableTokenRevocation: true,
       // Each refresh gives a new refresh token; the old one works 10 more seconds, for a retry
-      // after a lost answer (ADR 0015).
+      // after a lost answer.
       refreshTokenRotationGracePeriod: Duration.seconds(10),
     });
 

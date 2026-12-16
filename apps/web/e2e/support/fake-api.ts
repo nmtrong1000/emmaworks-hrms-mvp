@@ -24,7 +24,6 @@ type LeaveBalance = Schemas['LeaveBalanceDto'];
 type LeaveRequest = Schemas['LeaveRequestDto'];
 type LeaveDay = Schemas['LeaveDayDto'];
 
-/** Monday to Friday of a month, as `/calendar-months/{month}` returns it. */
 function getCalendarMonth(month: string) {
   const [year, number] = month.split('-').map(Number);
   const days = [];
@@ -36,7 +35,6 @@ function getCalendarMonth(month: string) {
   return { month, days };
 }
 
-/** Working days from `start` to `end`, in halves, as the API counts a request. */
 function countLeaveDays(
   request: Pick<LeaveRequest, 'startDate' | 'startHalf' | 'endDate' | 'endHalf'>,
 ): string {
@@ -56,7 +54,6 @@ function countLeaveDays(
 }
 
 const API = 'http://localhost:3000';
-/** Where the fake API sends uploads and downloads; the fake S3 answers there. */
 export const S3 = 'https://documents.s3.test';
 
 const CORS = { 'access-control-allow-origin': '*' };
@@ -102,9 +99,8 @@ function fail(route: Route, status: number, code: string): Promise<void> {
 }
 
 /**
- * Stands in for the API routes and S3 in end-to-end tests (phase 3 decision: the API's own rules
- * are covered by its API tests). It keeps its data in memory and checks only the rules a screen
- * must show. The health check still reaches the real API.
+ * Checks only the rules a screen must show; the API tests cover the rest. The health check still
+ * reaches the real API.
  */
 export class FakeApi {
   readonly departments: Department[] = [];
@@ -112,7 +108,6 @@ export class FakeApi {
   readonly employees: Employee[] = [];
   readonly accounts: Account[] = [];
   readonly auditLog: AuditEntry[] = [];
-  /** Requests the screens sent, as `<METHOD> <path>`. */
   readonly calls: string[] = [];
   readonly documents: Document[] = [];
   readonly changeRequests: ChangeRequest[] = [];
@@ -121,9 +116,7 @@ export class FakeApi {
   readonly calendarEntries: CalendarEntry[] = [];
   readonly correctionRequests: CorrectionRequest[] = [];
   readonly overtimeRequests: OvertimeRequest[] = [];
-  /** The daily list HR sees on `/team-attendance`. */
   readonly attendanceDays: DailyAttendanceItem[] = [];
-  /** HR's direct corrections: `PUT /employees/{id}/attendance-days/{date}`, with the path. */
   readonly correctedDays: Record<string, unknown>[] = [];
   readonly leaveTypes: LeaveType[] = [
     {
@@ -157,9 +150,7 @@ export class FakeApi {
     },
   ];
   readonly leaveRequests: LeaveRequest[] = [];
-  /** Approved leave HR sees on `/team-attendance`. */
   readonly leaveDays: LeaveDay[] = [];
-  /** The logged-in user's annual leave, as `/me/leave-balance` returns it. */
   leaveBalance: LeaveBalance = {
     year: 2027,
     status: 'CALCULATED',
@@ -172,13 +163,9 @@ export class FakeApi {
     availableDays: '12',
     asOf: null,
   };
-  /** The logged-in user's day, as `/me/attendance/today` returns it. */
   today: AttendanceDay | null = null;
-  /** Files the browser posted to S3, by key. */
   readonly uploadedFiles = new Map<string, number>();
-  /** Employee id of the logged-in user, for "own profile" and "Hồ sơ của tôi". */
   ownEmployeeId: string | null = null;
-  /** The logged-in HR user is the only active one (AC-4.07). */
   isOnlyActiveHr = false;
 
   addDepartment(name: string, employeeCount = 0): Department {
@@ -336,7 +323,6 @@ export class FakeApi {
     await page.route(`${S3}/**`, (route) => this.handleS3(route));
   }
 
-  /** S3: takes a posted file; a download answers with a small file. */
   private async handleS3(route: Route): Promise<void> {
     const request = route.request();
     if (request.method() === 'OPTIONS') {
@@ -650,7 +636,6 @@ export class FakeApi {
     return route.fulfill({ status: 204, headers: CORS });
   }
 
-  /** `/me/...`: the logged-in user's own profile, documents and requests. */
   private handleMe(
     route: Route,
     method: string,
@@ -774,7 +759,6 @@ export class FakeApi {
     return request;
   }
 
-  /** `/leave-requests` for HR and `/me/leave-requests` for the requester. */
   private handleLeaveRequests(
     route: Route,
     method: string,
@@ -861,7 +845,6 @@ export class FakeApi {
     return ok(route, request);
   }
 
-  /** HR's `/profile-change-requests`. */
   private handleDecision(
     route: Route,
     method: string,
@@ -901,10 +884,6 @@ export class FakeApi {
     return ok(route, request);
   }
 
-  /**
-   * Correction or overtime requests: the user's own under `/me` (send, cancel), or every request
-   * for HR (approve, reject).
-   */
   private handleRequests(
     route: Route,
     method: string,
@@ -976,7 +955,6 @@ export class FakeApi {
     };
   }
 
-  /** `/shifts`. */
   private handleShifts(
     route: Route,
     method: string,
@@ -1007,7 +985,6 @@ export class FakeApi {
     return route.fulfill({ status: 204, headers: CORS });
   }
 
-  /** `/employees/{id}/shift-assignments`. */
   private handleShiftAssignments(
     route: Route,
     method: string,
@@ -1037,7 +1014,6 @@ export class FakeApi {
     return route.fulfill({ status: 204, headers: CORS });
   }
 
-  /** `/me/attendance/...`: today, check-in and check-out. */
   private handleOwnAttendance(
     route: Route,
     method: string,
@@ -1062,7 +1038,6 @@ export class FakeApi {
     return ok(route, today);
   }
 
-  /** Admin's `/working-calendar-entries`. */
   private handleCalendar(
     route: Route,
     method: string,

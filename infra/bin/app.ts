@@ -23,7 +23,7 @@ const certificateStack = new CertificateStack(app, `${settings.stackName}-Certif
 });
 tagStack(certificateStack, settings);
 
-// Deployed before the environment stack: Cognito needs the identity verified (docs/DEPLOY_RUNBOOK.md).
+// Deployed before the environment stack: Cognito needs the identity verified.
 const emailStack = new EmailStack(app, `${settings.stackName}-Email`, {
   env: { account, region: REGION },
   domainName: settings.emailDomain,

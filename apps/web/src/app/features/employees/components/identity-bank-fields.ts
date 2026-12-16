@@ -12,7 +12,6 @@ import {
   type PersonalDetails,
 } from '@app/features/employees/models/employee';
 
-/** The national ID and bank account controls, with the rules of PersonalDetailsDto in the API. */
 export function createIdentityBankGroup(formBuilder: NonNullableFormBuilder) {
   return formBuilder.group({
     nationalIdNumber: ['', Validators.pattern(NATIONAL_ID_PATTERN)],
@@ -42,7 +41,6 @@ function toText(value: string): string | null {
   return value.trim() === '' ? null : value.trim();
 }
 
-/** The form values as the API takes them: empty text is null. */
 export function readIdentityBank(value: IdentityBankValue): IdentityBankDetails {
   return {
     nationalIdNumber: toText(value.nationalIdNumber),
@@ -55,7 +53,6 @@ export function readIdentityBank(value: IdentityBankValue): IdentityBankDetails 
   };
 }
 
-/** The values of a profile, for the form. */
 export function writeIdentityBank(details: {
   readonly nationalIdNumber: string | null;
   readonly nationalIdIssueDate: string | null;
@@ -75,7 +72,6 @@ export function writeIdentityBank(details: {
   };
 }
 
-/** The "National ID card" and "Bank account" groups of a profile form. */
 @Component({
   selector: 'app-identity-bank-fields',
   imports: [

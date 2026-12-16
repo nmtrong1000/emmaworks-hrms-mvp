@@ -44,19 +44,13 @@ import {
 } from '@app/features/leave/models/leave';
 
 interface ListFilter {
-  /** Empty: every status. */
   readonly status: LeaveRequestStatus | '';
   readonly q: string;
   readonly page: number;
   readonly pageSize: number;
-  /** Raised after a change, so the list loads again. */
   readonly version: number;
 }
 
-/**
- * The "Nghỉ phép" tab of "Duyệt yêu cầu": HR approves or rejects leave requests, their own only
- * as the only active HR user, and cancels an approved one. Staff send theirs on "Nghỉ phép".
- */
 @Component({
   selector: 'app-leave-approvals-page',
   imports: [
@@ -95,7 +89,6 @@ export class LeaveApprovalsPage {
   protected readonly tabs = APPROVAL_TABS;
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
-  // HR opens the review on what waits for them.
   protected readonly filter = signal<ListFilter>({
     status: 'PENDING',
     q: '',
@@ -103,7 +96,6 @@ export class LeaveApprovalsPage {
     pageSize: 20,
     version: 0,
   });
-  /** A filter beyond the default: a search, or a status other than "pending". */
   protected readonly isFiltered = computed(
     () => this.filter().q.trim() !== '' || !['', 'PENDING'].includes(this.filter().status),
   );
@@ -226,7 +218,6 @@ export class LeaveApprovalsPage {
     });
   }
 
-  /** Emits once the user confirms, and marks the page busy. */
   private confirm(request: LeaveRequest, title: string, confirm: string): Observable<true> {
     return this.dialog
       .open<ConfirmDialog, ConfirmDialogData, boolean>(

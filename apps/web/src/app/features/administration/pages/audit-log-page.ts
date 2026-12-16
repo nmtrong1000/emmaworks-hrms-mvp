@@ -32,10 +32,8 @@ interface Lookups {
 
 const NO_LOOKUPS: Lookups = { accounts: [], names: new Map() };
 
-/** A date and time as the API sends it, such as a check-in: shown in Vietnam time (ADR 0016). */
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-/** Admin views who changed what and when, filtered by date and by user (AC-3.08). */
 @Component({
   selector: 'app-audit-log-page',
   imports: [
@@ -70,7 +68,6 @@ export class AuditLogPage {
     pageSize: 20,
   });
 
-  /** Accounts for the user filter, and employee names for the subject column. */
   private readonly lookups = toSignal(
     forkJoin([
       this.api.getPage('/user-accounts', { query: { pageSize: 100 } }),
@@ -119,7 +116,6 @@ export class AuditLogPage {
     }));
   }
 
-  /** The account email; a translation key for a scheduled job or a deleted account. */
   protected getActorLabel(entry: AuditLogEntry): string {
     return (
       entry.actorEmail ??
@@ -129,7 +125,6 @@ export class AuditLogPage {
     );
   }
 
-  /** The employee's name; a translation key when there is none or the profile is deleted. */
   protected getEmployeeLabel(entry: AuditLogEntry): string {
     if (entry.employeeId === null) {
       return 'common.none';

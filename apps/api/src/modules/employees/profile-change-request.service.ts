@@ -65,11 +65,6 @@ function isContractType(value: string): value is ContractType {
   return Object.values<string>(ContractType).includes(value);
 }
 
-/**
- * Profile change requests: an employee asks to change their personal details, and an HR user
- * their own contract too; an HR user approves, and the values go on the profile at once, or
- * rejects with a reason.
- */
 @Injectable()
 export class ProfileChangeRequestService {
   constructor(
@@ -180,7 +175,6 @@ export class ProfileChangeRequestService {
     return this.toProfileChangeRequestDto(cancelled, null, false);
   }
 
-  /** Every request, for HR, the pending ones first. */
   async listAllRequests(
     query: ListProfileChangeRequestsQueryDto,
     user: CurrentUser,
@@ -347,7 +341,6 @@ export class ProfileChangeRequestService {
     });
   }
 
-  /** HR decides on a pending request; on their own only as the only active HR user. */
   private refuseUndecidable(request: ProfileChangeRequest, approver: Approver): void {
     if (request.status !== ProfileChangeRequestStatus.PENDING) {
       throw new BusinessException(
@@ -382,8 +375,6 @@ export class ProfileChangeRequestService {
     return request;
   }
 
-  /** The values to keep in the request: the numbers encrypted, like on the profile. */
-  /** The values a request can change, as they are on the profile now. */
   private readCurrent(employee: Employee): ProfileChangeValues {
     return {
       ...readPersonalDetails(employee, this.cipher),
@@ -393,7 +384,6 @@ export class ProfileChangeRequestService {
     };
   }
 
-  /** The contract columns of a change, refused like a profile update when they do not fit. */
   private toContractColumns(
     current: ProfileChangeValues,
     change: ProfileChange,
@@ -470,7 +460,6 @@ export class ProfileChangeRequestService {
     };
   }
 
-  /** The proposed changes for the audit log, the numbers masked. */
   private listProposedChanges(current: ProfileChangeValues, change: ProfileChange): AuditChange[] {
     return maskAuditChanges(
       listGivenFields(change).map((field) => ({
@@ -481,10 +470,6 @@ export class ProfileChangeRequestService {
     );
   }
 
-  /**
-   * @param current the profile values now, shown next to the proposed ones; null once decided.
-   * @param approver the HR user looking, to say whether they may decide; false for the requester.
-   */
   private toProfileChangeRequestDto(
     request: RequestWithEmployee,
     current: ProfileChangeValues | null,
@@ -512,10 +497,7 @@ export class ProfileChangeRequestService {
     };
   }
 
-  /**
-   * Emails the users who can approve, as `listApproverContacts` picks them. A failed
-   * email is logged; the request stays.
-   */
+  /** A failed email is logged; the request stays. */
   private async notifyApprovers(
     request: RequestWithEmployee,
     fields: readonly string[],

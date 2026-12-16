@@ -1,6 +1,5 @@
 import { type Actor, TestWorld, readData, readError, readMeta } from './support/world';
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('positions', () => {
   const world = new TestWorld();
   let admin: Actor;

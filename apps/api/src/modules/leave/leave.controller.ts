@@ -49,7 +49,6 @@ import {
   UpdateLeaveTypeDto,
 } from './dto/leave-type.dto';
 
-/** Leave types, annual leave balances, leave requests and their attachment. */
 @ApiTags('leave')
 @ApiBearerAuth()
 @Controller()
@@ -117,8 +116,6 @@ export class LeaveController {
   ): Promise<LeaveTypeDto> {
     return this.leaveTypes.setActive(id, true, user);
   }
-
-  // The requester
 
   @Get('me/leave-balance')
   @Roles(Role.HR, Role.EMPLOYEE)
@@ -216,8 +213,6 @@ export class LeaveController {
   ): Promise<AttachmentDownloadLinkDto> {
     return this.requests.createOwnDownloadLink(params.id, user);
   }
-
-  // HR
 
   @Get('leave-requests')
   @Roles(Role.HR)

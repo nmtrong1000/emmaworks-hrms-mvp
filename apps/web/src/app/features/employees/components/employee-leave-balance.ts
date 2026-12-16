@@ -31,22 +31,15 @@ type LeaveBalance = components['schemas']['LeaveBalanceDto'];
 
 type BalanceState =
   | { readonly kind: 'loading' }
-  /** `isLoading`: loading again after a change; the figures shown stay until it arrives. */
   | { readonly kind: 'loaded'; readonly value: LeaveBalance; readonly isLoading: boolean }
   | { readonly kind: 'failed'; readonly errorKey: string };
 
 const INITIAL_BALANCESTATE: BalanceState = { kind: 'loading' };
 
-/** Half days as "7", "7.5" or "7,5". */
 const HALF_DAYS_PATTERN = /^\d{1,3}([.,][05])?$/;
 
 let nextId = 0;
 
-/**
- * The "Phép năm" section of a profile for HR: this year's annual leave as a sum, granted plus
- * carried over minus used and pending, equal to what is left. Until the employee sends a first
- * leave request, HR enters or corrects the opening balance from the section head.
- */
 @Component({
   selector: 'app-employee-leave-balance',
   imports: [
@@ -171,9 +164,7 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeLeaveBalance {
-  /** The saved profile; the balance loads again when it changes, as after HR saves it. */
   readonly employee = input.required<Employee>();
-  /** False on HR's own profile while another active HR user manages it. */
   readonly canManage = input(true);
 
   private readonly api = inject(ApiClient);
@@ -185,7 +176,6 @@ export class EmployeeLeaveBalance {
   protected readonly headingId = `employee-leave-balance-${nextId++}`;
   protected readonly year = Number(getCompanyToday().slice(0, 4));
   protected readonly busy = signal(false);
-  /** The opening balance field is open. */
   protected readonly editing = signal(false);
   private readonly version = signal(0);
 
@@ -207,7 +197,6 @@ export class EmployeeLeaveBalance {
     { initialValue: INITIAL_BALANCESTATE },
   );
 
-  /** Opens the opening balance field, filled with the one saved if any. */
   protected openOpening(balance: LeaveBalance): void {
     this.form.reset({ openingDays: balance.openingBalance ? this.days(balance.entitledDays) : '' });
     this.editing.set(true);

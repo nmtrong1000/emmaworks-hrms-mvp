@@ -39,19 +39,13 @@ import {
 } from '@app/features/employees/models/profile-change-request';
 
 interface ListFilter {
-  /** Empty: every status. */
   readonly status: ProfileChangeRequestStatus | '';
   readonly q: string;
   readonly page: number;
   readonly pageSize: number;
-  /** Raised after a decision, so the list loads again. */
   readonly version: number;
 }
 
-/**
- * "Duyệt yêu cầu": HR approves profile change requests, which go on the profile at once,
- * or rejects them with a reason (AC-4.06); their own only as the only active HR user (AC-4.07).
- */
 @Component({
   selector: 'app-approvals-page',
   imports: [

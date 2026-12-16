@@ -1,6 +1,5 @@
-// Bundles the compiled API (dist/, built by `nest build` so decorator metadata is kept)
-// into one file per Lambda function: dist/lambda-bundle/index.js for the API and
-// dist/jobs-bundle/index.js for the Scheduled Jobs.
+// Bundles the compiled API into one file per Lambda function. It starts from `nest build` output,
+// so decorator metadata is kept.
 import { cpSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
@@ -35,7 +34,7 @@ const bundleMappedTypesDependencies = {
 
 for (const bundle of BUNDLES) {
   await buildBundle(bundle);
-  // Email templates are read from disk next to the code (src/common/mail/mail-templates.ts).
+  // Email templates are read from disk next to the code.
   cpSync('dist/common/mail/templates', join(dirname(bundle.outfile), 'templates'), {
     recursive: true,
   });

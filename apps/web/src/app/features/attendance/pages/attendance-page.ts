@@ -35,13 +35,11 @@ import {
   shiftMonth,
 } from '@app/features/attendance/models/attendance';
 
-/** `isLoading` is true while a newer value is on its way and the older one stays on screen. */
 type Loaded<T> =
   | { readonly kind: 'loading' }
   | { readonly kind: 'loaded'; readonly value: T; readonly isLoading: boolean }
   | { readonly kind: 'failed'; readonly errorKey: string };
 
-/** One request as states: loaded or failed, without the loading state. */
 function request<T>(source: Observable<T>): Observable<Loaded<T>> {
   return source.pipe(
     map((value): Loaded<T> => ({ kind: 'loaded', value, isLoading: false })),
@@ -49,10 +47,6 @@ function request<T>(source: Observable<T>): Observable<Loaded<T>> {
   );
 }
 
-/**
- * "Chấm công": check in and out, the user's days of a month (AC-5.04, AC-5.09), and their
- * correction and overtime requests.
- */
 @Component({
   selector: 'app-attendance-page',
   imports: [
@@ -82,9 +76,7 @@ export class AttendancePage {
   protected readonly currentMonth = getCompanyToday().slice(0, 7);
   protected readonly month = signal(this.currentMonth);
   protected readonly busy = signal(false);
-  /** Raised after a request is sent, so "Yêu cầu của tôi" loads again. */
   protected readonly requestsVersion = signal(0);
-  /** Raised after a check-in or check-out, so the month loads again. */
   private readonly version = signal(0);
 
   /** Set from the answer of a check-in or check-out, so the card changes without a reload. */
@@ -138,7 +130,6 @@ export class AttendancePage {
     this.send(this.api.post('/me/attendance/check-out', null), 'attendance.today.checkedOut');
   }
 
-  /** A correction of a past day or today (Decisions). */
   protected requestCorrection(): void {
     this.openRequestDialog({
       title: 'attendance.requests.newCorrection',
@@ -161,7 +152,6 @@ export class AttendancePage {
     });
   }
 
-  /** Overtime of any day, also in advance (Decisions). */
   protected requestOvertime(): void {
     this.openRequestDialog({
       title: 'attendance.requests.newOvertime',
@@ -215,7 +205,6 @@ export class AttendancePage {
     });
   }
 
-  /** Loads today; the card on screen stays until the answer arrives. */
   private loadToday(): void {
     request(this.api.get('/me/attendance/today'))
       .pipe(takeUntilDestroyed(this.destroyRef))

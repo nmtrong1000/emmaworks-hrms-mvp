@@ -12,7 +12,6 @@ const NEW_EMPLOYEE = {
   contractType: 'PROBATION',
 };
 
-// Needs the local PostgreSQL: docker compose up -d. Settings come from the environment (.env.example).
 describe('employee profiles', () => {
   const world = new TestWorld();
   let hr: Actor;
