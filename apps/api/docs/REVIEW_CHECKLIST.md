@@ -5,6 +5,7 @@
 ### Best practices
 
 - [ ] New files are in the folder that `docs/PROJECT_STRUCTURE.md` gives them.
+- [ ] Comments follow `docs/conventions/COMMENTS.md`.
 - [ ] Every route declares the roles allowed to call it.
 - [ ] Allowed roles match the permissions table in `docs/BRD.md`.
 - [ ] The user's role is read from the token.

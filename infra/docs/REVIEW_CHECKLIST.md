@@ -5,6 +5,7 @@
 ### Best practices
 
 - [ ] New files are in the folder that `docs/PROJECT_STRUCTURE.md` gives them.
+- [ ] Comments follow `docs/conventions/COMMENTS.md`.
 - [ ] Stack, construct and resource names and tags follow `docs/conventions/NAMING.md`.
 - [ ] Function and method names start with a verb, except the cases `docs/conventions/NAMING.md` lists.
 - [ ] Functions, constants and types come before classes.
