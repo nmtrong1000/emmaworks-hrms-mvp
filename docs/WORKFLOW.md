@@ -1,65 +1,60 @@
 # Phase workflow
 
-This workflow applies to every phase. Each phase's scope, tasks and acceptance criteria are in `docs/phases/`. After IMPLEMENTATION come three loops in sequence, each with its own RESOLVE FEEDBACK step and a maximum number of rounds: TESTING (2 rounds), REVIEW done by the agent itself (2 rounds), HUMAN REVIEW (2 rounds).
+This workflow applies to every phase. Each phase's scope, tasks and acceptance criteria are in `docs/phases/`. After IMPLEMENTATION come three loops in sequence, each with its own RESOLVE FEEDBACK step: TESTING (2 rounds), SELF REVIEW by the agent (2 rounds), and HUMAN REVIEW, done part by part with no round limit.
 
 ## Diagram
 
 ```mermaid
 flowchart TD
-    subgraph LP[PLANNING loop, max 2 rounds]
-        P[PLANNING] -->|Open questions| Q[ASK QUESTIONS]
-        Q -->|Round 1| P
-    end
-    P -->|User approves the plan| D[DESIGN]
-    Q -->|After round 2| P
-    D --> I[IMPLEMENTATION]
-    I --> T
+    classDef agent fill:#eef3ff,stroke:#5b7bd5,color:#1e2a4a
+    classDef user fill:#fff5e1,stroke:#d9a03f,color:#4a3510
+    classDef ship fill:#e8f6ec,stroke:#46a364,color:#183d24
+    classDef stop fill:#fdecec,stroke:#d05252,color:#5a1a1a
 
-    subgraph LT[TESTING loop, max 2 rounds]
-        T[TESTING] -->|Failures| RT[RESOLVE FEEDBACK<br/>fix test failures]
-        RT -->|Round 1| T
-    end
-    T -->|All pass| R
-    RT -->|After round 2, remaining failures<br/>go into HUMAN REVIEW| R
+    P[PLANNING] --> Q[ASK QUESTIONS<br/><i>max 40 questions</i>]
+    Q -->|plan approved| D[DESIGN<br/><i>max 20 questions</i>]
+    D -->|design approved| I[IMPLEMENTATION]
+    I --> T[TESTING<br/><i>max 2 rounds</i>]
+    T --> R[SELF REVIEW<br/><i>max 2 rounds</i>]
+    R --> H[HUMAN REVIEW]
+    H -->|code part reviewed| C[CHECK AND COMMIT]
+    C -->|next part| H
+    H -->|docs part reviewed| PR[PULL REQUEST]
+    PR -->|CI passed| ST[DEPLOY STAGING]
+    ST -->|smoke checks pass| DC[DOCS COMMIT]
+    DC --> Z([Phase done])
+    ST -.->|smoke check fails| I
+    H -.->|stop| X([Stop, no commit])
 
-    subgraph LR[REVIEW loop, by the agent, max 2 rounds]
-        R[REVIEW] -->|Issues| RR[RESOLVE FEEDBACK<br/>fix review issues]
-        RR -->|Round 1| R
-    end
-    R -->|No issues left| H
-    RR -->|After round 2| H
-
-    subgraph LH[HUMAN REVIEW loop, max 2 rounds]
-        H[HUMAN REVIEW<br/>with test checklist] -->|User asks for changes,<br/>rounds left| RH[RESOLVE FEEDBACK<br/>fix per user]
-        RH --> H
-    end
-    H -->|User approves| C[COMMIT]
-    C --> S[DEPLOY STAGING]
-    S -->|Smoke checks pass| Z[Phase done]
-    S -->|Smoke checks fail:<br/>fix on a new branch| I
-    H -->|2 rounds of fixes,<br/>user still not approving| U{User decides}
-    U -->|Approve| C
-    U -->|Move the rest to a later phase| C
-    U -->|Stop the phase| X[Stop, no commit]
+    class P,Q,D,I,T,R,C agent
+    class H user
+    class PR,ST,DC,Z ship
+    class X stop
 ```
 
 ## Steps
 
 ### PLANNING
 
-- **Work:** create a new branch from `main`; read the phase file in `docs/phases/` and the BRD rules and NFRs its scope touches; identify tasks with IDs, acceptance criteria and open questions. Ask the open questions in at most 2 rounds; a question still open after round 2 takes its recommended answer, recorded under Decisions.
-- **Output:** the phase execution plan, filled in the phase file in `docs/phases/`.
+- **Work:** create a new branch from `main`; read the phase file in `docs/phases/` and the BRD rules and NFRs its scope touches; identify tasks with IDs and acceptance criteria, and list the gaps and conflicts in the requirements.
+- **Output:** the draft phase execution plan, filled in the phase file in `docs/phases/`.
+- **Next:** ASK QUESTIONS.
+
+### ASK QUESTIONS
+
+- **Work:** ask the user about each gap or conflict with the question tool, not as chat text: 4 questions a round, at most 10 rounds (40 questions). Each question asks about one thing, gives a real example and offers options to tick, with the recommended one first and marked "(Recommended)". After each round, record the answers under Decisions and update the tasks and acceptance criteria.
+- **Output:** the phase execution plan with every answer applied.
 - **Next:** the user approves the plan.
 
 ### DESIGN
 
-- **Work:** design the API routes, DTOs, Prisma schema changes, screens and flows for the phase.
-- **Output:** the design; update `docs/HLD.html` when the architecture changes, add an ADR in `docs/decisions/` for a new decision, and follow `apps/web/docs/DESIGN.md` for screens.
-- **Next:** the design matches the approved plan.
+- **Work:** copy [docs/phases/DESIGN_TEMPLATE.md](phases/DESIGN_TEMPLATE.md) to `docs/phases/PHASE_DESIGN.md` and fill it in. Ask the user about each open point of the design with the question tool: 4 questions a round, at most 5 rounds (20 questions), each with the recommended option first. Record the answers in the design. Tell the user where the design is; do not paste it into the chat.
+- **Output:** the design in `docs/phases/PHASE_DESIGN.md`. Once the user approves it: update `docs/HLD.html` and the BRD as the design lists, and add the ADRs it lists in `docs/decisions/`.
+- **Next:** the user approves the design.
 
 ### IMPLEMENTATION
 
-- **Work:** write code by task ID.
+- **Work:** write code by task ID, following the approved design. Code that needs a table, route, DTO, error, email, screen or AWS resource the design does not list waits: update the design and ask the user first.
 - **Output:** code, migrations and tests for the phase.
 - **Next:** every task of the phase is done.
 
@@ -73,15 +68,15 @@ flowchart TD
 
 - **Work:** fix the failures from the TESTING round just run.
 - **Output:** fixed code.
-- **Next:** round 1: rerun TESTING. Round 2: go to REVIEW and record remaining failures for HUMAN REVIEW.
+- **Next:** round 1: rerun TESTING. Round 2: go to SELF REVIEW and record remaining failures for HUMAN REVIEW.
 
-### REVIEW
+### SELF REVIEW
 
 - **Work:** the agent reviews the changes itself, without the user, against the review checklists of the apps it changes: [web](../apps/web/docs/REVIEW_CHECKLIST.md), [api](../apps/api/docs/REVIEW_CHECKLIST.md), [infra](../infra/docs/REVIEW_CHECKLIST.md).
 - **Output:** a list of issues: unchecked best practices that apply and anti-patterns found.
 - **Next:** an empty list means go to HUMAN REVIEW.
 
-### RESOLVE FEEDBACK after REVIEW
+### RESOLVE FEEDBACK after SELF REVIEW
 
 - **Work:** the agent fixes each issue, reruns the automated tests and checks the affected acceptance criteria.
 - **Output:** fixed code, new test results.
@@ -89,51 +84,61 @@ flowchart TD
 
 ### HUMAN REVIEW
 
-- **Work:** present to the user per section "HUMAN REVIEW content".
-- **Output:** the user's decision.
-- **Next:** the user approves: go to COMMIT. The user asks for changes: go to RESOLVE FEEDBACK.
+- **Work:** the user reviews the changes in five parts, in this order: database (`schema.prisma`, migrations, seed), api, infra, web, docs. A part with no changes is skipped. For each part, present it per section "HUMAN REVIEW content", then only answer and fix until the user says the part is reviewed. Do not ask whether to commit.
+- **Output:** each part reviewed by the user.
+- **Next:** the user asks for changes: RESOLVE FEEDBACK. The user says a code part (database, api, infra, web) is reviewed: CHECK AND COMMIT. The user says the docs part is reviewed: PULL REQUEST; the docs stay uncommitted until DOCS COMMIT. At any point the user may move the rest to a later phase or stop the phase.
 
 ### RESOLVE FEEDBACK after HUMAN REVIEW
 
-- **Work:** fix per the user's request, rerun related tests, present again.
-- **Output:** fixed code, new test results.
-- **Next:** back to HUMAN REVIEW. After 2 rounds of fixes without approval, the user decides: approve, move the rest to a later phase, or stop the phase.
+- **Work:** fix per the user's request. Do not run lint, format, type check, build or tests.
+- **Output:** fixed code.
+- **Next:** back to HUMAN REVIEW of the same part.
 
-### COMMIT
+### CHECK AND COMMIT
 
-- **Work:** commit, push and open a pull request per [docs/conventions/GIT.md](./conventions/GIT.md); merge it into `main` once CI passes.
-- **Output:** the phase merged into `origin/main`.
-- **Next:** CI starts DEPLOY STAGING.
+- **Work:** run lint, format check, type check, build and the tests of the part's app (database and api: api; infra; web), fix what fails, then commit only the part's files per [docs/conventions/GIT.md](./conventions/GIT.md). The user saying the part is reviewed approves this commit.
+- **Output:** one commit for the part.
+- **Next:** the next part's HUMAN REVIEW.
+
+### PULL REQUEST
+
+- **Work:** push the code commits and open a pull request per [docs/conventions/GIT.md](./conventions/GIT.md); wait for CI to pass.
+- **Output:** an open pull request with CI passing.
+- **Next:** DEPLOY STAGING.
 
 ### DEPLOY STAGING
 
-- **Work:** CI runs the migrations and deploys to staging. The agent then runs a smoke check for each acceptance criterion on staging and records the results under Verification in the phase file.
+- **Work:** the user deploys the phase branch to staging by hand. The agent then runs a smoke check for each acceptance criterion on staging and records the results under Verification in the phase file.
 - **Output:** the phase running on staging; Verification filled in for staging.
-- **Next:** every smoke check passes: the phase is done. A check fails: record it under Deviations, create a new branch from `main` and go back to IMPLEMENTATION; PLANNING and DESIGN are skipped.
+- **Next:** every smoke check passes: set the phase file's status to done, empty `docs/phases/PHASE_DESIGN.md` and go to DOCS COMMIT. A check fails: record it under Deviations and go back to IMPLEMENTATION on the same branch; PLANNING and DESIGN are skipped.
+
+### DOCS COMMIT
+
+- **Work:** run the format check, commit every doc changed in the phase (the phase file, BRD, NFR, HLD, ADRs, conventions, README) in one `docs` commit on the phase branch and push it, then merge the pull request into `main` without waiting for CI: the code already passed CI and staging.
+- **Output:** the whole phase, code and docs, merged into `origin/main`.
+- **Next:** the phase is done.
 
 ## Counting rounds
 
-- A round is one run of the main step (TESTING, REVIEW or HUMAN REVIEW) plus one RESOLVE FEEDBACK after it. The loop ends early when the main step has nothing left to fix.
-- Every RESOLVE FEEDBACK reruns the related tests to confirm the fix; that rerun does not count as a new round.
+- A round is one run of the main step (TESTING or SELF REVIEW) plus one RESOLVE FEEDBACK after it. The loop ends early when the main step has nothing left to fix.
+- RESOLVE FEEDBACK after TESTING or SELF REVIEW reruns the related tests to confirm the fix; that rerun does not count as a new round. HUMAN REVIEW has no rounds.
 - No extra loops once the rounds are used. Remaining failures or issues are not dropped: the agent lists them in HUMAN REVIEW for the user to decide.
 
 ## HUMAN REVIEW content
 
-The agent sends one message in this form. A section with nothing in it says "None." The user checklist leaves out what the agent has fully checked itself; the user should never have to ask how to test.
+The agent sends one message per part, in this form. A section with nothing in it says "None." The user checklist leaves out what the agent has fully checked itself; the user should never have to ask how to test.
 
 ````markdown
-## HUMAN REVIEW: Phase <n>, round <n>
+## HUMAN REVIEW: Phase <n>, <database | api | infra | web | docs>
 
 ### Changes
-- `web`: T-<n>.<nn> <what changed>
-- `api`: T-<n>.<nn> <what changed>; migrations: <names>; `openapi.json`: <routes added or changed>
-- `infra`: T-<n>.<nn> <what changed>
+- T-<n>.<nn> <what changed>; database: migrations <names>; api: `openapi.json` routes added or changed
 
 ### Test results
-- Automated: web <passed>/<total>, api <passed>/<total>, infra <passed>/<total>
+- Automated, from TESTING: <app> <passed>/<total>
 - AC-<n>.<nn>: pass | fail. Evidence: <log, API response or screenshot>
 
-### Fixed in TESTING and REVIEW
+### Fixed in TESTING and SELF REVIEW
 - <failure or issue>: <fix>
 
 ### Still open
@@ -144,7 +149,6 @@ The agent sends one message in this form. A section with nothing in it says "Non
    Do: <clicks or commands, in order>
    Expect: <result>
 
-### Planned commits
+### Planned commit
 - `<type>(<scope>): <description>`
-- Pull request: `<title>`
 ````

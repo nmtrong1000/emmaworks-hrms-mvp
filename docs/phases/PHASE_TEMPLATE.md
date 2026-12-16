@@ -61,7 +61,7 @@ Filled at PLANNING and approved with the plan. The phase is done when every crit
 - Criterion: one sentence in the BRD's words on what a user can or cannot do, or what the system does. No status codes, routes or other technical terms.
 - Example: one or two cases with real values: role, dates as yyyy-MM-dd, numbers, then the result.
 Limits:
-- At most 10 criteria. More means the phase is too big: propose a split under Open questions instead.
+- At most 15 criteria. More means the phase is too big: propose a split at ASK QUESTIONS instead.
 - One criterion per outcome a user can see; rules that lead to the same outcome share one criterion.
 - No criterion for what the review checklists check on every change: role permissions from BRD v1.4.5, screen width, translations.
 The agent writes the unit, API and end-to-end tests itself; each test name starts with the AC ID it covers.
@@ -71,29 +71,11 @@ A criterion changed after approval is listed under Deviations.
 | ID | Rule | Criterion | Example |
 | --- | --- | --- | --- |
 
-## Open questions
-
-<!--
-Filled at PLANNING. A numbered list. Each item: the gap or conflict found in the requirements, the question, and the recommended answer.
-Keep each question short and ask about one thing only. Split questions that need independent answers.
-Use one of these formats:
-Q<n>. <question> (pick one)
-- ( ) <option>
-- ( ) Other:
-
-Q<n>. <question> (pick any)
-- [ ] <option>
-- [ ] Other:
-
-Use radio options for mutually exclusive answers and checkboxes when multiple answers can apply. Include a recommended option when the requirements support one, marked `(Recommended)`.
-The questions are asked in at most 2 rounds. When the user answers, move the item to Decisions and delete it here. A question still open after round 2 takes its recommended answer and moves to Decisions with "(recommended answer, not confirmed)".
--->
-
 ## Decisions
 
 <!--
-Filled when the user answers an open question or decides at HUMAN REVIEW.
-Format: - <decision>. Reason: <why>. (<Open question n | HUMAN REVIEW round n>)
+Filled when the user answers at ASK QUESTIONS or decides at HUMAN REVIEW.
+Format: - <decision>. Reason: <why>. (<ASK QUESTIONS round n | HUMAN REVIEW round n>)
 An architecture decision also gets an ADR; link it here.
 -->
 
