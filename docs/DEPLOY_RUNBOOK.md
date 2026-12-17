@@ -219,7 +219,7 @@ aws ssm put-parameter --profile <profile name> --region ap-southeast-1 \
   --value "<email address>"
 ```
 
-After the deploy, AWS sends **AWS Notification - Subscription Confirmation** to the address. Click **Confirm subscription** in it: no alarm is emailed before that.
+After the deploy, AWS sends **AWS Notification - Subscription Confirmation** to the address. Click **Confirm subscription** in it: no alarm is emailed before that. If the email is lost or its link has expired: AWS console → **SNS** → **Subscriptions** → select the address → **Request confirmation**.
 
 ### A5. Bootstrap CDK in both regions
 
@@ -530,6 +530,16 @@ Two CloudWatch alarms email the address of [A4b](#a4b-set-the-address-that-recei
 | --- | --- | --- |
 | `ApiErrors` | The API answers 3 requests with a `5xx` in 5 minutes | Read the errors in the API logs as above |
 | `SilentFailures` | A scheduled job crashes, or an error other than a failed request is logged, such as an email not sent | Read the errors in the logs of the API and of the Scheduled Jobs |
+
+The email says which alarm went off and when, in UTC (Vietnam time is 7 hours ahead), but not what failed. To find the error, open CloudWatch → **Logs Insights**, select the log groups whose names have `ApiFunctionLogs` and `ScheduledJobsLogs`, set the time range around the time in the email and run:
+
+```
+filter level = "error" or @message like /ERROR/
+| fields @timestamp, @log, event, errorMessage, @message
+| sort @timestamp desc
+```
+
+An alarm goes back to `OK` by itself, without an email. Its state and past changes are in CloudWatch → **Alarms** → the alarm → **History**.
 
 To test the emails: AWS console → **Lambda** → the function whose name has `ScheduledJobsFunction` → **Test**, with the event `{"job":"alarm-test"}`. The run fails with `Unknown job alarm-test` and changes no data; the `SilentFailures` email arrives within about 10 minutes.
 
