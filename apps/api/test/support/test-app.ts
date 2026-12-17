@@ -120,6 +120,9 @@ export async function clearDatabase(app: { get: INestApplication['get'] }): Prom
   await prisma.$executeRawUnsafe('DELETE FROM hrms.leave_types WHERE code IS NULL');
   await prisma.$executeRawUnsafe('UPDATE hrms.leave_types SET active = true');
   await prisma.$executeRawUnsafe(
+    "UPDATE hrms.leave_types SET color = '#c25700' WHERE code = 'SICK'",
+  );
+  await prisma.$executeRawUnsafe(
     `UPDATE hrms.leave_types SET balance_rule = '${JSON.stringify(ANNUAL_BALANCE_RULE)}' WHERE code = 'ANNUAL'`,
   );
 }

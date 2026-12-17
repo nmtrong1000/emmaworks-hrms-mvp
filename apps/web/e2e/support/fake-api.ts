@@ -23,6 +23,7 @@ type LeaveType = Schemas['LeaveTypeDto'];
 type LeaveBalance = Schemas['LeaveBalanceDto'];
 type LeaveRequest = Schemas['LeaveRequestDto'];
 type LeaveDay = Schemas['LeaveDayDto'];
+type LeaveCalendarMonth = Schemas['LeaveCalendarMonthDto'];
 
 function getCalendarMonth(month: string) {
   const [year, number] = month.split('-').map(Number);
@@ -128,6 +129,7 @@ export class FakeApi {
       attachmentsAllowed: false,
       active: true,
       sortOrder: 1,
+      color: '#0b6bcb',
       balanceRule: {
         daysPerMonth: '1',
         carryOverCap: '6',
@@ -146,11 +148,13 @@ export class FakeApi {
       attachmentsAllowed: true,
       active: true,
       sortOrder: 5,
+      color: '#c25700',
       balanceRule: null,
     },
   ];
   readonly leaveRequests: LeaveRequest[] = [];
   readonly leaveDays: LeaveDay[] = [];
+  readonly birthdays: LeaveCalendarMonth['birthdays'] = [];
   leaveBalance: LeaveBalance = {
     year: 2027,
     status: 'CALCULATED',
@@ -400,6 +404,8 @@ export class FakeApi {
         return this.handleLeaveTypes(route, method, id, body);
       case 'calendar-months':
         return ok(route, getCalendarMonth(id));
+      case 'leave-calendar-months':
+        return ok(route, this.getLeaveCalendarMonth(id));
       case 'leave-days':
         return ok(route, { date: url.searchParams.get('date'), items: this.leaveDays });
       case 'leave-requests':
@@ -716,6 +722,54 @@ export class FakeApi {
     }
     request.status = 'CANCELLED';
     return ok(route, request);
+  }
+
+  private getLeaveCalendarMonth(month: string): LeaveCalendarMonth {
+    const isHr = this.accounts.some(
+      ({ employeeId, role }) => employeeId === this.ownEmployeeId && role === 'HR',
+    );
+    const day = new Date(`${month}-01T00:00:00Z`);
+    const next = new Date(day);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+    const days: LeaveCalendarMonth['days'] = [];
+    while (day < next || days.length % 7 !== 0) {
+      const date = day.toISOString().slice(0, 10);
+      const entry = this.calendarEntries.find(
+        ({ startDate, endDate }) => startDate <= date && date <= endDate,
+      );
+      const isWeekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
+      days.push({
+        date,
+        type: entry?.type ?? (isWeekend ? 'REST_DAY' : 'WORKING_DAY'),
+        name: entry?.name ?? null,
+      });
+      day.setUTCDate(day.getUTCDate() + 1);
+    }
+    const isShown = (from: string, to: string) =>
+      from <= days[days.length - 1].date && days[0].date <= to;
+    return {
+      month,
+      days,
+      leaves: this.leaveRequests
+        .filter(
+          ({ status, startDate, endDate }) => status === 'APPROVED' && isShown(startDate, endDate),
+        )
+        .map((request) => ({
+          leaveRequestId: request.id,
+          employeeName: request.employeeName,
+          startDate: request.startDate,
+          endDate: request.endDate,
+          leaveType: isHr
+            ? {
+                name: request.leaveTypeName,
+                color:
+                  this.leaveTypes.find(({ id }) => id === request.leaveTypeId)?.color ?? '#5f6368',
+              }
+            : null,
+        })),
+      birthdays: this.birthdays.filter(({ date }) => isShown(date, date)),
+    };
   }
 
   addLeaveRequest(

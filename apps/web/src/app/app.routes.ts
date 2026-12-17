@@ -44,6 +44,11 @@ const FEATURE_ROUTES: Routes = [
     loadChildren: () => import('./features/leave/leave.routes').then((m) => m.LEAVE_ROUTES),
   },
   {
+    path: 'leave-calendar',
+    loadChildren: () =>
+      import('./features/leave/leave.routes').then((m) => m.LEAVE_CALENDAR_ROUTES),
+  },
+  {
     path: 'approvals/leave',
     loadChildren: () =>
       import('./features/leave/leave.routes').then((m) => m.LEAVE_APPROVALS_ROUTES),

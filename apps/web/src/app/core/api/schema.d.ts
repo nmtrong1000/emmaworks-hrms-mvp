@@ -1179,6 +1179,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/leave-calendar-months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get who is off, the holidays, make-up working days and birthdays of a month */
+        get: operations["LeaveController_getCalendarMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employees/{employeeId}/leave-balances/{year}": {
         parameters: {
             query?: never;
@@ -1965,6 +1982,8 @@ export interface components {
             attachmentsAllowed: boolean;
             active: boolean;
             sortOrder: number;
+            /** @example #c25700 */
+            color: string;
             /** @description Set for annual leave only: the type with a balance, which cannot be deactivated. Null: no balance. */
             balanceRule: components["schemas"]["BalanceRuleDto"] | null;
         };
@@ -1976,6 +1995,11 @@ export interface components {
             attachmentsAllowed: boolean;
             /** @description Default: 0. */
             sortOrder?: number;
+            /**
+             * @description Default: #5f6368.
+             * @example #c25700
+             */
+            color?: string;
         };
         UpdateLeaveTypeDto: {
             name?: string;
@@ -1985,6 +2009,11 @@ export interface components {
             attachmentsAllowed?: boolean;
             /** @description Default: 0. */
             sortOrder?: number;
+            /**
+             * @description Default: #5f6368.
+             * @example #c25700
+             */
+            color?: string;
             /** @description Only for the type that has a balance rule; replaces the whole rule. */
             balanceRule?: components["schemas"]["BalanceRuleDto"];
         };
@@ -2182,6 +2211,49 @@ export interface components {
             /** Format: date */
             date: string;
             items: components["schemas"]["LeaveDayDto"][];
+        };
+        LeaveCalendarDayDto: {
+            /** Format: date */
+            date: string;
+            type: components["schemas"]["CalendarDayType"];
+            /**
+             * @description Set for a public holiday and a make-up working day.
+             * @example Quốc khánh
+             */
+            name: string | null;
+        };
+        LeaveCalendarTypeDto: {
+            /** @example Phép năm */
+            name: string;
+            /** @example #c25700 */
+            color: string;
+        };
+        LeaveCalendarItemDto: {
+            /** Format: uuid */
+            leaveRequestId: string;
+            employeeName: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            /** @description Null when an Employee asks. */
+            leaveType: components["schemas"]["LeaveCalendarTypeDto"] | null;
+        };
+        LeaveCalendarBirthdayDto: {
+            /**
+             * Format: date
+             * @description In the year shown; never the date of birth.
+             */
+            date: string;
+            employeeName: string;
+        };
+        LeaveCalendarMonthDto: {
+            /** @example 2027-09 */
+            month: string;
+            /** @description Whole weeks, Monday to Sunday, so the first and last days may be of other months. */
+            days: components["schemas"]["LeaveCalendarDayDto"][];
+            leaves: components["schemas"]["LeaveCalendarItemDto"][];
+            birthdays: components["schemas"]["LeaveCalendarBirthdayDto"][];
         };
         UpdateLeaveBalanceDto: {
             /**
@@ -5152,6 +5224,39 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["LeaveDayListDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    LeaveController_getCalendarMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeaveCalendarMonthDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

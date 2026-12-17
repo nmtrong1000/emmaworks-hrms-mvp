@@ -245,7 +245,8 @@
     "LEAVE_OPENING_BALANCE_ON_PROBATION": "Nhân viên đang thử việc nên chưa có phép năm để nhập số dư đầu kỳ.",
     "LEAVE_ATTACHMENTS_NOT_ALLOWED": "Loại nghỉ này không nhận tệp đính kèm.",
     "LEAVE_ATTACHMENT_INVALID": "Tệp không hợp lệ: chỉ nhận PDF, JPG, PNG, tối đa 10 MB.",
-    "LEAVE_REQUEST_ENDED": "Chỉ thêm được tệp đến hết ngày nghỉ cuối của yêu cầu chưa đóng."
+    "LEAVE_REQUEST_ENDED": "Chỉ thêm được tệp đến hết ngày nghỉ cuối của yêu cầu chưa đóng.",
+    "LEAVE_CALENDAR_OUT_OF_RANGE": "Lịch nghỉ chỉ xem được từ năm trước đến năm sau."
   },
   "validation": {
     "invalid": "Giá trị không hợp lệ.",

@@ -148,3 +148,22 @@ body {
 .mat-mdc-form-field .mat-mdc-form-field-error-wrapper {
   position: static;
 }
+
+// The select of a color: its panel is outside the component that opens it.
+.mat-mdc-select-panel.color-panel {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 8px;
+}
+
+// The header of the month picker already shows the year.
+.month-panel {
+  .mat-calendar-body-label {
+    display: none;
+  }
+  .mat-calendar-body-cell-content {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}

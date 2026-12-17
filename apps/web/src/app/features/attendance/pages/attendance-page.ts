@@ -18,7 +18,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { type Observable, catchError, filter, map, of, scan, startWith, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import { getCompanyToday } from '@app/core/i18n/date-format';
+import { getCompanyToday, shiftMonth } from '@app/core/i18n/date-format';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
@@ -32,7 +32,6 @@ import { OwnRequests } from '@app/features/attendance/components/own-requests';
 import {
   type AttendanceDay,
   type AttendanceMonth,
-  shiftMonth,
 } from '@app/features/attendance/models/attendance';
 
 type Loaded<T> =

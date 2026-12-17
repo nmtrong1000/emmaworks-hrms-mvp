@@ -1,7 +1,7 @@
 ---
-version: 3
+version: 4
 status: active
-date: 2026-12-16
+date: 2026-12-17
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -73,11 +73,11 @@ Rules:
 - Export the monthly timesheet to Excel for the accountant.
 
 ### 4.3 Leave
-- Every type of leave the company grants, set by Admin (for example annual, sick, unpaid). Each type has its policy: maximum days per request (or none), a paid / unpaid flag and whether it accepts attachments. Only annual leave has yearly days and a balance; how they are earned (entitlement and carry-over) is set by Admin too. Paid personal leave (Labour Code Art. 115) is one type per event.
+- Every type of leave the company grants, set by Admin (for example annual, sick, unpaid). Each type has its policy: maximum days per request (or none), a paid / unpaid flag, whether it accepts attachments and a color for the leave calendar. Only annual leave has yearly days and a balance; how they are earned (entitlement and carry-over) is set by Admin too. Paid personal leave (Labour Code Art. 115) is one type per event.
 - The employee submits a leave request for themselves only, with a reason; HR approves or rejects it. A request shows the requester, the leave type, the dates, the reason and its status.
 - Each request keeps its decision and its history: who changed its status and when.
 - The leave balance updates automatically. An email is sent on submit and on decision.
-- Leave calendar: who is off this week.
+- Leave calendar: a month with who is off, the public holidays, the make-up working days and the birthdays of employees.
 
 ### 4.4 Administration
 - User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Employee) and deactivates.
@@ -104,7 +104,7 @@ Rules:
 | Enter opening leave balances | – | ✓ | – |
 | Request leave | – | ✓ | ✓ |
 | Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | – |
-| View leave calendar | – | ✓ | ✓ (name and dates only) |
+| View leave calendar | – | ✓ | ✓ (names, dates and birthdays, no leave type) |
 | Export monthly reports | – | ✓ | – |
 
 ¹ Their own requests only when they are the only active HR user.
@@ -152,7 +152,8 @@ Rules:
 - **Changes:** a pending request cannot be edited; the employee cancels it and sends a new one. The requester can attach one file, and replace it, until the last day of the request.
 - **Cancellation:** the employee can cancel a pending request at any time. They can cancel an approved request **before its start date**, and the days are refunded. After the start date, only HR can cancel.
 - **Sick leave:** an attachment (medical certificate) is allowed but not required.
-- **Leave calendar:** every employee sees names and dates; HR also sees the leave type.
+- **Leave calendar:** every employee sees names and dates; HR also sees the leave type. It has only approved leave, and a resigned employee is not on it, past leave included. It runs from January of last year to December of next year.
+- **Birthdays:** the leave calendar shows the birthday of every active employee to everyone, never the year of birth or the age. A birthday on 29 February shows on 28 February in a year without that day.
 
 ### 5.5 Notifications (email)
 - Invitation to a new user.
@@ -178,6 +179,12 @@ Rules:
 - Inform employees how their personal data is processed.
 
 ## Changelog
+
+### Version 4 — 2026-12-17
+
+- **Leave calendar:** shows a month instead of "who is off this week", from January of last year to December of next year, with public holidays and make-up working days. Only approved leave of active employees is on it.
+- **Birthdays:** the leave calendar shows the birthdays of active employees to everyone, without the year.
+- **Leave types:** each has a color, set by Admin.
 
 ### Version 3 — 2026-12-16
 

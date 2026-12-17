@@ -3,6 +3,36 @@
   flex-wrap: wrap;
   gap: 8px 24px;
 }
+.identity {
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+}
+.color {
+  flex: none;
+  width: 124px;
+
+  // Keeps the field as tall as one with text.
+  [role='img'] {
+    display: inline-block;
+    vertical-align: top;
+  }
+}
+.swatch {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+mat-option {
+  min-height: 40px;
+  // Centers the swatch; Material keeps the content of an option at the start.
+  padding: 0 calc(50% - 12px);
+  border-radius: 8px;
+}
 .balance {
   display: grid;
   gap: var(--form-field-gap);

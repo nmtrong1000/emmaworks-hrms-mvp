@@ -34,18 +34,21 @@
             {{ 'administration.leave.fields.name' | translate }}
           </th>
           <td mat-cell *matCellDef="let type" class="row-name">
-            @if (canEdit) {
-              <button
-                type="button"
-                class="row-link"
-                (click)="edit(type)"
-                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
-              >
+            <span class="type-name">
+              <app-color-dot [color]="type.color" />
+              @if (canEdit) {
+                <button
+                  type="button"
+                  class="row-link"
+                  (click)="edit(type)"
+                  [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
+                >
+                  {{ type.name }}
+                </button>
+              } @else {
                 {{ type.name }}
-              </button>
-            } @else {
-              {{ type.name }}
-            }
+              }
+            </span>
           </td>
         </ng-container>
         <ng-container matColumnDef="maxDays">
@@ -107,18 +110,21 @@
         <li [class.clickable]="canEdit">
           <div class="card-top row-card">
             <span class="row-text">
-              @if (canEdit) {
-                <button
-                  type="button"
-                  class="row-link row-name"
-                  (click)="edit(type)"
-                  [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
-                >
-                  {{ type.name }}
-                </button>
-              } @else {
-                <span class="row-name">{{ type.name }}</span>
-              }
+              <span class="type-name">
+                <app-color-dot [color]="type.color" />
+                @if (canEdit) {
+                  <button
+                    type="button"
+                    class="row-link row-name"
+                    (click)="edit(type)"
+                    [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
+                  >
+                    {{ type.name }}
+                  </button>
+                } @else {
+                  <span class="row-name">{{ type.name }}</span>
+                }
+              </span>
               <span class="muted">
                 {{ 'administration.leave.fields.maxDaysPerRequest' | translate }}:
                 <ng-container *ngTemplateOutlet="maxDays; context: { $implicit: type }" />

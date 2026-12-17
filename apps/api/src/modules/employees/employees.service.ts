@@ -32,6 +32,7 @@ import {
   canApprove,
   isSelfApproval,
 } from '@api/modules/administration/administration.service';
+import { listBirthdays } from './helpers/birthday';
 import type {
   CreateEmployeeDto,
   EmployeeDto,
@@ -129,6 +130,11 @@ export function toEmployeeDto(
   };
 }
 
+export interface EmployeeBirthday {
+  readonly date: string;
+  readonly employeeName: string;
+}
+
 export interface LeaveProfile {
   readonly id: string;
   readonly code: string;
@@ -189,6 +195,24 @@ export class EmployeesService {
       select: { id: true, fullName: true },
     });
     return new Map(employees.map(({ id, fullName }) => [id, fullName]));
+  }
+
+  async listActiveBirthdays(from: string, to: string): Promise<EmployeeBirthday[]> {
+    const employees = await this.prisma.employee.findMany({
+      where: { status: EmployeeStatus.ACTIVE, dateOfBirth: { not: null } },
+      select: { fullName: true, dateOfBirth: true },
+      orderBy: { fullName: 'asc' },
+    });
+    return employees
+      .flatMap(({ fullName, dateOfBirth }) =>
+        dateOfBirth === null
+          ? []
+          : listBirthdays(formatDay(dateOfBirth), from, to).map((date) => ({
+              date,
+              employeeName: fullName,
+            })),
+      )
+      .sort((a, b) => a.date.localeCompare(b.date));
   }
 
   async listLeaveProfiles(status: EmployeeStatus): Promise<LeaveProfile[]> {

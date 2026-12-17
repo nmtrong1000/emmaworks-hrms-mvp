@@ -245,7 +245,8 @@
     "LEAVE_OPENING_BALANCE_ON_PROBATION": "The employee is on probation and has no annual leave to enter an opening balance for.",
     "LEAVE_ATTACHMENTS_NOT_ALLOWED": "This leave type does not accept attachments.",
     "LEAVE_ATTACHMENT_INVALID": "The file is not valid: PDF, JPG or PNG only, up to 10 MB.",
-    "LEAVE_REQUEST_ENDED": "Files can be added until the last day of an open request."
+    "LEAVE_REQUEST_ENDED": "Files can be added until the last day of an open request.",
+    "LEAVE_CALENDAR_OUT_OF_RANGE": "The leave calendar runs from last year to next year."
   },
   "validation": {
     "invalid": "Invalid value.",

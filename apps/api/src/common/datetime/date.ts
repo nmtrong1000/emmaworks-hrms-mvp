@@ -55,6 +55,10 @@ export function isWeekend(day: string): boolean {
   return weekday === 0 || weekday === 6;
 }
 
+export function isLeapYear(year: number): boolean {
+  return new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;
+}
+
 export function getLastDayOfMonth(month: string): string {
   const [year, number] = month.split('-').map(Number);
   // Day 0 of the next month is the last day of this one.

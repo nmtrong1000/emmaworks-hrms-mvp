@@ -1,0 +1,68 @@
+<div class="weekdays" aria-hidden="true">
+  @for (weekday of weekdays; track weekday) {
+    <span>{{ 'leave.calendar.weekdays.' + weekday | translate }}</span>
+  }
+</div>
+
+@for (week of weeks(); track week.cells[0].date) {
+  <div class="week">
+    @for (cell of week.cells; track cell.date; let column = $index) {
+      <div
+        class="cell"
+        [class.outside]="!cell.inMonth"
+        [class.off]="!cell.isWorkingDay"
+        [style.grid-column]="column + 1"
+      >
+        <time
+          class="number"
+          [class.today]="cell.date === today()"
+          [attr.datetime]="cell.date"
+          [attr.aria-current]="cell.date === today() ? 'date' : null"
+          >{{ getDayNumber(cell.date) }}</time
+        >
+        @if (cell.events.length > 0) {
+          <button
+            type="button"
+            class="day"
+            [attr.aria-label]="
+              'leave.calendar.day' | translate: { date: cell.date, count: cell.events.length }
+            "
+            (click)="dayOpened.emit(cell)"
+          >
+            <span class="dots">
+              @for (event of cell.events.slice(0, maxDots); track event.id) {
+                <app-color-dot [color]="event.color" />
+              }
+            </span>
+          </button>
+        }
+      </div>
+    }
+
+    @for (bar of week.bars; track bar.event.id + ' ' + bar.firstColumn) {
+      <div
+        class="bar"
+        [style.grid-column]="bar.firstColumn + ' / ' + (bar.lastColumn + 1)"
+        [style.grid-row]="bar.row + 1"
+      >
+        <app-calendar-event-label [event]="bar.event" />
+      </div>
+    }
+
+    @for (cell of week.cells; track cell.date; let column = $index) {
+      @if (cell.hiddenCount > 0) {
+        <button
+          type="button"
+          class="more"
+          [style.grid-column]="column + 1"
+          [attr.aria-label]="
+            'leave.calendar.more' | translate: { date: cell.date, count: cell.hiddenCount }
+          "
+          (click)="dayOpened.emit(cell)"
+        >
+          +{{ cell.hiddenCount }}
+        </button>
+      }
+    }
+  </div>
+}

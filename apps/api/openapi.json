@@ -5820,6 +5820,66 @@
         ]
       }
     },
+    "/leave-calendar-months/{month}": {
+      "get": {
+        "operationId": "LeaveController_getCalendarMonth",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2027-09",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LeaveCalendarMonthDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get who is off, the holidays, make-up working days and birthdays of a month",
+        "tags": [
+          "leave"
+        ]
+      }
+    },
     "/employees/{employeeId}/leave-balances/{year}": {
       "get": {
         "operationId": "LeaveController_getEmployeeBalance",
@@ -8313,6 +8373,10 @@
           "sortOrder": {
             "type": "number"
           },
+          "color": {
+            "type": "string",
+            "example": "#c25700"
+          },
           "balanceRule": {
             "nullable": true,
             "description": "Set for annual leave only: the type with a balance, which cannot be deactivated. Null: no balance.",
@@ -8333,6 +8397,7 @@
           "attachmentsAllowed",
           "active",
           "sortOrder",
+          "color",
           "balanceRule"
         ]
       },
@@ -8360,6 +8425,12 @@
             "minimum": 0,
             "maximum": 999,
             "description": "Default: 0."
+          },
+          "color": {
+            "type": "string",
+            "example": "#c25700",
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Default: #5f6368."
           }
         },
         "required": [
@@ -8393,6 +8464,12 @@
             "minimum": 0,
             "maximum": 999,
             "description": "Default: 0."
+          },
+          "color": {
+            "type": "string",
+            "example": "#c25700",
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Default: #5f6368."
           },
           "balanceRule": {
             "description": "Only for the type that has a balance rule; replaces the whole rule.",
@@ -8959,6 +9036,138 @@
         "required": [
           "date",
           "items"
+        ]
+      },
+      "LeaveCalendarDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CalendarDayType"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Quốc khánh",
+            "description": "Set for a public holiday and a make-up working day."
+          }
+        },
+        "required": [
+          "date",
+          "type",
+          "name"
+        ]
+      },
+      "LeaveCalendarTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Phép năm"
+          },
+          "color": {
+            "type": "string",
+            "example": "#c25700"
+          }
+        },
+        "required": [
+          "name",
+          "color"
+        ]
+      },
+      "LeaveCalendarItemDto": {
+        "type": "object",
+        "properties": {
+          "leaveRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeName": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "leaveType": {
+            "nullable": true,
+            "description": "Null when an Employee asks.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaveCalendarTypeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "leaveRequestId",
+          "employeeName",
+          "startDate",
+          "endDate",
+          "leaveType"
+        ]
+      },
+      "LeaveCalendarBirthdayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "In the year shown; never the date of birth."
+          },
+          "employeeName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "employeeName"
+        ]
+      },
+      "LeaveCalendarMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-09"
+          },
+          "days": {
+            "description": "Whole weeks, Monday to Sunday, so the first and last days may be of other months.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveCalendarDayDto"
+            }
+          },
+          "leaves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveCalendarItemDto"
+            }
+          },
+          "birthdays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaveCalendarBirthdayDto"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "days",
+          "leaves",
+          "birthdays"
         ]
       },
       "UpdateLeaveBalanceDto": {

@@ -1,6 +1,11 @@
 :host {
   display: block;
 }
+.type-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .number {
   font-variant-numeric: tabular-nums;
 }

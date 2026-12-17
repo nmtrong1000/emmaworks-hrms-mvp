@@ -80,6 +80,32 @@
     },
     "team": {
       "onLeave": "On leave"
+    },
+    "calendar": {
+      "today": "Today",
+      "previous": "Previous month",
+      "next": "Next month",
+      "pickMonth": "Choose a month",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
+      "day": "{date}, events: {count}",
+      "more": "Show {count} more events of {date}",
+      "legend": "Color legend",
+      "kinds": {
+        "LEAVE": "On leave",
+        "DAY_OFF": "Public holiday",
+        "MAKE_UP_DAY": "Make-up day",
+        "BIRTHDAY": "Birthday"
+      },
+      "weekdays": {
+        "MON": "Mon",
+        "TUE": "Tue",
+        "WED": "Wed",
+        "THU": "Thu",
+        "FRI": "Fri",
+        "SAT": "Sat",
+        "SUN": "Sun"
+      }
     }
   }
 }
