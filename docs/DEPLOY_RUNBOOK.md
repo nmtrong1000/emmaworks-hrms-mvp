@@ -499,6 +499,15 @@ aws logs tail <log group name> --profile <profile name> --region ap-southeast-1 
 
 Add `--follow` to watch new lines.
 
+API Gateway writes one line per request, refused ones included, to the log group whose name has `ApiGatewayAccessLogs`. To find a request by the `meta.requestId` of its answer, run this on that log group in CloudWatch → **Logs Insights**:
+
+```
+filter requestId = "<request id>"
+| fields @timestamp, method, path, status, latencyMs, lambdaRequestId
+```
+
+`lambdaRequestId` is the `@requestId` of the same request in the API function's log group.
+
 ## G. Remove staging
 
 ```sh

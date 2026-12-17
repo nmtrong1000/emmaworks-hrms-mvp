@@ -1,4 +1,4 @@
-import { Duration } from 'aws-cdk-lib';
+import { Duration, RemovalPolicy } from 'aws-cdk-lib';
 import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
 import {
   CfnStage,
@@ -11,6 +11,7 @@ import { HttpUserPoolAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import { IUserPool, IUserPoolClient } from 'aws-cdk-lib/aws-cognito';
 import { IFunction } from 'aws-cdk-lib/aws-lambda';
+import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
 
 export interface ApiGatewayProps {
@@ -19,9 +20,22 @@ export interface ApiGatewayProps {
   readonly webOrigin: string;
   readonly userPool: IUserPool;
   readonly userPoolClient: IUserPoolClient;
+  readonly logRemovalPolicy: RemovalPolicy;
 }
 
 export const API_THROTTLE = { rateLimit: 50, burstLimit: 100 } as const;
+
+// Text, not JSON.stringify, so that the status and the latency are numbers. `requestId` is the id
+// the API answers with; `lambdaRequestId` is the one in the lines Lambda writes.
+const ACCESS_LOG_FORMAT = `{${[
+  '"requestId":"$context.requestId"',
+  '"lambdaRequestId":"$context.awsEndpointRequestId"',
+  '"method":"$context.httpMethod"',
+  '"path":"$context.path"',
+  '"status":$context.status',
+  '"latencyMs":$context.responseLatency',
+  '"authorizerError":"$context.authorizer.error"',
+].join(',')}}`;
 
 export class ApiGateway extends Construct {
   readonly httpApi: HttpApi;
@@ -64,6 +78,14 @@ export class ApiGateway extends Construct {
     stage.defaultRouteSettings = {
       throttlingRateLimit: API_THROTTLE.rateLimit,
       throttlingBurstLimit: API_THROTTLE.burstLimit,
+    };
+    const accessLogs = new LogGroup(this, 'AccessLogs', {
+      retention: RetentionDays.ONE_MONTH,
+      removalPolicy: props.logRemovalPolicy,
+    });
+    stage.accessLogSettings = {
+      destinationArn: accessLogs.logGroupArn,
+      format: ACCESS_LOG_FORMAT,
     };
 
     const integration = new HttpLambdaIntegration('ApiFunction', props.handler);

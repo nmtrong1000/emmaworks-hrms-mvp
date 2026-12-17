@@ -57,6 +57,7 @@ export class EnvironmentStack extends Stack {
       webOrigin: `https://${settings.webDomainName}`,
       userPool: auth.userPool,
       userPoolClient: auth.webClient,
+      logRemovalPolicy: settings.dataRemovalPolicy,
     });
 
     new CfnOutput(this, 'WebDnsTarget', { value: webApp.distribution.distributionDomainName });

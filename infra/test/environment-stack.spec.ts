@@ -151,7 +151,7 @@ describe('EnvironmentStack', () => {
     });
 
     it('when logs are written, then they are kept for 30 days', () => {
-      staging.hasResourceProperties('AWS::Logs::LogGroup', { RetentionInDays: 30 });
+      staging.allResourcesProperties('AWS::Logs::LogGroup', { RetentionInDays: 30 });
     });
 
     it('when a browser sends a CORS preflight, then API Gateway answers it without a token, as no route takes OPTIONS', () => {
@@ -167,6 +167,33 @@ describe('EnvironmentStack', () => {
     it('when the API is called, then it takes 50 requests per second with bursts of 100', () => {
       staging.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
         DefaultRouteSettings: { ThrottlingRateLimit: 50, ThrottlingBurstLimit: 100 },
+      });
+    });
+
+    it('when the API is called, then the access log has both request ids, the path and the status, and nothing about the caller', () => {
+      const [logGroupId] = Object.keys(staging.findResources('AWS::Logs::LogGroup')).filter((id) =>
+        id.startsWith('ApiGatewayAccessLogs'),
+      );
+      staging.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
+        AccessLogSettings: { DestinationArn: { 'Fn::GetAtt': [logGroupId, 'Arn'] } },
+      });
+      const [stage] = Object.values(staging.findResources('AWS::ApiGatewayV2::Stage')) as {
+        Properties: { AccessLogSettings: { Format: string } };
+      }[];
+      // API Gateway fills in the numbers without quotes.
+      const line = stage.Properties.AccessLogSettings.Format.replace(
+        /:(\$context\.[A-Za-z.]+)/g,
+        ':"$1"',
+      );
+
+      expect(JSON.parse(line)).toEqual({
+        requestId: '$context.requestId',
+        lambdaRequestId: '$context.awsEndpointRequestId',
+        method: '$context.httpMethod',
+        path: '$context.path',
+        status: '$context.status',
+        latencyMs: '$context.responseLatency',
+        authorizerError: '$context.authorizer.error',
       });
     });
 
