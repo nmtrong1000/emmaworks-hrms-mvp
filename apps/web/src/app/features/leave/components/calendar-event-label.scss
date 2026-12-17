@@ -1,0 +1,32 @@
+:host {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--event-color) 14%, var(--mat-sys-surface));
+}
+// A strip as tall as the two lines.
+app-color-dot {
+  width: 4px;
+  height: auto;
+  border-radius: 2px;
+}
+.kind,
+.name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kind {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-small);
+  font-weight: 400;
+}
+.name {
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-small);
+  font-weight: 600;
+}

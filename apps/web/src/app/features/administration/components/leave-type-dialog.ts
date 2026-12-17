@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
+import { ColorDot } from '@app/shared/components/color-dot';
 import { Busy } from '@app/shared/directives/busy';
 import { ServerError } from '@app/shared/directives/server-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
@@ -17,7 +18,9 @@ import { required } from '@app/shared/validators';
 import {
   type BalanceRule,
   type Gender,
+  DEFAULT_LEAVE_TYPE_COLOR,
   HALF_DAYS_PATTERN,
+  LEAVE_TYPE_COLORS,
   type LeaveType,
   type SaveLeaveType,
 } from '@app/features/administration/models/leave-settings';
@@ -46,6 +49,7 @@ export interface LeaveTypeDialogData {
   },
   imports: [
     Busy,
+    ColorDot,
     MatButtonModule,
     MatCheckboxModule,
     MatDialogModule,
@@ -61,14 +65,44 @@ export interface LeaveTypeDialogData {
     <form [formGroup]="form" (ngSubmit)="save()">
       <h2 mat-dialog-title>{{ data.title | translate }}</h2>
       <mat-dialog-content>
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'administration.leave.fields.name' | translate }}</mat-label>
-          <input matInput formControlName="name" maxlength="100" />
-          @if (form.controls.name.hasError('required')) {
-            <mat-error>{{ 'validation.required' | translate }}</mat-error>
-          }
-          <mat-error [appServerError]="form.controls.name" />
-        </mat-form-field>
+        <div class="identity">
+          <mat-form-field appearance="outline" class="color">
+            <mat-label>{{ 'administration.leave.fields.color' | translate }}</mat-label>
+            <mat-select
+              formControlName="color"
+              panelClass="color-panel"
+              [panelWidth]="240"
+              [hideSingleSelectionIndicator]="true"
+            >
+              <mat-select-trigger>
+                <span
+                  role="img"
+                  [attr.aria-label]="
+                    'administration.leave.colors.' + findColorName(form.controls.color.value)
+                      | translate
+                  "
+                >
+                  <app-color-dot class="swatch" [color]="form.controls.color.value" />
+                </span>
+              </mat-select-trigger>
+              @for (color of colors; track color.code) {
+                @let name = 'administration.leave.colors.' + color.name | translate;
+                <mat-option [value]="color.code" [attr.aria-label]="name">
+                  <app-color-dot class="swatch" [color]="color.code" />
+                </mat-option>
+              }
+            </mat-select>
+            <mat-error [appServerError]="form.controls.color" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="name">
+            <mat-label>{{ 'administration.leave.fields.name' | translate }}</mat-label>
+            <input matInput formControlName="name" cdkFocusInitial maxlength="100" />
+            @if (form.controls.name.hasError('required')) {
+              <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="form.controls.name" />
+          </mat-form-field>
+        </div>
         @if (rule === null) {
           <mat-form-field appearance="outline">
             <mat-label>{{ 'administration.leave.fields.maxDaysPerRequest' | translate }}</mat-label>
@@ -197,6 +231,7 @@ export class LeaveTypeDialog {
   protected readonly rule: BalanceRule | null = this.data.type?.balanceRule ?? null;
   protected readonly dayFields = ['daysPerMonth', 'carryOverCap'] as const;
   protected readonly genders = GENDERS;
+  protected readonly colors = LEAVE_TYPE_COLORS;
   protected readonly form = this.formBuilder.group({
     name: [this.data.type?.name ?? '', [required, Validators.maxLength(100)]],
     maxDaysPerRequest: [
@@ -205,6 +240,7 @@ export class LeaveTypeDialog {
     ],
     paid: [this.data.type?.paid ?? true],
     attachmentsAllowed: [this.data.type?.attachmentsAllowed ?? false],
+    color: [this.data.type?.color ?? DEFAULT_LEAVE_TYPE_COLOR],
     balanceRule: this.formBuilder.group({
       daysPerMonth: [
         this.rule?.daysPerMonth ?? '',
@@ -232,6 +268,10 @@ export class LeaveTypeDialog {
     }
   }
 
+  protected findColorName(code: string): string | undefined {
+    return LEAVE_TYPE_COLORS.find((color) => color.code === code)?.name;
+  }
+
   protected addStep(): void {
     this.steps.push(this.createStep('', 1, ''));
   }
@@ -255,6 +295,7 @@ export class LeaveTypeDialog {
         maxDaysPerRequest: maxDays === '' ? null : maxDays,
         paid: value.paid,
         attachmentsAllowed: value.attachmentsAllowed,
+        color: value.color,
         ...(this.rule === null
           ? {}
           : {

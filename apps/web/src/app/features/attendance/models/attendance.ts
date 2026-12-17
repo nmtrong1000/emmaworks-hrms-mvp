@@ -25,9 +25,3 @@ export const ATTENDANCE_STATUS_TONE: Readonly<Record<AttendanceStatus, StatusTon
   ABSENT: 'rejected',
   OFF: 'cancelled',
 };
-
-export function shiftMonth(month: string, by: -1 | 1): string {
-  const [year, number] = month.split('-').map(Number);
-  const date = new Date(Date.UTC(year, number - 1 + by, 1));
-  return `${String(date.getUTCFullYear())}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
-}

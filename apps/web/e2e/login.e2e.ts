@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FakeApi } from './support/fake-api';
 import { FakeCognito, RESET_CODE, USERS, logIn } from './support/fake-cognito';
 
 test.beforeEach(async ({ page }) => {
@@ -124,6 +125,7 @@ test.describe('AC-2.04 only a logged-in user opens the app', () => {
 
   test.describe('given a user was sent to login from a page', () => {
     test.beforeEach(async ({ page }) => {
+      await new FakeApi().install(page);
       await page.goto('/leave-calendar');
       await expect(page).toHaveURL('/login?returnUrl=%2Fleave-calendar');
     });
@@ -132,7 +134,7 @@ test.describe('AC-2.04 only a logged-in user opens the app', () => {
       await logIn(page, USERS.employee);
 
       await expect(page).toHaveURL('/leave-calendar');
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đang xây dựng');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lịch nghỉ');
     });
   });
 });
@@ -140,11 +142,12 @@ test.describe('AC-2.04 only a logged-in user opens the app', () => {
 test.describe('AC-2.05 a user logs out', () => {
   test.describe('given the user is on a page of the app', () => {
     test.beforeEach(async ({ page }) => {
+      await new FakeApi().install(page);
       await page.goto('/login');
       await logIn(page, USERS.employee);
       await expect(page).toHaveURL('/');
       await page.goto('/leave-calendar');
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đang xây dựng');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lịch nghỉ');
     });
 
     test('when they log out and press Back, then the app does not show again', async ({ page }) => {

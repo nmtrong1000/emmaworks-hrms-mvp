@@ -1,0 +1,125 @@
+:host {
+  display: block;
+}
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.weekdays {
+  align-items: center;
+  // As tall as the buttons above the calendar.
+  height: 40px;
+}
+.weekdays span {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+  text-align: center;
+}
+.week {
+  grid-template-rows: 36px repeat(2, 42px) 26px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+.cell {
+  position: relative;
+  grid-row: 1 / -1;
+  padding: 4px;
+
+  & + .cell {
+    border-left: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  &.off {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  &.outside .number {
+    color: var(--mat-sys-on-surface-variant);
+    opacity: 0.7;
+  }
+}
+.number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font: var(--mat-sys-label-large);
+  font-variant-numeric: tabular-nums;
+
+  &.today {
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+}
+.day {
+  display: none;
+}
+.bar,
+.more {
+  // Above the cell, which comes first in the same grid area.
+  z-index: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 2px 4px;
+}
+.more {
+  grid-row: 4;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-highest);
+  }
+}
+button:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+}
+
+@media (max-width: 599px) {
+  .week {
+    grid-template-rows: 56px;
+  }
+  .cell {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 4px 0;
+  }
+  .bar,
+  .more {
+    display: none;
+  }
+  // Covers the cell, so the whole day can be tapped.
+  .day {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: absolute;
+    inset: 2px;
+    padding: 0 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+
+    &:active {
+      background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent);
+    }
+  }
+  .dots {
+    display: flex;
+    gap: 3px;
+    height: 6px;
+  }
+  .dots app-color-dot {
+    width: 6px;
+    height: 6px;
+  }
+}

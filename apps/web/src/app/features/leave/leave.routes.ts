@@ -20,3 +20,13 @@ export const LEAVE_APPROVALS_ROUTES: Routes = [
     loadComponent: () => import('./pages/leave-approvals-page').then((m) => m.LeaveApprovalsPage),
   },
 ];
+
+export const LEAVE_CALENDAR_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.leaveCalendar',
+    canActivate: [roleGuard],
+    data: allowRoles('HR', 'EMPLOYEE'),
+    loadComponent: () => import('./pages/leave-calendar-page').then((m) => m.LeaveCalendarPage),
+  },
+];

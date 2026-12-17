@@ -1,0 +1,58 @@
+<div class="page-head">
+  <h1>{{ 'shell.menu.leaveCalendar' | translate }}</h1>
+  <div class="month-bar">
+    <button mat-stroked-button type="button" (click)="openToday()">
+      {{ 'leave.calendar.today' | translate }}
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      [disabled]="month() === firstMonth"
+      [attr.aria-label]="'leave.calendar.previous' | translate"
+      (click)="move(-1)"
+    >
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <app-month-picker
+      [month]="month()"
+      [firstMonth]="firstMonth"
+      [lastMonth]="lastMonth"
+      (picked)="month.set($event)"
+    />
+    <button
+      mat-icon-button
+      type="button"
+      [disabled]="month() === lastMonth"
+      [attr.aria-label]="'leave.calendar.next' | translate"
+      (click)="move(1)"
+    >
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+</div>
+<h2 class="cdk-visually-hidden" aria-live="polite">{{ month() }}</h2>
+
+@let current = state();
+@if (current.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+} @else {
+  <div class="table-card" [class.first-load]="current.kind === 'loading'">
+    @if (current.kind === 'loading' || current.isLoading) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    @if (weeks().length > 0) {
+      <app-month-grid [weeks]="weeks()" [today]="today" (dayOpened)="openDay($event)" />
+    }
+  </div>
+
+  <ul class="legend" [attr.aria-label]="'leave.calendar.legend' | translate">
+    @for (type of legendTypes(); track type.name) {
+      <li><app-color-dot [color]="type.color" />{{ type.name }}</li>
+    }
+    @for (kind of legendKinds; track kind) {
+      <li>
+        <app-color-dot [color]="kindColors[kind]" />{{ 'leave.calendar.kinds.' + kind | translate }}
+      </li>
+    }
+  </ul>
+}

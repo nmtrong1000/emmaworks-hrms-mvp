@@ -21,6 +21,7 @@ import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
+import { ColorDot } from '@app/shared/components/color-dot';
 import { StatusChip } from '@app/shared/components/status-chip';
 import {
   LeaveTypeDialog,
@@ -34,6 +35,7 @@ import {
 @Component({
   selector: 'app-leave-settings-page',
   imports: [
+    ColorDot,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
