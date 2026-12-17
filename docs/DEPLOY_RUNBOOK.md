@@ -208,6 +208,19 @@ aws ssm get-parameter --profile <profile name> --region ap-southeast-1 \
   --query Parameter.Value --output text
 ```
 
+### A4b. Set the address that receives alarms
+
+The deploy fails without this parameter. An environment deployed before the alarms needs this step once, before its next deploy:
+
+```sh
+aws ssm put-parameter --profile <profile name> --region ap-southeast-1 \
+  --name /emmaworks/staging/alarm-email \
+  --type String \
+  --value "<email address>"
+```
+
+After the deploy, AWS sends **AWS Notification - Subscription Confirmation** to the address. Click **Confirm subscription** in it: no alarm is emailed before that.
+
 ### A5. Bootstrap CDK in both regions
 
 From the repository root:
@@ -507,6 +520,17 @@ filter requestId = "<request id>"
 ```
 
 `lambdaRequestId` is the `@requestId` of the same request in the API function's log group.
+
+### F2. Alarms
+
+Two CloudWatch alarms email the address of [A4b](#a4b-set-the-address-that-receives-alarms), once each time they go off:
+
+| Alarm | Goes off when | Then |
+| --- | --- | --- |
+| `ApiErrors` | The API answers 3 requests with a `5xx` in 5 minutes | Read the errors in the API logs as above |
+| `SilentFailures` | A scheduled job crashes, or an error other than a failed request is logged, such as an email not sent | Read the errors in the logs of the API and of the Scheduled Jobs |
+
+To test the emails: AWS console → **Lambda** → the function whose name has `ScheduledJobsFunction` → **Test**, with the event `{"job":"alarm-test"}`. The run fails with `Unknown job alarm-test` and changes no data; the `SilentFailures` email arrives within about 10 minutes.
 
 ## G. Remove staging
 

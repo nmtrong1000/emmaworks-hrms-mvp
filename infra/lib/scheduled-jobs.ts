@@ -21,12 +21,13 @@ export interface ScheduledJobsProps {
 
 export class ScheduledJobs extends Construct {
   readonly function: Function;
+  readonly logGroup: LogGroup;
 
   constructor(scope: Construct, id: string, props: ScheduledJobsProps) {
     super(scope, id);
 
     const databaseUrlParam = getParameterName(props.settings.name, 'database-url');
-    const logGroup = new LogGroup(this, 'Logs', {
+    this.logGroup = new LogGroup(this, 'Logs', {
       retention: RetentionDays.ONE_MONTH,
       removalPolicy: props.settings.dataRemovalPolicy,
     });
@@ -40,7 +41,7 @@ export class ScheduledJobs extends Construct {
       code: Code.fromAsset(props.bundlePath),
       memorySize: 512,
       timeout: Duration.minutes(5),
-      logGroup,
+      logGroup: this.logGroup,
       environment: {
         APP_ENV: props.settings.name,
         APP_LOG_LEVEL: props.settings.apiLogLevel,

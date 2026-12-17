@@ -1,6 +1,7 @@
 import { CfnOutput, Stack, StackProps, Tags } from 'aws-cdk-lib';
 import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { Construct } from 'constructs';
+import { Alarms } from './alarms';
 import { ApiFunction } from './api-function';
 import { ApiGateway } from './api-gateway';
 import { Auth } from './auth';
@@ -44,7 +45,7 @@ export class EnvironmentStack extends Stack {
       emailDomain: settings.emailDomain,
       fileStorage,
     });
-    new ScheduledJobs(this, 'ScheduledJobs', {
+    const scheduledJobs = new ScheduledJobs(this, 'ScheduledJobs', {
       settings,
       bundlePath: props.jobsBundlePath,
       userPool: auth.userPool,
@@ -58,6 +59,12 @@ export class EnvironmentStack extends Stack {
       userPool: auth.userPool,
       userPoolClient: auth.webClient,
       logRemovalPolicy: settings.dataRemovalPolicy,
+    });
+    new Alarms(this, 'Alarms', {
+      settings,
+      httpApi: apiGateway.httpApi,
+      apiFunction,
+      scheduledJobs,
     });
 
     new CfnOutput(this, 'WebDnsTarget', { value: webApp.distribution.distributionDomainName });

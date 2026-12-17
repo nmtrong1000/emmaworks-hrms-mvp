@@ -197,6 +197,74 @@ describe('EnvironmentStack', () => {
       });
     });
 
+    it('when alarms are listed, then there are 2, each sent to the alarm topic', () => {
+      const [topicId] = Object.keys(staging.findResources('AWS::SNS::Topic'));
+
+      staging.resourceCountIs('AWS::CloudWatch::Alarm', 2);
+      staging.allResourcesProperties('AWS::CloudWatch::Alarm', {
+        AlarmActions: [{ Ref: topicId }],
+        TreatMissingData: 'notBreaching',
+      });
+    });
+
+    it('when the API answers 3 server errors in 5 minutes, then the alarm goes off', () => {
+      staging.hasResourceProperties('AWS::CloudWatch::Alarm', {
+        Namespace: 'AWS/ApiGateway',
+        MetricName: '5xx',
+        Statistic: 'Sum',
+        Period: 300,
+        Threshold: 3,
+        ComparisonOperator: 'GreaterThanOrEqualToThreshold',
+      });
+    });
+
+    it('when a job crashes or a failure is only logged, then the alarm goes off at the first one', () => {
+      staging.hasResourceProperties('AWS::CloudWatch::Alarm', {
+        Threshold: 1,
+        ComparisonOperator: 'GreaterThanOrEqualToThreshold',
+        Metrics: Match.arrayWith([
+          Match.objectLike({
+            MetricStat: Match.objectLike({
+              Metric: Match.objectLike({ Namespace: 'AWS/Lambda', MetricName: 'Errors' }),
+            }),
+          }),
+          Match.objectLike({
+            MetricStat: Match.objectLike({
+              Metric: { Namespace: 'Emmaworks/staging', MetricName: 'LoggedFailures' },
+            }),
+          }),
+        ]),
+      });
+    });
+
+    it.each([
+      ['ApiFunctionLogs', '{ ($.level = "error") && ($.event != "request.failed") }'],
+      ['ScheduledJobsLogs', '{ $.level = "error" }'],
+    ])('when an error is written to %s, then it is counted', (logGroup, pattern) => {
+      const [logGroupId] = Object.keys(staging.findResources('AWS::Logs::LogGroup')).filter((id) =>
+        id.startsWith(logGroup),
+      );
+
+      staging.hasResourceProperties('AWS::Logs::MetricFilter', {
+        LogGroupName: { Ref: logGroupId },
+        FilterPattern: pattern,
+        MetricTransformations: [
+          Match.objectLike({ MetricNamespace: 'Emmaworks/staging', MetricName: 'LoggedFailures' }),
+        ],
+      });
+    });
+
+    it('when an alarm is emailed, then the address comes from Parameter Store', () => {
+      const [parameterId] = Object.keys(
+        staging.findParameters('*', { Default: '/emmaworks/staging/alarm-email' }),
+      );
+
+      staging.hasResourceProperties('AWS::SNS::Subscription', {
+        Protocol: 'email',
+        Endpoint: { Ref: parameterId },
+      });
+    });
+
     it('when the routes are listed, then there is the health route and one per method, 6 in all', () => {
       staging.resourceCountIs('AWS::ApiGatewayV2::Route', 6);
     });
