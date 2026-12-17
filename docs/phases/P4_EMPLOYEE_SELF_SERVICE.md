@@ -62,10 +62,6 @@ Employees see their own profile and documents and ask HR to change their details
 | AC-4.08 | BRD v1.5.6, NFR-20 | The daily clean-up job also deletes the documents of an employee it deletes. | On 2032-07-01 the job deletes An (last working day 2027-06-30) and An's 3 documents. |
 | AC-4.09 | BRD v1.5.5, NFR-23 | When a change request is submitted, the HR users who can approve it get an email; when it is approved or rejected, the requester gets an email; each email is in the recipient's language. | An submits a request; HR Chi (Vietnamese) and HR Dũng (English) each get an email in their language. Dũng rejects it; An gets an email with the reason. |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 - An employee may ask to change the national ID, bank account, phone, address, date of birth and gender; full name, department, position, start date, contract type, status and work email stay HR-only. Reason: the user's choice. (Open question 1)

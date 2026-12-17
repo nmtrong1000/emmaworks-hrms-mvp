@@ -57,10 +57,6 @@ Users log in with email and password, see the menu for their role and switch bet
 | AC-2.07 | BRD v1.4.5 | The menu shows only the screens of the user's role, and the user's email and role are shown in the layout. | Admin sees "Tài khoản", "Cài đặt công ty", "Nhật ký"; Employee sees "Chấm công", "Nghỉ phép", "Hồ sơ của tôi" and no Admin items. |
 | AC-2.08 | BRD v1.2, NFR-22 | The app opens in Vietnamese; the user switches to English and the choice is kept in that browser after logging out and in again. | Employee switches to English, logs out, logs in again in the same browser: the menu is in English. |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 - The login, set new password and forgotten password screens are our own screens in the web app. Reason: they follow our design and both languages. (Open question 1)

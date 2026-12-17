@@ -49,10 +49,6 @@ The team opens the staging home page, sees "Hello", and sees that the web app, t
 | AC-1.01 | — | The staging home page shows "Hello". | Opening `https://hrms-staging.emmaworks.store` shows "Hello". |
 | AC-1.02 | — | The home page shows that the API and the staging database are reachable, read through the health route. | The home page shows API: up, Database: up and the current time returned by the staging database. |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 - Staging is deployed by the user from their own machine into the AWS account of their choice; CI only checks changes (lint, format, type check, build, tests) and does not deploy. The CDK app takes the account from the deployer's AWS credentials and no account ID is committed. Reason: the user wants to receive the code with CI passing and deploy it themselves. (Open question 1)

@@ -24,10 +24,6 @@ None.
 | ID | Rule | Criterion | Example |
 | --- | --- | --- | --- |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 None.

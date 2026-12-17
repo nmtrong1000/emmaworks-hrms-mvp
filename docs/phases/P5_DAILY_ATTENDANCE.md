@@ -61,10 +61,6 @@ Employees check in and out from the web; HR sees each day who was late, absent o
 | AC-5.09 | BRD v1.4.5, BRD v1.5.2 | The employee sees their own check-in, check-out and status for each day of a month. | An opens March 2027 and sees 2027-03-09 absent and 2027-03-10 on time. |
 | AC-5.10 | NFR-03 | Check-in, check-out and the daily list answer quickly on staging. | p95 of the API on staging over one day of use is at most 500 ms. |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 - A make-up working day is a full working day on the employee's own shift. Reason: the user's choice. (Open question 1)

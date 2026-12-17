@@ -47,10 +47,6 @@ Everyone sees who is off, the public holidays, the make-up working days and the 
 | AC-8.09 | BRD v4.4.3, v4.5.4 | Everyone sees the birthdays of active employees, without the year of birth or the age. | Bình was born on 1995-09-15: "Sinh nhật / Bình" shows on 2027-09-15. An employee with no date of birth does not show. |
 | AC-8.10 | BRD v4.4.3 | Admin picks the color of a leave type, and the calendar of HR uses it. | Admin sets "Nghỉ ốm" to orange: the sick leave of Bình is orange for Mai (HR). |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 - The calendar looks like the month view of Google Calendar; each leave is a bar. Reason: the user's choice. (PLANNING)

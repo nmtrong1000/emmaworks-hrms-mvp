@@ -65,10 +65,6 @@ Employees request leave and see their real balance; HR approves or rejects reque
 | AC-7.09 | BRD v2.5.5, NFR-23 | The HR users who can approve get an email when a request is submitted, and the requester gets one on the decision, each in their own language. | An submits: HR Mai gets a Vietnamese email. Mai approves: An gets an English email because he chose English. |
 | AC-7.10 | BRD v2.4.2, v2.5.2 | The daily attendance list shows approved leave, full or half day, next to any check-in; an employee on morning leave is still marked late from the shift start. | Bình on approved full-day leave on 2027-09-10 shows "Nghỉ phép"; An on morning leave checks in at 13:30 with an 08:00 shift and shows late. |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 - Annual leave is a fixed system type that cannot be deactivated. Reason: the user's choice. (Q3)

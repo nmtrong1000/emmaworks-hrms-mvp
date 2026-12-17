@@ -68,10 +68,6 @@ HR keeps employee profiles, departments and positions; Admin invites each person
 | AC-3.08 | BRD v1.4.4, NFR-18 | Each change to departments, positions, employee profiles and user accounts is in the audit log with who made it, when, and the old and new values; Admin views it filtered by date and by user, and for an employee profile sees which fields changed but not their values. | HR changes An's position on 05/03/2027; Admin filters the log to that day and sees that HR changed An's position, without the old and new position. |
 | AC-3.09 | BRD v1.5.6, NFR-19, NFR-20 | A daily job deletes the data and account of employees whose last working day was more than 5 years ago, and audit log entries older than 2 years. | On 01/07/2032 the job deletes An (last working day 30/06/2027); an entry from 01/07/2030 is deleted on 02/07/2032. |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 - Cognito keeps sending its own emails, such as the forgotten password code, but through our SES, set in CDK; every email of the app goes through one SES identity. Reason: least work; SES is needed for the other emails anyway. (Decided by the user before PLANNING, 2026-12-03)

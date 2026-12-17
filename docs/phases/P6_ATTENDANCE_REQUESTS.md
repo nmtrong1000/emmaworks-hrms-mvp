@@ -50,10 +50,6 @@ Employees ask HR to correct their attendance and register overtime; HR approves 
 | AC-6.06 | BRD v1.4.5 | HR can review and decide correction and overtime requests; an HR requester follows the single-active-HR self-approval rule. | When Mai is the only active HR user, Mai approves her own OT and the audit log identifies it as self-approved. |
 | AC-6.07 | BRD v1.5.2, v1.5.5, NFR-23 | An employee with a completed check-in and no check-out receives a daily reminder in their chosen language, while employees who checked out do not. | At the scheduled reminder run, An has no check-out and receives a Vietnamese reminder; Bình has checked out and receives none. |
 
-## Open questions
-
-None.
-
 ## Decisions
 
 - Employees can cancel their pending attendance correction or overtime request until HR decides. Reason: the user's choice. (Open question 1)
