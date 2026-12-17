@@ -1,6 +1,6 @@
 # Database
 
-Rules for writing `apps/api/prisma/schema.prisma`, migrations and seed scripts. Names are in [NAMING.md](NAMING.md); query rules are in the API review checklist.
+Rules for writing `apps/api/prisma/schema.prisma` and migrations. Names are in [NAMING.md](NAMING.md); query rules are in the API review checklist.
 
 ## Schema
 
@@ -14,9 +14,3 @@ Rules for writing `apps/api/prisma/schema.prisma`, migrations and seed scripts. 
 - One migration per change.
 - Renaming or dropping a column that deployed code uses takes two migrations in two releases: add and copy first, drop later.
 - Hand-written SQL in a migration has a comment saying why.
-
-## Seed
-
-- `apps/api/prisma/seed.ts` holds only the reference data every environment needs: leave types, public holidays.
-- Running it twice gives the same result.
-- Demo data for local development is in `apps/api/prisma/seed-demo.ts`.

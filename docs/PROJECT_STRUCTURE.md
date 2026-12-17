@@ -24,7 +24,7 @@ emmaworks-hrms/
 │   │
 │   └── api/                                # NestJS (API Function and Scheduled Jobs containers)
 │       ├── docs/                           # docs that concern only the API and jobs
-│       ├── prisma/                         # Prisma schema, migrations and seed
+│       ├── prisma/                         # Prisma schema and migrations
 │       ├── openapi.json                    # generated OpenAPI document, source of the web app's types
 │       ├── .env.example                    # every local setting, copied to .env
 │       └── src/

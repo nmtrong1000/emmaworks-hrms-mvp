@@ -99,7 +99,7 @@ flowchart TD
 
 ### HUMAN REVIEW
 
-- **Work:** the user reviews the changes in five parts, in this order: database (`schema.prisma`, migrations, seed), api, infra, web, docs. A part with no changes is skipped. For each part, present it per section "HUMAN REVIEW content", then only answer and fix until the user says the part is reviewed. Do not ask whether to commit.
+- **Work:** the user reviews the changes in five parts, in this order: database (`schema.prisma`, migrations), api, infra, web, docs. A part with no changes is skipped. For each part, present it per section "HUMAN REVIEW content", then only answer and fix until the user says the part is reviewed. Do not ask whether to commit.
 - **Output:** each part reviewed by the user.
 - **Next:** the user asks for changes: RESOLVE FEEDBACK. The user says a code part (database, api, infra, web) is reviewed: CHECK AND COMMIT. The user says the docs part is reviewed: PULL REQUEST; the docs stay uncommitted until DOCS COMMIT. At any point the user may move the rest to a later phase or stop the phase.
 
