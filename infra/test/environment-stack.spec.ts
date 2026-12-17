@@ -606,7 +606,7 @@ describe('EnvironmentStack', () => {
       });
     });
 
-    it('when documents change, then they are versioned, unused uploads go after 1 day and old versions after 30 days', () => {
+    it('when documents change, then they are versioned, unused uploads and exports go after 1 day and old versions after 30 days', () => {
       const bucket = findDocumentsBucket(staging);
 
       expect(bucket['VersioningConfiguration']).toEqual({ Status: 'Enabled' });
@@ -614,6 +614,12 @@ describe('EnvironmentStack', () => {
         Rules: [
           expect.objectContaining({
             Prefix: 'uploads/',
+            ExpirationInDays: 1,
+            NoncurrentVersionExpiration: { NoncurrentDays: 1 },
+            Status: 'Enabled',
+          }),
+          expect.objectContaining({
+            Prefix: 'exports/',
             ExpirationInDays: 1,
             NoncurrentVersionExpiration: { NoncurrentDays: 1 },
             Status: 'Enabled',

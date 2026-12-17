@@ -10,6 +10,8 @@ export interface FileStorageProps {
 
 export const UPLOADS_PREFIX = 'uploads/';
 
+export const EXPORTS_PREFIX = 'exports/';
+
 export const DELETED_FILE_DAYS = 30;
 
 export class FileStorage extends Construct {
@@ -41,6 +43,13 @@ export class FileStorage extends Construct {
         {
           id: 'DeleteUnconfirmedUploads',
           prefix: UPLOADS_PREFIX,
+          expiration: Duration.days(1),
+          noncurrentVersionExpiration: Duration.days(1),
+        },
+        // An export holds the working times of every employee and can be built again.
+        {
+          id: 'DeleteExports',
+          prefix: EXPORTS_PREFIX,
           expiration: Duration.days(1),
           noncurrentVersionExpiration: Duration.days(1),
         },
