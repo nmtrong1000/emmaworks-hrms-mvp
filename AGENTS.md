@@ -26,6 +26,7 @@ Read only the files the task needs. When two files disagree, say so instead of p
 
 - Before any phase work, read [docs/WORKFLOW.md](docs/WORKFLOW.md) in full and follow it from PLANNING to DEPLOY STAGING.
 - Branches, commits, pull requests and approvals follow [docs/conventions/GIT.md](docs/conventions/GIT.md).
+- Never ask the user whether to commit, push, or open or merge a pull request, and do not report what is uncommitted: the user watches the git tree and says when to do it.
 - Change only what the user asked for. Point out other problems you find; do not fix them unasked.
 - A technology choice (database, auth, region, ORM, encryption and the like) gets an ADR in [docs/decisions/](docs/decisions/). A design change the HLD already shows (a module, an arrow, an event) gets none.
 - Edit the HLD, the BRD or an ADR, or add an AWS resource, only when the user asks for it or the approved design lists it.
