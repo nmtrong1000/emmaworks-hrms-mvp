@@ -59,6 +59,13 @@ Status colors are fixed and do not follow the primary or tertiary color. A statu
 | `OFF`            | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
 | `DAY_OFF`        | `#e3e3e8` / `#46464f`     | `#34343a` / `#c6c5d0`    |
 
+### Event colors
+
+An event on the calendar has its color (`app-color-dot`) at its start, as a strip in a bar or a list and as a dot in a phone cell and the legend; the kind is always written, never shown by color alone. Every color is a hex code; the dark theme mixes it with white (`getThemedColor`).
+
+- Admin picks the color of a leave type in a select that opens 20 preset swatches, never a free color; the list is `LEAVE_TYPE_COLORS`. A type starts gray, `#5f6368`.
+- Fixed colors: public holidays `#c62828`, make-up working days `#8a6d00`, birthdays `#4355b9`, and every leave `#0b6bcb` when an employee looks at it. They are not among the presets, except the last one.
+
 ## Page structure
 
 ### Shell
@@ -121,6 +128,14 @@ These rules hold for the rows of a table and for the cards of a card list alike.
 ### Detail pages
 
 - A record is shown in a `.form-card`: its name as the title, then groups with a heading, each a grid of label and value laid out as the form fields of the same record.
+
+### Calendar
+
+- A month is a grid of whole weeks, Monday to Sunday, in a `.table-card`. Days that are not working days have a darker background, days of other months a lighter number, and today a filled circle.
+- The month is chosen at the right of the title: "Hôm nay", then the month (`yyyy-MM`) between the previous and next buttons. The month is a text button that opens a picker of the twelve months, with buttons for the year.
+- An event is a light bar over its days, tinted with its color (14% on the surface), with a strip of the color at the start and two lines: the kind in light text, then the name in bold. It does not open anything.
+- A day shows two bars, then "+n", which opens a dialog with every event of the day.
+- Below 600px a day shows up to three dots instead of bars, and a tap on a day with events opens the same dialog. A day without events cannot be tapped.
 
 ### Values
 
