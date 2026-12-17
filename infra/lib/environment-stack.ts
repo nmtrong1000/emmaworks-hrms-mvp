@@ -1,6 +1,7 @@
 import { CfnOutput, Stack, StackProps, Tags } from 'aws-cdk-lib';
 import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
 import { Construct } from 'constructs';
+import { Alarms } from './alarms';
 import { ApiFunction } from './api-function';
 import { ApiGateway } from './api-gateway';
 import { Auth } from './auth';
@@ -8,6 +9,7 @@ import { EnvironmentSettings } from './config';
 import { FileStorage } from './file-storage';
 import { ScheduledJobs } from './scheduled-jobs';
 import { WebApp } from './web-app';
+import { WebMonitoring } from './web-monitoring';
 
 export interface EnvironmentStackProps extends StackProps {
   readonly settings: EnvironmentSettings;
@@ -35,6 +37,8 @@ export class EnvironmentStack extends Stack {
       fileStorageDomainName: fileStorage.bucket.bucketRegionalDomainName,
     });
     webApp.deploy(props.webBuildPath);
+    const webMonitoring = new WebMonitoring(this, 'WebMonitoring', { settings });
+    webMonitoring.deploySourceMaps(props.webBuildPath);
     const auth = new Auth(this, 'Auth', { settings });
     const apiFunction = new ApiFunction(this, 'ApiFunction', {
       settings,
@@ -44,7 +48,7 @@ export class EnvironmentStack extends Stack {
       emailDomain: settings.emailDomain,
       fileStorage,
     });
-    new ScheduledJobs(this, 'ScheduledJobs', {
+    const scheduledJobs = new ScheduledJobs(this, 'ScheduledJobs', {
       settings,
       bundlePath: props.jobsBundlePath,
       userPool: auth.userPool,
@@ -57,6 +61,13 @@ export class EnvironmentStack extends Stack {
       webOrigin: `https://${settings.webDomainName}`,
       userPool: auth.userPool,
       userPoolClient: auth.webClient,
+      logRemovalPolicy: settings.dataRemovalPolicy,
+    });
+    new Alarms(this, 'Alarms', {
+      settings,
+      httpApi: apiGateway.httpApi,
+      apiFunction,
+      scheduledJobs,
     });
 
     new CfnOutput(this, 'WebDnsTarget', { value: webApp.distribution.distributionDomainName });
@@ -64,5 +75,6 @@ export class EnvironmentStack extends Stack {
     // Copied into the web app environment file.
     new CfnOutput(this, 'UserPoolId', { value: auth.userPool.userPoolId });
     new CfnOutput(this, 'UserPoolClientId', { value: auth.webClient.userPoolClientId });
+    new CfnOutput(this, 'WebMonitorId', { value: webMonitoring.appMonitor.attrId });
   }
 }

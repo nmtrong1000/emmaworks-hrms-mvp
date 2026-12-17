@@ -208,6 +208,19 @@ aws ssm get-parameter --profile <profile name> --region ap-southeast-1 \
   --query Parameter.Value --output text
 ```
 
+### A4b. Set the address that receives alarms
+
+The deploy fails without this parameter. An environment deployed before the alarms needs this step once, before its next deploy:
+
+```sh
+aws ssm put-parameter --profile <profile name> --region ap-southeast-1 \
+  --name /emmaworks/staging/alarm-email \
+  --type String \
+  --value "<email address>"
+```
+
+After the deploy, AWS sends **AWS Notification - Subscription Confirmation** to the address. Click **Confirm subscription** in it: no alarm is emailed before that. If the email is lost or its link has expired: AWS console → **SNS** → **Subscriptions** → select the address → **Request confirmation**.
+
 ### A5. Bootstrap CDK in both regions
 
 From the repository root:
@@ -357,13 +370,14 @@ pnpm exec cdk deploy --all --profile <profile name>
 
 ### B5. Get the outputs
 
-When the deploy finishes it prints four outputs:
+When the deploy finishes it prints five outputs:
 
 ```
 Emmaworks-Staging.ApiDnsTarget = d-abc123.execute-api.ap-southeast-1.amazonaws.com
 Emmaworks-Staging.UserPoolClientId = 4h5j6k7l8m9n0p1q2r3s4t5u6v
 Emmaworks-Staging.UserPoolId = ap-southeast-1_AbCdEf123
 Emmaworks-Staging.WebDnsTarget = d1234abcd.cloudfront.net
+Emmaworks-Staging.WebMonitorId = 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
 ```
 
 To print them again:
@@ -393,15 +407,15 @@ aws cloudformation describe-stacks --profile <profile name> --region ap-southeas
 
 Keep all four records: ACM renews the certificates on its own while the validation records exist. The two address values change only if a stack is destroyed and created again.
 
-### B7. Put the user pool in the web app
+### B7. Put the user pool and the web monitor in the web app
 
-The web app is built before the user pool exists, so this deploy's web app cannot log in yet.
+The web app is built before the user pool and the web monitor exist, so this deploy's web app cannot log in or report its errors yet.
 
-1. Copy `UserPoolId` and `UserPoolClientId` from B5 into `cognito` of both `apps/web/src/environments/environment.staging.ts` and `apps/web/src/environments/environment.ts` (local development uses the staging pool).
+1. Copy `UserPoolId` and `UserPoolClientId` from B5 into `cognito` of both `apps/web/src/environments/environment.staging.ts` and `apps/web/src/environments/environment.ts` (local development uses the staging pool). Copy `WebMonitorId` into `rumAppMonitorId` of `environment.staging.ts` only.
 2. Commit the change through a pull request ([GIT.md](conventions/GIT.md)).
 3. Build and deploy again, as in [C2](#c2-deploy).
 
-The IDs stay the same on later deploys; they change only if the user pool is created again.
+The IDs stay the same on later deploys; they change only if the user pool or the web monitor is created again.
 
 ### B8. Create the first Admin and HR user
 
@@ -438,7 +452,7 @@ pnpm exec cdk diff --profile <profile name>
 pnpm exec cdk deploy --all --profile <profile name>
 ```
 
-Read the `cdk diff` output first. No DNS work is needed once [A6](#a6-verify-the-email-domain-in-ses) is done. If the deploy prints a `UserPoolId` or `UserPoolClientId` that differs from `apps/web/src/environments/environment.staging.ts` (the first deploy that adds the user pool, or a pool created again), do [B7](#b7-put-the-user-pool-in-the-web-app) and [B8](#b8-create-the-first-users).
+Read the `cdk diff` output first. No DNS work is needed once [A6](#a6-verify-the-email-domain-in-ses) is done. If the deploy prints a `UserPoolId` or `UserPoolClientId` that differs from `apps/web/src/environments/environment.staging.ts` (the first deploy that adds the user pool, or a pool created again), do [B7](#b7-put-the-user-pool-and-the-web-monitor-in-the-web-app) and [B8](#b8-create-the-first-users). If only `WebMonitorId` differs, do B7.
 
 ### C3. Smoke check
 
@@ -498,6 +512,46 @@ aws logs tail <log group name> --profile <profile name> --region ap-southeast-1 
 ```
 
 Add `--follow` to watch new lines.
+
+API Gateway writes one line per request, refused ones included, to the log group whose name has `ApiGatewayAccessLogs`. To find a request by the `meta.requestId` of its answer, run this on that log group in CloudWatch → **Logs Insights**:
+
+```
+filter requestId = "<request id>"
+| fields @timestamp, method, path, status, latencyMs, lambdaRequestId
+```
+
+`lambdaRequestId` is the `@requestId` of the same request in the API function's log group.
+
+### F2. Alarms
+
+Two CloudWatch alarms email the address of [A4b](#a4b-set-the-address-that-receives-alarms), once each time they go off:
+
+| Alarm | Goes off when | Then |
+| --- | --- | --- |
+| `ApiErrors` | The API answers 3 requests with a `5xx` in 5 minutes | Read the errors in the API logs as above |
+| `SilentFailures` | A scheduled job crashes, or an error other than a failed request is logged, such as an email not sent | Read the errors in the logs of the API and of the Scheduled Jobs |
+
+The email says which alarm went off and when, in UTC (Vietnam time is 7 hours ahead), but not what failed. To find the error, open CloudWatch → **Logs Insights**, select the log groups whose names have `ApiFunctionLogs` and `ScheduledJobsLogs`, set the time range around the time in the email and run:
+
+```
+filter level = "error" or @message like /ERROR/
+| fields @timestamp, @log, event, errorMessage, @message
+| sort @timestamp desc
+```
+
+An alarm goes back to `OK` by itself, without an email. Its state and past changes are in CloudWatch → **Alarms** → the alarm → **History**.
+
+To test the emails: AWS console → **Lambda** → the function whose name has `ScheduledJobsFunction` → **Test**, with the event `{"job":"alarm-test"}`. The run fails with `Unknown job alarm-test` and changes no data; the `SilentFailures` email arrives within about 10 minutes.
+
+### F3. Errors of the web app
+
+AWS console → **CloudWatch** → **RUM** → `Emmaworks-Staging` → **Errors**. An error shows its page, browser and stack trace, mapped back to the TypeScript source. Failed API requests are not here: find them in the access log.
+
+To test it, open the staging app, run this in the DevTools console and look in RUM a few minutes later:
+
+```js
+setTimeout(() => { throw new Error('RUM test'); });
+```
 
 ## G. Remove staging
 
@@ -566,7 +620,7 @@ Only HR creates employee profiles, and Admin invites only people who have one, s
 | E | API **Không kết nối được** | `apiUrl` in `apps/web/src/environments/environment.staging.ts` must be `https://api.hrms-staging.emmaworks.store`. Rebuild and deploy again. |
 | E | Database **Không kết nối được** | A Free Supabase project pauses after 7 days without activity: restore it in the Supabase dashboard. Otherwise [read the API logs](#f-read-the-api-logs). `password authentication failed` or `Tenant or user not found` means a wrong connection string: do [D](#d-change-the-database-connection-string). A TLS or certificate error means the string lacks `?sslmode=require&uselibpqcompat=true`. |
 | E | API answers `5xx` | [Read the API logs](#f-read-the-api-logs). |
-| E | Login says **Đã có lỗi xảy ra** for every user | The web app has the placeholder user pool. Do [B7](#b7-put-the-user-pool-in-the-web-app). |
+| E | Login says **Đã có lỗi xảy ra** for every user | The web app has the placeholder user pool. Do [B7](#b7-put-the-user-pool-and-the-web-monitor-in-the-web-app). |
 | E | Login says **Tài khoản chưa được cấp vai trò** | The user is in no group, or in more than one. Fix it with `admin-add-user-to-group` ([H](#h-create-the-first-admin)). |
 | H | The temporary password expired (more than 7 days) | Send a new one: `admin-create-user` as in H with `--message-action RESEND`, without `--user-attributes`. |
 | H | The temporary password email does not arrive | Cognito's own email sends at most 50 emails a day and may land in spam. Check spam, or wait a day. |

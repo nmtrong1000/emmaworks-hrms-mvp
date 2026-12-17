@@ -151,7 +151,7 @@ describe('EnvironmentStack', () => {
     });
 
     it('when logs are written, then they are kept for 30 days', () => {
-      staging.hasResourceProperties('AWS::Logs::LogGroup', { RetentionInDays: 30 });
+      staging.allResourcesProperties('AWS::Logs::LogGroup', { RetentionInDays: 30 });
     });
 
     it('when a browser sends a CORS preflight, then API Gateway answers it without a token, as no route takes OPTIONS', () => {
@@ -167,6 +167,101 @@ describe('EnvironmentStack', () => {
     it('when the API is called, then it takes 50 requests per second with bursts of 100', () => {
       staging.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
         DefaultRouteSettings: { ThrottlingRateLimit: 50, ThrottlingBurstLimit: 100 },
+      });
+    });
+
+    it('when the API is called, then the access log has both request ids, the path and the status, and nothing about the caller', () => {
+      const [logGroupId] = Object.keys(staging.findResources('AWS::Logs::LogGroup')).filter((id) =>
+        id.startsWith('ApiGatewayAccessLogs'),
+      );
+      staging.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
+        AccessLogSettings: { DestinationArn: { 'Fn::GetAtt': [logGroupId, 'Arn'] } },
+      });
+      const [stage] = Object.values(staging.findResources('AWS::ApiGatewayV2::Stage')) as {
+        Properties: { AccessLogSettings: { Format: string } };
+      }[];
+      // API Gateway fills in the numbers without quotes.
+      const line = stage.Properties.AccessLogSettings.Format.replace(
+        /:(\$context\.[A-Za-z.]+)/g,
+        ':"$1"',
+      );
+
+      expect(JSON.parse(line)).toEqual({
+        requestId: '$context.requestId',
+        lambdaRequestId: '$context.awsEndpointRequestId',
+        method: '$context.httpMethod',
+        path: '$context.path',
+        status: '$context.status',
+        latencyMs: '$context.responseLatency',
+        authorizerError: '$context.authorizer.error',
+      });
+    });
+
+    it('when alarms are listed, then there are 2, each sent to the alarm topic', () => {
+      const [topicId] = Object.keys(staging.findResources('AWS::SNS::Topic'));
+
+      staging.resourceCountIs('AWS::CloudWatch::Alarm', 2);
+      staging.allResourcesProperties('AWS::CloudWatch::Alarm', {
+        AlarmActions: [{ Ref: topicId }],
+        TreatMissingData: 'notBreaching',
+      });
+    });
+
+    it('when the API answers 3 server errors in 5 minutes, then the alarm goes off', () => {
+      staging.hasResourceProperties('AWS::CloudWatch::Alarm', {
+        Namespace: 'AWS/ApiGateway',
+        MetricName: '5xx',
+        Statistic: 'Sum',
+        Period: 300,
+        Threshold: 3,
+        ComparisonOperator: 'GreaterThanOrEqualToThreshold',
+      });
+    });
+
+    it('when a job crashes or a failure is only logged, then the alarm goes off at the first one', () => {
+      staging.hasResourceProperties('AWS::CloudWatch::Alarm', {
+        Threshold: 1,
+        ComparisonOperator: 'GreaterThanOrEqualToThreshold',
+        Metrics: Match.arrayWith([
+          Match.objectLike({
+            MetricStat: Match.objectLike({
+              Metric: Match.objectLike({ Namespace: 'AWS/Lambda', MetricName: 'Errors' }),
+            }),
+          }),
+          Match.objectLike({
+            MetricStat: Match.objectLike({
+              Metric: { Namespace: 'Emmaworks/staging', MetricName: 'LoggedFailures' },
+            }),
+          }),
+        ]),
+      });
+    });
+
+    it.each([
+      ['ApiFunctionLogs', '{ ($.level = "error") && ($.event != "request.failed") }'],
+      ['ScheduledJobsLogs', '{ $.level = "error" }'],
+    ])('when an error is written to %s, then it is counted', (logGroup, pattern) => {
+      const [logGroupId] = Object.keys(staging.findResources('AWS::Logs::LogGroup')).filter((id) =>
+        id.startsWith(logGroup),
+      );
+
+      staging.hasResourceProperties('AWS::Logs::MetricFilter', {
+        LogGroupName: { Ref: logGroupId },
+        FilterPattern: pattern,
+        MetricTransformations: [
+          Match.objectLike({ MetricNamespace: 'Emmaworks/staging', MetricName: 'LoggedFailures' }),
+        ],
+      });
+    });
+
+    it('when an alarm is emailed, then the address comes from Parameter Store', () => {
+      const [parameterId] = Object.keys(
+        staging.findParameters('*', { Default: '/emmaworks/staging/alarm-email' }),
+      );
+
+      staging.hasResourceProperties('AWS::SNS::Subscription', {
+        Protocol: 'email',
+        Endpoint: { Ref: parameterId },
       });
     });
 
@@ -329,7 +424,7 @@ describe('EnvironmentStack', () => {
       );
 
       expect(contentSecurityPolicy).toMatch(
-        /script-src 'self';.*connect-src 'self' https:\/\/api\.hrms-staging\.emmaworks\.store https:\/\/cognito-idp\.ap-southeast-1\.amazonaws\.com https:\/\/<ref>;.*frame-ancestors 'none'/,
+        /script-src 'self';.*connect-src 'self' https:\/\/api\.hrms-staging\.emmaworks\.store https:\/\/cognito-idp\.ap-southeast-1\.amazonaws\.com https:\/\/dataplane\.rum\.ap-southeast-1\.amazonaws\.com https:\/\/<ref>;.*frame-ancestors 'none'/,
       );
     });
 
@@ -347,6 +442,62 @@ describe('EnvironmentStack', () => {
       staging.hasResourceProperties('AWS::CloudFront::Distribution', {
         DistributionConfig: Match.objectLike({
           DefaultCacheBehavior: Match.objectLike({ ResponseHeadersPolicyId: Match.anyValue() }),
+        }),
+      });
+    });
+
+    it('when the web app reports an error, then the monitor takes it without credentials, cookies or a copy in the logs', () => {
+      staging.hasResourceProperties('AWS::RUM::AppMonitor', {
+        Name: 'Emmaworks-Staging',
+        Domain: 'hrms-staging.emmaworks.store',
+        CwLogEnabled: false,
+        AppMonitorConfiguration: { AllowCookies: false, SessionSampleRate: 1 },
+        DeobfuscationConfiguration: {
+          JavaScriptSourceMaps: { Status: 'ENABLED', S3Uri: Match.anyValue() },
+        },
+      });
+      const [monitor] = Object.values(staging.findResources('AWS::RUM::AppMonitor')) as {
+        Properties: { ResourcePolicy: { PolicyDocument: unknown } };
+      }[];
+      const policy = renderString(monitor.Properties.ResourcePolicy.PolicyDocument);
+
+      expect(policy).toContain('"Action":"rum:PutRumEvents"');
+      expect(policy).toContain(':appmonitor/Emmaworks-Staging"');
+    });
+
+    it('when the web app is deployed, then its source maps go to the private bucket and not to the public site', () => {
+      const resources = Object.values(staging.findResources('Custom::CDKBucketDeployment')) as {
+        Properties: unknown;
+      }[];
+      const deployments = resources.map(({ Properties }) => Properties);
+
+      expect(deployments).toHaveLength(2);
+      expect(deployments).toContainEqual(expect.objectContaining({ Exclude: ['*.map'] }));
+      expect(deployments).toContainEqual(
+        expect.objectContaining({
+          Exclude: ['*'],
+          Include: ['*.map'],
+          Prune: false,
+          DestinationBucketKeyPrefix: 'web',
+        }),
+      );
+    });
+
+    it('when RUM reads the source maps, then only the monitor of this stack may', () => {
+      staging.hasResourceProperties('AWS::S3::BucketPolicy', {
+        PolicyDocument: Match.objectLike({
+          Statement: Match.arrayWith([
+            Match.objectLike({
+              Action: ['s3:GetObject', 's3:ListBucket'],
+              Principal: { Service: 'rum.amazonaws.com' },
+              Condition: {
+                StringEquals: {
+                  'aws:SourceAccount': '123456789012',
+                  'aws:SourceArn': Match.anyValue(),
+                },
+              },
+            }),
+          ]),
         }),
       });
     });

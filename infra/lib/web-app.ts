@@ -39,7 +39,7 @@ export class WebApp extends Construct {
     });
 
     // The tokens are in cookies the app must read, so the policy keeps any other
-    // script from running: only the app's own files, and requests only to the API and Cognito.
+    // script from running: only the app's own files, and requests only to the API, Cognito, S3 and CloudWatch RUM.
     const contentSecurityPolicy = [
       "default-src 'self'",
       "script-src 'self'",
@@ -47,7 +47,7 @@ export class WebApp extends Construct {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data:",
-      `connect-src 'self' https://${props.settings.apiDomainName} https://cognito-idp.${Stack.of(this).region}.amazonaws.com https://${props.fileStorageDomainName}`,
+      `connect-src 'self' https://${props.settings.apiDomainName} https://cognito-idp.${Stack.of(this).region}.amazonaws.com https://dataplane.rum.${Stack.of(this).region}.amazonaws.com https://${props.fileStorageDomainName}`,
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -96,6 +96,8 @@ export class WebApp extends Construct {
   deploy(buildPath: string): void {
     new BucketDeployment(this, 'Deployment', {
       sources: [Source.asset(buildPath)],
+      // Source maps hold the source code; WebMonitoring puts them in a private bucket.
+      exclude: ['*.map'],
       destinationBucket: this.bucket,
       distribution: this.distribution,
       distributionPaths: ['/*'],
