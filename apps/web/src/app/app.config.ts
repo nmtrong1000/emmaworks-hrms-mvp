@@ -1,6 +1,7 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
+  ErrorHandler,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -17,11 +18,13 @@ import { LanguageService } from './core/i18n/language';
 import { SingleBraceParser } from './core/i18n/single-brace-parser';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title-strategy';
 import { DEFAULT_LANGUAGE, ModuleTranslationLoader } from './core/i18n/translation-loader';
+import { ErrorReporter } from './core/monitoring/error-reporter';
 import { ThemeService } from './core/ui/theme';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    { provide: ErrorHandler, useClass: ErrorReporter },
     provideZonelessChangeDetection(),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideRouter(routes, withComponentInputBinding()),
