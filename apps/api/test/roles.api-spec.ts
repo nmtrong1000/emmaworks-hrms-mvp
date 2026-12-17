@@ -60,6 +60,7 @@ const ROUTES: readonly {
   { method: 'post', path: `/leave-types/${ID}/deactivate`, roles: ['ADMIN'] },
   { method: 'post', path: `/leave-types/${ID}/activate`, roles: ['ADMIN'] },
   { method: 'get', path: '/calendar-months/2027-09', roles: ['ADMIN', 'HR', 'EMPLOYEE'] },
+  { method: 'get', path: '/leave-calendar-months/2027-09', roles: ['HR', 'EMPLOYEE'] },
   { method: 'get', path: '/me/leave-balance', roles: ['HR', 'EMPLOYEE'] },
   { method: 'post', path: '/me/leave-day-count', roles: ['HR', 'EMPLOYEE'] },
   { method: 'get', path: '/me/leave-requests', roles: ['HR', 'EMPLOYEE'] },

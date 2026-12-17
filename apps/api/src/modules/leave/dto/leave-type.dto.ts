@@ -21,6 +21,8 @@ import { ListQueryDto } from '@api/common/http/paged';
 import { Gender } from '@api/generated/prisma/enums';
 import { HALF_DAYS_PATTERN } from '@api/modules/leave/helpers/leave-days';
 
+const COLOR_PATTERN = /^#[0-9a-f]{6}$/;
+
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
 export class YearlyLeaveRuleDto {
@@ -110,6 +112,9 @@ export class LeaveTypeDto {
   @ApiProperty()
   readonly sortOrder!: number;
 
+  @ApiProperty({ example: '#c25700' })
+  readonly color!: string;
+
   @ApiProperty({
     type: BalanceRuleDto,
     nullable: true,
@@ -153,6 +158,15 @@ export class CreateLeaveTypeDto {
   @Min(0)
   @Max(999)
   readonly sortOrder?: number;
+
+  @ApiPropertyOptional({
+    example: '#c25700',
+    pattern: COLOR_PATTERN.source,
+    description: 'Default: #5f6368.',
+  })
+  @IsOptional()
+  @Matches(COLOR_PATTERN)
+  readonly color?: string;
 }
 
 export class UpdateLeaveTypeDto extends PartialType(CreateLeaveTypeDto) {

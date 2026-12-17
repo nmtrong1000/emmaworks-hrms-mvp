@@ -62,6 +62,7 @@ function toLeaveTypeDto(type: LeaveType): LeaveTypeDto {
     attachmentsAllowed: type.attachmentsAllowed,
     active: type.active,
     sortOrder: type.sortOrder,
+    color: type.color,
     balanceRule: readBalanceRule(type.balanceRule),
   };
 }
@@ -74,6 +75,7 @@ function toTypeSnapshot(type: LeaveTypeDto) {
     attachmentsAllowed: type.attachmentsAllowed,
     active: type.active,
     sortOrder: type.sortOrder,
+    color: type.color,
     balanceRule: type.balanceRule === null ? null : JSON.stringify(type.balanceRule),
   };
 }
@@ -161,6 +163,7 @@ export class LeaveTypeService {
             paid: input.paid,
             attachmentsAllowed: input.attachmentsAllowed,
             sortOrder: input.sortOrder ?? 0,
+            color: input.color,
           },
         }),
       );
@@ -189,6 +192,7 @@ export class LeaveTypeService {
         paid: input.paid,
         attachmentsAllowed: input.attachmentsAllowed,
         sortOrder: input.sortOrder,
+        color: input.color,
         ...(input.balanceRule === undefined
           ? {}
           : { balanceRule: normalizeBalanceRule(input.balanceRule) }),

@@ -23,5 +23,6 @@ export const LeaveErrorCode = {
   ATTACHMENTS_NOT_ALLOWED: 'LEAVE_ATTACHMENTS_NOT_ALLOWED',
   ATTACHMENT_INVALID: 'LEAVE_ATTACHMENT_INVALID',
   REQUEST_ENDED: 'LEAVE_REQUEST_ENDED',
+  CALENDAR_OUT_OF_RANGE: 'LEAVE_CALENDAR_OUT_OF_RANGE',
 } as const;
 export type LeaveErrorCode = (typeof LeaveErrorCode)[keyof typeof LeaveErrorCode];

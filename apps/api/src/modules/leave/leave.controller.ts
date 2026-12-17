@@ -39,7 +39,9 @@ import {
   RejectLeaveRequestDto,
   UpdateLeaveBalanceDto,
 } from './dto/leave.dto';
+import { LeaveCalendarMonthDto, LeaveCalendarMonthParamDto } from './dto/leave-calendar.dto';
 import { EntitlementService } from './entitlement.service';
+import { LeaveCalendarService } from './leave-calendar.service';
 import { LeaveRequestService } from './leave-request.service';
 import { LeaveTypeService } from './leave-type.service';
 import {
@@ -57,6 +59,7 @@ export class LeaveController {
     private readonly entitlements: EntitlementService,
     private readonly requests: LeaveRequestService,
     private readonly leaveTypes: LeaveTypeService,
+    private readonly calendar: LeaveCalendarService,
   ) {}
 
   @Get('leave-types')
@@ -276,6 +279,19 @@ export class LeaveController {
   @ApiOkEnvelope(LeaveDayListDto)
   listLeaveDays(@Query() query: LeaveDaysQueryDto): Promise<LeaveDayListDto> {
     return this.requests.listLeaveDays(query.date);
+  }
+
+  @Get('leave-calendar-months/:month')
+  @Roles(Role.HR, Role.EMPLOYEE)
+  @ApiOperation({
+    summary: 'Get who is off, the holidays, make-up working days and birthdays of a month',
+  })
+  @ApiOkEnvelope(LeaveCalendarMonthDto)
+  getCalendarMonth(
+    @Param() params: LeaveCalendarMonthParamDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<LeaveCalendarMonthDto> {
+    return this.calendar.getMonth(params.month, user);
   }
 
   @Get('employees/:employeeId/leave-balances/:year')
