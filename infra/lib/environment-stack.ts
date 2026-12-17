@@ -9,6 +9,7 @@ import { EnvironmentSettings } from './config';
 import { FileStorage } from './file-storage';
 import { ScheduledJobs } from './scheduled-jobs';
 import { WebApp } from './web-app';
+import { WebMonitoring } from './web-monitoring';
 
 export interface EnvironmentStackProps extends StackProps {
   readonly settings: EnvironmentSettings;
@@ -36,6 +37,8 @@ export class EnvironmentStack extends Stack {
       fileStorageDomainName: fileStorage.bucket.bucketRegionalDomainName,
     });
     webApp.deploy(props.webBuildPath);
+    const webMonitoring = new WebMonitoring(this, 'WebMonitoring', { settings });
+    webMonitoring.deploySourceMaps(props.webBuildPath);
     const auth = new Auth(this, 'Auth', { settings });
     const apiFunction = new ApiFunction(this, 'ApiFunction', {
       settings,
@@ -72,5 +75,6 @@ export class EnvironmentStack extends Stack {
     // Copied into the web app environment file.
     new CfnOutput(this, 'UserPoolId', { value: auth.userPool.userPoolId });
     new CfnOutput(this, 'UserPoolClientId', { value: auth.webClient.userPoolClientId });
+    new CfnOutput(this, 'WebMonitorId', { value: webMonitoring.appMonitor.attrId });
   }
 }

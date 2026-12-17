@@ -52,7 +52,7 @@ Business requirements (problem, scope, roles, modules, permissions and business 
 | Amazon Cognito | < 100 monthly active users (free up to 10,000 on the Essentials plan) | 0 |
 | Amazon SES | < 2,000 emails | 1 |
 | Systems Manager Parameter Store | Standard parameters | 0 |
-| Amazon CloudWatch | ~1 GB logs, 2 alarms | 2 |
+| Amazon CloudWatch | ~1 GB logs, 2 alarms, web errors in RUM | 2 |
 | Amazon Route 53 | 1 hosted zone | 1 |
 | **Production total** | | **≈ 31** |
 
@@ -69,7 +69,7 @@ Business requirements (problem, scope, roles, modules, permissions and business 
 | Amazon Cognito | < 10 test users (within free tier) | 0 |
 | Amazon SES | Not used: emails are written to the log instead of sent | 0 |
 | Systems Manager Parameter Store | Standard parameters | 0 |
-| Amazon CloudWatch | ~0.5 GB logs, 2 alarms | 0.35 |
+| Amazon CloudWatch | ~0.5 GB logs, 2 alarms, web errors in RUM | 0.35 |
 | Amazon Route 53 | Subdomain in the production hosted zone, no extra zone | 0 |
 | **Staging total** | | **≈ 0.40** |
 

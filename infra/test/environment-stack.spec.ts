@@ -424,7 +424,7 @@ describe('EnvironmentStack', () => {
       );
 
       expect(contentSecurityPolicy).toMatch(
-        /script-src 'self';.*connect-src 'self' https:\/\/api\.hrms-staging\.emmaworks\.store https:\/\/cognito-idp\.ap-southeast-1\.amazonaws\.com https:\/\/<ref>;.*frame-ancestors 'none'/,
+        /script-src 'self';.*connect-src 'self' https:\/\/api\.hrms-staging\.emmaworks\.store https:\/\/cognito-idp\.ap-southeast-1\.amazonaws\.com https:\/\/dataplane\.rum\.ap-southeast-1\.amazonaws\.com https:\/\/<ref>;.*frame-ancestors 'none'/,
       );
     });
 
@@ -442,6 +442,62 @@ describe('EnvironmentStack', () => {
       staging.hasResourceProperties('AWS::CloudFront::Distribution', {
         DistributionConfig: Match.objectLike({
           DefaultCacheBehavior: Match.objectLike({ ResponseHeadersPolicyId: Match.anyValue() }),
+        }),
+      });
+    });
+
+    it('when the web app reports an error, then the monitor takes it without credentials, cookies or a copy in the logs', () => {
+      staging.hasResourceProperties('AWS::RUM::AppMonitor', {
+        Name: 'Emmaworks-Staging',
+        Domain: 'hrms-staging.emmaworks.store',
+        CwLogEnabled: false,
+        AppMonitorConfiguration: { AllowCookies: false, SessionSampleRate: 1 },
+        DeobfuscationConfiguration: {
+          JavaScriptSourceMaps: { Status: 'ENABLED', S3Uri: Match.anyValue() },
+        },
+      });
+      const [monitor] = Object.values(staging.findResources('AWS::RUM::AppMonitor')) as {
+        Properties: { ResourcePolicy: { PolicyDocument: unknown } };
+      }[];
+      const policy = renderString(monitor.Properties.ResourcePolicy.PolicyDocument);
+
+      expect(policy).toContain('"Action":"rum:PutRumEvents"');
+      expect(policy).toContain(':appmonitor/Emmaworks-Staging"');
+    });
+
+    it('when the web app is deployed, then its source maps go to the private bucket and not to the public site', () => {
+      const resources = Object.values(staging.findResources('Custom::CDKBucketDeployment')) as {
+        Properties: unknown;
+      }[];
+      const deployments = resources.map(({ Properties }) => Properties);
+
+      expect(deployments).toHaveLength(2);
+      expect(deployments).toContainEqual(expect.objectContaining({ Exclude: ['*.map'] }));
+      expect(deployments).toContainEqual(
+        expect.objectContaining({
+          Exclude: ['*'],
+          Include: ['*.map'],
+          Prune: false,
+          DestinationBucketKeyPrefix: 'web',
+        }),
+      );
+    });
+
+    it('when RUM reads the source maps, then only the monitor of this stack may', () => {
+      staging.hasResourceProperties('AWS::S3::BucketPolicy', {
+        PolicyDocument: Match.objectLike({
+          Statement: Match.arrayWith([
+            Match.objectLike({
+              Action: ['s3:GetObject', 's3:ListBucket'],
+              Principal: { Service: 'rum.amazonaws.com' },
+              Condition: {
+                StringEquals: {
+                  'aws:SourceAccount': '123456789012',
+                  'aws:SourceArn': Match.anyValue(),
+                },
+              },
+            }),
+          ]),
         }),
       });
     });
