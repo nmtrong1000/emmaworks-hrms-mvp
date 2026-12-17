@@ -362,6 +362,7 @@ model LeaveType {
   attachmentsAllowed Boolean        @map("attachments_allowed")
   active             Boolean        @default(true)
   sortOrder          Int            @default(0) @map("sort_order")
+  color              String         @default("#5f6368") @db.Char(7)
   // Null: no balance. The API checks the JSON: { daysPerMonth, carryOverCap, yearlyRules: [{
   // gender, minServiceYears, yearlyDays }] }.
   balanceRule        Json?          @map("balance_rule")
