@@ -47,7 +47,7 @@ Employees request leave and see their real balance; HR approves or rejects reque
   - Rule: BRD v2.4.3, v2.5.4 · Depends on: T-7.05
 - [x] **T-7.15** `web` Add the "Nghỉ phép" tab to "Duyệt yêu cầu" and approved leave to the daily attendance list
   - Rule: BRD v2.4.3, v2.5.2, v2.5.4 · Depends on: T-7.06, T-7.08
-- [ ] **T-7.16** `docs` Document the staging checks and record the deployed verification
+- [x] **T-7.16** `docs` Document the staging checks and record the deployed verification
   - Rule: — · Depends on: T-7.01 to T-7.15
 
 ## Acceptance criteria

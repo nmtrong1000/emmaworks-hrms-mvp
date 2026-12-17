@@ -17,33 +17,33 @@ Employees check in and out from the web; HR sees each day who was late, absent o
 
 ## Tasks
 
-- [ ] **T-5.01** `api` Run the API tests on their own database, and refuse to run them on any other
+- [x] **T-5.01** `api` Run the API tests on their own database, and refuse to run them on any other
   - Rule: — · Depends on: —
-- [ ] **T-5.02** `api` Add the working calendar entries (public holidays and make-up working days) and their Admin routes
+- [x] **T-5.02** `api` Add the working calendar entries (public holidays and make-up working days) and their Admin routes
   - Rule: BRD v1.4.4, BRD v1.4.5, BRD v1.5.1 · Depends on: —
-- [ ] **T-5.03** `api` Add the working calendar: whether a date is a working day
+- [x] **T-5.03** `api` Add the working calendar: whether a date is a working day
   - Rule: BRD v1.5.1 · Depends on: T-5.02
-- [ ] **T-5.04** `api` Add shifts and their HR routes
+- [x] **T-5.04** `api` Add shifts and their HR routes
   - Rule: BRD v1.4.5, BRD v1.5.1 · Depends on: —
-- [ ] **T-5.05** `api` Assign a shift to an employee from a date, keeping earlier days on the old shift; require a shift when HR creates an employee
+- [x] **T-5.05** `api` Assign a shift to an employee from a date, keeping earlier days on the old shift; require a shift when HR creates an employee
   - Rule: BRD v1.4.1, BRD v1.5.1, NFR-18 · Depends on: T-5.04
-- [ ] **T-5.06** `api` Add check-in and check-out for the logged-in employee, with late arrival
+- [x] **T-5.06** `api` Add check-in and check-out for the logged-in employee, with late arrival
   - Rule: BRD v1.4.2, BRD v1.4.5, BRD v1.5.2 · Depends on: T-5.03, T-5.05
-- [ ] **T-5.07** `api` Add the own attendance route: today and the days of a month
+- [x] **T-5.07** `api` Add the own attendance route: today and the days of a month
   - Rule: BRD v1.4.5, BRD v1.5.2 · Depends on: T-5.06
-- [ ] **T-5.08** `api` Add the daily attendance list for HR with on time, late, incomplete and absent days
+- [x] **T-5.08** `api` Add the daily attendance list for HR with on time, late, incomplete and absent days
   - Rule: BRD v1.4.2, BRD v1.4.5, BRD v1.5.2 · Depends on: T-5.06
-- [ ] **T-5.09** `web` Build the "Lịch nghỉ lễ" screen in "Cài đặt" for Admin: public holidays and make-up working days in one list
+- [x] **T-5.09** `web` Build the "Lịch nghỉ lễ" screen in "Cài đặt" for Admin: public holidays and make-up working days in one list
   - Rule: BRD v1.4.4 · Depends on: T-5.02
-- [ ] **T-5.10** `web` Build the "Ca làm việc" screen for HR
+- [x] **T-5.10** `web` Build the "Ca làm việc" screen for HR
   - Rule: BRD v1.5.1 · Depends on: T-5.04
-- [ ] **T-5.11** `web` Add the shift and its history to the employee profile for HR
+- [x] **T-5.11** `web` Add the shift and its history to the employee profile for HR
   - Rule: BRD v1.4.1, BRD v1.5.1 · Depends on: T-5.05
-- [ ] **T-5.12** `web` Build the "Chấm công" page: check in, check out, the days of the month
+- [x] **T-5.12** `web` Build the "Chấm công" page: check in, check out, the days of the month
   - Rule: BRD v1.4.2, BRD v1.5.2 · Depends on: T-5.07
-- [ ] **T-5.13** `web` Build the "Chấm công nhân viên" page for HR: the daily list by date and department
+- [x] **T-5.13** `web` Build the "Chấm công nhân viên" page for HR: the daily list by date and department
   - Rule: BRD v1.4.2, BRD v1.5.2 · Depends on: T-5.08
-- [ ] **T-5.14** `docs` Measure the API p95 on staging from CloudWatch after deploy and record it under Verification
+- [x] **T-5.14** `docs` Measure the API p95 on staging from CloudWatch after deploy and record it under Verification
   - Rule: NFR-03 · Depends on: T-5.06
 
 ## Acceptance criteria
@@ -97,3 +97,6 @@ Staging, 2026-12-10, `main` at `374cc50` (PR #15 included).
 | Check | Result |
 | --- | --- |
 | AC-5.01–AC-5.10 smoke checks | Pass: deployed and checked on staging by the user; all acceptance criteria met. |
+| API p95 (T-5.14, NFR-03) | Pass: 217 ms, target ≤ 500 ms. Median 45 ms, maximum 589 ms. |
+
+The p95 was read by the user on 2026-12-17 from the logs of the API function in CloudWatch: 45 requests in one hour (01:52–02:52 UTC), without cold starts (NFR-02). It is the time in the function, without the share of API Gateway. The sample is small, because staging has few users.
