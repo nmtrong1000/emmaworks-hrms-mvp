@@ -293,7 +293,7 @@
       <svg
         viewBox="0 0 1760 960"
         role="img"
-        aria-label="Users open the Web App. The Web App logs in with Cognito, calls API Gateway with JSON over HTTPS and a JWT, and uploads and downloads files in S3 with pre-signed URLs. API Gateway checks the JWT with Cognito and invokes the API Function. The API Function creates users and sets their groups in Cognito, uses the Database over TLS, reads and writes files in S3, reads the database secret from Parameter Store and sends email through SES. EventBridge Scheduler triggers Scheduled Jobs daily and yearly; the jobs use the Database, Parameter Store and SES, and delete expired files in S3."
+        aria-label="Users open the Web App. The Web App logs in with Cognito, calls API Gateway with JSON over HTTPS and a JWT, and uploads and downloads files in S3 with pre-signed URLs, and sends its errors to CloudWatch RUM. API Gateway checks the JWT with Cognito and invokes the API Function. The API Function creates users and sets their groups in Cognito, uses the Database over TLS, reads and writes files in S3, reads the database secret from Parameter Store and sends email through SES. EventBridge Scheduler triggers Scheduled Jobs daily and yearly; the jobs use the Database, Parameter Store and SES, and delete expired files in S3."
       >
         <rect class="bd" x="270" y="30" width="1190" height="900" rx="12" />
         <text class="bl" x="288" y="54">Emmaworks HRMS</text>
@@ -338,6 +338,12 @@
         <text class="s" x="944" y="412">rules behind the API</text>
 
         <!-- row 2 -->
+        <rect class="b" x="310" y="570" width="180" height="96" rx="8" />
+        <text class="t" x="324" y="596">Web Monitoring</text>
+        <text class="k" x="324" y="614">[Container: CloudWatch RUM]</text>
+        <text class="s" x="324" y="634">Keeps the errors of</text>
+        <text class="s" x="324" y="652">the web app</text>
+
         <rect class="b" x="620" y="570" width="180" height="96" rx="8" />
         <text class="t" x="634" y="596">File Storage</text>
         <text class="k" x="634" y="614">[Container: Amazon S3]</text>
@@ -400,6 +406,11 @@
         <text class="l" x="500" y="500" text-anchor="end">Uploads and downloads</text>
         <text class="l" x="515" y="515" text-anchor="end">files directly</text>
         <text class="l" x="530" y="530" text-anchor="end">[HTTPS, pre-signed URL]</text>
+
+        <line class="e" x1="340" y1="428" x2="340" y2="568" />
+        <text class="l" x="332" y="486" text-anchor="end">Sends its</text>
+        <text class="l" x="332" y="500" text-anchor="end">errors to</text>
+        <text class="l" x="332" y="514" text-anchor="end">[HTTPS]</text>
 
         <line class="e" x1="950" y1="428" x2="802" y2="600" />
         <text class="l" x="870" y="496" text-anchor="end">Reads and writes</text>
@@ -475,6 +486,11 @@
             <td>Keeps uploaded documents and Excel exports</td>
           </tr>
           <tr>
+            <td>Web Monitoring</td>
+            <td>Amazon CloudWatch RUM</td>
+            <td>Receives the JavaScript errors of the Web App and shows where in the source they happened</td>
+          </tr>
+          <tr>
             <td>Database</td>
             <td>Supabase (managed PostgreSQL), Singapore region, Supavisor pooler</td>
             <td>Keeps employee, attendance, leave, user and audit log data</td>
@@ -502,18 +518,18 @@
         </tbody>
       </table>
       <p>
-        Not drawn: Amazon CloudWatch, which keeps the logs and alarms of every AWS container (it
-        would add an arrow from each one). The database is watched in the Supabase dashboard.
+        Not drawn: Amazon CloudWatch logs and alarms, which cover API Gateway, the API Function and
+        the Scheduled Jobs. The database is watched in the Supabase dashboard.
       </p>
 
       <!-- ============================ C3 Web App ============================ -->
       <h2>C3 · Components — Web App</h2>
       <svg
-        viewBox="0 0 1480 780"
+        viewBox="0 0 1760 780"
         role="img"
-        aria-label="The user's browser loads the Web App files from S3 through CloudFront. Inside the Web App: the user opens the App Shell; the Router and role guards read the role from the Auth Service and open only the features the role allows: Employees, Attendance, Leave and Administration. Auth Service logs in with Cognito. Features call the API Client; its requests pass through the HTTP Interceptor, which adds the JWT from the Auth Service and sends them to API Gateway. Any feature may use File Transfer, which gets a pre-signed URL through the API Client and uploads or downloads the file directly in S3."
+        aria-label="The user's browser loads the Web App files from S3 through CloudFront. Inside the Web App: the user opens the App Shell; the Router and role guards read the role from the Auth Service and open only the features the role allows: Employees, Attendance, Leave and Administration. Auth Service logs in with Cognito. Features call the API Client; its requests pass through the HTTP Interceptor, which adds the JWT from the Auth Service and sends them to API Gateway. Any feature may use File Transfer, which gets a pre-signed URL through the API Client and uploads or downloads the file directly in S3. Unhandled errors go to the Error Reporter, which sends them to CloudWatch RUM."
       >
-        <rect class="bd" x="230" y="30" width="1010" height="570" rx="12" />
+        <rect class="bd" x="230" y="30" width="1270" height="570" rx="12" />
         <text class="bl" x="248" y="54">Web App [Angular SPA · S3 + CloudFront]</text>
 
         <!-- row 1 -->
@@ -541,11 +557,11 @@
         <text class="s" x="1014" y="144">Logs the user in; keeps</text>
         <text class="s" x="1014" y="162">the JWT and the role</text>
 
-        <rect class="x" x="1290" y="80" width="170" height="96" rx="8" />
-        <text class="t" x="1304" y="106">Amazon Cognito</text>
-        <text class="k" x="1304" y="124">[Container: Cognito]</text>
-        <text class="s" x="1304" y="144">Logs users in; keeps</text>
-        <text class="s" x="1304" y="162">accounts and roles</text>
+        <rect class="x" x="1550" y="80" width="190" height="96" rx="8" />
+        <text class="t" x="1564" y="106">Amazon Cognito</text>
+        <text class="k" x="1564" y="124">[Container: Cognito]</text>
+        <text class="s" x="1564" y="144">Logs users in; keeps</text>
+        <text class="s" x="1564" y="162">accounts and roles</text>
 
         <rect class="x" x="20" y="260" width="170" height="96" rx="8" />
         <text class="t" x="34" y="286">Static Hosting</text>
@@ -563,9 +579,9 @@
         <text class="l" x="499" y="72" text-anchor="middle">Navigates with</text>
         <line class="e" x1="720" y1="128" x2="998" y2="128" />
         <text class="l" x="859" y="118" text-anchor="middle">Reads the role from</text>
-        <line class="e" x1="1200" y1="128" x2="1288" y2="128" />
-        <text class="l" x="1244" y="120" text-anchor="middle">Logs users in</text>
-        <text class="l" x="1244" y="148" text-anchor="middle">[JSON/HTTPS]</text>
+        <line class="e" x1="1200" y1="128" x2="1548" y2="128" />
+        <text class="l" x="1374" y="120" text-anchor="middle">Logs users in</text>
+        <text class="l" x="1374" y="148" text-anchor="middle">[JSON/HTTPS]</text>
 
         <line class="e" x1="620" y1="176" x2="620" y2="228" />
         <text class="l" x="628" y="200">Opens the features</text>
@@ -603,6 +619,27 @@
         <text class="s" x="819" y="346">settings; shows</text>
         <text class="s" x="819" y="362">audit log</text>
 
+        <!-- errors -->
+        <rect class="b" x="1260" y="272" width="200" height="96" rx="8" />
+        <text class="t" x="1274" y="298">Error Reporter</text>
+        <text class="k" x="1274" y="316">[Component: ErrorHandler]</text>
+        <text class="s" x="1274" y="336">Catches unhandled</text>
+        <text class="s" x="1274" y="354">errors</text>
+
+        <rect class="x" x="1550" y="272" width="190" height="96" rx="8" />
+        <text class="t" x="1564" y="298">Web Monitoring</text>
+        <text class="k" x="1564" y="316">[Container: CloudWatch RUM]</text>
+        <text class="s" x="1564" y="336">Keeps the errors of</text>
+        <text class="s" x="1564" y="354">the web app</text>
+
+        <line class="e" x1="980" y1="320" x2="1258" y2="320" />
+        <text class="l" x="1180" y="296" text-anchor="middle">Pass unhandled</text>
+        <text class="l" x="1180" y="310" text-anchor="middle">errors to</text>
+        <line class="e" x1="1460" y1="320" x2="1548" y2="320" />
+        <text class="l" x="1504" y="296" text-anchor="middle">Sends errors</text>
+        <text class="l" x="1504" y="310" text-anchor="middle">to</text>
+        <text class="l" x="1504" y="340" text-anchor="middle">[HTTPS]</text>
+
         <!-- row 3 -->
         <rect class="b" x="280" y="470" width="200" height="96" rx="8" />
         <text class="t" x="294" y="496">File Transfer</text>
@@ -634,7 +671,7 @@
         <line class="e" x1="820" y1="518" x2="998" y2="518" />
         <text class="l" x="909" y="508" text-anchor="middle">Sends requests through</text>
         <line class="e" x1="1100" y1="468" x2="1100" y2="178" />
-        <text class="l" x="1108" y="330">Gets the JWT from</text>
+        <text class="l" x="1108" y="430">Gets the JWT from</text>
 
         <!-- outside -->
         <rect class="x" x="280" y="650" width="200" height="96" rx="8" />
@@ -715,6 +752,11 @@
             <td>File Transfer</td>
             <td>Angular service</td>
             <td>Gets a pre-signed URL from the API, then uploads or downloads the file directly with S3</td>
+          </tr>
+          <tr>
+            <td>Error Reporter</td>
+            <td>Angular ErrorHandler, CloudWatch RUM web client</td>
+            <td>Catches the unhandled errors of the whole app, except failed API requests, and sends them to Web Monitoring</td>
           </tr>
         </tbody>
       </table>
