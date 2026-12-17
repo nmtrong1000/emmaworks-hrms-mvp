@@ -64,3 +64,9 @@ export function getLastDayOfMonth(month: string): string {
   // Day 0 of the next month is the last day of this one.
   return formatDay(new Date(Date.UTC(year, number, 0)));
 }
+
+/** Half days as days, such as 39 as `19.5`. */
+export function formatHalfDays(halfDays: number): string {
+  const days = halfDays / 2;
+  return Number.isInteger(days) ? String(days) : days.toFixed(1);
+}

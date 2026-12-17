@@ -5,7 +5,6 @@ import { PrismaService } from '@api/common/database/prisma.service';
 import { isUniqueViolation } from '@api/common/database/prisma-errors';
 import { formatDay, getLastDayOfMonth, getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { toTimeOfDay } from '@api/common/datetime/time';
 import { Paged } from '@api/common/http/paged';
 import type { AttendanceRecord, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
@@ -15,12 +14,9 @@ import {
   canApprove,
   isSelfApproval,
 } from '@api/modules/administration/administration.service';
-import {
-  type CalendarDay,
-  CalendarDayType,
-  WorkingCalendarService,
-} from '@api/modules/administration/working-calendar.service';
-import { ShiftService, type ShiftTimes } from '@api/modules/employees/shift.service';
+import { WorkingCalendarService } from '@api/modules/administration/working-calendar.service';
+import { ShiftService } from '@api/modules/employees/shift.service';
+import { LeaveRequestService } from '@api/modules/leave/leave-request.service';
 import { AttendanceErrorCode } from './attendance.errors';
 import type {
   AttendanceDayDto,
@@ -29,7 +25,7 @@ import type {
   DailyAttendanceItemDto,
   ListDailyAttendanceQueryDto,
 } from './dto/attendance.dto';
-import { getDayStatus } from './helpers/day-status';
+import { findShiftOn, toAttendanceDayDto } from './helpers/day-status';
 import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
 
 export interface Correction {
@@ -40,34 +36,6 @@ export interface Correction {
   readonly note: string;
 }
 
-function toDayDto(
-  day: CalendarDay,
-  today: string,
-  shift: ShiftTimes | null,
-  record: AttendanceRecord | undefined,
-): AttendanceDayDto {
-  const { status, late } = getDayStatus({
-    isWorkingDay: day.type === CalendarDayType.WORKING_DAY,
-    isToday: day.date === today,
-    record: record ?? null,
-  });
-  // A day with a check-in keeps the shift times it had then.
-  const startMinute = record?.shiftStartMinute ?? shift?.startMinute;
-  const endMinute = record?.shiftEndMinute ?? shift?.endMinute;
-  return {
-    date: day.date,
-    dayType: day.type,
-    dayName: day.name,
-    shiftName: shift?.name ?? null,
-    shiftStartTime: startMinute === undefined ? null : toTimeOfDay(startMinute),
-    shiftEndTime: endMinute === undefined ? null : toTimeOfDay(endMinute),
-    checkInAt: record?.checkInAt.toISOString() ?? null,
-    checkOutAt: record?.checkOutAt?.toISOString() ?? null,
-    status,
-    late,
-  };
-}
-
 @Injectable()
 export class AttendanceService {
   constructor(
@@ -76,6 +44,7 @@ export class AttendanceService {
     private readonly administration: AdministrationService,
     private readonly calendar: WorkingCalendarService,
     private readonly shifts: ShiftService,
+    private readonly leave: LeaveRequestService,
   ) {}
 
   /** The first check-in of the day counts; the time is the server's. */
@@ -145,23 +114,25 @@ export class AttendanceService {
     if (to < from) {
       return { month, days: [] };
     }
-    const [days, records] = await Promise.all([
+    const [days, leaves, records] = await Promise.all([
       this.calendar.getDays(from, to),
+      this.leave.listApprovedLeaveDays(from, to, employeeId),
       this.prisma.attendanceRecord.findMany({
         where: { employeeId, workDate: { gte: parseDay(from), lte: parseDay(to) } },
       }),
     ]);
     const recordByDay = new Map(records.map((record) => [formatDay(record.workDate), record]));
-    // Newest first, so the first one on or before a day is that day's shift.
-    const assignments = [...history.assignments].reverse();
     return {
       month,
       days: days.map((day) =>
-        toDayDto(
-          day,
+        toAttendanceDayDto(
+          {
+            day,
+            shift: findShiftOn(history.assignments, day.date),
+            record: recordByDay.get(day.date),
+            leaveParts: leaves.filter(({ date }) => date === day.date).map(({ part }) => part),
+          },
           today,
-          assignments.find((assignment) => assignment.effectiveFrom <= day.date)?.shift ?? null,
-          recordByDay.get(day.date),
         ),
       ),
     };
@@ -182,9 +153,10 @@ export class AttendanceService {
         'The daily list shows today and earlier days',
       );
     }
-    const [staff, [day], approver] = await Promise.all([
+    const [staff, [day], leaves, approver] = await Promise.all([
       this.shifts.listStaffOn(query.date, { departmentId: query.departmentId, q: query.q }),
       this.calendar.getDays(query.date, query.date),
+      this.leave.listApprovedLeaveDays(query.date, query.date),
       this.administration.getApprover(user),
     ]);
     const records = await this.prisma.attendanceRecord.findMany({
@@ -193,13 +165,26 @@ export class AttendanceService {
     const recordByEmployee = new Map(records.map((record) => [record.employeeId, record]));
     const items = staff
       .map((member): DailyAttendanceItemDto =>
-        Object.assign(toDayDto(day, today, member.shift, recordByEmployee.get(member.id)), {
-          employeeId: member.id,
-          employeeCode: member.code,
-          fullName: member.fullName,
-          departmentName: member.departmentName,
-          canCorrect: canApprove(approver, member.id),
-        }),
+        Object.assign(
+          toAttendanceDayDto(
+            {
+              day,
+              shift: member.shift,
+              record: recordByEmployee.get(member.id),
+              leaveParts: leaves
+                .filter(({ employeeId }) => employeeId === member.id)
+                .map(({ part }) => part),
+            },
+            today,
+          ),
+          {
+            employeeId: member.id,
+            employeeCode: member.code,
+            fullName: member.fullName,
+            departmentName: member.departmentName,
+            canCorrect: canApprove(approver, member.id),
+          },
+        ),
       )
       .filter((item) => query.status === undefined || item.status === query.status);
     const start = (query.page - 1) * query.pageSize;
@@ -287,14 +272,18 @@ export class AttendanceService {
   }
 
   private async getDay(employeeId: string, date: string): Promise<AttendanceDayDto> {
-    const [[day], shift, record] = await Promise.all([
+    const [[day], shift, leaves, record] = await Promise.all([
       this.calendar.getDays(date, date),
       this.shifts.getShiftOn(employeeId, date),
+      this.leave.listApprovedLeaveDays(date, date, employeeId),
       this.prisma.attendanceRecord.findUnique({
         where: { employeeId_workDate: { employeeId, workDate: parseDay(date) } },
       }),
     ]);
-    return toDayDto(day, getToday(new Date()), shift, record ?? undefined);
+    return toAttendanceDayDto(
+      { day, shift, record: record ?? undefined, leaveParts: leaves.map(({ part }) => part) },
+      getToday(new Date()),
+    );
   }
 
   async refuseOutsideEmployment(employeeId: string, day: string): Promise<void> {

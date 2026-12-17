@@ -4523,6 +4523,297 @@
         ]
       }
     },
+    "/timesheets": {
+      "get": {
+        "operationId": "AttendanceController_listTimesheets",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free-text search.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2027-03",
+              "type": "string"
+            }
+          },
+          {
+            "name": "departmentId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TimesheetDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the timesheet of every employee for a month",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/timesheet-months/{month}": {
+      "get": {
+        "operationId": "AttendanceController_getTimesheetMonth",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2027-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TimesheetMonthDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get what is left to settle before a month can be exported",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/employees/{employeeId}/timesheets/{month}": {
+      "get": {
+        "operationId": "AttendanceController_getEmployeeTimesheet",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2027-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EmployeeTimesheetDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the timesheet of an employee with each day of the month",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/me/timesheets/{month}": {
+      "get": {
+        "operationId": "AttendanceController_getOwnTimesheet",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2027-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TimesheetDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get your timesheet for a month",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
     "/leave-types": {
       "get": {
         "operationId": "LeaveController_listLeaveTypes",
@@ -6021,6 +6312,66 @@
         "summary": "Enter the remaining annual leave at go-live, until the first leave request",
         "tags": [
           "leave"
+        ]
+      }
+    },
+    "/timesheet-months/{month}/export": {
+      "post": {
+        "operationId": "ReportsController_exportTimesheets",
+        "parameters": [
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "example": "2027-03",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TimesheetExportDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Build the Excel file of a month and get a link to download it",
+        "tags": [
+          "reports"
         ]
       }
     }
@@ -8278,6 +8629,370 @@
           "reason"
         ]
       },
+      "TimesheetLeaveDto": {
+        "type": "object",
+        "properties": {
+          "leaveTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "leaveTypeName": {
+            "type": "string",
+            "example": "Phép năm"
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "days": {
+            "type": "string",
+            "example": "1.5"
+          }
+        },
+        "required": [
+          "leaveTypeId",
+          "leaveTypeName",
+          "paid",
+          "days"
+        ]
+      },
+      "TimesheetDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-03"
+          },
+          "countedTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The last day counted; null on the first day of the current month."
+          },
+          "provisional": {
+            "type": "boolean",
+            "description": "True for the current month, which counts up to yesterday."
+          },
+          "monthWorkingDays": {
+            "type": "number",
+            "example": 23,
+            "description": "Working days of the whole month."
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "departmentName": {
+            "type": "string"
+          },
+          "workingDays": {
+            "type": "number",
+            "example": 13,
+            "description": "Counted working days from the start date to the last working day."
+          },
+          "publicHolidays": {
+            "type": "number",
+            "description": "Public holidays on Monday to Friday, in the same period."
+          },
+          "workedDays": {
+            "type": "string",
+            "example": "19.5"
+          },
+          "absentDays": {
+            "type": "string",
+            "example": "0.5"
+          },
+          "incompleteDays": {
+            "type": "string",
+            "example": "1"
+          },
+          "lateArrivals": {
+            "type": "number"
+          },
+          "paidLeaveDays": {
+            "type": "string",
+            "example": "1.5"
+          },
+          "unpaidLeaveDays": {
+            "type": "string",
+            "example": "0"
+          },
+          "leaveDays": {
+            "description": "Only the types with days.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimesheetLeaveDto"
+            }
+          },
+          "weekdayOvertimeHours": {
+            "type": "string",
+            "example": "6.83"
+          },
+          "restDayOvertimeHours": {
+            "type": "string",
+            "example": "4.00"
+          },
+          "publicHolidayOvertimeHours": {
+            "type": "string",
+            "example": "0.00"
+          },
+          "checkedInOnLeaveDates": {
+            "description": "Days of full-day leave with a check-in; they count as leave.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "countedTo",
+          "provisional",
+          "monthWorkingDays",
+          "employeeId",
+          "employeeCode",
+          "fullName",
+          "departmentName",
+          "workingDays",
+          "publicHolidays",
+          "workedDays",
+          "absentDays",
+          "incompleteDays",
+          "lateArrivals",
+          "paidLeaveDays",
+          "unpaidLeaveDays",
+          "leaveDays",
+          "weekdayOvertimeHours",
+          "restDayOvertimeHours",
+          "publicHolidayOvertimeHours",
+          "checkedInOnLeaveDates"
+        ]
+      },
+      "MissingCheckOutDto": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "employeeId",
+          "fullName",
+          "date"
+        ]
+      },
+      "TimesheetMonthDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-03"
+          },
+          "countedTo": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The last day counted; null on the first day of the current month."
+          },
+          "provisional": {
+            "type": "boolean",
+            "description": "True for the current month, which counts up to yesterday."
+          },
+          "monthWorkingDays": {
+            "type": "number",
+            "example": 23,
+            "description": "Working days of the whole month."
+          },
+          "pendingCorrections": {
+            "type": "number",
+            "description": "Pending correction requests of the counted days."
+          },
+          "pendingOvertime": {
+            "type": "number",
+            "description": "Pending overtime requests of the counted days."
+          },
+          "pendingLeave": {
+            "type": "number",
+            "description": "Pending leave requests that touch a counted day."
+          },
+          "missingCheckOuts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingCheckOutDto"
+            }
+          },
+          "canExport": {
+            "type": "boolean",
+            "description": "True when nothing is pending or missing and a day is counted."
+          }
+        },
+        "required": [
+          "month",
+          "countedTo",
+          "provisional",
+          "monthWorkingDays",
+          "pendingCorrections",
+          "pendingOvertime",
+          "pendingLeave",
+          "missingCheckOuts",
+          "canExport"
+        ]
+      },
+      "LeaveDayPart": {
+        "type": "string",
+        "enum": [
+          "FULL_DAY",
+          "MORNING",
+          "AFTERNOON"
+        ]
+      },
+      "TimesheetDayLeaveDto": {
+        "type": "object",
+        "properties": {
+          "leaveTypeName": {
+            "type": "string",
+            "example": "Phép năm"
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "part": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaveDayPart"
+              }
+            ]
+          }
+        },
+        "required": [
+          "leaveTypeName",
+          "paid",
+          "part"
+        ]
+      },
+      "TimesheetDayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "dayType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CalendarDayType"
+              }
+            ]
+          },
+          "dayName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of the public holiday or make-up working day; null for a normal day."
+          },
+          "shiftName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the employee has no shift."
+          },
+          "shiftStartTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "08:00",
+            "description": "The shift times the day was judged by: as they were at check-in."
+          },
+          "shiftEndTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "17:00"
+          },
+          "checkInAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "First check-in."
+          },
+          "checkOutAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last check-out."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttendanceStatus"
+              }
+            ]
+          },
+          "late": {
+            "type": "boolean",
+            "description": "Checked in after the shift start, to the minute, on a working day."
+          },
+          "leaves": {
+            "description": "Approved leave of the day.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimesheetDayLeaveDto"
+            }
+          },
+          "overtimeMinutes": {
+            "type": "number",
+            "description": "Counted overtime, in whole minutes."
+          }
+        },
+        "required": [
+          "date",
+          "dayType",
+          "dayName",
+          "shiftName",
+          "shiftStartTime",
+          "shiftEndTime",
+          "checkInAt",
+          "checkOutAt",
+          "status",
+          "late",
+          "leaves",
+          "overtimeMinutes"
+        ]
+      },
+      "EmployeeTimesheetDto": {
+        "type": "object",
+        "properties": {
+          "timesheet": {
+            "$ref": "#/components/schemas/TimesheetDto"
+          },
+          "canCorrect": {
+            "type": "boolean",
+            "description": "True when the logged-in HR user may correct the days: not their own, unless they are the only active HR user."
+          },
+          "days": {
+            "description": "The counted days, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimesheetDayDto"
+            }
+          }
+        },
+        "required": [
+          "timesheet",
+          "canCorrect",
+          "days"
+        ]
+      },
       "YearlyLeaveRuleDto": {
         "type": "object",
         "properties": {
@@ -8981,14 +9696,6 @@
           "reason"
         ]
       },
-      "LeaveDayPart": {
-        "type": "string",
-        "enum": [
-          "FULL_DAY",
-          "MORNING",
-          "AFTERNOON"
-        ]
-      },
       "LeaveDayDto": {
         "type": "object",
         "properties": {
@@ -9182,6 +9889,28 @@
         },
         "required": [
           "openingDays"
+        ]
+      },
+      "TimesheetExportDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "example": "bang-cong-2027-03.xlsx"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "fileName",
+          "url",
+          "expiresAt"
         ]
       }
     }

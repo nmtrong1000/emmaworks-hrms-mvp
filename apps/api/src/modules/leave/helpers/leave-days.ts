@@ -11,11 +11,6 @@ export function toHalfDays(days: string | number | { toString(): string }): numb
   return Math.round(Number(days.toString()) * 2);
 }
 
-export function formatHalfDays(halfDays: number): string {
-  const days = halfDays / 2;
-  return Number.isInteger(days) ? String(days) : days.toFixed(1);
-}
-
 export interface LeavePeriod {
   readonly startDate: string;
   readonly startHalf: DayHalf;

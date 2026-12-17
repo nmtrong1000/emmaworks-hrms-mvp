@@ -23,6 +23,7 @@ import {
 import { AttendanceService } from './attendance.service';
 import { CorrectionRequestService } from './correction-request.service';
 import { OvertimeRequestService } from './overtime-request.service';
+import { TimesheetService } from './timesheet.service';
 import {
   AttendanceDayDto,
   AttendanceDayParamDto,
@@ -41,6 +42,13 @@ import {
   OvertimeRequestDto,
   RejectRequestDto,
 } from './dto/requests.dto';
+import {
+  EmployeeTimesheetDto,
+  ListTimesheetsQueryDto,
+  TimesheetDto,
+  TimesheetMonthDto,
+  TimesheetParamDto,
+} from './dto/timesheet.dto';
 
 @ApiTags('attendance')
 @ApiBearerAuth()
@@ -50,6 +58,7 @@ export class AttendanceController {
     private readonly attendance: AttendanceService,
     private readonly corrections: CorrectionRequestService,
     private readonly overtime: OvertimeRequestService,
+    private readonly timesheets: TimesheetService,
   ) {}
 
   @Post('me/attendance/check-in')
@@ -252,5 +261,43 @@ export class AttendanceController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<OvertimeRequestDto> {
     return this.overtime.reject(id, body, user);
+  }
+
+  @Get('timesheets')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'List the timesheet of every employee for a month' })
+  @ApiPagedEnvelope(TimesheetDto)
+  listTimesheets(@Query() query: ListTimesheetsQueryDto): Promise<Paged<TimesheetDto>> {
+    return this.timesheets.list(query);
+  }
+
+  @Get('timesheet-months/:month')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'Get what is left to settle before a month can be exported' })
+  @ApiOkEnvelope(TimesheetMonthDto)
+  getTimesheetMonth(@Param() params: MonthParamDto): Promise<TimesheetMonthDto> {
+    return this.timesheets.getMonth(params.month);
+  }
+
+  @Get('employees/:employeeId/timesheets/:month')
+  @Roles(Role.HR)
+  @ApiOperation({ summary: 'Get the timesheet of an employee with each day of the month' })
+  @ApiOkEnvelope(EmployeeTimesheetDto)
+  getEmployeeTimesheet(
+    @Param() params: TimesheetParamDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<EmployeeTimesheetDto> {
+    return this.timesheets.getOfEmployee(params.employeeId, params.month, user);
+  }
+
+  @Get('me/timesheets/:month')
+  @Roles(Role.HR, Role.EMPLOYEE)
+  @ApiOperation({ summary: 'Get your timesheet for a month' })
+  @ApiOkEnvelope(TimesheetDto)
+  getOwnTimesheet(
+    @Param() params: MonthParamDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<TimesheetDto> {
+    return this.timesheets.getOwn(user, params.month);
   }
 }
