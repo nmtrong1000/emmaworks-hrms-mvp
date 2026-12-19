@@ -25,6 +25,50 @@
       "clearFilters": "Xoá bộ lọc",
       "correct": "Sửa công"
     },
+    "timesheet": {
+      "title": "Bảng công {month}",
+      "export": "Xuất Excel",
+      "empty": "Không có nhân viên nào làm việc trong tháng này.",
+      "monthWorkingDays": "Cả tháng: {count} ngày công",
+      "provisional": "Tạm tính đến hết {date}",
+      "nothingCounted": "Chưa có ngày nào được tính",
+      "blocked": "Còn {count} việc cần xử lý trước khi xuất Excel",
+      "ready": "Đã sẵn sàng xuất Excel",
+      "pending": {
+        "corrections": "Yêu cầu sửa công",
+        "overtime": "Yêu cầu tăng ca",
+        "leave": "Yêu cầu nghỉ phép"
+      },
+      "missingCheckOuts": "Ngày thiếu giờ ra",
+      "checkedInOnLeave": "Chấm công khi nghỉ phép",
+      "checkedInOnLeaveDates": "Có chấm công trong ngày nghỉ phép: {dates}. Những ngày này đang tính là nghỉ phép. Nếu nhân viên có đi làm, hãy huỷ yêu cầu nghỉ phép.",
+      "leaveTypes": "Nghỉ phép theo loại",
+      "paid": "có lương",
+      "unpaid": "không lương",
+      "overtimeMinutes": "Tăng ca (phút)",
+      "totals": {
+        "workingDays": "Ngày công của nhân viên",
+        "publicHolidays": "Ngày lễ",
+        "workedDays": "Ngày đi làm",
+        "lateArrivals": "Số lần đi muộn",
+        "absentDays": "Ngày vắng",
+        "incompleteDays": "Ngày thiếu giờ ra",
+        "paidLeaveDays": "Nghỉ có lương",
+        "unpaidLeaveDays": "Nghỉ không lương",
+        "weekdayOvertimeHours": "Tăng ca ngày thường (giờ)",
+        "restDayOvertimeHours": "Tăng ca ngày nghỉ (giờ)",
+        "publicHolidayOvertimeHours": "Tăng ca ngày lễ (giờ)"
+      },
+      "list": {
+        "workedDays": "Đi làm / ngày công",
+        "absentDays": "Vắng",
+        "incompleteDays": "Thiếu giờ ra",
+        "lateArrivals": "Đi muộn",
+        "paidLeaveDays": "Nghỉ có lương",
+        "unpaidLeaveDays": "Nghỉ không lương",
+        "overtimeHours": "Tăng ca (giờ)"
+      }
+    },
     "fields": {
       "date": "Ngày",
       "employee": "Nhân viên",

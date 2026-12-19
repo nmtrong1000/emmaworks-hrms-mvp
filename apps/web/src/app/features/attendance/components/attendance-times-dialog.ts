@@ -8,6 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { ErrorStateMatcher } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -15,6 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
+import { TimeInput, TimePicker } from '@app/shared/components/time-input';
 import { Busy } from '@app/shared/directives/busy';
 import { ServerError } from '@app/shared/directives/server-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
@@ -76,6 +78,8 @@ function endsBeforeStart(group: AbstractControl): ValidationErrors | null {
     MatInputModule,
     ReactiveFormsModule,
     ServerError,
+    TimeInput,
+    TimePicker,
     TranslatePipe,
   ],
   template: `
@@ -99,24 +103,37 @@ function endsBeforeStart(group: AbstractControl): ValidationErrors | null {
         <div class="times">
           <mat-form-field>
             <mat-label>{{ data.startLabel | translate }}</mat-label>
-            <input matInput type="time" formControlName="start" />
+            <input
+              matInput
+              [appTimeInput]="startPicker"
+              formControlName="start"
+              [errorStateMatcher]="timeErrorState"
+            />
+            <app-time-picker #startPicker matIconSuffix usualTime="08:00" />
             @if (form.controls.start.hasError('required')) {
               <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            } @else if (form.controls.start.hasError('time')) {
+              <mat-error>{{ 'validation.time' | translate }}</mat-error>
+            } @else if (form.hasError('endsBeforeStart')) {
+              <mat-error>{{ 'attendance.requests.endsBeforeStart' | translate }}</mat-error>
             }
           </mat-form-field>
           <mat-form-field>
             <mat-label>{{ data.endLabel | translate }}</mat-label>
-            <input matInput type="time" formControlName="end" />
+            <input
+              matInput
+              [appTimeInput]="endPicker"
+              formControlName="end"
+              [errorStateMatcher]="timeErrorState"
+            />
+            <app-time-picker #endPicker matIconSuffix usualTime="17:00" />
             @if (form.controls.end.hasError('required')) {
               <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            } @else if (form.controls.end.hasError('time')) {
+              <mat-error>{{ 'validation.time' | translate }}</mat-error>
             }
           </mat-form-field>
         </div>
-        @if (form.hasError('endsBeforeStart') && form.controls.end.touched) {
-          <p class="form-error" role="alert">
-            {{ 'attendance.requests.endsBeforeStart' | translate }}
-          </p>
-        }
         <mat-form-field class="field">
           <mat-label>{{ data.reasonLabel | translate }}</mat-label>
           <textarea matInput formControlName="reason" rows="3" maxlength="1000"></textarea>
@@ -160,6 +177,13 @@ export class AttendanceTimesDialog {
     },
     { validators: endsBeforeStart },
   );
+
+  /** Both times turn red when their order is wrong; the message is under the start. */
+  protected readonly timeErrorState = Object.assign(new ErrorStateMatcher(), {
+    isErrorState: (control: AbstractControl | null) =>
+      (control !== null && control.invalid && control.touched) ||
+      (this.form.hasError('endsBeforeStart') && this.form.controls.end.touched),
+  });
 
   protected save(): void {
     const { workDate, start, end, reason } = this.form.getRawValue();

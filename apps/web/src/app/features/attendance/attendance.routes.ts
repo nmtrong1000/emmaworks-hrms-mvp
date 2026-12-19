@@ -21,6 +21,24 @@ export const TEAM_ATTENDANCE_ROUTES: Routes = [
   },
 ];
 
+export const TIMESHEETS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.timesheets',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () => import('./pages/timesheets-page').then((m) => m.TimesheetsPage),
+  },
+  {
+    path: ':employeeId',
+    title: 'shell.menu.timesheets',
+    canActivate: [roleGuard],
+    data: allowRoles('HR'),
+    loadComponent: () =>
+      import('./pages/employee-timesheet-page').then((m) => m.EmployeeTimesheetPage),
+  },
+];
+
 const approvalsPage = () =>
   import('./pages/attendance-approvals-page').then((m) => m.AttendanceApprovalsPage);
 

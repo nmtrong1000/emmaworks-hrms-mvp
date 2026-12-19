@@ -47,3 +47,11 @@
 .empty {
   padding: 16px;
 }
+.totals {
+  margin-bottom: 16px;
+
+  // The numbers of the month before keep their room but never show under the new month.
+  &.old > * {
+    visibility: hidden;
+  }
+}

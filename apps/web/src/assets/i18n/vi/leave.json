@@ -83,11 +83,6 @@
     },
     "calendar": {
       "today": "Hôm nay",
-      "previous": "Tháng trước",
-      "next": "Tháng sau",
-      "pickMonth": "Chọn tháng",
-      "previousYear": "Năm trước",
-      "nextYear": "Năm sau",
       "day": "{date}, {count} sự kiện",
       "more": "Xem {count} sự kiện nữa ngày {date}",
       "legend": "Ghi chú màu",

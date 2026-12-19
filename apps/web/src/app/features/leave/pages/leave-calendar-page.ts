@@ -9,19 +9,18 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, catchError, map, of, scan, startWith, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { AuthService } from '@app/core/auth/auth.service';
-import { getCompanyToday, shiftMonth } from '@app/core/i18n/date-format';
+import { getCompanyToday } from '@app/core/i18n/date-format';
 import { createDialogConfig } from '@app/core/ui/notifier';
 import { ColorDot } from '@app/shared/components/color-dot';
+import { MonthNav } from '@app/shared/components/month-nav';
 import { CalendarDayDialog } from '@app/features/leave/components/calendar-day-dialog';
 import { MonthGrid } from '@app/features/leave/components/month-grid';
-import { MonthPicker } from '@app/features/leave/components/month-picker';
 import {
   type CalendarCell,
   type CalendarMonth,
@@ -38,15 +37,7 @@ type MonthState =
 
 @Component({
   selector: 'app-leave-calendar-page',
-  imports: [
-    ColorDot,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressBarModule,
-    MonthGrid,
-    MonthPicker,
-    TranslatePipe,
-  ],
+  imports: [ColorDot, MatButtonModule, MatProgressBarModule, MonthGrid, MonthNav, TranslatePipe],
   templateUrl: './leave-calendar-page.html',
   styleUrl: './leave-calendar-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,10 +103,6 @@ export class LeaveCalendarPage {
         )
         .subscribe();
     }
-  }
-
-  protected move(by: -1 | 1): void {
-    this.month.set(shiftMonth(this.month(), by));
   }
 
   protected openToday(): void {

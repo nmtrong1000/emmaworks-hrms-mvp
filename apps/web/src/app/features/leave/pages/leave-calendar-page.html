@@ -4,30 +4,12 @@
     <button mat-stroked-button type="button" (click)="openToday()">
       {{ 'leave.calendar.today' | translate }}
     </button>
-    <button
-      mat-icon-button
-      type="button"
-      [disabled]="month() === firstMonth"
-      [attr.aria-label]="'leave.calendar.previous' | translate"
-      (click)="move(-1)"
-    >
-      <mat-icon>chevron_left</mat-icon>
-    </button>
-    <app-month-picker
+    <app-month-nav
       [month]="month()"
       [firstMonth]="firstMonth"
       [lastMonth]="lastMonth"
       (picked)="month.set($event)"
     />
-    <button
-      mat-icon-button
-      type="button"
-      [disabled]="month() === lastMonth"
-      [attr.aria-label]="'leave.calendar.next' | translate"
-      (click)="move(1)"
-    >
-      <mat-icon>chevron_right</mat-icon>
-    </button>
   </div>
 </div>
 <h2 class="cdk-visually-hidden" aria-live="polite">{{ month() }}</h2>

@@ -193,7 +193,10 @@ test.describe('AC-5.02 Admin manages shifts', () => {
       await dialog.getByLabel('Giờ ra').fill('08:30');
       await dialog.getByRole('button', { name: 'Lưu' }).click();
 
-      await expect(dialog.getByText('Giờ ra phải sau giờ vào.')).toBeVisible();
+      await expect(dialog.getByLabel('Giờ vào')).toHaveAccessibleDescription(
+        'Giờ ra phải sau giờ vào.',
+      );
+      await expect(dialog.getByLabel('Giờ ra')).toHaveAttribute('aria-invalid', 'true');
       expect(api.shifts).toEqual([]);
     });
 
@@ -204,7 +207,9 @@ test.describe('AC-5.02 Admin manages shifts', () => {
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel('Tên ca').fill('Hành chính');
       await dialog.getByLabel('Giờ vào').fill('08:30');
-      await dialog.getByLabel('Giờ ra').fill('17:30');
+      await dialog.getByLabel('Giờ ra').click();
+      await page.getByRole('listbox', { name: 'Giờ' }).getByRole('option', { name: '17' }).click();
+      await page.getByRole('listbox', { name: 'Phút' }).getByRole('option', { name: '30' }).click();
       await dialog.getByRole('button', { name: 'Lưu' }).click();
 
       await expect(getRecord(page, isMobile, 'Hành chính')).toContainText('08:30');

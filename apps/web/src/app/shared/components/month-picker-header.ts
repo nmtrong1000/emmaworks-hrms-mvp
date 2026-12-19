@@ -14,7 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       mat-icon-button
       type="button"
       [disabled]="year === calendar.minDate?.getFullYear()"
-      [attr.aria-label]="'leave.calendar.previousYear' | translate"
+      [attr.aria-label]="'common.month.previousYear' | translate"
       (click)="move(-1)"
     >
       <mat-icon>chevron_left</mat-icon>
@@ -24,7 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       mat-icon-button
       type="button"
       [disabled]="year === calendar.maxDate?.getFullYear()"
-      [attr.aria-label]="'leave.calendar.nextYear' | translate"
+      [attr.aria-label]="'common.month.nextYear' | translate"
       (click)="move(1)"
     >
       <mat-icon>chevron_right</mat-icon>

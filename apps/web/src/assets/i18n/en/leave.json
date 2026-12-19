@@ -83,11 +83,6 @@
     },
     "calendar": {
       "today": "Today",
-      "previous": "Previous month",
-      "next": "Next month",
-      "pickMonth": "Choose a month",
-      "previousYear": "Previous year",
-      "nextYear": "Next year",
       "day": "{date}, events: {count}",
       "more": "Show {count} more events of {date}",
       "legend": "Color legend",

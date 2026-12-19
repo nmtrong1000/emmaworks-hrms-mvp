@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+}
+.status-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.empty {
+  padding: 16px;
+}
+@media (max-width: 599px) {
+  // The code, name and department need the whole width; the month goes under them.
+  .page-head h1 {
+    flex-basis: 100%;
+  }
+}

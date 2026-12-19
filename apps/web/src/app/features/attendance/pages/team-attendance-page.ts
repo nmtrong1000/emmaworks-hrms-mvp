@@ -14,32 +14,27 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, debounceTime, filter, map, of, switchMap } from 'rxjs';
+import { catchError, debounceTime, map, of, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import type { components } from '@app/core/api/schema';
-import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { getCompanyToday } from '@app/core/i18n/date-format';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
 import { EmptyState } from '@app/shared/components/empty-state';
 import { Person } from '@app/shared/components/person';
 import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
-import {
-  AttendanceTimesDialog,
-  type AttendanceTimesDialogData,
-  toCompanyTime,
-} from '@app/features/attendance/components/attendance-times-dialog';
+import { LeaveChip } from '@app/features/attendance/components/leave-chip';
 import {
   ATTENDANCE_STATUSES,
   type AttendanceStatus as Status,
   type DailyAttendanceItem,
 } from '@app/features/attendance/models/attendance';
+import { AttendanceCorrector } from '@app/features/attendance/services/attendance-corrector';
 
 const DEPARTMENT_PAGE_SIZE = 100;
 
@@ -61,6 +56,7 @@ interface ListFilter {
     DatePipe,
     EmptyState,
     FormsModule,
+    LeaveChip,
     MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
@@ -79,9 +75,8 @@ interface ListFilter {
 })
 export class TeamAttendancePage {
   private readonly api = inject(ApiClient);
-  private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
-  private readonly notifier = inject(Notifier);
+  private readonly corrector = inject(AttendanceCorrector);
 
   protected readonly columns = ['person', 'department', 'shift', 'checkIn', 'checkOut', 'status'];
   protected readonly statuses = ATTENDANCE_STATUSES;
@@ -144,15 +139,6 @@ export class TeamAttendancePage {
     { initialValue: { kind: 'loading' } satisfies ListState<DailyAttendanceItem> },
   );
 
-  protected leaveLabel(employeeId: string): { type: string; part: string } | null {
-    const leave = this.leaveByEmployee().get(employeeId);
-    if (leave === undefined) return null;
-    return {
-      type: leave.leaveTypeName,
-      part: leave.part,
-    };
-  }
-
   protected setFilter(change: Partial<Omit<ListFilter, 'page' | 'pageSize'>>): void {
     this.filter.update((current) => ({ ...current, ...change, page: 1 }));
   }
@@ -168,34 +154,9 @@ export class TeamAttendancePage {
   }
 
   protected correct(item: DailyAttendanceItem): void {
-    const data: AttendanceTimesDialogData = {
-      title: 'attendance.requests.correctTitle',
-      parameters: { name: item.fullName },
-      startLabel: 'attendance.fields.checkIn',
-      endLabel: 'attendance.fields.checkOut',
-      reasonLabel: 'attendance.requests.note',
-      workDate: item.date,
-      fixedDate: true,
-      maxDate: null,
-      start: toCompanyTime(item.checkInAt) || (item.shiftStartTime ?? ''),
-      end: toCompanyTime(item.checkOutAt),
-      endRequired: false,
-      save: (times) =>
-        this.api.put(
-          '/employees/{employeeId}/attendance-days/{date}',
-          { checkInAt: times.startAt, checkOutAt: times.endAt, note: times.reason },
-          { path: { employeeId: item.employeeId, date: item.date } },
-        ),
-    };
-    this.dialog
-      .open<AttendanceTimesDialog, AttendanceTimesDialogData, true>(
-        AttendanceTimesDialog,
-        createDialogConfig(data, this.injector),
-      )
-      .afterClosed()
-      .pipe(filter((saved) => saved === true))
+    this.corrector
+      .correct({ id: item.employeeId, fullName: item.fullName }, item, this.injector)
       .subscribe(() => {
-        this.notifier.show('attendance.requests.corrected');
         this.filter.update((current) => ({ ...current }));
       });
   }

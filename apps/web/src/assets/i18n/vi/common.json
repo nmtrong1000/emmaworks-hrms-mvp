@@ -34,7 +34,19 @@
     "hidePassword": "Ẩn mật khẩu",
     "datepicker": "Chọn ngày",
     "none": "Không có",
+    "time": {
+      "pick": "Chọn giờ",
+      "hour": "Giờ",
+      "minute": "Phút"
+    },
     "breadcrumb": "Đường dẫn trang",
+    "month": {
+      "previous": "Tháng trước",
+      "next": "Tháng sau",
+      "pick": "Chọn tháng",
+      "previousYear": "Năm trước",
+      "nextYear": "Năm sau"
+    },
     "approvals": {
       "title": "Duyệt yêu cầu",
       "approve": "Duyệt",
@@ -216,6 +228,8 @@
     "ATTENDANCE_REQUEST_INVALID_TIME": "Giờ ra phải sau giờ vào và không được ở tương lai.",
     "ATTENDANCE_REQUEST_OVERLAP": "Thời gian tăng ca bị trùng với một yêu cầu khác.",
     "ATTENDANCE_REQUEST_NO_SHIFT": "Nhân viên chưa được gán ca trong ngày này.",
+    "ATTENDANCE_MONTH_IN_FUTURE": "Chỉ xem được tháng này và các tháng trước.",
+    "ATTENDANCE_TIMESHEET_NOT_READY": "Chưa xuất được: tháng này còn yêu cầu chờ duyệt, ngày thiếu giờ ra hoặc chưa có ngày nào được tính.",
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "Khoảng ngày này trùng với một mục khác trong lịch.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
     "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "Ngày làm bù phải là một ngày thứ Bảy hoặc Chủ nhật.",
@@ -255,6 +269,7 @@
     "employeeCode": "Tối đa 20 ký tự: chữ, số, - hoặc _.",
     "phone": "Số điện thoại không hợp lệ.",
     "date": "Ngày không hợp lệ (yyyy-MM-dd).",
+    "time": "Nhập giờ dạng HH:mm.",
     "nationalId": "Số CCCD gồm đúng 12 chữ số.",
     "bankAccountNumber": "Số tài khoản gồm 6 đến 20 chữ số.",
     "fileType": "Chỉ nhận tệp PDF, DOC, DOCX, JPG, PNG.",

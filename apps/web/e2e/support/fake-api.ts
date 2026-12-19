@@ -24,6 +24,9 @@ type LeaveBalance = Schemas['LeaveBalanceDto'];
 type LeaveRequest = Schemas['LeaveRequestDto'];
 type LeaveDay = Schemas['LeaveDayDto'];
 type LeaveCalendarMonth = Schemas['LeaveCalendarMonthDto'];
+type Timesheet = Schemas['TimesheetDto'];
+type TimesheetDay = Schemas['TimesheetDayDto'];
+type TimesheetMonth = Schemas['TimesheetMonthDto'];
 
 function getCalendarMonth(month: string) {
   const [year, number] = month.split('-').map(Number);
@@ -155,6 +158,18 @@ export class FakeApi {
   readonly leaveRequests: LeaveRequest[] = [];
   readonly leaveDays: LeaveDay[] = [];
   readonly birthdays: LeaveCalendarMonth['birthdays'] = [];
+  readonly timesheets: Timesheet[] = [];
+  readonly timesheetDays: TimesheetDay[] = [];
+  readonly timesheetMonth: Omit<TimesheetMonth, 'month'> = {
+    countedTo: '2027-03-31',
+    provisional: false,
+    monthWorkingDays: 23,
+    pendingCorrections: 0,
+    pendingOvertime: 0,
+    pendingLeave: 0,
+    missingCheckOuts: [],
+    canExport: true,
+  };
   leaveBalance: LeaveBalance = {
     year: 2027,
     status: 'CALCULATED',
@@ -322,6 +337,35 @@ export class FakeApi {
     return request;
   }
 
+  addTimesheet(employee: Employee, fields: Partial<Timesheet> = {}): Timesheet {
+    const timesheet: Timesheet = {
+      month: '2027-03',
+      countedTo: this.timesheetMonth.countedTo,
+      provisional: this.timesheetMonth.provisional,
+      monthWorkingDays: this.timesheetMonth.monthWorkingDays,
+      employeeId: employee.id,
+      employeeCode: employee.code,
+      fullName: employee.fullName,
+      departmentName: employee.departmentName,
+      workingDays: 23,
+      publicHolidays: 0,
+      workedDays: '23',
+      absentDays: '0',
+      incompleteDays: '0',
+      lateArrivals: 0,
+      paidLeaveDays: '0',
+      unpaidLeaveDays: '0',
+      leaveDays: [],
+      weekdayOvertimeHours: '0.00',
+      restDayOvertimeHours: '0.00',
+      publicHolidayOvertimeHours: '0.00',
+      checkedInOnLeaveDates: [],
+      ...fields,
+    };
+    this.timesheets.push(timesheet);
+    return timesheet;
+  }
+
   async install(page: Page): Promise<void> {
     await page.route(`${API}/**`, (route) => this.handle(route));
     await page.route(`${S3}/**`, (route) => this.handleS3(route));
@@ -390,9 +434,29 @@ export class FakeApi {
         return this.handleRequests(route, method, url, this.correctionRequests, id, action, body);
       case 'overtime-requests':
         return this.handleRequests(route, method, url, this.overtimeRequests, id, action, body);
+      case 'timesheets':
+        return page(
+          route,
+          this.timesheets.filter(({ fullName }) =>
+            fullName.includes(url.searchParams.get('q') ?? ''),
+          ),
+        );
+      case 'timesheet-months':
+        return this.handleTimesheetMonth(route, method, id);
       case 'employees':
+        if (action === 'timesheets') {
+          return ok(route, {
+            timesheet: { ...this.findTimesheet(id), month: subId },
+            canCorrect: id !== this.ownEmployeeId || this.isOnlyActiveHr,
+            days: this.timesheetDays,
+          });
+        }
         if (action === 'attendance-days' && method === 'PUT') {
           this.correctedDays.push({ employeeId: id, date: subId, ...body });
+          const corrected = this.timesheetDays.find(({ date }) => date === subId);
+          if (corrected !== undefined) {
+            Object.assign(corrected, body, { status: 'PRESENT' });
+          }
           return ok(route, { date: subId, ...body });
         }
         return this.handleEmployees(route, method, url, [id, action, subId, subAction], body);
@@ -696,6 +760,9 @@ export class FakeApi {
     if (resource === 'leave-requests') {
       return this.handleLeaveRequests(route, method, url, id, action, body, own);
     }
+    if (resource === 'timesheets') {
+      return ok(route, { ...this.findTimesheet(own.id), month: id });
+    }
     if (resource === 'attendance-months') {
       return ok(route, { month: id, days: this.today === null ? [] : [this.today] });
     }
@@ -722,6 +789,28 @@ export class FakeApi {
     }
     request.status = 'CANCELLED';
     return ok(route, request);
+  }
+
+  private findTimesheet(employeeId: string): Timesheet {
+    const timesheet = this.timesheets.find((item) => item.employeeId === employeeId);
+    if (timesheet !== undefined) return timesheet;
+    const employee = this.employees.find((item) => item.id === employeeId);
+    if (employee === undefined) throw new Error(`No employee ${employeeId}`);
+    return this.addTimesheet(employee);
+  }
+
+  private handleTimesheetMonth(route: Route, method: string, month: string): Promise<void> {
+    if (method === 'GET') {
+      return ok(route, { ...this.timesheetMonth, month });
+    }
+    if (!this.timesheetMonth.canExport) {
+      return fail(route, 422, 'ATTENDANCE_TIMESHEET_NOT_READY');
+    }
+    return ok(route, {
+      fileName: `bang-cong-${month}.xlsx`,
+      url: `${S3}/exports/${month}`,
+      expiresAt: new Date(Date.now() + 300_000).toISOString(),
+    });
   }
 
   private getLeaveCalendarMonth(month: string): LeaveCalendarMonth {

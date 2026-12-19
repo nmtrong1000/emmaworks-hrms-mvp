@@ -25,6 +25,50 @@
       "clearFilters": "Clear filters",
       "correct": "Correct"
     },
+    "timesheet": {
+      "title": "Timesheet {month}",
+      "export": "Export to Excel",
+      "empty": "No employees work in this month.",
+      "monthWorkingDays": "Whole month: {count} working days",
+      "provisional": "Provisional up to {date}",
+      "nothingCounted": "No day is counted yet",
+      "blocked": "Left to settle before the export: {count}",
+      "ready": "Ready to export to Excel",
+      "pending": {
+        "corrections": "Correction requests",
+        "overtime": "Overtime requests",
+        "leave": "Leave requests"
+      },
+      "missingCheckOuts": "Days without check-out",
+      "checkedInOnLeave": "Checked in on leave",
+      "checkedInOnLeaveDates": "Checked in on a day of leave: {dates}. These days count as leave. If the employee did work, cancel the leave request.",
+      "leaveTypes": "Leave by type",
+      "paid": "paid",
+      "unpaid": "unpaid",
+      "overtimeMinutes": "Overtime (minutes)",
+      "totals": {
+        "workingDays": "Employee's working days",
+        "publicHolidays": "Public holidays",
+        "workedDays": "Days worked",
+        "lateArrivals": "Late arrivals",
+        "absentDays": "Days absent",
+        "incompleteDays": "Days without check-out",
+        "paidLeaveDays": "Paid leave",
+        "unpaidLeaveDays": "Unpaid leave",
+        "weekdayOvertimeHours": "Weekday overtime (hours)",
+        "restDayOvertimeHours": "Rest day overtime (hours)",
+        "publicHolidayOvertimeHours": "Public holiday overtime (hours)"
+      },
+      "list": {
+        "workedDays": "Worked / working days",
+        "absentDays": "Absent",
+        "incompleteDays": "No check-out",
+        "lateArrivals": "Late",
+        "paidLeaveDays": "Paid leave",
+        "unpaidLeaveDays": "Unpaid leave",
+        "overtimeHours": "Overtime (hours)"
+      }
+    },
     "fields": {
       "date": "Date",
       "employee": "Employee",

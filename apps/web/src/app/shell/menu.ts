@@ -58,8 +58,8 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     group: 'manage',
   },
   {
-    path: 'reports',
-    label: 'shell.menu.reports',
+    path: 'timesheets',
+    label: 'shell.menu.timesheets',
     icon: 'summarize',
     roles: ['HR'],
     group: 'manage',

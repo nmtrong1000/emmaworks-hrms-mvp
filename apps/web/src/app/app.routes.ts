@@ -1,8 +1,7 @@
 import { Routes } from '@angular/router';
 import { allowRoles, authGuard, roleGuard } from './core/auth/auth.guards';
-import { MENU_ITEMS } from './shell/menu';
 
-/** Menu items with a screen; each feature's routes carry their own role guards. */
+/** Each feature's routes carry their own role guards. */
 const FEATURE_ROUTES: Routes = [
   {
     path: 'employees',
@@ -33,6 +32,11 @@ const FEATURE_ROUTES: Routes = [
     path: 'team-attendance',
     loadChildren: () =>
       import('./features/attendance/attendance.routes').then((m) => m.TEAM_ATTENDANCE_ROUTES),
+  },
+  {
+    path: 'timesheets',
+    loadChildren: () =>
+      import('./features/attendance/attendance.routes').then((m) => m.TIMESHEETS_ROUTES),
   },
   {
     path: 'profile',
@@ -127,20 +131,6 @@ const FEATURE_ROUTES: Routes = [
       import('./features/administration/administration.routes').then((m) => m.AUDIT_LOG_ROUTES),
   },
 ];
-const BUILT_PATHS = new Set(FEATURE_ROUTES.map((route) => route.path));
-
-const UNDER_CONSTRUCTION_ROUTES: Routes = MENU_ITEMS.filter(
-  (item) => item.path !== '' && !BUILT_PATHS.has(item.path),
-).map((item) => ({
-  path: item.path,
-  title: item.label,
-  canActivate: [roleGuard],
-  data: allowRoles(...item.roles),
-  loadComponent: () =>
-    import('./features/under-construction/pages/under-construction-page').then(
-      (m) => m.UnderConstructionPage,
-    ),
-}));
 
 export const routes: Routes = [
   {
@@ -160,7 +150,6 @@ export const routes: Routes = [
           import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
       },
       ...FEATURE_ROUTES,
-      ...UNDER_CONSTRUCTION_ROUTES,
     ],
   },
   { path: '**', redirectTo: '' },
