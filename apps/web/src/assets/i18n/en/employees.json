@@ -2,15 +2,11 @@
   "employees": {
     "list": {
       "title": "Employees",
-      "search": "Search by name, email or code",
       "add": "Add employee",
       "empty": "No employees",
       "noAccount": "None",
       "employee": "Employee",
-      "all": "All",
-      "emptyFiltered": "Nothing matches the search or filters.",
-      "emptyAll": "Add the first employee with Add employee.",
-      "clearFilters": "Clear filters"
+      "emptyAll": "Add the first employee with Add employee."
     },
     "fields": {
       "code": "Employee code",
@@ -71,9 +67,7 @@
       "empty": "No departments",
       "emptyAll": "Add the first department with Add department.",
       "name": "Name",
-      "employeeCount": "{count} employees",
       "employeeCountHeader": "Employees",
-      "search": "Search by name",
       "saved": "Saved.",
       "deleted": "Deleted.",
       "deleteConfirm": "Delete \"{name}\"?"
@@ -86,9 +80,7 @@
       "empty": "No positions",
       "emptyAll": "Add the first position with Add position.",
       "name": "Name",
-      "employeeCount": "{count} employees",
       "employeeCountHeader": "Employees",
-      "search": "Search by name",
       "saved": "Saved.",
       "deleted": "Deleted.",
       "deleteConfirm": "Delete \"{name}\"?"
@@ -131,18 +123,16 @@
       "personal": "Personal details"
     },
     "approvals": {
-      "search": "Search by name or code",
       "empty": "No requests",
       "emptyPending": "No requests are waiting for approval.",
       "approved": "Approved. The profile is updated.",
       "reasonHint": "The employee gets this reason by email.",
       "approveConfirm": "The new details go on the profile at once.",
-      "field": "Detail",
-      "current": "Now",
-      "proposed": "Proposed",
       "emptyValue": "(empty)",
-      "sentOn": "Sent on {day}",
-      "decidedOn": "Decided on {day}"
+      "decidedOn": "Decided on {day}",
+      "createdAt": "Sent on",
+      "changes": "Changes",
+      "rejectionReason": "Rejection reason: {reason}"
     },
     "shifts": {
       "title": "Shifts",
@@ -156,9 +146,7 @@
       "endTime": "End",
       "time": "Hours",
       "endsBeforeStart": "The end must be after the start.",
-      "employeeCount": "{count} employees",
       "employeeCountHeader": "Employees today",
-      "search": "Search by name",
       "saved": "Saved.",
       "deleted": "Deleted.",
       "deleteConfirm": "Delete the shift \"{name}\"?"

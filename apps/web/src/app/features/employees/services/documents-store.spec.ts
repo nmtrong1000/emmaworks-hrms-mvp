@@ -6,7 +6,7 @@ import { DocumentsStore } from './documents-store';
 
 const API = 'http://localhost:3000';
 
-function envelope(data: unknown): object {
+function buildEnvelope(data: unknown): object {
   return { data, meta: { requestId: 'r' } };
 }
 
@@ -29,7 +29,7 @@ describe('AC-4.01 HR uploads documents to a profile', () => {
       const result = firstValueFrom(store.upload('e1', 'LABOUR_CONTRACT', file, 'application/pdf'));
       const form = http.expectOne(`${API}/employees/e1/document-uploads`);
       form.flush(
-        envelope({
+        buildEnvelope({
           uploadKey: 'uploads/1',
           url: 'https://documents.s3.test/',
           fields: { key: 'uploads/1' },
@@ -38,7 +38,7 @@ describe('AC-4.01 HR uploads documents to a profile', () => {
       );
       http.expectOne('https://documents.s3.test/').flush('', { status: 204, statusText: 'OK' });
       const added = http.expectOne(`${API}/employees/e1/documents`);
-      added.flush(envelope({ id: 'd1' }), { status: 201, statusText: 'Created' });
+      added.flush(buildEnvelope({ id: 'd1' }), { status: 201, statusText: 'Created' });
 
       expect(form.request.body).toEqual({
         fileName: 'hop-dong.pdf',
@@ -58,7 +58,9 @@ describe('AC-4.01 HR uploads documents to a profile', () => {
       );
       http
         .expectOne(`${API}/employees/e1/document-uploads`)
-        .flush(envelope({ uploadKey: 'uploads/1', url: 'https://documents.s3.test/', fields: {} }));
+        .flush(
+          buildEnvelope({ uploadKey: 'uploads/1', url: 'https://documents.s3.test/', fields: {} }),
+        );
       http
         .expectOne('https://documents.s3.test/')
         .flush('', { status: 400, statusText: 'Bad Request' });
@@ -75,7 +77,7 @@ describe('DocumentsStore', () => {
       const result = firstValueFrom(store.download({ kind: 'own' }, 'd1'));
       http
         .expectOne(`${API}/me/documents/d1/download-url`)
-        .flush(envelope({ url: 'https://documents.s3.test/d1', expiresAt: 'x' }));
+        .flush(buildEnvelope({ url: 'https://documents.s3.test/d1', expiresAt: 'x' }));
 
       await expect(result).resolves.toBeUndefined();
     });

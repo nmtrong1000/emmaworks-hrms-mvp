@@ -11,7 +11,9 @@ import {
   parseDay,
 } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { type DateRangeListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
+import { type SortReaders, sortItems } from '@api/common/http/list-query';
+import { Paged } from '@api/common/http/paged';
+import { findIdsByText } from '@api/common/database/text-search';
 import type { Prisma, WorkingCalendarEntry } from '@api/generated/prisma/client';
 import {
   AuditAction,
@@ -22,8 +24,10 @@ import { AdministrationErrorCode } from './administration.errors';
 import { AdministrationService } from './administration.service';
 import type {
   CalendarMonthDto,
+  ListWorkingCalendarEntriesQueryDto,
   SaveWorkingCalendarEntryDto,
   WorkingCalendarEntryDto,
+  WorkingCalendarSortField,
 } from './dto/working-calendar-entry.dto';
 
 export const CalendarDayType = {
@@ -62,7 +66,14 @@ function toSnapshot(entry: SaveWorkingCalendarEntryDto | WorkingCalendarEntryDto
   };
 }
 
-function overlapping(from: string, to: string): Prisma.WorkingCalendarEntryWhereInput {
+const SORT_READERS: SortReaders<WorkingCalendarSortField, WorkingCalendarEntryDto> = {
+  name: ({ name }) => name,
+  type: ({ type }) => Object.values(WorkingCalendarEntryType).indexOf(type),
+  startDate: ({ startDate }) => startDate,
+  days: ({ startDate, endDate }) => listDays(startDate, endDate).length,
+};
+
+function buildOverlapFilter(from: string, to: string): Prisma.WorkingCalendarEntryWhereInput {
   return { startDate: { lte: parseDay(to) }, endDate: { gte: parseDay(from) } };
 }
 
@@ -101,17 +112,25 @@ export class WorkingCalendarService {
     private readonly administration: AdministrationService,
   ) {}
 
-  async list(query: DateRangeListQueryDto): Promise<Paged<WorkingCalendarEntryDto>> {
-    const where = overlapping(query.from ?? '0001-01-01', query.to ?? '9999-12-31');
-    const [entries, total] = await Promise.all([
-      this.prisma.workingCalendarEntry.findMany({
-        where,
-        orderBy: { startDate: 'asc' },
-        ...getPageWindow(query),
-      }),
-      this.prisma.workingCalendarEntry.count({ where }),
-    ]);
-    return Paged.of(entries.map(toWorkingCalendarEntryDto), total, query);
+  /** Sorted in memory: the number of days is worked out, and a year has few entries. */
+  async list(query: ListWorkingCalendarEntriesQueryDto): Promise<Paged<WorkingCalendarEntryDto>> {
+    const entries = await this.prisma.workingCalendarEntry.findMany({
+      where: {
+        ...buildOverlapFilter(query.from ?? '0001-01-01', query.to ?? '9999-12-31'),
+        type: { in: query.type },
+        id:
+          query.q === undefined
+            ? undefined
+            : {
+                in: await findIdsByText(this.prisma, 'working_calendar_entries', ['name'], query.q),
+              },
+      },
+      orderBy: { startDate: 'asc' },
+    });
+    return Paged.slice(
+      sortItems(entries.map(toWorkingCalendarEntryDto), query.sort, SORT_READERS),
+      query,
+    );
   }
 
   async create(
@@ -183,7 +202,7 @@ export class WorkingCalendarService {
 
   async getDays(from: string, to: string): Promise<CalendarDay[]> {
     const entries = await this.prisma.workingCalendarEntry.findMany({
-      where: overlapping(from, to),
+      where: buildOverlapFilter(from, to),
     });
     return listDays(from, to).map((date) => {
       const entry = entries.find(
@@ -223,7 +242,7 @@ export class WorkingCalendarService {
     await client.$executeRaw`SELECT pg_advisory_xact_lock(${CALENDAR_LOCK_KEY})`;
     const other = await client.workingCalendarEntry.findFirst({
       where: {
-        ...overlapping(input.startDate, input.endDate),
+        ...buildOverlapFilter(input.startDate, input.endDate),
         ...(ownId === null ? {} : { id: { not: ownId } }),
       },
     });

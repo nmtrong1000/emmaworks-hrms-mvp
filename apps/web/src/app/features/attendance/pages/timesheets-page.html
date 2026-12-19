@@ -18,7 +18,7 @@
   </button>
 </div>
 
-@let list = state();
+@let list = table.state();
 @let summary = monthState();
 @if (summary.kind === 'loaded') {
   <app-timesheet-period [period]="summary.value" />
@@ -27,153 +27,46 @@
   <p class="page-notice error" role="alert">{{ summary.errorKey | translate }}</p>
 }
 
-<div class="toolbar compact-fields">
-  <mat-form-field class="grow" subscriptSizing="dynamic">
-    <mat-icon matPrefix>search</mat-icon>
-    <input
-      matInput
-      type="search"
-      [placeholder]="'attendance.team.search' | translate"
-      [attr.aria-label]="'attendance.team.search' | translate"
-      [ngModel]="filter().q"
-      (ngModelChange)="setFilter({ q: $event })"
-    />
-  </mat-form-field>
-  <mat-form-field class="fixed" subscriptSizing="dynamic">
-    <mat-label>{{ 'attendance.fields.department' | translate }}</mat-label>
-    <mat-select
-      [ngModel]="filter().departmentId"
-      (ngModelChange)="setFilter({ departmentId: $event })"
-    >
-      <mat-option value="">{{ 'attendance.team.all' | translate }}</mat-option>
-      @for (department of departments(); track department.id) {
-        <mat-option [value]="department.id">{{ department.name }}</mat-option>
+<app-data-table
+  [table]="table"
+  [isClickable]="true"
+  emptyIcon="summarize"
+  [emptyTitle]="'attendance.team.empty' | translate"
+  [emptyMessage]="'attendance.timesheet.empty' | translate"
+>
+  <a
+    *appCell="'person' of table; let sheet"
+    class="row-link"
+    [routerLink]="['/timesheets', sheet.employeeId]"
+    [queryParams]="{ month: month() }"
+  >
+    <span class="person-cell">
+      <app-person
+        [name]="sheet.fullName"
+        [detail]="sheet.employeeCode + ' · ' + sheet.departmentName"
+      />
+      @if (sheet.checkedInOnLeaveDates.length > 0) {
+        @let flag =
+          ('attendance.timesheet.checkedInOnLeave' | translate) +
+          ': ' +
+          sheet.checkedInOnLeaveDates.join(', ');
+        <mat-icon
+          class="leave-flag"
+          role="img"
+          aria-hidden="false"
+          [attr.aria-label]="flag"
+          [matTooltip]="flag"
+          >event_busy</mat-icon
+        >
       }
-    </mat-select>
-  </mat-form-field>
-</div>
-
-@if (list.kind === 'failed') {
-  <p class="page-notice error" role="alert">{{ list.errorKey | translate }}</p>
-} @else {
-  @let items = rows();
-  <div class="table-card" [class.first-load]="list.kind === 'loading'">
-    @if (list.kind === 'loading' || (list.kind === 'loaded' && list.isLoading)) {
-      <mat-progress-bar class="table-progress" mode="indeterminate" />
-    }
-    <div class="table-scroll">
-      <table mat-table [dataSource]="items">
-        <ng-container matColumnDef="person">
-          <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.employee' | translate }}</th>
-          <td mat-cell *matCellDef="let row">
-            <a
-              class="row-link"
-              [routerLink]="['/timesheets', row.employeeId]"
-              [queryParams]="{ month: month() }"
-            >
-              <span class="person-cell">
-                <app-person
-                  [name]="row.fullName"
-                  [detail]="row.employeeCode + ' · ' + row.departmentName"
-                />
-                <ng-container *ngTemplateOutlet="leaveFlag; context: { $implicit: row }" />
-              </span>
-            </a>
-          </td>
-        </ng-container>
-        @for (total of totals; track total) {
-          <ng-container [matColumnDef]="total">
-            <th mat-header-cell *matHeaderCellDef class="number">
-              {{ 'attendance.timesheet.list.' + total | translate }}
-            </th>
-            <td mat-cell *matCellDef="let row" class="number">
-              <ng-container
-                *ngTemplateOutlet="totalValue; context: { $implicit: row, total: total }"
-              />
-            </td>
-          </ng-container>
-        }
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns" class="clickable"></tr>
-      </table>
-    </div>
-
-    <ul class="card-list">
-      @for (row of items; track row.employeeId) {
-        <li class="clickable">
-          <a
-            class="row-link"
-            [routerLink]="['/timesheets', row.employeeId]"
-            [queryParams]="{ month: month() }"
-          >
-            <span class="person-cell">
-              <app-person [name]="row.fullName" [detail]="row.departmentName" />
-              <ng-container *ngTemplateOutlet="leaveFlag; context: { $implicit: row }" />
-            </span>
-          </a>
-          <dl class="card-totals">
-            @for (total of totals; track total) {
-              <div>
-                <dt>{{ 'attendance.timesheet.list.' + total | translate }}</dt>
-                <dd>
-                  <ng-container
-                    *ngTemplateOutlet="totalValue; context: { $implicit: row, total: total }"
-                  />
-                </dd>
-              </div>
-            }
-          </dl>
-        </li>
+    </span>
+  </a>
+  @for (total of totals; track total) {
+    <ng-container *appCell="total of table; let sheet">
+      <span [class]="total" [class.zero]="+sheet[total] === 0">{{ sheet[total] }}</span>
+      @if (total === 'workedDays') {
+        <span class="zero">{{ ' / ' + sheet.workingDays }}</span>
       }
-    </ul>
-
-    @if (list.kind === 'loaded' && items.length === 0) {
-      <app-empty-state
-        icon="summarize"
-        [title]="'attendance.team.empty' | translate"
-        [message]="
-          (isFiltered() ? 'attendance.team.emptyFiltered' : 'attendance.timesheet.empty')
-            | translate
-        "
-      >
-        @if (isFiltered()) {
-          <button mat-stroked-button type="button" (click)="clearFilters()">
-            {{ 'attendance.team.clearFilters' | translate }}
-          </button>
-        }
-      </app-empty-state>
-    }
-
-    <mat-paginator
-      [length]="list.kind === 'loaded' ? list.total : 0"
-      [pageIndex]="filter().page - 1"
-      [pageSize]="filter().pageSize"
-      [pageSizeOptions]="[20, 50, 100]"
-      (page)="setPage($event)"
-    />
-  </div>
-}
-
-<ng-template #totalValue let-row let-total="total">
-  <span [class]="total" [class.zero]="+row[total] === 0">{{ row[total] }}</span>
-  @if (total === 'workedDays') {
-    <span class="zero">{{ ' / ' + row.workingDays }}</span>
+    </ng-container>
   }
-</ng-template>
-
-<ng-template #leaveFlag let-row>
-  @if (row.checkedInOnLeaveDates.length > 0) {
-    @let flag =
-      ('attendance.timesheet.checkedInOnLeave' | translate) +
-      ': ' +
-      row.checkedInOnLeaveDates.join(', ');
-    <mat-icon
-      class="leave-flag"
-      role="img"
-      aria-hidden="false"
-      [attr.aria-label]="flag"
-      [matTooltip]="flag"
-      >event_busy</mat-icon
-    >
-  }
-</ng-template>
+</app-data-table>

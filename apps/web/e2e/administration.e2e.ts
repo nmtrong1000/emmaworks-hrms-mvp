@@ -126,11 +126,11 @@ test.describe('AC-3.02 Admin finds profiles to invite, without HR data', () => {
       });
     });
 
-    test('when Admin opens the accounts, then Chi and the employee codes are not shown', async ({
+    test('when Admin opens who is not invited, then Chi and the employee codes are not shown', async ({
       page,
       isMobile,
     }) => {
-      await page.goto('/accounts');
+      await page.goto('/accounts/not-invited');
 
       await expect(getRecord(page, isMobile, 'Nguyễn Văn An')).not.toContainText('NV001');
       await expect(page.getByText('Trần Chi')).toHaveCount(0);
@@ -145,14 +145,13 @@ test.describe('AC-3.02 Admin finds profiles to invite, without HR data', () => {
       await expect(page.getByText('Nguyễn Văn An')).toHaveCount(0);
     });
 
-    test('when Admin filters by not invited, then only An is listed', async ({
+    test('when Admin opens the tab of those not invited, then only An is listed', async ({
       page,
       isMobile,
     }) => {
       await page.goto('/accounts');
 
-      await page.getByRole('combobox', { name: 'Trạng thái' }).click();
-      await page.getByRole('option', { name: 'Chưa mời' }).click();
+      await page.getByRole('tab', { name: 'Chưa mời' }).click();
 
       await expect(getRecord(page, isMobile, 'Nguyễn Văn An')).toBeVisible();
       await expect(page.getByText('Lê Bình')).toHaveCount(0);
@@ -178,7 +177,7 @@ test.describe('AC-3.03 Admin invites users', () => {
         fullName: 'Nguyễn Văn An',
         workEmail: 'an@emmaworks.store',
       }).id;
-      await page.goto('/accounts');
+      await page.goto('/accounts/not-invited');
     });
 
     test('when Admin opens his invitation, then it shows his work email', async ({
@@ -200,6 +199,8 @@ test.describe('AC-3.03 Admin invites users', () => {
       await page.getByRole('button', { name: 'Gửi lời mời' }).click();
 
       await expect(page.getByText('Đã gửi lời mời.')).toBeVisible();
+      await expect(row).toHaveCount(0);
+      await page.getByRole('tab', { name: 'Tài khoản' }).click();
       await expect(row).toContainText('Nhân viên');
       await expect(row).toContainText('Đang hoạt động');
       expect(api.calls).toContain(`POST /employees/${anId}/account`);

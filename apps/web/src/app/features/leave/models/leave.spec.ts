@@ -1,7 +1,7 @@
 import { describePeriod, formatDays, getAttachmentContentType } from './leave';
 
 const HALVES = { MORNING: 'sáng', AFTERNOON: 'chiều' } as const;
-const halfLabel = (half: keyof typeof HALVES) => HALVES[half];
+const getHalfLabel = (half: keyof typeof HALVES) => HALVES[half];
 
 describe('AC-7.05 a request shows the half only where a day is not whole', () => {
   describe('given a half-day label of sáng or chiều', () => {
@@ -12,7 +12,7 @@ describe('AC-7.05 a request shows the half only where a day is not whole', () =>
     ] as const)(
       'when the request runs from %s %s to %s %s, then it reads %s',
       (startDate, startHalf, endDate, endHalf, text) => {
-        const result = describePeriod({ startDate, startHalf, endDate, endHalf }, halfLabel);
+        const result = describePeriod({ startDate, startHalf, endDate, endHalf }, getHalfLabel);
 
         expect(result).toBe(text);
       },

@@ -78,14 +78,49 @@ function ok(route: Route, data: unknown, status = 200): Promise<void> {
   });
 }
 
+function read(item: unknown, field: string): unknown {
+  return typeof item === 'object' && item !== null ? Reflect.get(item, field) : undefined;
+}
+
+/** Search, sorting and paging as the API does them; its own tests cover the details. */
+function pickRows(params: URLSearchParams, items: readonly unknown[]): readonly unknown[] {
+  const q = params.get('q')?.toLowerCase() ?? '';
+  const searchField = params.get('searchField');
+  const found = items.filter((item) => {
+    const values: unknown[] =
+      searchField !== null
+        ? [read(item, searchField)]
+        : typeof item === 'object' && item !== null
+          ? Object.values(item)
+          : [];
+    return values.some((value) => typeof value === 'string' && value.toLowerCase().includes(q));
+  });
+  const sort = params.get('sort');
+  if (sort === null) {
+    return found;
+  }
+  const field = sort.replace(/^-/, '');
+  const direction = sort.startsWith('-') ? -1 : 1;
+  return found.sort(
+    (a, b) => direction * String(read(a, field)).localeCompare(String(read(b, field)), 'vi'),
+  );
+}
+
 function page(route: Route, items: readonly unknown[]): Promise<void> {
+  const params = new URL(route.request().url()).searchParams;
+  const rows = pickRows(params, items);
+  const number = Number(params.get('page') ?? 1);
+  const pageSize = Number(params.get('pageSize') ?? 20);
   return route.fulfill({
     status: 200,
     headers: CORS,
     contentType: 'application/json',
     body: JSON.stringify({
-      data: items,
-      meta: { requestId: randomUUID(), pagination: { page: 1, pageSize: 20, total: items.length } },
+      data: rows.slice((number - 1) * pageSize, number * pageSize),
+      meta: {
+        requestId: randomUUID(),
+        pagination: { page: number, pageSize, total: rows.length },
+      },
     }),
   });
 }
@@ -435,12 +470,7 @@ export class FakeApi {
       case 'overtime-requests':
         return this.handleRequests(route, method, url, this.overtimeRequests, id, action, body);
       case 'timesheets':
-        return page(
-          route,
-          this.timesheets.filter(({ fullName }) =>
-            fullName.includes(url.searchParams.get('q') ?? ''),
-          ),
-        );
+        return page(route, this.timesheets);
       case 'timesheet-months':
         return this.handleTimesheetMonth(route, method, id);
       case 'employees':
@@ -550,12 +580,16 @@ export class FakeApi {
   ): Promise<void> {
     if (method === 'GET' && id === undefined) {
       const hasAccount = url.searchParams.get('hasAccount');
-      const status = url.searchParams.get('status');
+      const statuses = url.searchParams.getAll('status');
+      const departments = this.departments
+        .filter((item) => url.searchParams.getAll('departmentId').includes(item.id))
+        .map((item) => item.name);
       const items = this.employees
         .filter(
           (item) => hasAccount === null || (item.account !== null) === (hasAccount === 'true'),
         )
-        .filter((item) => status === null || item.status === status)
+        .filter((item) => statuses.length === 0 || statuses.includes(item.status))
+        .filter((item) => departments.length === 0 || departments.includes(item.departmentName))
         .map((item) => ({
           id: item.id,
           fullName: item.fullName,
@@ -1230,7 +1264,7 @@ export class FakeApi {
       Object.assign(type, body);
       return ok(route, type);
     }
-    return ok(route, this.leaveTypes);
+    return page(route, this.leaveTypes);
   }
 
   private toEmployeeFields(body: Record<string, unknown>): Employee {

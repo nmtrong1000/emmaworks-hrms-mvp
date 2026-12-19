@@ -10,6 +10,7 @@ import {
   parseDay,
 } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
+import { type SortReaders, type SortValue, sortItems } from '@api/common/http/list-query';
 import { Paged } from '@api/common/http/paged';
 import type { AttendanceRecord } from '@api/generated/prisma/client';
 import { CorrectionRequestStatus, OvertimeRequestStatus } from '@api/generated/prisma/enums';
@@ -36,10 +37,43 @@ import type {
   TimesheetDayDto,
   TimesheetDto,
   TimesheetMonthDto,
+  TimesheetSortField,
 } from './dto/timesheet.dto';
 import { findShiftOn, toAttendanceDayDto } from './helpers/day-status';
 import { formatHours, getCountedMinutes, sumOvertime } from './helpers/overtime';
 import { countDays, countLeaveHalfDays, sumLeaves } from './helpers/timesheet';
+
+type ProfileSortField = 'fullName' | 'departmentName';
+type TotalSortField = Exclude<TimesheetSortField, ProfileSortField>;
+
+const PROFILE_SORT_READERS: SortReaders<ProfileSortField, StaffHistory> = {
+  fullName: ({ fullName }) => fullName,
+  departmentName: ({ departmentName }) => departmentName,
+};
+const TOTAL_SORT_READERS: SortReaders<TotalSortField, TimesheetDto> = {
+  workedDays: ({ workedDays }) => Number(workedDays),
+  absentDays: ({ absentDays }) => Number(absentDays),
+  incompleteDays: ({ incompleteDays }) => Number(incompleteDays),
+  lateArrivals: ({ lateArrivals }) => lateArrivals,
+  paidLeaveDays: ({ paidLeaveDays }) => Number(paidLeaveDays),
+  unpaidLeaveDays: ({ unpaidLeaveDays }) => Number(unpaidLeaveDays),
+  overtimeHours: (timesheet) =>
+    Number(timesheet.weekdayOvertimeHours) +
+    Number(timesheet.restDayOvertimeHours) +
+    Number(timesheet.publicHolidayOvertimeHours),
+};
+
+function isProfileSort(
+  sort: SortValue<TimesheetSortField> | undefined,
+): sort is SortValue<ProfileSortField> | undefined {
+  return (
+    sort === undefined ||
+    sort === 'fullName' ||
+    sort === '-fullName' ||
+    sort === 'departmentName' ||
+    sort === '-departmentName'
+  );
+}
 
 export interface EmployeeMonth {
   readonly timesheet: TimesheetDto;
@@ -181,25 +215,33 @@ export class TimesheetService {
     private readonly leave: LeaveRequestService,
   ) {}
 
-  /** Paging runs in memory: at most 100 employees. */
+  /**
+   * Paging runs in memory: at most 100 employees. A sort by a total needs the month of all of them;
+   * any other needs only those of the page.
+   */
   async list(query: ListTimesheetsQueryDto): Promise<Paged<TimesheetDto>> {
+    const { sort } = query;
     const period = getPeriod(query.month);
     const staff = await this.shifts.listStaffHistories(
       period.from,
       period.countedTo ?? period.from,
-      { departmentId: query.departmentId, q: query.q },
-    );
-    const start = (query.page - 1) * query.pageSize;
-    const { calendar, months } = await this.build(
-      period,
-      staff.slice(start, start + query.pageSize),
-    );
-    const monthWorkingDays = countWorkingDays(calendar);
-    return Paged.of(
-      months.map((month) => toTimesheetDto(month, period, monthWorkingDays)),
-      staff.length,
       query,
     );
+    if (isProfileSort(sort)) {
+      const page = Paged.slice(sortItems(staff, sort, PROFILE_SORT_READERS), query);
+      return Paged.of(await this.buildTimesheets(period, page.items), page.total, query);
+    }
+    const timesheets = await this.buildTimesheets(period, staff);
+    return Paged.slice(sortItems(timesheets, sort, TOTAL_SORT_READERS), query);
+  }
+
+  private async buildTimesheets(
+    period: Period,
+    staff: readonly StaffHistory[],
+  ): Promise<TimesheetDto[]> {
+    const { calendar, months } = await this.build(period, staff);
+    const monthWorkingDays = countWorkingDays(calendar);
+    return months.map((month) => toTimesheetDto(month, period, monthWorkingDays));
   }
 
   async getMonth(month: string): Promise<TimesheetMonthDto> {

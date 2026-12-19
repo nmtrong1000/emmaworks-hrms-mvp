@@ -5,6 +5,7 @@ import { PrismaService } from '@api/common/database/prisma.service';
 import { isUniqueViolation } from '@api/common/database/prisma-errors';
 import { formatDay, getLastDayOfMonth, getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
+import { type SortReaders, sortItems } from '@api/common/http/list-query';
 import { Paged } from '@api/common/http/paged';
 import type { AttendanceRecord, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
@@ -23,10 +24,20 @@ import type {
   AttendanceMonthDto,
   CorrectAttendanceDayDto,
   DailyAttendanceItemDto,
+  DailyAttendanceSortField,
   ListDailyAttendanceQueryDto,
 } from './dto/attendance.dto';
-import { findShiftOn, toAttendanceDayDto } from './helpers/day-status';
+import { AttendanceStatus, findShiftOn, toAttendanceDayDto } from './helpers/day-status';
 import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
+
+const SORT_READERS: SortReaders<DailyAttendanceSortField, DailyAttendanceItemDto> = {
+  fullName: ({ fullName }) => fullName,
+  departmentName: ({ departmentName }) => departmentName,
+  shiftStartTime: ({ shiftStartTime }) => shiftStartTime,
+  checkInAt: ({ checkInAt }) => checkInAt,
+  checkOutAt: ({ checkOutAt }) => checkOutAt,
+  status: ({ status }) => Object.values(AttendanceStatus).indexOf(status),
+};
 
 export interface Correction {
   readonly employeeId: string;
@@ -154,7 +165,7 @@ export class AttendanceService {
       );
     }
     const [staff, [day], leaves, approver] = await Promise.all([
-      this.shifts.listStaffOn(query.date, { departmentId: query.departmentId, q: query.q }),
+      this.shifts.listStaffOn(query.date, query),
       this.calendar.getDays(query.date, query.date),
       this.leave.listApprovedLeaveDays(query.date, query.date),
       this.administration.getApprover(user),
@@ -186,9 +197,8 @@ export class AttendanceService {
           },
         ),
       )
-      .filter((item) => query.status === undefined || item.status === query.status);
-    const start = (query.page - 1) * query.pageSize;
-    return Paged.of(items.slice(start, start + query.pageSize), items.length, query);
+      .filter((item) => query.status === undefined || query.status.includes(item.status));
+    return Paged.slice(sortItems(items, query.sort, SORT_READERS), query);
   }
 
   async correctDay(

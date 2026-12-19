@@ -2,8 +2,10 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { formatDay, getToday, parseDay } from '@api/common/datetime/date';
+import { findIdsByText } from '@api/common/database/text-search';
+import { formatDay, getToday, parseDay, toDayFilter } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
+import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, OvertimeRequestStatus } from '@api/generated/prisma/enums';
@@ -17,11 +19,13 @@ import {
   CalendarDayType,
   WorkingCalendarService,
 } from '@api/modules/administration/working-calendar.service';
+import { EmployeesService, getRequestSearch } from '@api/modules/employees/employees.service';
 import { AttendanceErrorCode } from './attendance.errors';
 import { AttendanceService } from './attendance.service';
 import { type CheckTimes, getCountedMinutes } from './helpers/overtime';
-import { getEmployeeFilter, getWorkDateFilter, refuseOwnRequest } from './helpers/request-rules';
+import { refuseOwnRequest } from './helpers/request-rules';
 import type {
+  AttendanceRequestSortField,
   CreateOvertimeRequestDto,
   ListOvertimeRequestsQueryDto,
   OvertimeGroup,
@@ -30,6 +34,17 @@ import type {
 } from './dto/requests.dto';
 
 const WITH_EMPLOYEE = { employee: { select: { code: true, fullName: true } } } as const;
+const SORT_COLUMNS: SortColumns<
+  AttendanceRequestSortField,
+  Prisma.OvertimeRequestOrderByWithRelationInput
+> = {
+  employeeName: (direction) => ({ employee: { fullName: direction } }),
+  workDate: (direction) => ({ workDate: direction }),
+  reason: (direction) => ({ reason: direction }),
+  status: (direction) => ({ status: direction }),
+  createdAt: (direction) => ({ createdAt: direction }),
+};
+
 type RequestWithEmployee = Prisma.OvertimeRequestGetPayload<{ include: typeof WITH_EMPLOYEE }>;
 
 const GROUP_OF_DAY: Readonly<Record<CalendarDayType, OvertimeGroup>> = {
@@ -71,6 +86,7 @@ export class OvertimeRequestService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
+    private readonly employees: EmployeesService,
     private readonly administration: AdministrationService,
     private readonly attendance: AttendanceService,
     private readonly calendar: WorkingCalendarService,
@@ -148,7 +164,7 @@ export class OvertimeRequestService {
   ): Promise<Paged<OvertimeRequestDto>> {
     const employeeId = await this.attendance.requireOwnEmployeeId(user);
     return this.list(
-      { employeeId, status: query.status, workDate: getWorkDateFilter(query) },
+      { employeeId, ...(await this.getSearch(query, true)) },
       query,
       await this.administration.getApprover(user),
     );
@@ -159,11 +175,7 @@ export class OvertimeRequestService {
     user: CurrentUser,
   ): Promise<Paged<OvertimeRequestDto>> {
     return this.list(
-      {
-        status: query.status,
-        workDate: getWorkDateFilter(query),
-        employee: getEmployeeFilter(query.q),
-      },
+      await this.getSearch(query, false),
       query,
       await this.administration.getApprover(user),
     );
@@ -261,20 +273,44 @@ export class OvertimeRequestService {
   }
 
   private async list(
-    where: Prisma.OvertimeRequestWhereInput,
+    scope: Prisma.OvertimeRequestWhereInput,
     query: ListOvertimeRequestsQueryDto,
     approver: Approver,
   ): Promise<Paged<OvertimeRequestDto>> {
+    const where: Prisma.OvertimeRequestWhereInput = {
+      ...scope,
+      status: { in: query.status },
+      workDate: toDayFilter(query),
+    };
     const [requests, total] = await Promise.all([
       this.prisma.overtimeRequest.findMany({
         where,
         include: WITH_EMPLOYEE,
-        orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [
+          { status: 'asc' },
+          { createdAt: 'desc' },
+          { id: 'asc' },
+        ]),
         ...getPageWindow(query),
       }),
       this.prisma.overtimeRequest.count({ where }),
     ]);
     return Paged.of(await this.listOvertimeRequestDtos(requests, approver), total, query);
+  }
+
+  private async getSearch(
+    query: ListOvertimeRequestsQueryDto,
+    own: boolean,
+  ): Promise<Prisma.OvertimeRequestWhereInput> {
+    if (query.q === undefined) {
+      return {};
+    }
+    const { people, inReason } = getRequestSearch(query, own);
+    const [employeeIds, ids] = await Promise.all([
+      this.employees.findIdsByPerson(query.q, people),
+      inReason ? findIdsByText(this.prisma, 'overtime_requests', ['reason'], query.q) : [],
+    ]);
+    return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
   }
 
   private async find(id: string): Promise<RequestWithEmployee> {

@@ -120,12 +120,43 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "email",
+                "-email",
+                "role",
+                "-role",
+                "language",
+                "-language",
+                "status",
+                "-status"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "email"
+              ]
             }
           },
           {
@@ -133,7 +164,21 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/Role"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Role"
+              }
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Language"
+              }
             }
           },
           {
@@ -141,7 +186,10 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/AccountStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AccountStatus"
+              }
             }
           }
         ],
@@ -518,12 +566,54 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "-name",
+                "type",
+                "-type",
+                "startDate",
+                "-startDate",
+                "days",
+                "-days"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/WorkingCalendarEntryType"
+              }
             }
           },
           {
@@ -831,12 +921,66 @@
             }
           },
           {
-            "name": "q",
+            "name": "sort",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "A field, `-` first for descending.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "-createdAt",
+                "action",
+                "-action",
+                "entityType",
+                "-entityType"
+              ]
+            }
+          },
+          {
+            "name": "actorAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AuditAction"
+              }
+            }
+          },
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AuditEntityType"
+              }
             }
           },
           {
@@ -854,16 +998,6 @@
             "in": "query",
             "schema": {
               "format": "date",
-              "type": "string"
-            }
-          },
-          {
-            "name": "actorAccountId",
-            "required": false,
-            "in": "query",
-            "description": "Only changes made by this account.",
-            "schema": {
-              "format": "uuid",
               "type": "string"
             }
           }
@@ -942,12 +1076,39 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "-name",
+                "employeeCount",
+                "-employeeCount"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name"
+              ]
             }
           }
         ],
@@ -1177,12 +1338,39 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "-name",
+                "employeeCount",
+                "-employeeCount"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name"
+              ]
             }
           }
         ],
@@ -1412,12 +1600,41 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "-name",
+                "startTime",
+                "-startTime",
+                "employeeCount",
+                "-employeeCount"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name"
+              ]
             }
           }
         ],
@@ -1647,12 +1864,51 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fullName",
+                "-fullName",
+                "code",
+                "-code",
+                "workEmail",
+                "-workEmail",
+                "departmentName",
+                "-departmentName",
+                "positionName",
+                "-positionName",
+                "status",
+                "-status",
+                "accountStatus",
+                "-accountStatus"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fullName",
+                "code",
+                "workEmail"
+              ]
             }
           },
           {
@@ -1660,7 +1916,10 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/EmployeeStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/EmployeeStatus"
+              }
             }
           },
           {
@@ -1668,15 +1927,40 @@
             "required": false,
             "in": "query",
             "schema": {
-              "format": "uuid",
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "positionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "accountStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AccountFilter"
+              }
             }
           },
           {
             "name": "hasAccount",
             "required": false,
             "in": "query",
-            "description": "true: only profiles with an account; false: without.",
             "schema": {
               "type": "boolean"
             }
@@ -2108,11 +2392,68 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shiftName",
+                "-shiftName",
+                "effectiveFrom",
+                "-effectiveFrom"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shiftName"
+              ]
+            }
+          },
+          {
+            "name": "shiftId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
               "type": "string"
             }
           }
@@ -2343,11 +2684,69 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fileName",
+                "-fileName",
+                "type",
+                "-type",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fileName"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DocumentType"
+              }
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
               "type": "string"
             }
           }
@@ -2484,12 +2883,42 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "-employeeName",
+                "createdAt",
+                "-createdAt",
+                "status",
+                "-status"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "employeeCode"
+              ]
             }
           },
           {
@@ -2497,7 +2926,28 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ProfileChangeRequestStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProfileChangeRequestStatus"
+              }
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           }
         ],
@@ -2690,12 +3140,42 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "-employeeName",
+                "createdAt",
+                "-createdAt",
+                "status",
+                "-status"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "employeeCode"
+              ]
             }
           },
           {
@@ -2703,7 +3183,28 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ProfileChangeRequestStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ProfileChangeRequestStatus"
+              }
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
             }
           }
         ],
@@ -3049,11 +3550,69 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fileName",
+                "-fileName",
+                "type",
+                "-type",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fileName"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DocumentType"
+              }
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date",
               "type": "string"
             }
           }
@@ -3442,12 +4001,48 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fullName",
+                "-fullName",
+                "departmentName",
+                "-departmentName",
+                "shiftStartTime",
+                "-shiftStartTime",
+                "checkInAt",
+                "-checkInAt",
+                "checkOutAt",
+                "-checkOutAt",
+                "status",
+                "-status"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fullName",
+                "employeeCode"
+              ]
             }
           },
           {
@@ -3465,8 +4060,23 @@
             "required": false,
             "in": "query",
             "schema": {
-              "format": "uuid",
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "shiftId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           {
@@ -3474,7 +4084,10 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/AttendanceStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AttendanceStatus"
+              }
             }
           }
         ],
@@ -3688,12 +4301,47 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "-employeeName",
+                "workDate",
+                "-workDate",
+                "reason",
+                "-reason",
+                "status",
+                "-status",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "employeeCode",
+                "reason"
+              ]
             }
           },
           {
@@ -3719,7 +4367,10 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/CorrectionRequestStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CorrectionRequestStatus"
+              }
             }
           }
         ],
@@ -3855,12 +4506,47 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "-employeeName",
+                "workDate",
+                "-workDate",
+                "reason",
+                "-reason",
+                "status",
+                "-status",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "employeeCode",
+                "reason"
+              ]
             }
           },
           {
@@ -3886,7 +4572,10 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/CorrectionRequestStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/CorrectionRequestStatus"
+              }
             }
           }
         ],
@@ -4147,12 +4836,47 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "-employeeName",
+                "workDate",
+                "-workDate",
+                "reason",
+                "-reason",
+                "status",
+                "-status",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "employeeCode",
+                "reason"
+              ]
             }
           },
           {
@@ -4178,7 +4902,10 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/OvertimeRequestStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/OvertimeRequestStatus"
+              }
             }
           }
         ],
@@ -4314,12 +5041,47 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "-employeeName",
+                "workDate",
+                "-workDate",
+                "reason",
+                "-reason",
+                "status",
+                "-status",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "employeeCode",
+                "reason"
+              ]
             }
           },
           {
@@ -4345,7 +5107,10 @@
             "required": false,
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/OvertimeRequestStatus"
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/OvertimeRequestStatus"
+              }
             }
           }
         ],
@@ -4549,12 +5314,54 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fullName",
+                "-fullName",
+                "departmentName",
+                "-departmentName",
+                "workedDays",
+                "-workedDays",
+                "absentDays",
+                "-absentDays",
+                "incompleteDays",
+                "-incompleteDays",
+                "lateArrivals",
+                "-lateArrivals",
+                "paidLeaveDays",
+                "-paidLeaveDays",
+                "unpaidLeaveDays",
+                "-unpaidLeaveDays",
+                "overtimeHours",
+                "-overtimeHours"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fullName",
+                "employeeCode"
+              ]
             }
           },
           {
@@ -4572,8 +5379,11 @@
             "required": false,
             "in": "query",
             "schema": {
-              "format": "uuid",
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           }
         ],
@@ -4840,12 +5650,69 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "-name",
+                "maxDaysPerRequest",
+                "-maxDaysPerRequest",
+                "paid",
+                "-paid",
+                "attachmentsAllowed",
+                "-attachmentsAllowed",
+                "active",
+                "-active"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name"
+              ]
+            }
+          },
+          {
+            "name": "paid",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "attachmentsAllowed",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -5340,11 +6207,80 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "-employeeName",
+                "leaveTypeName",
+                "-leaveTypeName",
+                "startDate",
+                "-startDate",
+                "reason",
+                "-reason",
+                "status",
+                "-status",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "employeeCode",
+                "reason"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/LeaveRequestStatus"
+              }
+            }
+          },
+          {
+            "name": "leaveTypeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
               "type": "string"
             }
           },
@@ -5363,23 +6299,6 @@
             "in": "query",
             "schema": {
               "format": "date",
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/LeaveRequestStatus"
-            }
-          },
-          {
-            "name": "employeeId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
               "type": "string"
             }
           }
@@ -5714,11 +6633,80 @@
             }
           },
           {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "-employeeName",
+                "leaveTypeName",
+                "-leaveTypeName",
+                "startDate",
+                "-startDate",
+                "reason",
+                "-reason",
+                "status",
+                "-status",
+                "createdAt",
+                "-createdAt"
+              ]
+            }
+          },
+          {
             "name": "q",
             "required": false,
             "in": "query",
-            "description": "Free-text search.",
+            "description": "Text to search for, with or without accents.",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchField",
+            "required": false,
+            "in": "query",
+            "description": "The only field to search in; without it, all of them.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "employeeName",
+                "employeeCode",
+                "reason"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/LeaveRequestStatus"
+              }
+            }
+          },
+          {
+            "name": "leaveTypeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
               "type": "string"
             }
           },
@@ -5737,23 +6725,6 @@
             "in": "query",
             "schema": {
               "format": "date",
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/LeaveRequestStatus"
-            }
-          },
-          {
-            "name": "employeeId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
               "type": "string"
             }
           }
@@ -7137,6 +8108,15 @@
           "departmentName",
           "positionName",
           "status"
+        ]
+      },
+      "AccountFilter": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "DEACTIVATED",
+          "CLOSED",
+          "NONE"
         ]
       },
       "Gender": {

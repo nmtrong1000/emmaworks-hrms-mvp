@@ -3,10 +3,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
+import { findIdsByText } from '@api/common/database/text-search';
+import { toMomentFilter } from '@api/common/datetime/date';
 import { FileService, LINK_VALID_SECONDS } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { ListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
-import type { EmployeeDocument } from '@api/generated/prisma/client';
+import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
+import { Paged, getPageWindow } from '@api/common/http/paged';
+import type { EmployeeDocument, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import {
   AdministrationService,
@@ -18,9 +21,11 @@ import {
   DOCUMENT_CONTENT_TYPES,
   DOCUMENT_MAX_BYTES,
   type DocumentContentType,
+  type DocumentSortField,
   type DocumentUploadDto,
   type DownloadLinkDto,
   type EmployeeDocumentDto,
+  type ListDocumentsQueryDto,
 } from './dto/employee-document.dto';
 import { EmployeesErrorCode } from './employees.errors';
 
@@ -40,7 +45,7 @@ function isAllowedContentType(value: string): value is DocumentContentType {
   return Object.hasOwn(DOCUMENT_CONTENT_TYPES, value);
 }
 
-function fitsContentType(fileName: string, contentType: DocumentContentType): boolean {
+function isOfContentType(fileName: string, contentType: DocumentContentType): boolean {
   const extension = fileName.slice(fileName.lastIndexOf('.') + 1).toLowerCase();
   return DOCUMENT_CONTENT_TYPES[contentType].some((allowed) => allowed === extension);
 }
@@ -56,6 +61,15 @@ function toDocumentDto(document: EmployeeDocument): EmployeeDocumentDto {
     createdAt: document.createdAt.toISOString(),
   };
 }
+
+const SORT_COLUMNS: SortColumns<
+  DocumentSortField,
+  Prisma.EmployeeDocumentOrderByWithRelationInput
+> = {
+  fileName: (direction) => ({ fileName: direction }),
+  type: (direction) => ({ type: direction }),
+  createdAt: (direction) => ({ createdAt: direction }),
+};
 
 @Injectable()
 export class EmployeeDocumentService {
@@ -73,7 +87,7 @@ export class EmployeeDocumentService {
   ): Promise<DocumentUploadDto> {
     await this.findEmployeeId(employeeId);
     await this.refuseOwnDocuments(employeeId, actor);
-    if (!fitsContentType(input.fileName, input.contentType)) {
+    if (!isOfContentType(input.fileName, input.contentType)) {
       throw new BusinessException(
         EmployeesErrorCode.DOCUMENT_INVALID,
         'The file name does not fit the content type',
@@ -106,7 +120,7 @@ export class EmployeeDocumentService {
       file.sizeBytes < 1 ||
       file.sizeBytes > DOCUMENT_MAX_BYTES ||
       !isAllowedContentType(file.contentType) ||
-      !fitsContentType(input.fileName, file.contentType)
+      !isOfContentType(input.fileName, file.contentType)
     ) {
       await this.files.deleteFile(input.uploadKey);
       throw new BusinessException(
@@ -154,14 +168,22 @@ export class EmployeeDocumentService {
 
   async listDocuments(
     employeeId: string,
-    query: ListQueryDto,
+    query: ListDocumentsQueryDto,
   ): Promise<Paged<EmployeeDocumentDto>> {
     await this.findEmployeeId(employeeId);
-    const where = { employeeId };
+    const where: Prisma.EmployeeDocumentWhereInput = {
+      employeeId,
+      type: { in: query.type },
+      createdAt: toMomentFilter(query),
+      id:
+        query.q === undefined
+          ? undefined
+          : { in: await findIdsByText(this.prisma, 'employee_documents', ['file_name'], query.q) },
+    };
     const [documents, total] = await Promise.all([
       this.prisma.employeeDocument.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [{ createdAt: 'desc' }, { id: 'asc' }]),
         ...getPageWindow(query),
       }),
       this.prisma.employeeDocument.count({ where }),
@@ -171,7 +193,7 @@ export class EmployeeDocumentService {
 
   async listOwnDocuments(
     user: CurrentUser,
-    query: ListQueryDto,
+    query: ListDocumentsQueryDto,
   ): Promise<Paged<EmployeeDocumentDto>> {
     return this.listDocuments(await this.requireOwnEmployeeId(user), query);
   }

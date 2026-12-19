@@ -17,14 +17,6 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 16px;
-
-  .grow {
-    flex: 1 1 280px;
-  }
-
-  .fixed {
-    flex: 0 1 200px;
-  }
 }
 
 .table-card {
@@ -32,6 +24,7 @@
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 12px;
   background: var(--mat-sys-surface);
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
 
   .table-scroll {
@@ -77,12 +70,13 @@
 }
 
 .card-list {
-  display: none;
   margin: 0;
   padding: 0;
   list-style: none;
 
   > li {
+    display: grid;
+    gap: 12px;
     padding: 16px;
     border-bottom: 1px solid var(--mat-sys-outline-variant);
 
@@ -91,39 +85,10 @@
     }
   }
 
-  > li,
-  > li > a {
-    display: grid;
-    gap: 12px;
-
-    > * {
-      margin: 0;
-    }
-  }
-
-  .card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .card-meta {
-    padding-left: 44px;
-    color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-body-small);
-  }
-
   .card-actions {
     display: flex;
     justify-content: flex-end;
     gap: 4px;
-  }
-
-  a,
-  button.card-link {
-    color: inherit;
-    text-decoration: none;
   }
 }
 
@@ -369,29 +334,35 @@ li.clickable {
   }
 }
 
-.card-list .row-card {
-  align-items: center;
-}
-
-.row-text {
-  display: grid;
-}
-
 .row-actions {
   display: flex;
-  flex: none;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
-.request-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+// The cells of a table stay on one line; this one wraps, for text a person wrote.
+.cell-text {
+  min-width: 120px;
+  max-width: 320px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.reason {
-  margin: 12px 0 0;
-  color: var(--mat-sys-error);
+// A period goes on two lines where there is no room for one, and never breaks inside a date.
+.cell-days {
+  white-space: normal;
+
+  > span {
+    white-space: nowrap;
+  }
+}
+
+// A second, quieter line of a cell.
+.cell-note {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+  white-space: normal;
 }
 
 .visually-hidden {
@@ -442,28 +413,14 @@ li.clickable {
 }
 
 @media (max-width: 1099px) {
-  .hide-narrow {
-    display: none;
-  }
-
   .form-card .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 599px) {
-  .table-card {
-    .table-scroll {
-      display: none;
-    }
-
-    .card-list {
-      display: block;
-    }
-
-    .mat-mdc-paginator-page-size {
-      display: none;
-    }
+  .table-card .mat-mdc-paginator {
+    padding-block: 8px;
   }
 
   .page-head {
@@ -474,10 +431,6 @@ li.clickable {
     > .mat-mdc-button-base {
       flex: 1 1 100%;
     }
-  }
-
-  .toolbar .fixed {
-    flex: 1 1 100%;
   }
 
   .form-card {

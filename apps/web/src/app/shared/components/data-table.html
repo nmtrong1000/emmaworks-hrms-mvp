@@ -1,0 +1,288 @@
+@let state = table().state();
+@let view = table().view();
+@let sort = table().sort();
+
+@if (hasToolbar()) {
+  <div class="tools compact-fields">
+    @if (table().search.length > 0) {
+      <mat-form-field class="search" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <input
+          matInput
+          type="search"
+          maxlength="100"
+          [placeholder]="'common.table.search' | translate"
+          [attr.aria-label]="'common.table.search' | translate"
+          [ngModel]="view.q"
+          (ngModelChange)="table().setSearch($event)"
+        />
+      </mat-form-field>
+      @if (table().search.length > 1) {
+        <mat-form-field class="field" subscriptSizing="dynamic">
+          <mat-select
+            canSelectNullableOptions
+            [aria-label]="'common.table.searchField' | translate"
+            [ngModel]="view.searchField"
+            (ngModelChange)="table().setSearchField($event)"
+          >
+            <mat-option [value]="null">{{ 'common.table.allFields' | translate }}</mat-option>
+            @for (item of table().search; track item.field) {
+              <mat-option [value]="item.field">{{ item.label | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    }
+    <div class="buttons">
+      @if (table().filters.length > 0) {
+        <button
+          mat-stroked-button
+          type="button"
+          cdkOverlayOrigin
+          #filterOrigin="cdkOverlayOrigin"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="openPanel() === 'filters'"
+          (click)="openPanel.set('filters')"
+        >
+          <mat-icon>filter_list</mat-icon>
+          {{ 'common.table.filter' | translate }}
+          @if (table().activeFilters().length > 0) {
+            <span class="count">{{ table().activeFilters().length }}</span>
+          }
+        </button>
+        <ng-template
+          cdkConnectedOverlay
+          cdkConnectedOverlayHasBackdrop
+          cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+          [cdkConnectedOverlayOrigin]="filterOrigin"
+          [cdkConnectedOverlayOpen]="openPanel() === 'filters'"
+          [cdkConnectedOverlayPositions]="positions"
+          [cdkConnectedOverlayPanelClass]="isPhone() ? 'table-panel-full' : 'table-panel'"
+          [cdkConnectedOverlayPush]="true"
+          [cdkConnectedOverlayViewportMargin]="isPhone() ? 0 : 8"
+          (backdropClick)="openPanel.set(null)"
+          (detach)="openPanel.set(null)"
+        >
+          <app-table-filters
+            role="dialog"
+            cdkTrapFocus
+            cdkTrapFocusAutoCapture
+            [attr.aria-label]="'common.table.filter' | translate"
+            [filters]="table().filters"
+            [values]="view.filters"
+            (applied)="applyFilters($event)"
+            (cleared)="resetFilters()"
+            (closed)="openPanel.set(null)"
+          />
+        </ng-template>
+      }
+      @if (isPhone() && sortableColumns().length > 0) {
+        <button
+          mat-icon-button
+          type="button"
+          [matMenuTriggerFor]="sortMenu"
+          [attr.aria-label]="'common.table.sort' | translate"
+        >
+          <mat-icon>swap_vert</mat-icon>
+        </button>
+        <mat-menu #sortMenu="matMenu" xPosition="before">
+          @for (column of sortableColumns(); track column.key) {
+            <button
+              mat-menu-item
+              type="button"
+              (click)="$event.stopPropagation(); table().toggleSort(column.sort ?? '')"
+            >
+              <mat-icon>{{
+                sort?.field !== column.sort
+                  ? 'unfold_more'
+                  : sort?.direction === 'asc'
+                    ? 'arrow_upward'
+                    : 'arrow_downward'
+              }}</mat-icon>
+              <span>{{ column.label | translate }}</span>
+              @if (sort?.field === column.sort) {
+                <span class="visually-hidden">{{
+                  (sort?.direction === 'asc' ? 'common.table.ascending' : 'common.table.descending')
+                    | translate
+                }}</span>
+              }
+            </button>
+          }
+        </mat-menu>
+      }
+      @if (table().hasSettings) {
+        <button
+          mat-icon-button
+          type="button"
+          cdkOverlayOrigin
+          #settingsOrigin="cdkOverlayOrigin"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="openPanel() === 'settings'"
+          [attr.aria-label]="'common.table.settings' | translate"
+          (click)="openPanel.set('settings')"
+        >
+          <mat-icon>settings</mat-icon>
+        </button>
+        <ng-template
+          cdkConnectedOverlay
+          cdkConnectedOverlayHasBackdrop
+          cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+          cdkConnectedOverlayPanelClass="table-panel"
+          [cdkConnectedOverlayOrigin]="settingsOrigin"
+          [cdkConnectedOverlayOpen]="openPanel() === 'settings'"
+          [cdkConnectedOverlayPositions]="positions"
+          [cdkConnectedOverlayPush]="true"
+          [cdkConnectedOverlayViewportMargin]="8"
+          (backdropClick)="openPanel.set(null)"
+          (detach)="openPanel.set(null)"
+        >
+          <app-table-columns
+            role="dialog"
+            cdkTrapFocus
+            cdkTrapFocusAutoCapture
+            [attr.aria-label]="'common.table.settings' | translate"
+            [table]="table()"
+            [canMove]="!isPhone()"
+          />
+        </ng-template>
+      }
+    </div>
+  </div>
+}
+
+@if (state.kind === 'failed') {
+  <p class="page-notice error" role="alert">{{ state.errorKey | translate }}</p>
+} @else {
+  @let rows = state.kind === 'loaded' ? state.items : [];
+  <div class="table-card" [class.first-load]="state.kind === 'loading'">
+    @if (state.kind === 'loading' || state.isLoading) {
+      <mat-progress-bar class="table-progress" mode="indeterminate" />
+    }
+    @if (isPhone()) {
+      <ul class="card-list">
+        @for (row of rows; track $index) {
+          <li [class.clickable]="canClick(row)">
+            @if (card(); as card) {
+              <ng-container *ngTemplateOutlet="card.template; context: { $implicit: row }" />
+            } @else {
+              @for (column of table().visibleColumns(); track column.key) {
+                @if ($first) {
+                  <div class="card-title">
+                    <ng-container
+                      *ngTemplateOutlet="content; context: { $implicit: row, column: column }"
+                    />
+                  </div>
+                } @else if (column.key === actionsColumn) {
+                  <div class="card-actions">
+                    <ng-container
+                      *ngTemplateOutlet="content; context: { $implicit: row, column: column }"
+                    />
+                  </div>
+                } @else {
+                  <div class="card-line">
+                    <span class="muted">{{ column.label | translate }}</span>
+                    <div class="card-value">
+                      <ng-container
+                        *ngTemplateOutlet="content; context: { $implicit: row, column: column }"
+                      />
+                    </div>
+                  </div>
+                }
+              }
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="table-scroll">
+        <table
+          mat-table
+          matSort
+          [dataSource]="rows"
+          [matSortActive]="sort?.field ?? ''"
+          [matSortDirection]="sort?.direction ?? ''"
+          (matSortChange)="setSort($event)"
+        >
+          @for (column of table().columns; track column.key) {
+            <ng-container [matColumnDef]="column.key" [stickyEnd]="column.key === actionsColumn">
+              @if (column.key === actionsColumn) {
+                <th mat-header-cell *matHeaderCellDef class="actions-cell">
+                  <span class="visually-hidden">{{ 'common.actions.label' | translate }}</span>
+                </th>
+              } @else if (column.sort) {
+                <th
+                  mat-header-cell
+                  *matHeaderCellDef
+                  [mat-sort-header]="column.sort"
+                  [arrowPosition]="column.numeric ? 'before' : 'after'"
+                  [class.number]="column.numeric"
+                >
+                  {{ column.label | translate }}
+                </th>
+              } @else {
+                <th mat-header-cell *matHeaderCellDef [class.number]="column.numeric">
+                  {{ column.label | translate }}
+                </th>
+              }
+              <td
+                mat-cell
+                *matCellDef="let row"
+                [class.number]="column.numeric"
+                [class.actions-cell]="column.key === actionsColumn"
+              >
+                <ng-container
+                  *ngTemplateOutlet="content; context: { $implicit: row, column: column }"
+                />
+              </td>
+            </ng-container>
+          }
+          <tr mat-header-row *matHeaderRowDef="columnKeys()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: columnKeys()"
+            [class.clickable]="canClick(row)"
+          ></tr>
+        </table>
+      </div>
+    }
+
+    @if (state.kind === 'loaded' && rows.length === 0) {
+      <app-empty-state
+        [icon]="emptyIcon()"
+        [title]="emptyTitle() ?? ('common.table.empty' | translate)"
+        [message]="
+          table().isNarrowed() ? ('common.table.emptyFiltered' | translate) : emptyMessage()
+        "
+      >
+        @if (table().isNarrowed()) {
+          <button mat-stroked-button type="button" (click)="table().clear()">
+            {{ 'common.table.clearFilters' | translate }}
+          </button>
+        }
+      </app-empty-state>
+    }
+
+    @if (table().hasPaging) {
+      <mat-paginator
+        [length]="state.kind === 'loaded' ? state.total : 0"
+        [pageIndex]="view.page - 1"
+        [pageSize]="view.pageSize"
+        [pageSizeOptions]="pageSizes"
+        (page)="table().setPage($event.pageIndex + 1, $event.pageSize)"
+      />
+    }
+  </div>
+}
+
+<ng-template #content let-row let-column="column">
+  @if (cells().get(column.key); as template) {
+    <ng-container *ngTemplateOutlet="template; context: { $implicit: row }" />
+  } @else {
+    @let text = column.text?.(row);
+    @if (text === null || text === undefined) {
+      <span class="muted">{{ 'common.none' | translate }}</span>
+    } @else {
+      {{ text }}
+    }
+  }
+</ng-template>

@@ -15,7 +15,7 @@ import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nes
 import { type CurrentUser, LoggedInUser } from '@api/common/auth/current-user';
 import { Role } from '@api/common/auth/role';
 import { Roles } from '@api/common/auth/roles.decorator';
-import { DateRangeListQueryDto, type Paged } from '@api/common/http/paged';
+import type { Paged } from '@api/common/http/paged';
 import {
   ApiCreatedEnvelope,
   ApiOkEnvelope,
@@ -32,6 +32,7 @@ import {
 import {
   CalendarMonthDto,
   CalendarMonthParamDto,
+  ListWorkingCalendarEntriesQueryDto,
   SaveWorkingCalendarEntryDto,
   WorkingCalendarEntryDto,
 } from './dto/working-calendar-entry.dto';
@@ -116,7 +117,7 @@ export class AdministrationController {
   @ApiOperation({ summary: 'List public holidays and make-up working days in a date range' })
   @ApiPagedEnvelope(WorkingCalendarEntryDto)
   listCalendarEntries(
-    @Query() query: DateRangeListQueryDto,
+    @Query() query: ListWorkingCalendarEntriesQueryDto,
   ): Promise<Paged<WorkingCalendarEntryDto>> {
     return this.calendar.list(query);
   }

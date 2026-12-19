@@ -3,10 +3,16 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { Role } from '@api/common/auth/role';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
-import { formatDay, formatOptionalDay, parseDay } from '@api/common/datetime/date';
+import { formatDay, formatOptionalDay, parseDay, toMomentFilter } from '@api/common/datetime/date';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { isUniqueViolation, isUniqueViolationOn } from '@api/common/database/prisma-errors';
 import { BusinessException } from '@api/common/http/http-exception.filter';
+import {
+  PERSON_SEARCH_FIELDS,
+  type SortColumns,
+  buildOrderBy,
+  getSearchFields,
+} from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
@@ -31,6 +37,7 @@ import type {
   ListProfileChangeRequestsQueryDto,
   ProfileChangeDto,
   ProfileChangeRequestDto,
+  ProfileChangeSortField,
   RejectProfileChangeRequestDto,
 } from './dto/profile-change-request.dto';
 import { EmployeesErrorCode } from './employees.errors';
@@ -52,6 +59,15 @@ import {
 const WITH_EMPLOYEE = {
   employee: true,
 } as const satisfies Prisma.ProfileChangeRequestInclude;
+
+const SORT_COLUMNS: SortColumns<
+  ProfileChangeSortField,
+  Prisma.ProfileChangeRequestOrderByWithRelationInput
+> = {
+  employeeName: (direction) => ({ employee: { fullName: direction } }),
+  createdAt: (direction) => ({ createdAt: direction }),
+  status: (direction) => ({ status: direction }),
+};
 
 type RequestWithEmployee = Prisma.ProfileChangeRequestGetPayload<{
   include: typeof WITH_EMPLOYEE;
@@ -155,7 +171,7 @@ export class ProfileChangeRequestService {
     user: CurrentUser,
   ): Promise<Paged<ProfileChangeRequestDto>> {
     const employeeId = await this.requireOwnEmployeeId(user);
-    return this.listRequests({ employeeId, status: query.status }, query, false);
+    return this.listRequests({ employeeId }, query, false);
   }
 
   async cancelRequest(id: string, user: CurrentUser): Promise<ProfileChangeRequestDto> {
@@ -180,17 +196,15 @@ export class ProfileChangeRequestService {
     user: CurrentUser,
   ): Promise<Paged<ProfileChangeRequestDto>> {
     const where: Prisma.ProfileChangeRequestWhereInput = {
-      status: query.status,
-      ...(query.q === undefined
-        ? {}
-        : {
-            employee: {
-              OR: [
-                { fullName: { contains: query.q, mode: 'insensitive' } },
-                { code: { contains: query.q, mode: 'insensitive' } },
-              ],
+      employeeId:
+        query.q === undefined
+          ? undefined
+          : {
+              in: await this.employees.findIdsByPerson(
+                query.q,
+                getSearchFields(query, PERSON_SEARCH_FIELDS),
+              ),
             },
-          }),
     };
     return this.listRequests(where, query, await this.administration.getApprover(user));
   }
@@ -276,16 +290,25 @@ export class ProfileChangeRequestService {
   }
 
   private async listRequests(
-    where: Prisma.ProfileChangeRequestWhereInput,
+    scope: Prisma.ProfileChangeRequestWhereInput,
     query: ListProfileChangeRequestsQueryDto,
     approver: Approver | false,
   ): Promise<Paged<ProfileChangeRequestDto>> {
+    const where: Prisma.ProfileChangeRequestWhereInput = {
+      ...scope,
+      status: { in: query.status },
+      createdAt: toMomentFilter(query),
+    };
     const [requests, total] = await Promise.all([
       this.prisma.profileChangeRequest.findMany({
         where,
         include: WITH_EMPLOYEE,
         // PENDING sorts first in the enum.
-        orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [
+          { status: 'asc' },
+          { createdAt: 'desc' },
+          { id: 'asc' },
+        ]),
         ...getPageWindow(query),
       }),
       this.prisma.profileChangeRequest.count({ where }),

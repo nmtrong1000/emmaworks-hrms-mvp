@@ -13,7 +13,8 @@
       "employee": "Employee",
       "period": "Dates",
       "status": "Status",
-      "leaveTypeId": "Leave type"
+      "leaveTypeId": "Leave type",
+      "history": "History"
     },
     "balance": {
       "title": "Annual leave {year}",
@@ -56,14 +57,8 @@
       "emptyMine": "You have no leave requests yet",
       "emptyMineHint": "Requests you send appear here with their status.",
       "rejectionReason": "Rejected: {reason}",
-      "all": "All",
-      "search": "Search by name or code",
       "empty": "No leave requests",
       "emptyReview": "No requests are waiting for you.",
-      "emptyFiltered": "No requests match the filters.",
-      "day": "Day of leave: {date}",
-      "clearDay": "Clear the day of leave {date}",
-      "clearFilters": "Clear filters",
       "confirmMessage": "{name}: {type}, {period}.",
       "approved": "Leave request approved."
     },

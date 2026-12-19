@@ -2,6 +2,13 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsDateString, IsNotEmpty, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { TIME_OF_DAY_PATTERN } from '@api/common/datetime/time';
+import { FilterDay, FilterIds, buildSearchQuery } from '@api/common/http/list-query';
+
+const SHIFT_SORT_FIELDS = ['name', 'startTime', 'employeeCount'] as const;
+export type ShiftSortField = (typeof SHIFT_SORT_FIELDS)[number];
+
+const ASSIGNMENT_SORT_FIELDS = ['shiftName', 'effectiveFrom'] as const;
+export type AssignmentSortField = (typeof ASSIGNMENT_SORT_FIELDS)[number];
 
 export class ShiftDto {
   @ApiProperty({ format: 'uuid' })
@@ -18,6 +25,21 @@ export class ShiftDto {
 
   @ApiProperty({ description: 'Employees on the shift today.' })
   readonly employeeCount!: number;
+}
+
+export class ListShiftsQueryDto extends buildSearchQuery(SHIFT_SORT_FIELDS, ['name']) {}
+
+export class ListShiftAssignmentsQueryDto extends buildSearchQuery(ASSIGNMENT_SORT_FIELDS, [
+  'shiftName',
+]) {
+  @FilterIds()
+  readonly shiftId?: string[];
+
+  @FilterDay()
+  readonly from?: string;
+
+  @FilterDay()
+  readonly to?: string;
 }
 
 export class SaveShiftDto {

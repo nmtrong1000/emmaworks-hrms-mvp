@@ -17,7 +17,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
-import { ListQueryDto } from '@api/common/http/paged';
+import { FilterFlag, buildSearchQuery } from '@api/common/http/list-query';
 import { Gender } from '@api/generated/prisma/enums';
 import { HALF_DAYS_PATTERN } from '@api/modules/leave/helpers/leave-days';
 
@@ -124,7 +124,19 @@ export class LeaveTypeDto {
   readonly balanceRule!: BalanceRuleDto | null;
 }
 
-export class ListLeaveTypesQueryDto extends ListQueryDto {}
+const SORT_FIELDS = ['name', 'maxDaysPerRequest', 'paid', 'attachmentsAllowed', 'active'] as const;
+export type LeaveTypeSortField = (typeof SORT_FIELDS)[number];
+
+export class ListLeaveTypesQueryDto extends buildSearchQuery(SORT_FIELDS, ['name']) {
+  @FilterFlag()
+  readonly paid?: boolean;
+
+  @FilterFlag()
+  readonly attachmentsAllowed?: boolean;
+
+  @FilterFlag()
+  readonly active?: boolean;
+}
 
 export class CreateLeaveTypeDto {
   @ApiProperty({ maxLength: 100 })

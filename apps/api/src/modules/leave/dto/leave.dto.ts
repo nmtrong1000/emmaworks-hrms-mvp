@@ -13,7 +13,13 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { DateRangeListQueryDto } from '@api/common/http/paged';
+import {
+  FilterDay,
+  FilterIds,
+  FilterValues,
+  PERSON_SEARCH_FIELDS,
+  buildSearchQuery,
+} from '@api/common/http/list-query';
 import { DayHalf, LeaveCancelCause, LeaveRequestStatus } from '@api/generated/prisma/enums';
 import { HALF_DAYS_PATTERN, LeaveDayPart } from '@api/modules/leave/helpers/leave-days';
 
@@ -275,16 +281,36 @@ export class LeaveRequestDto {
   readonly canUploadAttachment!: boolean;
 }
 
-export class ListLeaveRequestsQueryDto extends DateRangeListQueryDto {
-  @ApiPropertyOptional({ enum: LeaveRequestStatus, enumName: 'LeaveRequestStatus' })
-  @IsOptional()
-  @IsIn(Object.values(LeaveRequestStatus))
-  readonly status?: LeaveRequestStatus;
+const SORT_FIELDS = [
+  'employeeName',
+  'leaveTypeName',
+  'startDate',
+  'reason',
+  'status',
+  'createdAt',
+] as const;
+export type LeaveRequestSortField = (typeof SORT_FIELDS)[number];
+
+export class ListLeaveRequestsQueryDto extends buildSearchQuery(SORT_FIELDS, [
+  ...PERSON_SEARCH_FIELDS,
+  'reason',
+]) {
+  @FilterValues(LeaveRequestStatus, 'LeaveRequestStatus')
+  readonly status?: LeaveRequestStatus[];
+
+  @FilterIds()
+  readonly leaveTypeId?: string[];
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @IsUUID()
   readonly employeeId?: string;
+
+  @FilterDay()
+  readonly from?: string;
+
+  @FilterDay()
+  readonly to?: string;
 }
 
 export class RejectLeaveRequestDto {

@@ -1,0 +1,76 @@
+<form class="panel" (ngSubmit)="apply()">
+  <div class="head">
+    <h2>{{ 'common.table.filter' | translate }}</h2>
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="'common.actions.close' | translate"
+      (click)="closed.emit()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <div class="fields compact-fields">
+    @for (filter of filters(); track $index) {
+      @switch (filter.kind) {
+        @case ('dates') {
+          <fieldset>
+            <legend>{{ filter.label | translate }}</legend>
+            @for (key of ['from', 'to']; track key) {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'common.table.' + key | translate }}</mat-label>
+                <input
+                  matInput
+                  [name]="key"
+                  [matDatepicker]="picker"
+                  [ngModel]="dates()[key]"
+                  (dateChange)="setDate(key, $event.value)"
+                />
+                <mat-datepicker-toggle matIconSuffix [for]="picker" />
+                <mat-datepicker #picker />
+              </mat-form-field>
+            }
+          </fieldset>
+        }
+        @case ('day') {
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ filter.label | translate }}</mat-label>
+            <input
+              matInput
+              [name]="filter.key"
+              [matDatepicker]="picker"
+              [max]="maxDates()[filter.key]"
+              [ngModel]="dates()[filter.key]"
+              (dateChange)="setDate(filter.key, $event.value)"
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="picker" />
+            <mat-datepicker #picker />
+          </mat-form-field>
+        }
+        @default {
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ filter.label | translate }}</mat-label>
+            <mat-select
+              multiple
+              [name]="filter.key"
+              [ngModel]="draft()[filter.key] ?? []"
+              (ngModelChange)="set(filter.key, $event)"
+            >
+              @for (option of getOptions(filter); track option.value) {
+                <mat-option [value]="option.value">{{
+                  option.label ? (option.label | translate) : option.text
+                }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      }
+    }
+  </div>
+  <div class="actions">
+    <button mat-button type="button" (click)="cleared.emit()">
+      {{ 'common.table.clear' | translate }}
+    </button>
+    <button mat-flat-button type="submit">{{ 'common.table.apply' | translate }}</button>
+  </div>
+</form>

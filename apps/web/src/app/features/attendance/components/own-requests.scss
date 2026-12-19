@@ -1,26 +1,10 @@
 :host {
   display: block;
 }
-.requests {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  > li {
-    padding: 16px 0;
-    border-top: 1px solid var(--mat-sys-outline-variant);
-  }
-
-  p {
-    margin: 8px 0 0;
-  }
+h2 {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-medium);
 }
-.request-action {
-  margin-left: auto;
-}
-.request-reason {
-  overflow-wrap: anywhere;
-}
-.time {
-  font-variant-numeric: tabular-nums;
+mat-tab-group app-data-table {
+  padding-top: 16px;
 }

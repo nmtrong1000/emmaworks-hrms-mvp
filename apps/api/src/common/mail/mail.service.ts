@@ -171,7 +171,7 @@ export class MailService {
 }
 
 function describeLeave(language: MailLanguage, request: LeaveMailRequest): string {
-  const date = (day: string) => {
+  const formatDate = (day: string) => {
     const [year, month, dayOfMonth] = day.split('-');
     return language === 'VI' ? `${dayOfMonth}/${month}/${year}` : day;
   };
@@ -179,8 +179,8 @@ function describeLeave(language: MailLanguage, request: LeaveMailRequest): strin
   const oneDay = request.startDate === request.endDate;
   return translate(language, `email.common.${oneDay ? 'leavePeriodOneDay' : 'leavePeriod'}`, {
     type: request.leaveTypeName,
-    start: date(request.startDate),
-    end: date(request.endDate),
+    start: formatDate(request.startDate),
+    end: formatDate(request.endDate),
     days,
   });
 }

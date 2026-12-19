@@ -13,7 +13,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { type Observable, filter, map, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
@@ -23,8 +22,11 @@ import {
   loadValue,
   toLoadState,
 } from '@app/core/api/load-state';
-import { getCompanyToday, shiftMonth } from '@app/core/i18n/date-format';
+import { formatTime, getCompanyToday, shiftMonth } from '@app/core/i18n/date-format';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { createTable, loadRows } from '@app/shared/table-state';
 import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
@@ -37,21 +39,25 @@ import { OwnRequests } from '@app/features/attendance/components/own-requests';
 import { TimesheetPeriod } from '@app/features/attendance/components/timesheet-period';
 import { TimesheetTotals } from '@app/features/attendance/components/timesheet-totals';
 import {
+  ATTENDANCE_STATUS_OPTIONS,
   type AttendanceDay,
   type AttendanceMonth,
+  DAY_SORT_READERS,
+  type DayQuery,
 } from '@app/features/attendance/models/attendance';
 import type { Timesheet } from '@app/features/attendance/models/timesheet';
 
 @Component({
   selector: 'app-attendance-page',
   imports: [
+    DataTable,
+    TableCell,
     AttendanceStatus,
     Busy,
     DatePipe,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
-    MatTableModule,
     OwnRequests,
     TimesheetPeriod,
     TimesheetTotals,
@@ -69,7 +75,6 @@ export class AttendancePage {
   private readonly errorToast = inject(FormErrorToast);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly columns = ['date', 'checkIn', 'checkOut', 'status'];
   protected readonly currentMonth = getCompanyToday().slice(0, 7);
   protected readonly month = signal(this.currentMonth);
   protected readonly busy = signal(false);
@@ -94,6 +99,53 @@ export class AttendancePage {
     ),
     { initialValue: { kind: 'loading' } satisfies LoadState<AttendanceDay[]> },
   );
+
+  private readonly shownDays = computed(() => {
+    const state = this.days();
+    return state.kind === 'loaded' ? state.value : [];
+  });
+
+  protected readonly table = createTable({
+    name: 'own-attendance',
+    prefix: 'month',
+    columns: [
+      {
+        key: 'date',
+        label: 'attendance.fields.date',
+        sort: 'date',
+        text: ({ date }: AttendanceDay) => date,
+      },
+      {
+        key: 'checkIn',
+        label: 'attendance.fields.checkIn',
+        sort: 'checkInAt',
+        text: ({ checkInAt }: AttendanceDay) => formatTime(checkInAt),
+      },
+      {
+        key: 'checkOut',
+        label: 'attendance.fields.checkOut',
+        sort: 'checkOutAt',
+        text: ({ checkOutAt }: AttendanceDay) => formatTime(checkOutAt),
+      },
+      { key: 'status', label: 'attendance.fields.status' },
+    ],
+    filters: [
+      {
+        kind: 'values',
+        key: 'status',
+        label: 'attendance.fields.status',
+        options: ATTENDANCE_STATUS_OPTIONS,
+      },
+    ],
+    hasPaging: false,
+    reloadOn: this.shownDays,
+    load: ({ sort, status }: DayQuery) =>
+      loadRows(
+        this.shownDays().filter((day) => status?.includes(day.status) ?? true),
+        sort,
+        DAY_SORT_READERS,
+      ),
+  });
 
   protected readonly timesheet = toSignal(
     toObservable(this.shownMonth).pipe(

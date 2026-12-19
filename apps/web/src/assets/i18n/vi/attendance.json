@@ -17,12 +17,8 @@
     },
     "team": {
       "title": "Chấm công nhân viên",
-      "search": "Tìm theo tên hoặc mã",
-      "all": "Tất cả",
       "empty": "Không có nhân viên nào",
       "emptyAll": "Không có nhân viên nào đang làm việc vào ngày này.",
-      "emptyFiltered": "Không có nhân viên nào khớp bộ lọc.",
-      "clearFilters": "Xoá bộ lọc",
       "correct": "Sửa công"
     },
     "timesheet": {
@@ -84,11 +80,6 @@
       "OFF": "Nghỉ",
       "LATE": "Đi muộn"
     },
-    "dayType": {
-      "WORKING_DAY": "Ngày làm việc",
-      "REST_DAY": "Cuối tuần",
-      "DAY_OFF": "Ngày nghỉ"
-    },
     "requests": {
       "newCorrection": "Đề nghị sửa công",
       "newOvertime": "Đăng ký tăng ca",
@@ -111,7 +102,6 @@
       "emptyMine": "Bạn chưa gửi yêu cầu nào.",
       "emptyMineHint": "Quên chấm công hoặc làm thêm giờ? Bấm Đề nghị sửa công hoặc Đăng ký tăng ca.",
       "emptyReview": "Không còn yêu cầu nào chờ duyệt.",
-      "emptyFiltered": "Không có yêu cầu nào khớp bộ lọc.",
       "sent": "Đã gửi yêu cầu.",
       "cancelled": "Đã huỷ yêu cầu.",
       "approved": "Đã duyệt yêu cầu.",

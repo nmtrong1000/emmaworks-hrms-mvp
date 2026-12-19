@@ -15,7 +15,7 @@ import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nes
 import { type CurrentUser, LoggedInUser } from '@api/common/auth/current-user';
 import { Role } from '@api/common/auth/role';
 import { Roles } from '@api/common/auth/roles.decorator';
-import { ListQueryDto, type Paged } from '@api/common/http/paged';
+import type { Paged } from '@api/common/http/paged';
 import {
   ApiCreatedEnvelope,
   ApiOkEnvelope,
@@ -37,6 +37,7 @@ import {
   DocumentUploadDto,
   DownloadLinkDto,
   EmployeeDocumentDto,
+  ListDocumentsQueryDto,
 } from './dto/employee-document.dto';
 import {
   CreateProfileChangeRequestDto,
@@ -46,7 +47,15 @@ import {
 } from './dto/profile-change-request.dto';
 import { DepartmentDto, SaveDepartmentDto } from './dto/department.dto';
 import { PositionDto, SavePositionDto } from './dto/position.dto';
-import { AssignShiftDto, SaveShiftDto, ShiftAssignmentDto, ShiftDto } from './dto/shift.dto';
+import { ListUnitsQueryDto } from './dto/list-units.dto';
+import {
+  AssignShiftDto,
+  ListShiftAssignmentsQueryDto,
+  ListShiftsQueryDto,
+  SaveShiftDto,
+  ShiftAssignmentDto,
+  ShiftDto,
+} from './dto/shift.dto';
 import { DepartmentService } from './department.service';
 import { EmployeeDocumentService } from './employee-document.service';
 import { EmployeesService } from './employees.service';
@@ -71,7 +80,7 @@ export class EmployeesController {
   @Roles(Role.HR, Role.ADMIN)
   @ApiOperation({ summary: 'List departments' })
   @ApiPagedEnvelope(DepartmentDto)
-  listDepartments(@Query() query: ListQueryDto): Promise<Paged<DepartmentDto>> {
+  listDepartments(@Query() query: ListUnitsQueryDto): Promise<Paged<DepartmentDto>> {
     return this.departments.list(query);
   }
 
@@ -114,7 +123,7 @@ export class EmployeesController {
   @Roles(Role.HR, Role.ADMIN)
   @ApiOperation({ summary: 'List positions' })
   @ApiPagedEnvelope(PositionDto)
-  listPositions(@Query() query: ListQueryDto): Promise<Paged<PositionDto>> {
+  listPositions(@Query() query: ListUnitsQueryDto): Promise<Paged<PositionDto>> {
     return this.positions.list(query);
   }
 
@@ -157,7 +166,7 @@ export class EmployeesController {
   @Roles(Role.HR, Role.ADMIN)
   @ApiOperation({ summary: 'List shifts' })
   @ApiPagedEnvelope(ShiftDto)
-  listShifts(@Query() query: ListQueryDto): Promise<Paged<ShiftDto>> {
+  listShifts(@Query() query: ListShiftsQueryDto): Promise<Paged<ShiftDto>> {
     return this.shifts.list(query);
   }
 
@@ -281,7 +290,7 @@ export class EmployeesController {
   @ApiPagedEnvelope(ShiftAssignmentDto)
   listShiftAssignments(
     @Param('id', ParseUUIDPipe) id: string,
-    @Query() query: ListQueryDto,
+    @Query() query: ListShiftAssignmentsQueryDto,
   ): Promise<Paged<ShiftAssignmentDto>> {
     return this.shifts.listAssignments(id, query);
   }
@@ -324,7 +333,7 @@ export class EmployeesController {
   @ApiOperation({ summary: 'List the documents on your own profile' })
   @ApiPagedEnvelope(EmployeeDocumentDto)
   listOwnDocuments(
-    @Query() query: ListQueryDto,
+    @Query() query: ListDocumentsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<EmployeeDocumentDto>> {
     return this.documents.listOwnDocuments(user, query);
@@ -441,7 +450,7 @@ export class EmployeesController {
   @ApiPagedEnvelope(EmployeeDocumentDto)
   listDocuments(
     @Param('id', ParseUUIDPipe) id: string,
-    @Query() query: ListQueryDto,
+    @Query() query: ListDocumentsQueryDto,
   ): Promise<Paged<EmployeeDocumentDto>> {
     return this.documents.listDocuments(id, query);
   }

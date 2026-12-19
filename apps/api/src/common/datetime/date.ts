@@ -36,6 +36,27 @@ export function getStartOfNextDay(day: string): Date {
   return new Date(getStartOfDay(day).getTime() + 24 * 60 * 60 * 1000);
 }
 
+interface DayRange {
+  readonly from?: string;
+  readonly to?: string;
+}
+
+/** For a `@db.Date` column; both days are included. */
+export function toDayFilter({ from, to }: DayRange): { gte?: Date; lte?: Date } {
+  return {
+    ...(from === undefined ? {} : { gte: parseDay(from) }),
+    ...(to === undefined ? {} : { lte: parseDay(to) }),
+  };
+}
+
+/** For a column that holds a moment; both days are included. */
+export function toMomentFilter({ from, to }: DayRange): { gte?: Date; lt?: Date } {
+  return {
+    ...(from === undefined ? {} : { gte: getStartOfDay(from) }),
+    ...(to === undefined ? {} : { lt: getStartOfNextDay(to) }),
+  };
+}
+
 export function addDays(day: string, days: number): string {
   const result = parseDay(day);
   result.setUTCDate(result.getUTCDate() + days);

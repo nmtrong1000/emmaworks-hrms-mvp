@@ -2,7 +2,7 @@ import { getDayStatus } from './day-status';
 
 const SHIFT_START = 480;
 
-function record(checkIn: string, checkOut: string | null = null) {
+function buildRecord(checkIn: string, checkOut: string | null = null) {
   return {
     checkInAt: new Date(checkIn),
     checkOutAt: checkOut === null ? null : new Date(checkOut),
@@ -34,7 +34,7 @@ describe('AC-5.06 a day with no check-out is incomplete once it is over', () => 
       ['today', true, 'WORKING'],
       ['over', false, 'INCOMPLETE'],
     ])('when the day is %s, then it is %s', (_case, isToday, status) => {
-      const checkedIn = record('2027-03-10T08:00:00+07:00');
+      const checkedIn = buildRecord('2027-03-10T08:00:00+07:00');
 
       const result = getDayStatus({ isWorkingDay: true, isToday, record: checkedIn });
 
@@ -45,7 +45,7 @@ describe('AC-5.06 a day with no check-out is incomplete once it is over', () => 
 
 describe('AC-5.05 a check-in after the shift start minute is late', () => {
   describe('given a check-in at 08:01 on an 08:00 shift', () => {
-    const late = record('2027-03-10T08:01:00+07:00', '2027-03-10T17:00:00+07:00');
+    const late = buildRecord('2027-03-10T08:01:00+07:00', '2027-03-10T17:00:00+07:00');
 
     it('when the day is a working day, then it is late', () => {
       const result = getDayStatus({ isWorkingDay: true, isToday: false, record: late });

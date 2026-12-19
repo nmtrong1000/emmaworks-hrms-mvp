@@ -2,11 +2,11 @@ import { Injectable, type Injector, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { type Observable, filter, map, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
+import { formatTime } from '@app/core/i18n/date-format';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import {
   AttendanceTimesDialog,
   type AttendanceTimesDialogData,
-  toCompanyTime,
 } from '@app/features/attendance/components/attendance-times-dialog';
 import type { AttendanceDay } from '@app/features/attendance/models/attendance';
 
@@ -32,8 +32,8 @@ export class AttendanceCorrector {
       workDate: day.date,
       fixedDate: true,
       maxDate: null,
-      start: toCompanyTime(day.checkInAt) || (day.shiftStartTime ?? ''),
-      end: toCompanyTime(day.checkOutAt),
+      start: formatTime(day.checkInAt) ?? day.shiftStartTime ?? '',
+      end: formatTime(day.checkOutAt) ?? '',
       endRequired: false,
       save: (times) =>
         this.api.put(
