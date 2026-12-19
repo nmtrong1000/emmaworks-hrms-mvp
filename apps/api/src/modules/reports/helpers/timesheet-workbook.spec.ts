@@ -190,7 +190,7 @@ describe('AC-10.06 the summary sheet has one row per employee', () => {
   });
 });
 
-describe('AC-10.06 the daily sheet has one row per employee and one column per day', () => {
+describe('AC-10.06 the daily sheet has one row per employee and one column per day with something to show', () => {
   describe('given An was absent on 2027-03-09 and worked on 2027-03-10', () => {
     const data: TimesheetExportData = {
       month: '2027-03',
@@ -204,16 +204,27 @@ describe('AC-10.06 the daily sheet has one row per employee and one column per d
       ],
     };
 
-    it('when it is built, then the cells are under their days and the others are empty', () => {
+    it('when it is built, then only the two days have a column', () => {
       const [, , header, row] = buildDaysRows(data, EXPORTED_AT);
 
-      expect(header).toHaveLength(3 + 31);
-      expect(header.slice(0, 4)).toEqual(['Mã nhân viên', 'Họ tên', 'Phòng ban', '2027-03-01']);
-      expect(header.at(-1)).toBe('2027-03-31');
-      expect(row.slice(0, 3)).toEqual(['NV-An', 'An', 'Kỹ thuật']);
-      expect(row[3 + 7]).toBe('');
-      expect(row[3 + 8]).toBe('V');
-      expect(row[3 + 9]).toBe('X (07:55-17:20)');
+      expect(header).toEqual(['Mã nhân viên', 'Họ tên', 'Phòng ban', '2027-03-09', '2027-03-10']);
+      expect(row).toEqual(['NV-An', 'An', 'Kỹ thuật', 'V', 'X (07:55-17:20)']);
+    });
+
+    it('when only Bình checked in on Saturday, then Saturday has a column and Sunday has none', () => {
+      const weekend = (fields: Partial<Day> = {}) => [
+        buildDay('2027-03-13', { dayType: 'REST_DAY', status: 'OFF', ...fields }),
+        buildDay('2027-03-14', { dayType: 'REST_DAY', status: 'OFF' }),
+      ];
+      const employees = [
+        { timesheet: buildEmployee('An'), days: weekend() },
+        { timesheet: buildEmployee('Bình'), days: weekend(worked('08:00', '12:00')) },
+      ];
+      const [, , header, an, binh] = buildDaysRows({ ...data, employees }, EXPORTED_AT);
+
+      expect(header.slice(3)).toEqual(['2027-03-13']);
+      expect(an.slice(3)).toEqual(['']);
+      expect(binh.slice(3)).toEqual(['TC (08:00-12:00)']);
     });
 
     it('when it is built, then the codes are explained under the table', () => {
@@ -223,7 +234,7 @@ describe('AC-10.06 the daily sheet has one row per employee and one column per d
         .filter((cell) => cell !== null)
         .join('\n');
 
-      for (const code of ['X: ', 'M: ', 'V: ', 'P: ', 'KL: ', 'L: ', 'TC: ']) {
+      for (const code of ['X: ', 'M: ', 'V: ', 'P: ', 'KL: ', 'L: ', 'TC: ', 'Ô trống: ']) {
         expect(text).toContain(code);
       }
     });

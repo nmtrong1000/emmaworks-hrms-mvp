@@ -14,21 +14,50 @@ const EXPORTS_FOLDER = 'exports/';
 const HEADER_ROW = 2;
 const PERSON_COLUMNS = [{ width: 14 }, { width: 26 }, { width: 20 }];
 
-function toExcelRows(rows: readonly (readonly SheetCell[])[]): Row[] {
+const VALUE_WIDTH = 16;
+const DAY_WIDTH = 26;
+
+// Excel has no padding in a cell. About 5 px: a taller row gives it above and below, and one
+// indent, the smallest step there is, at the sides.
+const INDENT = 1;
+const ROW_PADDING = 8;
+const LINE_HEIGHT = 15;
+const TITLE_LINE_HEIGHT = 19;
+
+function getHeaderLines(header: readonly SheetCell[]): number {
+  // Bold text and the indent leave room for about 12 characters on a line of a value column.
+  const lengths = header.slice(PERSON_COLUMNS.length).map((name) => String(name).length);
+  return Math.ceil(Math.max(...lengths, 1) / 12);
+}
+
+function getRowStyle(row: readonly SheetCell[], index: number) {
+  if (index === 0) {
+    return { height: TITLE_LINE_HEIGHT + ROW_PADDING, fontWeight: 'bold', fontSize: 14 } as const;
+  }
+  if (index === HEADER_ROW) {
+    const height = getHeaderLines(row) * LINE_HEIGHT + ROW_PADDING;
+    return { height, fontWeight: 'bold', wrap: true, backgroundColor: '#e8eef5' } as const;
+  }
+  return { height: LINE_HEIGHT + ROW_PADDING };
+}
+
+function toExcelRows(
+  rows: readonly (readonly SheetCell[])[],
+  { centerValues = false } = {},
+): Row[] {
+  const getPlace = (value: SheetCell, column: number) => {
+    if (centerValues && column >= PERSON_COLUMNS.length) {
+      return { align: 'center' } as const;
+    }
+    return { align: typeof value === 'number' ? 'right' : 'left', indent: INDENT } as const;
+  };
   return rows.map((row, index): Row => {
-    if (index === 0) {
-      return row.map((value) => ({ value: String(value), fontWeight: 'bold', fontSize: 14 }));
-    }
-    if (index === HEADER_ROW) {
-      return row.map((value) => ({
-        value: String(value),
-        fontWeight: 'bold',
-        wrap: true,
-        alignVertical: 'center',
-        backgroundColor: '#e8eef5',
-      }));
-    }
-    return row.map((value) => (value === '' ? null : value));
+    const style = getRowStyle(row, index);
+    return row.map((value, column) =>
+      value === '' || value === null
+        ? null
+        : { value, alignVertical: 'center', ...style, ...getPlace(value, column) },
+    );
   });
 }
 
@@ -52,17 +81,17 @@ export class ReportsService {
         data: toExcelRows(summary),
         columns: [
           ...PERSON_COLUMNS,
-          ...summary[HEADER_ROW].slice(PERSON_COLUMNS.length).map(() => ({ width: 16 })),
+          ...summary[HEADER_ROW].slice(PERSON_COLUMNS.length).map(() => ({ width: VALUE_WIDTH })),
         ],
         stickyRowsCount: HEADER_ROW + 1,
         stickyColumnsCount: 2,
       },
       {
         sheet: 'Chi tiết',
-        data: toExcelRows(days),
+        data: toExcelRows(days, { centerValues: true }),
         columns: [
           ...PERSON_COLUMNS,
-          ...days[HEADER_ROW].slice(PERSON_COLUMNS.length).map(() => ({ width: 24 })),
+          ...days[HEADER_ROW].slice(PERSON_COLUMNS.length).map(() => ({ width: DAY_WIDTH })),
         ],
         stickyRowsCount: HEADER_ROW + 1,
         stickyColumnsCount: 2,

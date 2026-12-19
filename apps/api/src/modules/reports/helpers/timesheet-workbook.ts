@@ -18,6 +18,7 @@ const LEGEND = [
   'L: ngày lễ',
   'TC: có chấm công vào ngày nghỉ hoặc ngày lễ',
   '/2: nửa ngày',
+  'Ô trống: ngày nghỉ, chưa vào làm hoặc đã nghỉ việc',
 ];
 
 function formatTime(moment: string | null): string {
@@ -130,11 +131,18 @@ export function buildSummaryRows(data: TimesheetExportData, exportedAt: Date): S
 }
 
 export function buildDaysRows(data: TimesheetExportData, exportedAt: Date): SheetCell[][] {
-  const dates = listDays(`${data.month}-01`, getLastDayOfMonth(data.month));
-  const rows = data.employees.map((employee): SheetCell[] => {
-    const cells = new Map(employee.days.map((day) => [day.date, formatDayCell(day)]));
-    return [...getPersonCells(employee), ...dates.map((date) => cells.get(date) ?? '')];
-  });
+  const people = data.employees.map((employee) => ({
+    person: getPersonCells(employee),
+    cells: new Map(employee.days.map((day) => [day.date, formatDayCell(day)])),
+  }));
+  // A day that is empty for everyone, such as a normal weekend, has no column.
+  const dates = listDays(`${data.month}-01`, getLastDayOfMonth(data.month)).filter((date) =>
+    people.some(({ cells }) => (cells.get(date) ?? '') !== ''),
+  );
+  const rows = people.map(({ person, cells }): SheetCell[] => [
+    ...person,
+    ...dates.map((date) => cells.get(date) ?? ''),
+  ]);
   return [
     ...buildHeading('Chi tiết công tháng', data, exportedAt),
     [...PERSON_HEADER, ...dates],
