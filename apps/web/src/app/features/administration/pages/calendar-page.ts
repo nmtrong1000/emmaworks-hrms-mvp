@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,47 +6,43 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@app/core/auth/auth.service';
 import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { filter, switchMap } from 'rxjs';
-import { ApiClient } from '@app/core/api/api-client';
+import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { getCompanyToday } from '@app/core/i18n/date-format';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { createTable } from '@app/shared/table-state';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { EmptyState } from '@app/shared/components/empty-state';
-import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
+import { StatusChip } from '@app/shared/components/status-chip';
 import {
   CalendarEntryDialog,
   type CalendarEntryDialogData,
 } from '@app/features/administration/components/calendar-entry-dialog';
 import {
+  ENTRY_TYPES,
   ENTRY_TYPE_TONE,
   type WorkingCalendarEntry,
   countDays,
 } from '@app/features/administration/models/working-calendar';
 
-const PAGE_SIZE = 100;
-
 @Component({
   selector: 'app-calendar-page',
   imports: [
-    EmptyState,
+    DataTable,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule,
-    MatTableModule,
-    NgTemplateOutlet,
     StatusChip,
     PageTabs,
+    TableCell,
     TranslatePipe,
   ],
   templateUrl: './calendar-page.html',
@@ -63,44 +58,56 @@ export class CalendarPage {
 
   protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
   protected readonly policyTabs = POLICY_TABS;
-  protected readonly columns = [
-    'name',
-    'type',
-    'dates',
-    'days',
-    ...(this.canEdit ? ['actions'] : []),
-  ];
   protected readonly deletingId = signal<string | null>(null);
-  protected readonly filter = signal({ year: Number(getCompanyToday().slice(0, 4)), version: 0 });
+  protected readonly year = signal(Number(getCompanyToday().slice(0, 4)));
+  protected readonly typeTone = ENTRY_TYPE_TONE;
 
-  protected readonly state = toSignal(
-    toObservable(this.filter).pipe(
-      switchMap(({ year }) =>
-        loadList<WorkingCalendarEntry>(
-          this.api.getPage('/working-calendar-entries', {
-            query: {
-              from: `${String(year)}-01-01`,
-              to: `${String(year)}-12-31`,
-              pageSize: PAGE_SIZE,
-            },
-          }),
-        ),
-      ),
-      keepRowsWhileLoading<WorkingCalendarEntry>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<WorkingCalendarEntry> },
-  );
-
-  protected tone(entry: WorkingCalendarEntry): StatusTone {
-    return ENTRY_TYPE_TONE[entry.type];
-  }
-
-  protected countDays(entry: WorkingCalendarEntry): number {
-    return countDays(entry);
-  }
+  protected readonly table = createTable({
+    name: 'calendar',
+    columns: [
+      { key: 'name', label: 'administration.calendar.name', sort: 'name' },
+      { key: 'type', label: 'administration.calendar.type' },
+      {
+        key: 'dates',
+        label: 'administration.calendar.dates',
+        sort: 'startDate',
+        text: ({ startDate, endDate }: WorkingCalendarEntry) =>
+          startDate === endDate ? startDate : `${startDate} – ${endDate}`,
+      },
+      {
+        key: 'days',
+        label: 'administration.calendar.days',
+        sort: 'days',
+        numeric: true,
+        text: countDays,
+      },
+      ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
+    ],
+    search: [{ field: 'name', label: 'common.table.fields.name' }],
+    filters: [
+      {
+        kind: 'values',
+        key: 'type',
+        label: 'administration.calendar.type',
+        options: ENTRY_TYPES.map((value) => ({
+          value,
+          label: `administration.calendar.types.${value}`,
+        })),
+      },
+    ],
+    reloadOn: this.year,
+    load: (query: QueryParams<'/working-calendar-entries'>) =>
+      this.api.getPage('/working-calendar-entries', {
+        query: {
+          ...query,
+          from: `${String(this.year())}-01-01`,
+          to: `${String(this.year())}-12-31`,
+        },
+      }),
+  });
 
   protected changeYear(by: -1 | 1): void {
-    this.filter.update((current) => ({ ...current, year: current.year + by }));
+    this.year.update((year) => year + by);
   }
 
   protected add(): void {
@@ -164,7 +171,7 @@ export class CalendarPage {
       next: () => {
         this.deletingId.set(null);
         this.notifier.show(successKey);
-        this.filter.update((current) => ({ ...current, version: current.version + 1 }));
+        this.table.reload();
       },
       error: (error: unknown) => {
         this.deletingId.set(null);

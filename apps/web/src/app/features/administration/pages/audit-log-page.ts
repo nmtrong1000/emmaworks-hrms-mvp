@@ -1,29 +1,19 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, forkJoin, map, of, switchMap } from 'rxjs';
-import { ApiClient } from '@app/core/api/api-client';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
-import { toDay } from '@app/core/ui/day-date-adapter';
-import { EmptyState } from '@app/shared/components/empty-state';
-import type { AuditLogEntry, UserAccount } from '@app/features/administration/models/account';
-
-interface LogFilter {
-  readonly from: Date | null;
-  readonly to: Date | null;
-  readonly actorAccountId: string;
-  readonly page: number;
-  readonly pageSize: number;
-}
+import { catchError, forkJoin, map, of } from 'rxjs';
+import { ApiClient, type QueryParams } from '@app/core/api/api-client';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { toEnumOptions } from '@app/shared/table-config';
+import { createTable } from '@app/shared/table-state';
+import {
+  AUDIT_ACTIONS,
+  AUDIT_ENTITY_TYPES,
+  type AuditLogEntry,
+  type UserAccount,
+} from '@app/features/administration/models/account';
 
 interface Lookups {
   readonly accounts: readonly UserAccount[];
@@ -36,20 +26,7 @@ const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
 @Component({
   selector: 'app-audit-log-page',
-  imports: [
-    DatePipe,
-    EmptyState,
-    FormsModule,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatProgressBarModule,
-    MatSelectModule,
-    MatTableModule,
-    NgTemplateOutlet,
-    TranslatePipe,
-  ],
+  imports: [DataTable, DatePipe, TableCell, TranslatePipe],
   templateUrl: './audit-log-page.html',
   styleUrl: './audit-log-page.scss',
   providers: [DatePipe],
@@ -58,15 +35,6 @@ const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 export class AuditLogPage {
   private readonly api = inject(ApiClient);
   private readonly datePipe = inject(DatePipe);
-
-  protected readonly columns = ['createdAt', 'actor', 'action', 'subject', 'changes'];
-  protected readonly filter = signal<LogFilter>({
-    from: null,
-    to: null,
-    actorAccountId: '',
-    page: 1,
-    pageSize: 20,
-  });
 
   private readonly lookups = toSignal(
     forkJoin([
@@ -82,39 +50,44 @@ export class AuditLogPage {
     { initialValue: NO_LOOKUPS },
   );
 
-  protected readonly accounts = () => this.lookups().accounts;
-
-  protected readonly state = toSignal(
-    toObservable(this.filter).pipe(
-      switchMap((filter) =>
-        this.api
-          .getPage('/audit-log', {
-            query: {
-              page: filter.page,
-              pageSize: filter.pageSize,
-              from: filter.from === null ? undefined : toDay(filter.from),
-              to: filter.to === null ? undefined : toDay(filter.to),
-              actorAccountId: filter.actorAccountId === '' ? undefined : filter.actorAccountId,
-            },
-          })
-          .pipe((request) => loadList<AuditLogEntry>(request)),
-      ),
-      keepRowsWhileLoading<AuditLogEntry>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<AuditLogEntry> },
-  );
-
-  protected setFilter(change: Partial<Pick<LogFilter, 'from' | 'to' | 'actorAccountId'>>): void {
-    this.filter.update((filter) => ({ ...filter, ...change, page: 1 }));
-  }
-
-  protected setPage(event: PageEvent): void {
-    this.filter.update((filter) => ({
-      ...filter,
-      page: event.pageIndex + 1,
-      pageSize: event.pageSize,
-    }));
-  }
+  protected readonly table = createTable({
+    name: 'audit-log',
+    columns: [
+      { key: 'createdAt', label: 'administration.auditLog.when', sort: 'createdAt' },
+      { key: 'actor', label: 'administration.auditLog.actor' },
+      { key: 'action', label: 'administration.auditLog.action' },
+      { key: 'subject', label: 'administration.auditLog.employee' },
+      { key: 'changes', label: 'administration.auditLog.changes' },
+    ],
+    filters: [
+      { kind: 'dates', label: 'administration.auditLog.when' },
+      {
+        kind: 'values',
+        key: 'actorAccountId',
+        label: 'administration.auditLog.actor',
+        options: () => this.lookups().accounts.map(({ id, email }) => ({ value: id, text: email })),
+      },
+      {
+        kind: 'values',
+        key: 'employeeId',
+        label: 'administration.auditLog.employee',
+        options: () => [...this.lookups().names].map(([value, text]) => ({ value, text })),
+      },
+      {
+        kind: 'values',
+        key: 'action',
+        label: 'administration.auditLog.action',
+        options: toEnumOptions('AuditAction', AUDIT_ACTIONS),
+      },
+      {
+        kind: 'values',
+        key: 'entityType',
+        label: 'administration.auditLog.entityType',
+        options: toEnumOptions('AuditEntityType', AUDIT_ENTITY_TYPES),
+      },
+    ],
+    load: (query: QueryParams<'/audit-log'>) => this.api.getPage('/audit-log', { query }),
+  });
 
   protected getActorLabel(entry: AuditLogEntry): string {
     return (

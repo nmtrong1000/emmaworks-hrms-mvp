@@ -6,21 +6,21 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@app/core/auth/auth.service';
 import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
-import { type Observable, filter, map, switchMap } from 'rxjs';
-import { ApiClient } from '@app/core/api/api-client';
+import { type Observable, filter } from 'rxjs';
+import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import type { FilterOption } from '@app/shared/table-config';
+import { createTable } from '@app/shared/table-state';
 import { ColorDot } from '@app/shared/components/color-dot';
 import { StatusChip } from '@app/shared/components/status-chip';
 import {
@@ -32,17 +32,21 @@ import {
   type SaveLeaveType,
 } from '@app/features/administration/models/leave-settings';
 
+const YES_NO: readonly FilterOption[] = [
+  { value: 'true', label: 'administration.leave.yes' },
+  { value: 'false', label: 'administration.leave.no' },
+];
+
 @Component({
   selector: 'app-leave-settings-page',
   imports: [
+    DataTable,
     ColorDot,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule,
-    MatTableModule,
-    NgTemplateOutlet,
     StatusChip,
     PageTabs,
+    TableCell,
     TranslatePipe,
   ],
   templateUrl: './leave-settings-page.html',
@@ -58,34 +62,50 @@ export class LeaveSettingsPage {
 
   protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
   protected readonly policyTabs = POLICY_TABS;
-  protected readonly columns = [
-    'name',
-    'maxDays',
-    'paid',
-    'attachments',
-    'status',
-    ...(this.canEdit ? ['actions'] : []),
-  ];
   protected readonly changingId = signal<string | null>(null);
   protected readonly errorKey = signal<string | null>(null);
-  private readonly version = signal(0);
 
-  protected readonly types = toSignal(
-    toObservable(this.version).pipe(
-      switchMap(() =>
-        loadList(
-          this.api.get('/leave-types').pipe(
-            map((items: LeaveType[]) => ({
-              items,
-              pagination: { page: 1, pageSize: items.length, total: items.length },
-            })),
-          ),
-        ),
-      ),
-      keepRowsWhileLoading<LeaveType>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<LeaveType> },
-  );
+  protected readonly table = createTable({
+    name: 'leave-types',
+    columns: [
+      { key: 'name', label: 'administration.leave.fields.name', sort: 'name' },
+      {
+        key: 'maxDays',
+        label: 'administration.leave.fields.maxDaysPerRequest',
+        sort: 'maxDaysPerRequest',
+        numeric: true,
+      },
+      { key: 'paid', label: 'administration.leave.fields.paid' },
+      { key: 'attachments', label: 'administration.leave.fields.attachmentsAllowed' },
+      { key: 'status', label: 'administration.leave.fields.status' },
+      ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
+    ],
+    search: [{ field: 'name', label: 'common.table.fields.name' }],
+    filters: [
+      {
+        kind: 'flag',
+        key: 'paid',
+        label: 'administration.leave.fields.paid',
+        options: YES_NO,
+      },
+      {
+        kind: 'flag',
+        key: 'attachmentsAllowed',
+        label: 'administration.leave.fields.attachmentsAllowed',
+        options: YES_NO,
+      },
+      {
+        kind: 'flag',
+        key: 'active',
+        label: 'administration.leave.fields.status',
+        options: [
+          { value: 'true', label: 'administration.leave.active' },
+          { value: 'false', label: 'administration.leave.inactive' },
+        ],
+      },
+    ],
+    load: (query: QueryParams<'/leave-types'>) => this.api.getPage('/leave-types', { query }),
+  });
 
   protected add(): void {
     this.openDialog('administration.leave.addTitle', null, (type) =>
@@ -125,7 +145,7 @@ export class LeaveSettingsPage {
       )
       .subscribe(() => {
         this.notifier.show('administration.leave.saved');
-        this.version.update((value) => value + 1);
+        this.table.reload();
       });
   }
 
@@ -136,7 +156,7 @@ export class LeaveSettingsPage {
       next: () => {
         this.changingId.set(null);
         this.notifier.show(doneKey);
-        this.version.update((value) => value + 1);
+        this.table.reload();
       },
       error: (error: unknown) => {
         this.changingId.set(null);

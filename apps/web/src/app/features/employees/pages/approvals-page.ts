@@ -4,62 +4,41 @@ import {
   Component,
   DestroyRef,
   Injector,
-  computed,
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, debounceTime, filter, switchMap } from 'rxjs';
-import { ApiClient } from '@app/core/api/api-client';
+import { Observable, filter, switchMap } from 'rxjs';
+import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { toEnumOptions } from '@app/shared/table-config';
+import { createTable } from '@app/shared/table-state';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { EmptyState } from '@app/shared/components/empty-state';
 import { APPROVAL_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { Person } from '@app/shared/components/person';
-import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
+import { StatusChip } from '@app/shared/components/status-chip';
 import { ChangeValue } from '@app/features/employees/components/change-value';
 import { RejectDialog, type RejectDialogData } from '@app/shared/components/reject-dialog';
 import {
   type ProfileChangeRequest,
-  type ProfileChangeRequestStatus,
   REQUEST_STATUSES,
   REQUEST_STATUS_TONE,
 } from '@app/features/employees/models/profile-change-request';
 
-interface ListFilter {
-  readonly status: ProfileChangeRequestStatus | '';
-  readonly q: string;
-  readonly page: number;
-  readonly pageSize: number;
-  readonly version: number;
-}
-
 @Component({
   selector: 'app-approvals-page',
   imports: [
+    DataTable,
+    TableCell,
     ChangeValue,
     DatePipe,
-    EmptyState,
-    FormsModule,
     MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatProgressBarModule,
-    MatSelectModule,
     PageTabs,
     Person,
     StatusChip,
@@ -77,61 +56,35 @@ export class ApprovalsPage {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly approvalTabs = APPROVAL_TABS;
-  protected readonly statuses = REQUEST_STATUSES;
+  protected readonly statusTone = REQUEST_STATUS_TONE;
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
-  protected readonly filter = signal<ListFilter>({
-    status: 'PENDING',
-    q: '',
-    page: 1,
-    pageSize: 20,
-    version: 0,
+  protected readonly table = createTable({
+    name: 'profile-changes',
+    columns: [
+      { key: 'person', label: 'employees.list.employee', sort: 'employeeName' },
+      { key: 'createdAt', label: 'employees.approvals.createdAt', sort: 'createdAt' },
+      { key: 'changes', label: 'employees.approvals.changes' },
+      { key: 'status', label: 'employees.fields.status' },
+      { key: 'actions', label: 'common.actions.label' },
+    ],
+    search: [
+      { field: 'employeeName', label: 'common.table.fields.fullName' },
+      { field: 'employeeCode', label: 'common.table.fields.employeeCode' },
+    ],
+    filters: [
+      { kind: 'dates', label: 'employees.approvals.createdAt' },
+      {
+        kind: 'values',
+        key: 'status',
+        label: 'employees.fields.status',
+        options: toEnumOptions('ProfileChangeRequestStatus', REQUEST_STATUSES),
+        default: ['PENDING'],
+      },
+    ],
+    load: (query: QueryParams<'/profile-change-requests'>) =>
+      this.api.getPage('/profile-change-requests', { query }),
   });
-  protected readonly isFiltered = computed(() => this.filter().q.trim() !== '');
-
-  protected readonly state = toSignal(
-    toObservable(this.filter).pipe(
-      debounceTime(250),
-      switchMap((current) =>
-        loadList<ProfileChangeRequest>(
-          this.api.getPage('/profile-change-requests', {
-            query: {
-              page: current.page,
-              pageSize: current.pageSize,
-              status: current.status === '' ? undefined : current.status,
-              q: current.q.trim() === '' ? undefined : current.q.trim(),
-            },
-          }),
-        ),
-      ),
-      keepRowsWhileLoading<ProfileChangeRequest>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<ProfileChangeRequest> },
-  );
-
-  protected getTone(request: ProfileChangeRequest): StatusTone {
-    return REQUEST_STATUS_TONE[request.status];
-  }
-
-  protected setStatus(status: ProfileChangeRequestStatus | ''): void {
-    this.filter.update((current) => ({ ...current, status, page: 1 }));
-  }
-
-  protected setSearch(q: string): void {
-    this.filter.update((current) => ({ ...current, q, page: 1 }));
-  }
-
-  protected clearSearch(): void {
-    this.setSearch('');
-  }
-
-  protected setPage(event: PageEvent): void {
-    this.filter.update((current) => ({
-      ...current,
-      page: event.pageIndex + 1,
-      pageSize: event.pageSize,
-    }));
-  }
 
   protected approve(request: ProfileChangeRequest): void {
     this.decide(
@@ -193,13 +146,13 @@ export class ApprovalsPage {
       next: () => {
         this.busy.set(false);
         this.notifier.show(doneKey);
-        this.filter.update((current) => ({ ...current, version: current.version + 1 }));
+        this.table.reload();
       },
       error: (error: unknown) => {
         this.busy.set(false);
         this.errorKey.set(getErrorKey(error));
         // Another HR user may have decided it: show the list as it is now.
-        this.filter.update((current) => ({ ...current, version: current.version + 1 }));
+        this.table.reload();
       },
     });
   }

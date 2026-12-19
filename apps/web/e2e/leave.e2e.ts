@@ -74,12 +74,13 @@ test.describe('AC-7.05 an employee requests leave and follows it', () => {
 
     test('when the employee sends Monday afternoon to Tuesday, then it shows as pending', async ({
       page,
+      isMobile,
     }) => {
       await fillMondayAfternoonToTuesday(page);
       await page.getByRole('dialog').getByRole('button', { name: 'Gửi yêu cầu' }).click();
 
       await expect(page.getByText('Đã gửi yêu cầu nghỉ phép.')).toBeVisible();
-      const record = page.getByRole('listitem').filter({ hasText: 'Việc gia đình' });
+      const record = getRecord(page, isMobile, 'Việc gia đình');
       await expect(record).toContainText('Phép năm');
       await expect(record).toContainText('1,5 ngày');
       await expect(record.getByText('Chờ duyệt', { exact: true }).first()).toBeVisible();
@@ -100,8 +101,8 @@ test.describe('AC-7.05 an employee requests leave and follows it', () => {
       await page.goto('/leave');
     });
 
-    test('when the employee cancels it, then it shows as cancelled', async ({ page }) => {
-      const record = page.getByRole('listitem').filter({ hasText: 'Việc gia đình' });
+    test('when the employee cancels it, then it shows as cancelled', async ({ page, isMobile }) => {
+      const record = getRecord(page, isMobile, 'Việc gia đình');
       await record.getByRole('button', { name: 'Thao tác' }).click();
       await page.getByRole('menuitem', { name: 'Huỷ yêu cầu' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Huỷ yêu cầu' }).click();
@@ -122,8 +123,11 @@ test.describe('AC-7.05 an employee requests leave and follows it', () => {
       await page.goto('/leave');
     });
 
-    test('when the employee attaches one, then it shows on the request', async ({ page }) => {
-      const record = page.getByRole('listitem').filter({ hasText: 'Sốt cao' });
+    test('when the employee attaches one, then it shows on the request', async ({
+      page,
+      isMobile,
+    }) => {
+      const record = getRecord(page, isMobile, 'Sốt cao');
       await record.getByRole('button', { name: 'Thao tác' }).click();
       await page.getByRole('menuitem', { name: 'Thêm tệp' }).click();
       const dialog = page.getByRole('dialog');
@@ -157,8 +161,11 @@ test.describe('AC-7.05 an employee requests leave and follows it', () => {
       await page.goto('/leave');
     });
 
-    test('when the employee replaces it, then only the new file stays', async ({ page }) => {
-      const record = page.getByRole('listitem').filter({ hasText: 'Sốt cao' });
+    test('when the employee replaces it, then only the new file stays', async ({
+      page,
+      isMobile,
+    }) => {
+      const record = getRecord(page, isMobile, 'Sốt cao');
       await record.getByRole('button', { name: 'Thao tác' }).click();
       await page.getByRole('menuitem', { name: 'Thay tệp' }).click();
       const dialog = page.getByRole('dialog');

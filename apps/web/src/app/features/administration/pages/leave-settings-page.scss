@@ -6,18 +6,8 @@
   align-items: center;
   gap: 8px;
 }
-.number {
-  font-variant-numeric: tabular-nums;
-}
-.mat-column-name {
-  width: 100%;
-}
 // Room for the longer status, so the column keeps its width when a type is turned off or on.
-td.mat-column-status app-status-chip {
+.status {
   display: inline-block;
   min-width: 7rem;
-}
-.actions-cell {
-  width: 56px;
-  text-align: right;
 }

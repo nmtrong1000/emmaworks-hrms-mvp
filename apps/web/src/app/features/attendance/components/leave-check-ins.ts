@@ -30,7 +30,13 @@ import type { EmployeeTimesheet } from '@app/features/attendance/models/timeshee
                 <a
                   class="row"
                   routerLink="/approvals/leave"
-                  [queryParams]="{ employeeId: value().timesheet.employeeId, date: day.date }"
+                  [queryParams]="{
+                    q: value().timesheet.employeeCode,
+                    searchField: 'employeeCode',
+                    from: day.date,
+                    to: day.date,
+                    status: '',
+                  }"
                 >
                   <span>{{ day.date }}</span>
                   <span class="count">{{ day.leaveType }}</span>

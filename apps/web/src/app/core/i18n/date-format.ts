@@ -20,3 +20,15 @@ export function shiftMonth(month: string, by: -1 | 1): string {
   const date = new Date(Date.UTC(year, number - 1 + by, 1));
   return `${String(date.getUTCFullYear())}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
 }
+
+const TIME = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** Such as 08:30, in Vietnam. */
+export function formatTime(moment: string | null): string | null {
+  return moment === null ? null : TIME.format(new Date(moment));
+}

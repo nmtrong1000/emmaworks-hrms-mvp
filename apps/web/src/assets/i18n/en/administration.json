@@ -12,8 +12,6 @@
       "title": "Accounts",
       "invite": "Invite Admin",
       "inviteAction": "Invite",
-      "search": "Search by name or email",
-      "all": "All",
       "notInvited": "Not invited",
       "invited": "Invitation sent.",
       "roleChanged": "Role changed. The user has the new role within 1 hour.",
@@ -40,7 +38,11 @@
         "confirm": "Send again",
         "done": "Invitation sent again."
       },
-      "empty": "No accounts"
+      "empty": "No accounts",
+      "tabs": {
+        "accounts": "Accounts"
+      },
+      "emptyUninvited": "Every current employee has been invited."
     },
     "invite": {
       "employeeTitle": "Invite an employee",
@@ -49,10 +51,7 @@
     },
     "auditLog": {
       "title": "Audit log",
-      "from": "From",
-      "to": "To",
       "actor": "Changed by",
-      "everyone": "Everyone",
       "when": "When",
       "action": "Action",
       "employee": "Employee",
@@ -123,7 +122,8 @@
         "workDate": "Work date",
         "workEmail": "Work email",
         "year": "Year"
-      }
+      },
+      "entityType": "Kind of record"
     },
     "calendar": {
       "title": "Holidays & make-up days",
@@ -210,8 +210,7 @@
       "addRule": "Add step",
       "removeRule": "Remove step",
       "everyone": "Everyone",
-      "serviceYears": "Enter years from 1 to 50.",
-      "unpaid": "Unpaid"
+      "serviceYears": "Enter years from 1 to 50."
     }
   }
 }

@@ -2,15 +2,11 @@
   "employees": {
     "list": {
       "title": "Nhân viên",
-      "search": "Tìm theo tên, email hoặc mã",
       "add": "Thêm nhân viên",
       "empty": "Không có nhân viên nào",
       "noAccount": "Chưa có",
       "employee": "Nhân viên",
-      "all": "Tất cả",
-      "emptyFiltered": "Không có kết quả khớp với tìm kiếm hoặc bộ lọc.",
-      "emptyAll": "Thêm nhân viên đầu tiên bằng nút Thêm nhân viên.",
-      "clearFilters": "Xoá bộ lọc"
+      "emptyAll": "Thêm nhân viên đầu tiên bằng nút Thêm nhân viên."
     },
     "fields": {
       "code": "Mã nhân viên",
@@ -71,9 +67,7 @@
       "empty": "Chưa có phòng ban nào",
       "emptyAll": "Thêm phòng ban đầu tiên bằng nút Thêm phòng ban.",
       "name": "Tên",
-      "employeeCount": "{count} nhân viên",
       "employeeCountHeader": "Số nhân viên",
-      "search": "Tìm theo tên",
       "saved": "Đã lưu.",
       "deleted": "Đã xoá.",
       "deleteConfirm": "Xoá \"{name}\"?"
@@ -86,9 +80,7 @@
       "empty": "Chưa có chức vụ nào",
       "emptyAll": "Thêm chức vụ đầu tiên bằng nút Thêm chức vụ.",
       "name": "Tên",
-      "employeeCount": "{count} nhân viên",
       "employeeCountHeader": "Số nhân viên",
-      "search": "Tìm theo tên",
       "saved": "Đã lưu.",
       "deleted": "Đã xoá.",
       "deleteConfirm": "Xoá \"{name}\"?"
@@ -131,18 +123,16 @@
       "personal": "Thông tin cá nhân"
     },
     "approvals": {
-      "search": "Tìm theo tên hoặc mã",
       "empty": "Không có yêu cầu nào",
       "emptyPending": "Không còn yêu cầu nào chờ duyệt.",
       "approved": "Đã duyệt. Hồ sơ đã được cập nhật.",
       "reasonHint": "Nhân viên sẽ nhận được lý do này qua email.",
       "approveConfirm": "Thông tin mới sẽ được cập nhật vào hồ sơ ngay.",
-      "field": "Thông tin",
-      "current": "Hiện tại",
-      "proposed": "Đề xuất",
       "emptyValue": "(trống)",
-      "sentOn": "Gửi ngày {day}",
-      "decidedOn": "Xử lý ngày {day}"
+      "decidedOn": "Xử lý ngày {day}",
+      "createdAt": "Ngày gửi",
+      "changes": "Thay đổi",
+      "rejectionReason": "Lý do từ chối: {reason}"
     },
     "shifts": {
       "title": "Ca làm việc",
@@ -156,9 +146,7 @@
       "endTime": "Giờ ra",
       "time": "Giờ làm",
       "endsBeforeStart": "Giờ ra phải sau giờ vào.",
-      "employeeCount": "{count} nhân viên",
       "employeeCountHeader": "Số nhân viên hôm nay",
-      "search": "Tìm theo tên",
       "saved": "Đã lưu.",
       "deleted": "Đã xoá.",
       "deleteConfirm": "Xoá ca \"{name}\"?"

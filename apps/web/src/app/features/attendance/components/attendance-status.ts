@@ -11,11 +11,7 @@ import {
   imports: [StatusChip, TranslatePipe],
   template: `
     @let current = day();
-    @if (current.status === 'OFF' && current.dayName !== null) {
-      <app-status-chip [tone]="tone()" [label]="current.dayName" />
-    } @else {
-      <app-status-chip [tone]="tone()" [label]="labelKey() | translate" />
-    }
+    <app-status-chip [tone]="tone()" [label]="'attendance.status.' + current.status | translate" />
     @if (current.late) {
       <app-status-chip tone="pending" [label]="'attendance.status.LATE' | translate" />
     }
@@ -27,11 +23,4 @@ export class AttendanceStatus {
   readonly day = input.required<AttendanceDay>();
 
   protected readonly tone = computed(() => ATTENDANCE_STATUS_TONE[this.day().status]);
-
-  protected readonly labelKey = computed(() => {
-    const day = this.day();
-    return day.status === 'OFF'
-      ? `attendance.dayType.${day.dayType}`
-      : `attendance.status.${day.status}`;
-  });
 }

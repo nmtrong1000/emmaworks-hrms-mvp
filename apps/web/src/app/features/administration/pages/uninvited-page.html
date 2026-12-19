@@ -1,0 +1,28 @@
+<div class="page-head">
+  <h1>{{ 'administration.accounts.title' | translate }}</h1>
+  <button mat-flat-button type="button" (click)="invite(null)">
+    <mat-icon>person_add</mat-icon>
+    {{ 'administration.accounts.invite' | translate }}
+  </button>
+</div>
+<app-page-tabs [tabs]="tabs" />
+
+<app-data-table
+  [table]="table"
+  emptyIcon="manage_accounts"
+  [emptyTitle]="'administration.accounts.emptyUninvited' | translate"
+>
+  <app-person
+    *appCell="'person' of table; let employee"
+    [name]="employee.fullName"
+    [detail]="employee.workEmail"
+  />
+  <button
+    *appCell="'actions' of table; let employee"
+    mat-button
+    type="button"
+    (click)="invite(employee)"
+  >
+    {{ 'administration.accounts.inviteAction' | translate }}
+  </button>
+</app-data-table>
