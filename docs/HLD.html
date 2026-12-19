@@ -773,7 +773,7 @@
       <svg
         viewBox="0 0 1575 1010"
         role="img"
-        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Employees, Attendance, Reports, Leave and Administration modules. Reports uses Attendance and Leave; Leave reads working days and holidays from Administration; Attendance reads working days from Administration and employees with their shifts from Employees; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports uses the database. Audit Log writes to the database, File Service to S3, Mail Service to SES."
+        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Employees, Attendance, Reports, Leave and Administration modules. Reports uses Attendance; Leave reads working days and holidays from Administration; Attendance reads working days from Administration, employees with their shifts from Employees and leave days from Leave; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports uses the database. Audit Log writes to the database, File Service to S3, Mail Service to SES."
       >
         <rect class="bd" x="230" y="30" width="1095" height="800" rx="12" />
         <text class="bl" x="248" y="54">API Function [AWS Lambda, Node.js / NestJS]</text>
@@ -851,9 +851,8 @@
         <line class="e" x1="560" y1="355" x2="487" y2="355" />
         <text class="l" x="523" y="333" text-anchor="middle">Reads</text>
         <text class="l" x="523" y="347" text-anchor="middle">timesheets</text>
-        <line class="e" x1="740" y1="355" x2="813" y2="355" />
-        <text class="l" x="776" y="333" text-anchor="middle">Reads</text>
-        <text class="l" x="776" y="347" text-anchor="middle">leave days</text>
+        <path class="e" d="M440,410 V430 H870 V412" />
+        <text class="l" x="650" y="424" text-anchor="middle">Reads leave days from</text>
         <line class="e" x1="995" y1="355" x2="1068" y2="355" />
         <text class="l" x="1032" y="333" text-anchor="middle">Reads</text>
         <text class="l" x="1032" y="347" text-anchor="middle">holidays</text>
@@ -959,7 +958,7 @@
           <tr>
             <td>Attendance</td>
             <td>NestJS module, Prisma</td>
-            <td>Keeps check-ins and check-outs; handles correction requests and overtime; builds the monthly timesheet; reads public holidays and make-up working days from the Administration module, and employees with their shifts from the Employees module</td>
+            <td>Keeps check-ins and check-outs; handles correction requests and overtime; builds the monthly timesheet; reads public holidays and make-up working days from the Administration module, employees with their shifts from the Employees module, and leave days from the Leave module</td>
           </tr>
           <tr>
             <td>Leave</td>
@@ -974,7 +973,7 @@
           <tr>
             <td>Reports</td>
             <td>NestJS module</td>
-            <td>Builds the monthly Excel export from Attendance and Leave data and stores it in S3 for download</td>
+            <td>Builds the monthly Excel export from the timesheets of the Attendance module and stores it in S3 for download</td>
           </tr>
           <tr>
             <td>Audit Log</td>
@@ -996,7 +995,7 @@
       <p>
         Every module may use the shared components: File Service, Audit Log and Mail Service.
         Arrows between modules show the only calls one module makes to another. Reports does not
-        touch the database directly; it reads through Attendance and Leave.
+        touch the database directly; it reads through Attendance.
       </p>
 
       <!-- ============================ Trade-offs ============================ -->

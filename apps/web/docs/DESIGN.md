@@ -161,6 +161,7 @@ These rules hold for the rows of a table and for the cards of a card list alike.
   - After that line comes a 16px gap (`--form-field-gap`) to the next field, row or text.
   - So two fields one under the other are 32px apart, border to border, with or without a message.
 - Dates are typed with a date picker.
+- Times are typed, or picked from a column of hours and a column of minutes (`appTimeInput` with `app-time-picker`), in 24 hours whatever the computer is set to: `8`, `830` and `8:30` all become `HH:mm`.
 - A page form is a `.form-card`: groups with a heading, each a grid of three columns, two below 1100px, one below 600px. The actions are at the bottom right, under a line: the main action as a filled button, then the others; an action that ends the record (such as delete) is at the left.
 
 ### Dialogs
@@ -194,7 +195,7 @@ These rules hold for the rows of a table and for the cards of a card list alike.
 
 - A page that cannot load shows the reason in a `.page-notice.error` in place of its content.
 - When the API refuses a form, a toast says why and stays until it is closed, and each refused field shows the reason under it.
-- A check made before sending shows under the field it concerns; a check of two fields together, such as an end time before the start time, shows under the pair.
+- A check made before sending shows under the field it concerns; a check of two fields together, such as an end time before the start time, shows under the first of them.
 - When the API refuses an action on a row, such as deleting a department that still has employees, a toast says why and stays until it is closed.
 
 ### Success
