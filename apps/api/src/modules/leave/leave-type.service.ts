@@ -3,8 +3,10 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { Role } from '@api/common/auth/role';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
+import { findIdsByText } from '@api/common/database/text-search';
 import { formatHalfDays } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
+import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { type LeaveType, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, type Gender } from '@api/generated/prisma/enums';
@@ -12,12 +14,21 @@ import { AdministrationService } from '@api/modules/administration/administratio
 import type {
   CreateLeaveTypeDto,
   LeaveTypeDto,
+  LeaveTypeSortField,
   ListLeaveTypesQueryDto,
   UpdateLeaveTypeDto,
 } from './dto/leave-type.dto';
 import { LeaveErrorCode } from './leave.errors';
 import { type BalanceRule, findBalanceRuleProblem, readBalanceRule } from './helpers/entitlement';
 import { toHalfDays } from './helpers/leave-days';
+
+const SORT_COLUMNS: SortColumns<LeaveTypeSortField, Prisma.LeaveTypeOrderByWithRelationInput> = {
+  name: (direction) => ({ name: direction }),
+  maxDaysPerRequest: (direction) => ({ maxDaysPerRequest: { sort: direction, nulls: 'last' } }),
+  paid: (direction) => ({ paid: direction }),
+  attachmentsAllowed: (direction) => ({ attachmentsAllowed: direction }),
+  active: (direction) => ({ active: direction }),
+};
 
 export interface LeaveTypeInfo {
   readonly id: string;
@@ -83,14 +94,14 @@ function toTypeSnapshot(type: LeaveTypeDto) {
 
 /** The rule as saved: days written as the API writes them, so "14.0" and "14" are the same. */
 function normalizeBalanceRule(rule: BalanceRule): BalanceRule {
-  const days = (value: string) => formatHalfDays(toHalfDays(value));
+  const formatDays = (value: string) => formatHalfDays(toHalfDays(value));
   return {
-    daysPerMonth: days(rule.daysPerMonth),
-    carryOverCap: days(rule.carryOverCap),
+    daysPerMonth: formatDays(rule.daysPerMonth),
+    carryOverCap: formatDays(rule.carryOverCap),
     yearlyRules: rule.yearlyRules.map((step) => ({
       gender: step.gender,
       minServiceYears: step.minServiceYears,
-      yearlyDays: days(step.yearlyDays),
+      yearlyDays: formatDays(step.yearlyDays),
     })),
   };
 }
@@ -134,17 +145,23 @@ export class LeaveTypeService {
 
   async list(query: ListLeaveTypesQueryDto, user: CurrentUser): Promise<Paged<LeaveTypeDto>> {
     const where: Prisma.LeaveTypeWhereInput = {
-      ...(user.role === Role.ADMIN ? {} : { active: true }),
-      ...(query.q === undefined
-        ? {}
-        : {
-            OR: [{ name: { contains: query.q, mode: 'insensitive' } }],
-          }),
+      AND: [user.role === Role.ADMIN ? {} : { active: true }],
+      paid: query.paid,
+      attachmentsAllowed: query.attachmentsAllowed,
+      active: query.active,
+      id:
+        query.q === undefined
+          ? undefined
+          : { in: await findIdsByText(this.prisma, 'leave_types', ['name'], query.q) },
     };
     const [types, total] = await Promise.all([
       this.prisma.leaveType.findMany({
         where,
-        orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [
+          { sortOrder: 'asc' },
+          { name: 'asc' },
+          { id: 'asc' },
+        ]),
         ...getPageWindow(query),
       }),
       this.prisma.leaveType.count({ where }),

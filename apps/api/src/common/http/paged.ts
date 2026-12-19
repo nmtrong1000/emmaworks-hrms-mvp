@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDateString, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
@@ -24,24 +24,6 @@ export class ListQueryDto {
   @Min(1)
   @Max(MAX_PAGE_SIZE)
   readonly pageSize: number = DEFAULT_PAGE_SIZE;
-
-  @ApiPropertyOptional({ description: 'Free-text search.' })
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  readonly q?: string;
-}
-
-export class DateRangeListQueryDto extends ListQueryDto {
-  @ApiPropertyOptional({ format: 'date' })
-  @IsOptional()
-  @IsDateString({ strict: true })
-  readonly from?: string;
-
-  @ApiPropertyOptional({ format: 'date' })
-  @IsOptional()
-  @IsDateString({ strict: true })
-  readonly to?: string;
 }
 
 export class Paged<T> {
@@ -51,6 +33,12 @@ export class Paged<T> {
     readonly page: number,
     readonly pageSize: number,
   ) {}
+
+  /** For a list that is worked out in memory. */
+  static slice<T>(items: readonly T[], query: ListQueryDto): Paged<T> {
+    const start = (query.page - 1) * query.pageSize;
+    return Paged.of(items.slice(start, start + query.pageSize), items.length, query);
+  }
 
   static of<T>(items: readonly T[], total: number, query: ListQueryDto): Paged<T> {
     return new Paged(items, total, query.page, query.pageSize);

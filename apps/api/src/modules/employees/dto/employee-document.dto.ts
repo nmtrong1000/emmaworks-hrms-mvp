@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
+import { FilterDay, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { DocumentType } from '@api/generated/prisma/enums';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -16,7 +17,21 @@ export type DocumentContentType = keyof typeof DOCUMENT_CONTENT_TYPES;
 
 export const DOCUMENT_MAX_BYTES = 10 * 1024 * 1024;
 
+const SORT_FIELDS = ['fileName', 'type', 'createdAt'] as const;
+export type DocumentSortField = (typeof SORT_FIELDS)[number];
+
 const FILE_NAME = /^[^\\/\p{Cc}]+\.(pdf|doc|docx|jpg|jpeg|png)$/iu;
+
+export class ListDocumentsQueryDto extends buildSearchQuery(SORT_FIELDS, ['fileName']) {
+  @FilterValues(DocumentType, 'DocumentType')
+  readonly type?: DocumentType[];
+
+  @FilterDay()
+  readonly from?: string;
+
+  @FilterDay()
+  readonly to?: string;
+}
 
 export class CreateDocumentUploadDto {
   @ApiProperty({ maxLength: 200, example: 'hop-dong-NV001.pdf' })
