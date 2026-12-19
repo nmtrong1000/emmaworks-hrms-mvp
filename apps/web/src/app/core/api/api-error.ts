@@ -89,6 +89,8 @@ const TRANSLATED_CODES: ReadonlySet<string> = new Set([
   'ATTENDANCE_REQUEST_INVALID_TIME',
   'ATTENDANCE_REQUEST_OVERLAP',
   'ATTENDANCE_REQUEST_NO_SHIFT',
+  'ATTENDANCE_MONTH_IN_FUTURE',
+  'ATTENDANCE_TIMESHEET_NOT_READY',
 ]);
 
 export function getErrorKey(error: unknown): string {

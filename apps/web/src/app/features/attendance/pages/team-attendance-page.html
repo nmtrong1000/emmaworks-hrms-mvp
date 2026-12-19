@@ -120,11 +120,8 @@
           <td mat-cell *matCellDef="let row">
             <div class="status-cell">
               <app-attendance-status [day]="row" />
-              @if (leaveLabel(row.employeeId); as leave) {
-                <span class="leave-chip">
-                  <mat-icon aria-hidden="true">beach_access</mat-icon>
-                  {{ leave.type }} · {{ 'enums.LeaveDayPart.' + leave.part | translate }}
-                </span>
+              @if (leaveByEmployee().get(row.employeeId); as leave) {
+                <app-leave-chip [type]="leave.leaveTypeName" [part]="leave.part" />
               }
             </div>
           </td>
@@ -167,11 +164,8 @@
             </span>
             <div class="status-cell">
               <app-attendance-status [day]="row" />
-              @if (leaveLabel(row.employeeId); as leave) {
-                <span class="leave-chip">
-                  <mat-icon aria-hidden="true">beach_access</mat-icon>
-                  {{ leave.type }} · {{ 'enums.LeaveDayPart.' + leave.part | translate }}
-                </span>
+              @if (leaveByEmployee().get(row.employeeId); as leave) {
+                <app-leave-chip [type]="leave.leaveTypeName" [part]="leave.part" />
               }
             </div>
           </div>

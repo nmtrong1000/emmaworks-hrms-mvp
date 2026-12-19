@@ -7,6 +7,7 @@ import {
   HeadObjectCommand,
   ListObjectsV2Command,
   NotFound,
+  PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
@@ -40,6 +41,7 @@ export abstract class FileService {
     contentType: string,
     maxBytes: number,
   ): Promise<UploadForm>;
+  abstract saveFile(key: string, contentType: string, content: Buffer): Promise<void>;
   abstract findFile(key: string): Promise<StoredFile | null>;
   abstract moveFile(from: string, to: string): Promise<void>;
   abstract createDownloadUrl(key: string, fileName: string): Promise<string>;
@@ -68,6 +70,17 @@ export class S3FileService extends FileService {
       Expires: LINK_VALID_SECONDS,
     });
     return { url, fields };
+  }
+
+  async saveFile(key: string, contentType: string, content: Buffer): Promise<void> {
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.config.documentsBucket,
+        Key: key,
+        ContentType: contentType,
+        Body: content,
+      }),
+    );
   }
 
   async findFile(key: string): Promise<StoredFile | null> {

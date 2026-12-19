@@ -178,6 +178,11 @@ export class FakeFileService extends FileService {
     });
   }
 
+  saveFile(key: string, contentType: string, content: Buffer): Promise<void> {
+    this.files.set(key, { sizeBytes: content.length, contentType });
+    return Promise.resolve();
+  }
+
   findFile(key: string): Promise<StoredFile | null> {
     return Promise.resolve(this.files.get(key) ?? null);
   }

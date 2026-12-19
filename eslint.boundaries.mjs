@@ -52,9 +52,9 @@ const elements = [
 
 const moduleArrows = {
   employees: ['administration'],
-  attendance: ['administration', 'employees'],
+  attendance: ['administration', 'employees', 'leave'],
   leave: ['administration', 'employees'],
-  reports: ['attendance', 'leave'],
+  reports: ['attendance'],
 };
 
 const anything = [{ element: { type: '*' } }, { file: { path: '**' } }];

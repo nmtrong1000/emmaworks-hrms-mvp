@@ -1,0 +1,186 @@
+@let current = state();
+<app-breadcrumb
+  parentPath="/timesheets"
+  [parentQueryParams]="{ month: month() }"
+  parentLabel="shell.menu.timesheets"
+  [current]="current.kind === 'loaded' ? current.value.timesheet.fullName : month()"
+/>
+
+<div class="page-head">
+  <h1>
+    @if (current.kind === 'loaded') {
+      @let person = current.value.timesheet;
+      {{ person.employeeCode }} · {{ person.fullName }} · {{ person.departmentName }}
+    } @else {
+      {{ 'shell.menu.timesheets' | translate }}
+    }
+  </h1>
+  <app-month-nav
+    [month]="month()"
+    [firstMonth]="range.first"
+    [lastMonth]="range.last"
+    (picked)="openMonth($event)"
+  />
+</div>
+
+@switch (current.kind) {
+  @case ('loading') {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @case ('failed') {
+    <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+  }
+  @case ('loaded') {
+    @let sheet = current.value.timesheet;
+    @let canCorrect = current.value.canCorrect;
+    <app-leave-check-ins [value]="current.value" />
+    <section class="form-card">
+      <h2 class="form-title">
+        {{ 'attendance.timesheet.title' | translate: { month: sheet.month } }}
+      </h2>
+      <app-timesheet-period [period]="sheet" />
+      <app-timesheet-totals [timesheet]="sheet" />
+    </section>
+
+    <div class="table-card section-gap">
+      @if (current.isLoading) {
+        <mat-progress-bar class="table-progress" mode="indeterminate" />
+      }
+      <div class="table-scroll">
+        <table mat-table [dataSource]="days()">
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.date' | translate }}</th>
+            <td mat-cell *matCellDef="let day" class="time">
+              @if (canCorrect) {
+                <button
+                  type="button"
+                  class="row-link"
+                  [attr.aria-label]="('attendance.team.correct' | translate) + ': ' + day.date"
+                  (click)="correct(current.value, day)"
+                >
+                  {{ day.date }}
+                </button>
+              } @else {
+                {{ day.date }}
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="shift">
+            <th mat-header-cell *matHeaderCellDef class="hide-narrow">
+              {{ 'attendance.fields.shift' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let day" class="hide-narrow time">
+              @if (day.shiftStartTime !== null) {
+                {{ day.shiftStartTime }}–{{ day.shiftEndTime }}
+              } @else {
+                <span class="muted">{{ 'common.none' | translate }}</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="checkIn">
+            <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.checkIn' | translate }}</th>
+            <td mat-cell *matCellDef="let day" class="time">
+              @if (day.checkInAt === null) {
+                <span class="muted">{{ 'common.none' | translate }}</span>
+              } @else {
+                {{ day.checkInAt | date: 'HH:mm' }}
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="checkOut">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'attendance.fields.checkOut' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let day" class="time">
+              @if (day.checkOutAt === null) {
+                <span class="muted">{{ 'common.none' | translate }}</span>
+              } @else {
+                {{ day.checkOutAt | date: 'HH:mm' }}
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>{{ 'attendance.fields.status' | translate }}</th>
+            <td mat-cell *matCellDef="let day">
+              <div class="status-cell">
+                <app-attendance-status [day]="day" />
+                @if (sheet.checkedInOnLeaveDates.includes(day.date)) {
+                  <app-status-chip
+                    tone="rejected"
+                    [label]="'attendance.timesheet.checkedInOnLeave' | translate"
+                  />
+                }
+                @for (leave of day.leaves; track $index) {
+                  <app-leave-chip [type]="leave.leaveTypeName" [part]="leave.part" />
+                }
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="overtime">
+            <th mat-header-cell *matHeaderCellDef class="number">
+              {{ 'attendance.timesheet.overtimeMinutes' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let day" class="number">{{ day.overtimeMinutes }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let day; columns: columns" [class.clickable]="canCorrect"></tr>
+        </table>
+      </div>
+
+      <ul class="card-list">
+        @for (day of days(); track day.date) {
+          <li [class.clickable]="canCorrect">
+            <div class="card-top">
+              @if (canCorrect) {
+                <button
+                  type="button"
+                  class="row-link row-name time"
+                  [attr.aria-label]="('attendance.team.correct' | translate) + ': ' + day.date"
+                  (click)="correct(current.value, day)"
+                >
+                  {{ day.date }}
+                </button>
+              } @else {
+                <span class="row-name time">{{ day.date }}</span>
+              }
+              <span class="muted time">
+                @if (day.checkInAt === null) {
+                  {{ 'common.none' | translate }}
+                } @else {
+                  {{ day.checkInAt | date: 'HH:mm' }}
+                }
+                →
+                @if (day.checkOutAt === null) {
+                  {{ 'common.none' | translate }}
+                } @else {
+                  {{ day.checkOutAt | date: 'HH:mm' }}
+                }
+              </span>
+            </div>
+            <div class="status-cell">
+              <app-attendance-status [day]="day" />
+              @if (sheet.checkedInOnLeaveDates.includes(day.date)) {
+                <app-status-chip
+                  tone="rejected"
+                  [label]="'attendance.timesheet.checkedInOnLeave' | translate"
+                />
+              }
+              @for (leave of day.leaves; track $index) {
+                <app-leave-chip [type]="leave.leaveTypeName" [part]="leave.part" />
+              }
+            </div>
+            @if (day.overtimeMinutes > 0) {
+              <span class="muted">
+                {{ 'attendance.timesheet.overtimeMinutes' | translate }}: {{ day.overtimeMinutes }}
+              </span>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (days().length === 0) {
+        <p class="muted empty">{{ 'attendance.month.empty' | translate }}</p>
+      }
+    </div>
+  }
+}

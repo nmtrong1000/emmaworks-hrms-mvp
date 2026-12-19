@@ -24,15 +24,11 @@
       "policies": "Quy định công ty",
       "teamAttendance": "Chấm công nhân viên",
       "approvals": "Duyệt yêu cầu",
-      "reports": "Báo cáo",
+      "timesheets": "Bảng công tháng",
       "accounts": "Tài khoản",
       "calendar": "Lịch nghỉ lễ & làm bù",
       "leaveSettings": "Loại nghỉ phép",
       "auditLog": "Nhật ký"
-    },
-    "underConstruction": {
-      "title": "Đang xây dựng",
-      "body": "Màn hình này sẽ có trong bản cập nhật sau."
     },
     "footer": {
       "copyright": "© {year} Emmaworks HRMS",

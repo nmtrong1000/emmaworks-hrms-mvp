@@ -19,7 +19,7 @@ import { MonthPickerHeader } from './month-picker-header';
       #origin="cdkOverlayOrigin"
       aria-haspopup="dialog"
       [attr.aria-expanded]="isOpen()"
-      [attr.aria-label]="('leave.calendar.pickMonth' | translate) + ', ' + month()"
+      [attr.aria-label]="('common.month.pick' | translate) + ', ' + month()"
       (click)="isOpen.set(true)"
     >
       {{ month() }}
@@ -39,7 +39,7 @@ import { MonthPickerHeader } from './month-picker-header';
       <div
         class="month-panel"
         role="dialog"
-        [attr.aria-label]="'leave.calendar.pickMonth' | translate"
+        [attr.aria-label]="'common.month.pick' | translate"
         cdkTrapFocus
         cdkTrapFocusAutoCapture
       >

@@ -26,6 +26,18 @@
       (ngModelChange)="setSearch($event)"
     />
   </mat-form-field>
+  @if (filter().date; as day) {
+    <button
+      mat-stroked-button
+      type="button"
+      class="day-filter"
+      [attr.aria-label]="'leave.requests.clearDay' | translate: { date: day }"
+      (click)="clearDay()"
+    >
+      {{ 'leave.requests.day' | translate: { date: day } }}
+      <mat-icon iconPositionEnd>close</mat-icon>
+    </button>
+  }
 </div>
 
 @if (errorKey(); as key) {

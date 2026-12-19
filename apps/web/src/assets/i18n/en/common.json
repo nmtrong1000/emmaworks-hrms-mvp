@@ -34,7 +34,19 @@
     "hidePassword": "Hide password",
     "datepicker": "Pick a date",
     "none": "None",
+    "time": {
+      "pick": "Pick a time",
+      "hour": "Hour",
+      "minute": "Minute"
+    },
     "breadcrumb": "Breadcrumb",
+    "month": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "pick": "Choose a month",
+      "previousYear": "Previous year",
+      "nextYear": "Next year"
+    },
     "approvals": {
       "title": "Approvals",
       "approve": "Approve",
@@ -216,6 +228,8 @@
     "ATTENDANCE_REQUEST_INVALID_TIME": "The end time must follow the start time, and neither may be in the future.",
     "ATTENDANCE_REQUEST_OVERLAP": "This overtime interval overlaps another request.",
     "ATTENDANCE_REQUEST_NO_SHIFT": "The employee has no shift on this date.",
+    "ATTENDANCE_MONTH_IN_FUTURE": "Choose this month or an earlier one.",
+    "ATTENDANCE_TIMESHEET_NOT_READY": "Cannot export yet: the month has pending requests, days without a check-out or no counted day.",
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "These dates overlap another calendar entry.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "The end date must be on or after the start date.",
     "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "A make-up working day must be one Saturday or Sunday.",
@@ -255,6 +269,7 @@
     "employeeCode": "Up to 20 characters: letters, digits, - or _.",
     "phone": "The phone number is not valid.",
     "date": "Not a valid date (yyyy-MM-dd).",
+    "time": "Enter a time as HH:mm.",
     "nationalId": "A national ID number has exactly 12 digits.",
     "bankAccountNumber": "An account number has 6 to 20 digits.",
     "fileType": "Only PDF, DOC, DOCX, JPG and PNG files.",

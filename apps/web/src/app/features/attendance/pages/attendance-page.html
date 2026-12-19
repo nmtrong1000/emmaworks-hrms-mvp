@@ -114,6 +114,19 @@
 </div>
 
 @let list = days();
+@let own = timesheet();
+@if (own.kind === 'loaded') {
+  <section
+    class="form-card totals"
+    [class.old]="own.value.month !== month()"
+    [attr.aria-label]="'shell.menu.timesheets' | translate"
+  >
+    <app-timesheet-period [period]="own.value" />
+    <app-timesheet-totals [timesheet]="own.value" />
+  </section>
+} @else if (own.kind === 'failed' && list.kind !== 'failed') {
+  <p class="page-notice error" role="alert">{{ own.errorKey | translate }}</p>
+}
 @if (list.kind === 'failed') {
   <p class="page-notice error" role="alert">{{ list.errorKey | translate }}</p>
 } @else {

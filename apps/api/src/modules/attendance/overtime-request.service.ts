@@ -19,6 +19,7 @@ import {
 } from '@api/modules/administration/working-calendar.service';
 import { AttendanceErrorCode } from './attendance.errors';
 import { AttendanceService } from './attendance.service';
+import { type CheckTimes, getCountedMinutes } from './helpers/overtime';
 import { getEmployeeFilter, getWorkDateFilter, refuseOwnRequest } from './helpers/request-rules';
 import type {
   CreateOvertimeRequestDto,
@@ -30,21 +31,12 @@ import type {
 
 const WITH_EMPLOYEE = { employee: { select: { code: true, fullName: true } } } as const;
 type RequestWithEmployee = Prisma.OvertimeRequestGetPayload<{ include: typeof WITH_EMPLOYEE }>;
-type CheckTimes = Readonly<{ checkInAt: Date; checkOutAt: Date | null }>;
 
 const GROUP_OF_DAY: Readonly<Record<CalendarDayType, OvertimeGroup>> = {
   [CalendarDayType.WORKING_DAY]: 'WEEKDAY',
   [CalendarDayType.REST_DAY]: 'REST_DAY',
   [CalendarDayType.DAY_OFF]: 'PUBLIC_HOLIDAY',
 };
-
-function getCountedMinutes(request: RequestWithEmployee, record: CheckTimes | undefined): number {
-  if (request.status !== OvertimeRequestStatus.APPROVED || !record?.checkOutAt) return 0;
-  const start = Math.max(request.startAt.getTime(), record.checkInAt.getTime());
-  const end = Math.min(request.endAt.getTime(), record.checkOutAt.getTime());
-  // Whole minutes; the monthly timesheet rounds the total.
-  return Math.max(0, Math.floor((end - start) / 60_000));
-}
 
 function toOvertimeRequestDto(
   request: RequestWithEmployee,
@@ -68,7 +60,8 @@ function toOvertimeRequestDto(
     selfApproved: request.selfApproved,
     canDecide:
       request.status === OvertimeRequestStatus.PENDING && canApprove(approver, request.employeeId),
-    countedMinutes: getCountedMinutes(request, record),
+    countedMinutes:
+      request.status === OvertimeRequestStatus.APPROVED ? getCountedMinutes(request, record) : 0,
     group: GROUP_OF_DAY[dayType],
   };
 }

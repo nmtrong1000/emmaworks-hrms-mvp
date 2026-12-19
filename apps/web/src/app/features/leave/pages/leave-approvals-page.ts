@@ -6,6 +6,8 @@ import {
   Injector,
   computed,
   inject,
+  input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -20,6 +22,7 @@ import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator'
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Observable, debounceTime, filter, map, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
@@ -45,6 +48,8 @@ import {
 
 interface ListFilter {
   readonly status: LeaveRequestStatus | '';
+  readonly employeeId: string | undefined;
+  readonly date: string | undefined;
   readonly q: string;
   readonly page: number;
   readonly pageSize: number;
@@ -84,20 +89,30 @@ export class LeaveApprovalsPage {
   private readonly language = inject(LanguageService);
   private readonly files = inject(FileTransfer);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+
+  /** Set by a link to the leave of one employee on one day. */
+  readonly employeeId = input<string>();
+  readonly date = input<string>();
 
   protected readonly statuses = LEAVE_STATUSES;
   protected readonly tabs = APPROVAL_TABS;
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
-  protected readonly filter = signal<ListFilter>({
-    status: 'PENDING',
+  protected readonly filter = linkedSignal<ListFilter>(() => ({
+    status: this.date() === undefined ? 'PENDING' : '',
+    employeeId: this.employeeId(),
+    date: this.date(),
     q: '',
     page: 1,
     pageSize: 20,
     version: 0,
-  });
+  }));
   protected readonly isFiltered = computed(
-    () => this.filter().q.trim() !== '' || !['', 'PENDING'].includes(this.filter().status),
+    () =>
+      this.filter().q.trim() !== '' ||
+      this.filter().date !== undefined ||
+      !['', 'PENDING'].includes(this.filter().status),
   );
   protected readonly emptyMessage = computed(() => {
     if (this.isFiltered()) return 'leave.requests.emptyFiltered';
@@ -140,7 +155,15 @@ export class LeaveApprovalsPage {
     this.filter.update((current) => ({ ...current, q, page: 1 }));
   }
 
+  protected clearDay(): void {
+    void this.router.navigate(['/approvals/leave']);
+  }
+
   protected clearFilters(): void {
+    if (this.date() !== undefined) {
+      this.clearDay();
+      return;
+    }
     this.filter.update((current) => ({ ...current, status: '', q: '', page: 1 }));
   }
 
@@ -213,6 +236,9 @@ export class LeaveApprovalsPage {
         page: current.page,
         pageSize: current.pageSize,
         status: current.status === '' ? undefined : current.status,
+        employeeId: current.employeeId,
+        from: current.date,
+        to: current.date,
         q: current.q.trim() === '' ? undefined : current.q.trim(),
       },
     });

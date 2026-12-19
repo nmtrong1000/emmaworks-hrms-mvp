@@ -18,6 +18,7 @@ import { AdministrationModule } from './modules/administration/administration.mo
 import { EmployeesModule } from './modules/employees/employees.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { LeaveModule } from './modules/leave/leave.module';
+import { ReportsModule } from './modules/reports/reports.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { LeaveModule } from './modules/leave/leave.module';
     EmployeesModule,
     AttendanceModule,
     LeaveModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_PIPE, useFactory: createValidationPipe },

@@ -1,5 +1,5 @@
 ---
-version: 4
+version: 5
 status: active
 date: 2026-12-17
 ---
@@ -69,7 +69,7 @@ Rules:
 - Daily attendance list for HR.
 - **Attendance correction:** the employee submits a correction request (date, times, reason) and HR approves it. HR can also correct directly with a note.
 - **Overtime (OT):** the employee registers OT (date, start, end, reason) and HR approves it.
-- Monthly timesheet per employee: working days, days worked, late arrivals, absences, leave days, OT hours.
+- Monthly timesheet per employee: working days of the month and of the employee, public holidays, days worked, late arrivals, absences, incomplete days, leave days, OT hours. HR opens an employee to see each day and correct it.
 - Export the monthly timesheet to Excel for the accountant.
 
 ### 4.3 Leave
@@ -120,15 +120,18 @@ Rules:
 
 ### 5.2 Attendance
 - One attendance record per employee per working day. The first check-in and the last check-out of the day count.
-- **Late arrival:** check-in after the shift start time. There is no grace period. Early leaving is not tracked.
+- **Late arrival:** check-in after the shift start time. There is no grace period. A day with approved leave in the morning is never a late arrival. Early leaving is not tracked.
 - **Missing check-out:** the day is marked *incomplete* and is not counted as worked until HR corrects it or approves a correction request. A daily job emails a reminder to the employee.
 - **Absence:** a working day with no check-in and no approved leave. With an approved half-day leave, only the other half counts as worked or absent.
+- **Leave and check-in:** a day with approved full-day leave and a check-in counts as leave, not as worked, and the timesheet flags it. HR cancels the leave if the employee really worked.
+- **Rest days and public holidays:** work on them counts only as overtime, never as a day worked.
+- **Monthly timesheet:** the employee's working days run from their start date to their last working day. The current month counts up to yesterday and is marked provisional. A month is not locked: later corrections change it.
 - Every correction keeps the original values, who corrected it and the note (audit log).
 
 ### 5.3 Overtime
 - OT must be registered and approved by HR. Unapproved time after the shift does not count.
 - **Counted OT** is the overlap between the approved OT window and the employee's actual check-in to check-out time.
-- OT is reported in three groups: **weekday**, **rest day** and **public holiday**. The accountant applies the legal rates (150% / 200% / 300%). Emmaworks does not calculate pay.
+- OT is reported in three groups: **weekday**, **rest day** and **public holiday**. The monthly total of each group is in hours with two decimals. The accountant applies the legal rates (150% / 200% / 300%). Emmaworks does not calculate pay.
 
 ### 5.4 Leave
 - **Unit:** half day (morning or afternoon). Leave is counted in working days only; weekends and public holidays inside a request are not deducted. For example, Friday to Monday is 2 days.
@@ -168,7 +171,10 @@ Rules:
 - **Audit log** entries are kept for **2 years**.
 
 ### 5.7 Reports and import
-- **Monthly Excel export** (format designed by us), one row per employee: working days, days worked, late arrivals, absences, incomplete days, leave days by type (paid / unpaid), OT hours by group.
+- **Monthly Excel export** (format designed by us), always in Vietnamese and for the whole company, with two sheets:
+  - Summary, one row per employee: working days of the month and of the employee, public holidays, days worked, late arrivals, absences, incomplete days, leave days by type (paid / unpaid), OT hours by group.
+  - Days, one row per employee and one column per day, without the days that are empty for every employee: the status with the check-in and check-out times.
+- HR cannot export a month while a counted day has a pending correction, overtime or leave request, or a missing check-out.
 - **Go-live import** from one Excel template defined by us: departments, positions, employees. The development team runs it once with a script; there is no import screen.
 - **Opening leave balances:** at go-live, HR enters each employee's remaining annual leave on a screen, carry-over included. HR can change it until the employee's first request. An employee on probation has none.
 
@@ -179,6 +185,12 @@ Rules:
 - Inform employees how their personal data is processed.
 
 ## Changelog
+
+### Version 5 — 2026-12-17
+
+- **Monthly timesheet:** shows the working days of the month next to those of the employee, public holidays and each day of an employee. The current month is provisional and counts up to yesterday.
+- **Attendance:** a day with approved leave in the morning is not a late arrival. Full-day leave wins over a check-in. Work on a rest day or public holiday is only overtime.
+- **Excel export:** has a second sheet with the days, is always in Vietnamese, and waits for pending requests and missing check-outs.
 
 ### Version 4 — 2026-12-17
 

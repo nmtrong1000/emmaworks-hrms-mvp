@@ -24,15 +24,11 @@
       "policies": "Company policies",
       "teamAttendance": "Team attendance",
       "approvals": "Approvals",
-      "reports": "Reports",
+      "timesheets": "Monthly timesheet",
       "accounts": "Accounts",
       "calendar": "Holidays & make-up days",
       "leaveSettings": "Leave types",
       "auditLog": "Audit log"
-    },
-    "underConstruction": {
-      "title": "Under construction",
-      "body": "This screen comes in a later update."
     },
     "footer": {
       "copyright": "© {year} Emmaworks HRMS",

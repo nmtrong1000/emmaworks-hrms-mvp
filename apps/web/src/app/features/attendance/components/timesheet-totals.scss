@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+.figures + .figures {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}

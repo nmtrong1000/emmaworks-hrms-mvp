@@ -3,6 +3,7 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { Role } from '@api/common/auth/role';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
+import { formatHalfDays } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { type LeaveType, Prisma } from '@api/generated/prisma/client';
@@ -16,7 +17,7 @@ import type {
 } from './dto/leave-type.dto';
 import { LeaveErrorCode } from './leave.errors';
 import { type BalanceRule, findBalanceRuleProblem, readBalanceRule } from './helpers/entitlement';
-import { formatHalfDays, toHalfDays } from './helpers/leave-days';
+import { toHalfDays } from './helpers/leave-days';
 
 export interface LeaveTypeInfo {
   readonly id: string;

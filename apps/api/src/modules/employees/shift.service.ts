@@ -37,6 +37,10 @@ export interface StaffMember {
 }
 
 export interface StaffHistory {
+  readonly id: string;
+  readonly code: string;
+  readonly fullName: string;
+  readonly departmentName: string;
   readonly startDate: string;
   readonly lastWorkingDay: string | null;
   readonly assignments: readonly { readonly effectiveFrom: string; readonly shift: ShiftTimes }[];
@@ -52,6 +56,53 @@ const SHIFT_TIMES = { select: { name: true, startMinute: true, endMinute: true }
 type AssignmentWithShift = Prisma.ShiftAssignmentGetPayload<{
   include: { shift: typeof SHIFT_TIMES };
 }>;
+
+const STAFF_HISTORY = {
+  id: true,
+  code: true,
+  fullName: true,
+  department: { select: { name: true } },
+  startDate: true,
+  lastWorkingDay: true,
+  shiftAssignments: {
+    select: { effectiveFrom: true, shift: SHIFT_TIMES },
+    orderBy: { effectiveFrom: 'asc' },
+  },
+} as const satisfies Prisma.EmployeeSelect;
+
+function toStaffHistory(
+  employee: Prisma.EmployeeGetPayload<{ select: typeof STAFF_HISTORY }>,
+): StaffHistory {
+  return {
+    id: employee.id,
+    code: employee.code,
+    fullName: employee.fullName,
+    departmentName: employee.department.name,
+    startDate: formatDay(employee.startDate),
+    lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
+    assignments: employee.shiftAssignments.map((assignment) => ({
+      effectiveFrom: formatDay(assignment.effectiveFrom),
+      shift: toShiftTimes(assignment.shift),
+    })),
+  };
+}
+
+function getStaffWhere(from: string, to: string, filter: StaffFilter): Prisma.EmployeeWhereInput {
+  return {
+    startDate: { lte: parseDay(to) },
+    OR: [{ lastWorkingDay: null }, { lastWorkingDay: { gte: parseDay(from) } }],
+    departmentId: filter.departmentId,
+    AND:
+      filter.q === undefined
+        ? undefined
+        : {
+            OR: [
+              { fullName: { contains: filter.q, mode: 'insensitive' } },
+              { code: { contains: filter.q, mode: 'insensitive' } },
+            ],
+          },
+  };
+}
 
 function toShiftTimes(shift: ShiftTimes): ShiftTimes {
   return { name: shift.name, startMinute: shift.startMinute, endMinute: shift.endMinute };
@@ -352,23 +403,7 @@ export class ShiftService {
   async listStaffOn(day: string, filter: StaffFilter): Promise<StaffMember[]> {
     const date = parseDay(day);
     const employees = await this.prisma.employee.findMany({
-      where: {
-        startDate: { lte: date },
-        OR: [{ lastWorkingDay: null }, { lastWorkingDay: { gte: date } }],
-        departmentId: filter.departmentId,
-        ...(filter.q === undefined
-          ? {}
-          : {
-              AND: [
-                {
-                  OR: [
-                    { fullName: { contains: filter.q, mode: 'insensitive' } },
-                    { code: { contains: filter.q, mode: 'insensitive' } },
-                  ],
-                },
-              ],
-            }),
-      },
+      where: getStaffWhere(day, day, filter),
       orderBy: { fullName: 'asc' },
       select: {
         id: true,
@@ -397,29 +432,25 @@ export class ShiftService {
     });
   }
 
+  /** The employees who work at least one day of the period, by name. */
+  async listStaffHistories(from: string, to: string, filter: StaffFilter): Promise<StaffHistory[]> {
+    const employees = await this.prisma.employee.findMany({
+      where: getStaffWhere(from, to, filter),
+      orderBy: [{ fullName: 'asc' }, { code: 'asc' }],
+      select: STAFF_HISTORY,
+    });
+    return employees.map(toStaffHistory);
+  }
+
   async getStaffHistory(employeeId: string): Promise<StaffHistory> {
     const employee = await this.prisma.employee.findUnique({
       where: { id: employeeId },
-      select: {
-        startDate: true,
-        lastWorkingDay: true,
-        shiftAssignments: {
-          select: { effectiveFrom: true, shift: SHIFT_TIMES },
-          orderBy: { effectiveFrom: 'asc' },
-        },
-      },
+      select: STAFF_HISTORY,
     });
     if (employee === null) {
       throw new NotFoundException('No such employee');
     }
-    return {
-      startDate: formatDay(employee.startDate),
-      lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
-      assignments: employee.shiftAssignments.map((assignment) => ({
-        effectiveFrom: formatDay(assignment.effectiveFrom),
-        shift: toShiftTimes(assignment.shift),
-      })),
-    };
+    return toStaffHistory(employee);
   }
 
   private async countEmployeesByShift(day: string): Promise<Map<string, number>> {

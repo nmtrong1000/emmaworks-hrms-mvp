@@ -78,3 +78,17 @@ describe('AC-3.01 Admin manages departments, positions and shifts; HR views them
     );
   });
 });
+
+describe('AC-10.01 HR opens the monthly timesheet from the menu', () => {
+  describe('given the screens of the whole app', () => {
+    it.each([
+      ['HR', true],
+      ['EMPLOYEE', false],
+      ['ADMIN', false],
+    ] as const)('when %s opens the menu, then the timesheet screen shows: %s', (role, shown) => {
+      const labels = getLabels(role);
+
+      expect(labels.includes('shell.menu.timesheets')).toBe(shown);
+    });
+  });
+});

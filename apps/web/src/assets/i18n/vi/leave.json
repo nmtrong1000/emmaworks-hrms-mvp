@@ -61,6 +61,8 @@
       "empty": "Không có yêu cầu nghỉ phép nào",
       "emptyReview": "Không có yêu cầu nào đang chờ duyệt.",
       "emptyFiltered": "Không có yêu cầu nào khớp bộ lọc.",
+      "day": "Ngày nghỉ: {date}",
+      "clearDay": "Bỏ lọc ngày nghỉ {date}",
       "clearFilters": "Xoá bộ lọc",
       "confirmMessage": "{name}: {type}, {period}.",
       "approved": "Đã duyệt yêu cầu nghỉ phép."
@@ -83,11 +85,6 @@
     },
     "calendar": {
       "today": "Hôm nay",
-      "previous": "Tháng trước",
-      "next": "Tháng sau",
-      "pickMonth": "Chọn tháng",
-      "previousYear": "Năm trước",
-      "nextYear": "Năm sau",
       "day": "{date}, {count} sự kiện",
       "more": "Xem {count} sự kiện nữa ngày {date}",
       "legend": "Ghi chú màu",

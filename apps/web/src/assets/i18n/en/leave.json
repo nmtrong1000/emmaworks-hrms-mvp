@@ -61,6 +61,8 @@
       "empty": "No leave requests",
       "emptyReview": "No requests are waiting for you.",
       "emptyFiltered": "No requests match the filters.",
+      "day": "Day of leave: {date}",
+      "clearDay": "Clear the day of leave {date}",
       "clearFilters": "Clear filters",
       "confirmMessage": "{name}: {type}, {period}.",
       "approved": "Leave request approved."
@@ -83,11 +85,6 @@
     },
     "calendar": {
       "today": "Today",
-      "previous": "Previous month",
-      "next": "Next month",
-      "pickMonth": "Choose a month",
-      "previousYear": "Previous year",
-      "nextYear": "Next year",
       "day": "{date}, events: {count}",
       "more": "Show {count} more events of {date}",
       "legend": "Color legend",

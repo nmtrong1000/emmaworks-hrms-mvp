@@ -888,6 +888,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/timesheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the timesheet of every employee for a month */
+        get: operations["AttendanceController_listTimesheets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/timesheet-months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get what is left to settle before a month can be exported */
+        get: operations["AttendanceController_getTimesheetMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{employeeId}/timesheets/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the timesheet of an employee with each day of the month */
+        get: operations["AttendanceController_getEmployeeTimesheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/timesheets/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your timesheet for a month */
+        get: operations["AttendanceController_getOwnTimesheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/leave-types": {
         parameters: {
             query?: never;
@@ -1212,6 +1280,23 @@ export interface paths {
         head?: never;
         /** Enter the remaining annual leave at go-live, until the first leave request */
         patch: operations["LeaveController_updateOpeningBalance"];
+        trace?: never;
+    };
+    "/timesheet-months/{month}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build the Excel file of a month and get a link to download it */
+        post: operations["ReportsController_exportTimesheets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -1938,6 +2023,144 @@ export interface components {
             endAt: string;
             reason: string;
         };
+        TimesheetLeaveDto: {
+            /** Format: uuid */
+            leaveTypeId: string;
+            /** @example Phép năm */
+            leaveTypeName: string;
+            paid: boolean;
+            /** @example 1.5 */
+            days: string;
+        };
+        TimesheetDto: {
+            /** @example 2027-03 */
+            month: string;
+            /**
+             * Format: date
+             * @description The last day counted; null on the first day of the current month.
+             */
+            countedTo: string | null;
+            /** @description True for the current month, which counts up to yesterday. */
+            provisional: boolean;
+            /**
+             * @description Working days of the whole month.
+             * @example 23
+             */
+            monthWorkingDays: number;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            fullName: string;
+            departmentName: string;
+            /**
+             * @description Counted working days from the start date to the last working day.
+             * @example 13
+             */
+            workingDays: number;
+            /** @description Public holidays on Monday to Friday, in the same period. */
+            publicHolidays: number;
+            /** @example 19.5 */
+            workedDays: string;
+            /** @example 0.5 */
+            absentDays: string;
+            /** @example 1 */
+            incompleteDays: string;
+            lateArrivals: number;
+            /** @example 1.5 */
+            paidLeaveDays: string;
+            /** @example 0 */
+            unpaidLeaveDays: string;
+            /** @description Only the types with days. */
+            leaveDays: components["schemas"]["TimesheetLeaveDto"][];
+            /** @example 6.83 */
+            weekdayOvertimeHours: string;
+            /** @example 4.00 */
+            restDayOvertimeHours: string;
+            /** @example 0.00 */
+            publicHolidayOvertimeHours: string;
+            /** @description Days of full-day leave with a check-in; they count as leave. */
+            checkedInOnLeaveDates: string[];
+        };
+        MissingCheckOutDto: {
+            /** Format: uuid */
+            employeeId: string;
+            fullName: string;
+            /** Format: date */
+            date: string;
+        };
+        TimesheetMonthDto: {
+            /** @example 2027-03 */
+            month: string;
+            /**
+             * Format: date
+             * @description The last day counted; null on the first day of the current month.
+             */
+            countedTo: string | null;
+            /** @description True for the current month, which counts up to yesterday. */
+            provisional: boolean;
+            /**
+             * @description Working days of the whole month.
+             * @example 23
+             */
+            monthWorkingDays: number;
+            /** @description Pending correction requests of the counted days. */
+            pendingCorrections: number;
+            /** @description Pending overtime requests of the counted days. */
+            pendingOvertime: number;
+            /** @description Pending leave requests that touch a counted day. */
+            pendingLeave: number;
+            missingCheckOuts: components["schemas"]["MissingCheckOutDto"][];
+            /** @description True when nothing is pending or missing and a day is counted. */
+            canExport: boolean;
+        };
+        /** @enum {string} */
+        LeaveDayPart: "FULL_DAY" | "MORNING" | "AFTERNOON";
+        TimesheetDayLeaveDto: {
+            /** @example Phép năm */
+            leaveTypeName: string;
+            paid: boolean;
+            part: components["schemas"]["LeaveDayPart"];
+        };
+        TimesheetDayDto: {
+            /** Format: date */
+            date: string;
+            dayType: components["schemas"]["CalendarDayType"];
+            /** @description Name of the public holiday or make-up working day; null for a normal day. */
+            dayName: string | null;
+            /** @description Null when the employee has no shift. */
+            shiftName: string | null;
+            /**
+             * @description The shift times the day was judged by: as they were at check-in.
+             * @example 08:00
+             */
+            shiftStartTime: string | null;
+            /** @example 17:00 */
+            shiftEndTime: string | null;
+            /**
+             * Format: date-time
+             * @description First check-in.
+             */
+            checkInAt: string | null;
+            /**
+             * Format: date-time
+             * @description Last check-out.
+             */
+            checkOutAt: string | null;
+            status: components["schemas"]["AttendanceStatus"];
+            /** @description Checked in after the shift start, to the minute, on a working day. */
+            late: boolean;
+            /** @description Approved leave of the day. */
+            leaves: components["schemas"]["TimesheetDayLeaveDto"][];
+            /** @description Counted overtime, in whole minutes. */
+            overtimeMinutes: number;
+        };
+        EmployeeTimesheetDto: {
+            timesheet: components["schemas"]["TimesheetDto"];
+            /** @description True when the logged-in HR user may correct the days: not their own, unless they are the only active HR user. */
+            canCorrect: boolean;
+            /** @description The counted days, oldest first. */
+            days: components["schemas"]["TimesheetDayDto"][];
+        };
         YearlyLeaveRuleDto: {
             /** @description Null: everyone. A rule for one gender wins over one for everyone. */
             gender: components["schemas"]["Gender"] | null;
@@ -2196,8 +2419,6 @@ export interface components {
             /** @example Trùng lịch dự án */
             reason: string;
         };
-        /** @enum {string} */
-        LeaveDayPart: "FULL_DAY" | "MORNING" | "AFTERNOON";
         LeaveDayDto: {
             /** Format: uuid */
             employeeId: string;
@@ -2261,6 +2482,14 @@ export interface components {
              * @example 7.5
              */
             openingDays: string;
+        };
+        TimesheetExportDto: {
+            /** @example bang-cong-2027-03.xlsx */
+            fileName: string;
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
     };
     responses: never;
@@ -4572,6 +4801,144 @@ export interface operations {
             };
         };
     };
+    AttendanceController_listTimesheets: {
+        parameters: {
+            query: {
+                page?: number;
+                pageSize?: number;
+                /** @description Free-text search. */
+                q?: string;
+                month: string;
+                departmentId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimesheetDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_getTimesheetMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimesheetMonthDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_getEmployeeTimesheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeTimesheetDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AttendanceController_getOwnTimesheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimesheetDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     LeaveController_listLeaveTypes: {
         parameters: {
             query?: {
@@ -5329,6 +5696,39 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["LeaveBalanceDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_exportTimesheets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TimesheetExportDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

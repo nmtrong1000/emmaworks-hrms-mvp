@@ -15,9 +15,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
-import { type Observable, catchError, filter, map, of, scan, startWith, switchMap } from 'rxjs';
+import { type Observable, filter, map, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
-import { getErrorKey } from '@app/core/api/api-error';
+import {
+  type LoadState,
+  keepValueWhileLoading,
+  loadValue,
+  toLoadState,
+} from '@app/core/api/load-state';
 import { getCompanyToday, shiftMonth } from '@app/core/i18n/date-format';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { Busy } from '@app/shared/directives/busy';
@@ -29,22 +34,13 @@ import {
   type AttendanceTimesDialogData,
 } from '@app/features/attendance/components/attendance-times-dialog';
 import { OwnRequests } from '@app/features/attendance/components/own-requests';
+import { TimesheetPeriod } from '@app/features/attendance/components/timesheet-period';
+import { TimesheetTotals } from '@app/features/attendance/components/timesheet-totals';
 import {
   type AttendanceDay,
   type AttendanceMonth,
 } from '@app/features/attendance/models/attendance';
-
-type Loaded<T> =
-  | { readonly kind: 'loading' }
-  | { readonly kind: 'loaded'; readonly value: T; readonly isLoading: boolean }
-  | { readonly kind: 'failed'; readonly errorKey: string };
-
-function request<T>(source: Observable<T>): Observable<Loaded<T>> {
-  return source.pipe(
-    map((value): Loaded<T> => ({ kind: 'loaded', value, isLoading: false })),
-    catchError((error: unknown) => of<Loaded<T>>({ kind: 'failed', errorKey: getErrorKey(error) })),
-  );
-}
+import type { Timesheet } from '@app/features/attendance/models/timesheet';
 
 @Component({
   selector: 'app-attendance-page',
@@ -57,6 +53,8 @@ function request<T>(source: Observable<T>): Observable<Loaded<T>> {
     MatProgressBarModule,
     MatTableModule,
     OwnRequests,
+    TimesheetPeriod,
+    TimesheetTotals,
     TranslatePipe,
   ],
   templateUrl: './attendance-page.html',
@@ -79,30 +77,32 @@ export class AttendancePage {
   private readonly version = signal(0);
 
   /** Set from the answer of a check-in or check-out, so the card changes without a reload. */
-  protected readonly today = signal<Loaded<AttendanceDay>>({ kind: 'loading' });
+  protected readonly today = signal<LoadState<AttendanceDay>>({ kind: 'loading' });
 
-  // The rows stay on screen while the month loads again, so the page does not jump.
+  private readonly shownMonth = computed(() => ({ month: this.month(), version: this.version() }));
+
   protected readonly days = toSignal(
-    toObservable(computed(() => ({ month: this.month(), version: this.version() }))).pipe(
+    toObservable(this.shownMonth).pipe(
       switchMap(({ month }) =>
-        request(
+        loadValue(
           this.api
             .get('/me/attendance-months/{month}', { path: { month } })
             .pipe(map((value: AttendanceMonth) => [...value.days].reverse())),
-        ).pipe(startWith<Loaded<AttendanceDay[]>>({ kind: 'loading' })),
+        ),
       ),
-      scan(
-        (
-          previous: Loaded<AttendanceDay[]>,
-          next: Loaded<AttendanceDay[]>,
-        ): Loaded<AttendanceDay[]> =>
-          next.kind === 'loading' && previous.kind === 'loaded'
-            ? { ...previous, isLoading: true }
-            : next,
-        { kind: 'loading' },
-      ),
+      keepValueWhileLoading<AttendanceDay[]>(),
     ),
-    { initialValue: { kind: 'loading' } satisfies Loaded<AttendanceDay[]> },
+    { initialValue: { kind: 'loading' } satisfies LoadState<AttendanceDay[]> },
+  );
+
+  protected readonly timesheet = toSignal(
+    toObservable(this.shownMonth).pipe(
+      switchMap(({ month }) =>
+        loadValue<Timesheet>(this.api.get('/me/timesheets/{month}', { path: { month } })),
+      ),
+      keepValueWhileLoading<Timesheet>(),
+    ),
+    { initialValue: { kind: 'loading' } satisfies LoadState<Timesheet> },
   );
 
   constructor() {
@@ -205,7 +205,7 @@ export class AttendancePage {
   }
 
   private loadToday(): void {
-    request(this.api.get('/me/attendance/today'))
+    toLoadState(this.api.get('/me/attendance/today'))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((state) => {
         this.today.set(state);

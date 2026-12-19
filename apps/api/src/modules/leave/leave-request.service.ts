@@ -5,7 +5,7 @@ import { Role } from '@api/common/auth/role';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { formatDay, getToday, listDays, parseDay } from '@api/common/datetime/date';
+import { formatDay, formatHalfDays, getToday, listDays, parseDay } from '@api/common/datetime/date';
 import { FileService, LINK_VALID_SECONDS } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { Paged, getPageWindow } from '@api/common/http/paged';
@@ -28,7 +28,6 @@ import {
   isSelfApproval,
 } from '@api/modules/administration/administration.service';
 import {
-  formatHalfDays,
   LeaveDayPart,
   type LeavePeriod,
   countHalfDays,
@@ -68,6 +67,15 @@ const OPEN_STATUSES = [LeaveRequestStatus.PENDING, LeaveRequestStatus.APPROVED];
 
 // Serializes one employee's requests, so two cannot both pass the balance and overlap checks.
 const LEAVE_LOCK_KEY = 5_010_002;
+
+export interface ApprovedLeaveDay {
+  readonly employeeId: string;
+  readonly date: string;
+  readonly part: LeaveDayPart;
+  readonly leaveTypeId: string;
+  readonly leaveTypeName: string;
+  readonly paid: boolean;
+}
 
 interface Viewer {
   readonly approver: Approver;
@@ -417,6 +425,61 @@ export class LeaveRequestService {
           ];
     });
     return { date, items };
+  }
+
+  /** One item per employee, day and request, weekends and public holidays included. */
+  async listApprovedLeaveDays(
+    from: string,
+    to: string,
+    employeeId?: string,
+  ): Promise<ApprovedLeaveDay[]> {
+    const requests = await this.prisma.leaveRequest.findMany({
+      where: {
+        employeeId,
+        status: LeaveRequestStatus.APPROVED,
+        startDate: { lte: parseDay(to) },
+        endDate: { gte: parseDay(from) },
+      },
+      select: {
+        employeeId: true,
+        startDate: true,
+        startHalf: true,
+        endDate: true,
+        endHalf: true,
+        leaveType: { select: { id: true, name: true, paid: true } },
+      },
+      orderBy: [{ leaveType: { sortOrder: 'asc' } }, { startDate: 'asc' }, { id: 'asc' }],
+    });
+    return requests.flatMap((request) => {
+      const period = toPeriod(request);
+      const first = period.startDate > from ? period.startDate : from;
+      const last = period.endDate < to ? period.endDate : to;
+      return listDays(first, last).flatMap((date) => {
+        const part = getDayPart(period, date);
+        return part === null
+          ? []
+          : [
+              {
+                employeeId: request.employeeId,
+                date,
+                part,
+                leaveTypeId: request.leaveType.id,
+                leaveTypeName: request.leaveType.name,
+                paid: request.leaveType.paid,
+              },
+            ];
+      });
+    });
+  }
+
+  countPendingBetween(from: string, to: string): Promise<number> {
+    return this.prisma.leaveRequest.count({
+      where: {
+        status: LeaveRequestStatus.PENDING,
+        startDate: { lte: parseDay(to) },
+        endDate: { gte: parseDay(from) },
+      },
+    });
   }
 
   async createAttachmentUpload(
