@@ -18,6 +18,7 @@ import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator'
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, debounceTime, map, of, switchMap } from 'rxjs';
@@ -28,7 +29,6 @@ import { FileTransfer } from '@app/core/files/file-transfer';
 import { EmptyState } from '@app/shared/components/empty-state';
 import { MonthNav } from '@app/shared/components/month-nav';
 import { Person } from '@app/shared/components/person';
-import { StatusChip } from '@app/shared/components/status-chip';
 import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ExportBlockers } from '@app/features/attendance/components/export-blockers';
@@ -66,11 +66,11 @@ interface ListFilter {
     MatProgressBarModule,
     MatSelectModule,
     MatTableModule,
+    MatTooltipModule,
     MonthNav,
     NgTemplateOutlet,
     Person,
     RouterLink,
-    StatusChip,
     TimesheetPeriod,
     TranslatePipe,
   ],

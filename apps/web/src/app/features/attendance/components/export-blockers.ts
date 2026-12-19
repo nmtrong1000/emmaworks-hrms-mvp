@@ -11,7 +11,7 @@ import type { TimesheetMonth } from '@app/features/attendance/models/timesheet';
   template: `
     @let missing = month().missingCheckOuts;
     @if (total() > 0) {
-      <section class="card">
+      <section class="task-card">
         <p class="title" role="status">
           <mat-icon aria-hidden="true">pending_actions</mat-icon>
           {{ 'attendance.timesheet.blocked' | translate: { count: total() } }}
@@ -62,13 +62,14 @@ import type { TimesheetMonth } from '@app/features/attendance/models/timesheet';
         </ul>
       </section>
     } @else if (month().canExport) {
-      <p class="card title ready" role="status">
-        <mat-icon aria-hidden="true">check_circle</mat-icon>
-        {{ 'attendance.timesheet.ready' | translate }}
-      </p>
+      <div class="task-card">
+        <p class="title ready" role="status">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>
+          {{ 'attendance.timesheet.ready' | translate }}
+        </p>
+      </div>
     }
   `,
-  styleUrl: './export-blockers.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExportBlockers {

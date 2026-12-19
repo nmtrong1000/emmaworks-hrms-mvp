@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { type IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 export interface PageTab {
@@ -34,7 +34,7 @@ export const POLICY_TABS: readonly PageTab[] = [
           [routerLink]="tab.path"
           routerLinkActive
           #active="routerLinkActive"
-          [routerLinkActiveOptions]="{ exact: true }"
+          [routerLinkActiveOptions]="match"
           [active]="active.isActive"
         >
           {{ tab.label | translate }}
@@ -48,4 +48,12 @@ export const POLICY_TABS: readonly PageTab[] = [
 })
 export class PageTabs {
   readonly tabs = input.required<readonly PageTab[]>();
+
+  /** A tab stays active when the address also has a filter, such as one day of leave. */
+  protected readonly match: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
 }

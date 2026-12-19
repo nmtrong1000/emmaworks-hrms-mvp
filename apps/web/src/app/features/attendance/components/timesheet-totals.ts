@@ -16,22 +16,6 @@ import { TOTAL_GROUPS, type Timesheet } from '@app/features/attendance/models/ti
         }
       </dl>
     }
-    @if (timesheet().leaveDays.length > 0) {
-      <h3>{{ 'attendance.timesheet.leaveTypes' | translate }}</h3>
-      <dl class="leaves">
-        @for (leave of timesheet().leaveDays; track leave.leaveTypeId) {
-          <div>
-            <dt>
-              {{ leave.leaveTypeName }} ({{
-                (leave.paid ? 'attendance.timesheet.paid' : 'attendance.timesheet.unpaid')
-                  | translate
-              }})
-            </dt>
-            <dd>{{ leave.days }}</dd>
-          </div>
-        }
-      </dl>
-    }
   `,
   styleUrl: './timesheet-totals.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

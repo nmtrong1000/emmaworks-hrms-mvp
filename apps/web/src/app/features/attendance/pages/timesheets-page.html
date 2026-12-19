@@ -71,18 +71,14 @@
               [routerLink]="['/timesheets', row.employeeId]"
               [queryParams]="{ month: month() }"
             >
-              <app-person
-                [name]="row.fullName"
-                [detail]="row.employeeCode + ' · ' + row.departmentName"
-              />
+              <span class="person-cell">
+                <app-person
+                  [name]="row.fullName"
+                  [detail]="row.employeeCode + ' · ' + row.departmentName"
+                />
+                <ng-container *ngTemplateOutlet="leaveFlag; context: { $implicit: row }" />
+              </span>
             </a>
-            @if (row.checkedInOnLeaveDates.length > 0) {
-              <app-status-chip
-                class="flag"
-                tone="pending"
-                [label]="'attendance.timesheet.checkedInOnLeave' | translate"
-              />
-            }
           </td>
         </ng-container>
         @for (total of totals; track total) {
@@ -110,14 +106,11 @@
             [routerLink]="['/timesheets', row.employeeId]"
             [queryParams]="{ month: month() }"
           >
-            <app-person [name]="row.fullName" [detail]="row.departmentName" />
+            <span class="person-cell">
+              <app-person [name]="row.fullName" [detail]="row.departmentName" />
+              <ng-container *ngTemplateOutlet="leaveFlag; context: { $implicit: row }" />
+            </span>
           </a>
-          @if (row.checkedInOnLeaveDates.length > 0) {
-            <app-status-chip
-              tone="pending"
-              [label]="'attendance.timesheet.checkedInOnLeave' | translate"
-            />
-          }
           <dl class="card-totals">
             @for (total of totals; track total) {
               <div>
@@ -165,5 +158,22 @@
   <span [class]="total" [class.zero]="+row[total] === 0">{{ row[total] }}</span>
   @if (total === 'workedDays') {
     <span class="zero">{{ ' / ' + row.workingDays }}</span>
+  }
+</ng-template>
+
+<ng-template #leaveFlag let-row>
+  @if (row.checkedInOnLeaveDates.length > 0) {
+    @let flag =
+      ('attendance.timesheet.checkedInOnLeave' | translate) +
+      ': ' +
+      row.checkedInOnLeaveDates.join(', ');
+    <mat-icon
+      class="leave-flag"
+      role="img"
+      aria-hidden="false"
+      [attr.aria-label]="flag"
+      [matTooltip]="flag"
+      >event_busy</mat-icon
+    >
   }
 </ng-template>

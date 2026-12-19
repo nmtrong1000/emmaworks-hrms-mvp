@@ -19,8 +19,10 @@ import { ApiClient } from '@app/core/api/api-client';
 import { type LoadState, keepValueWhileLoading, loadValue } from '@app/core/api/load-state';
 import { Breadcrumb } from '@app/shared/components/breadcrumb';
 import { MonthNav } from '@app/shared/components/month-nav';
+import { StatusChip } from '@app/shared/components/status-chip';
 import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
 import { LeaveChip } from '@app/features/attendance/components/leave-chip';
+import { LeaveCheckIns } from '@app/features/attendance/components/leave-check-ins';
 import { TimesheetPeriod } from '@app/features/attendance/components/timesheet-period';
 import { TimesheetTotals } from '@app/features/attendance/components/timesheet-totals';
 import {
@@ -38,10 +40,12 @@ import { AttendanceCorrector } from '@app/features/attendance/services/attendanc
     AttendanceStatus,
     Breadcrumb,
     DatePipe,
+    LeaveCheckIns,
     LeaveChip,
     MatProgressBarModule,
     MatTableModule,
     MonthNav,
+    StatusChip,
     TimesheetPeriod,
     TimesheetTotals,
     TranslatePipe,

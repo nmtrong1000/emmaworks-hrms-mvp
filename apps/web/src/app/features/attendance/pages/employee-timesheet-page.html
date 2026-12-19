@@ -33,14 +33,7 @@
   @case ('loaded') {
     @let sheet = current.value.timesheet;
     @let canCorrect = current.value.canCorrect;
-    @if (sheet.checkedInOnLeaveDates.length > 0) {
-      <p class="page-notice" role="status">
-        {{
-          'attendance.timesheet.checkedInOnLeaveDates'
-            | translate: { dates: sheet.checkedInOnLeaveDates.join(', ') }
-        }}
-      </p>
-    }
+    <app-leave-check-ins [value]="current.value" />
     <section class="form-card">
       <h2 class="form-title">
         {{ 'attendance.timesheet.title' | translate: { month: sheet.month } }}
@@ -111,6 +104,12 @@
             <td mat-cell *matCellDef="let day">
               <div class="status-cell">
                 <app-attendance-status [day]="day" />
+                @if (sheet.checkedInOnLeaveDates.includes(day.date)) {
+                  <app-status-chip
+                    tone="rejected"
+                    [label]="'attendance.timesheet.checkedInOnLeave' | translate"
+                  />
+                }
                 @for (leave of day.leaves; track $index) {
                   <app-leave-chip [type]="leave.leaveTypeName" [part]="leave.part" />
                 }
@@ -160,6 +159,12 @@
             </div>
             <div class="status-cell">
               <app-attendance-status [day]="day" />
+              @if (sheet.checkedInOnLeaveDates.includes(day.date)) {
+                <app-status-chip
+                  tone="rejected"
+                  [label]="'attendance.timesheet.checkedInOnLeave' | translate"
+                />
+              }
               @for (leave of day.leaves; track $index) {
                 <app-leave-chip [type]="leave.leaveTypeName" [part]="leave.part" />
               }

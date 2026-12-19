@@ -913,11 +913,17 @@ export class FakeApi {
   ): Promise<void> {
     if (method === 'GET') {
       const status = url.searchParams.get('status');
+      const employeeId = url.searchParams.get('employeeId');
+      const from = url.searchParams.get('from');
+      const to = url.searchParams.get('to');
       return page(
         route,
         this.leaveRequests.filter(
           (item) =>
             (status === null || item.status === status) &&
+            (employeeId === null || item.employeeId === employeeId) &&
+            (from === null || item.endDate >= from) &&
+            (to === null || item.startDate <= to) &&
             (own === undefined || item.employeeId === own.id),
         ),
       );

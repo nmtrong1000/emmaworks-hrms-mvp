@@ -44,7 +44,14 @@ td app-person {
   min-width: 180px;
   padding: 8px 0;
 }
-.flag {
-  display: block;
-  margin-bottom: 8px;
+.person-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+// Above the layer of the row link, so the tooltip opens; a click still follows the link around it.
+.leave-flag {
+  position: relative;
+  z-index: 1;
+  color: light-dark(#5c4300, #ffdf8a);
 }

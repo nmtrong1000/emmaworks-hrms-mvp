@@ -41,10 +41,7 @@
       },
       "missingCheckOuts": "Days without check-out",
       "checkedInOnLeave": "Checked in on leave",
-      "checkedInOnLeaveDates": "Checked in on a day of leave: {dates}. These days count as leave. If the employee did work, cancel the leave request.",
-      "leaveTypes": "Leave by type",
-      "paid": "paid",
-      "unpaid": "unpaid",
+      "checkedInOnLeaveHint": "These days count as leave. If the employee did work, open the leave request and cancel it.",
       "overtimeMinutes": "Overtime (minutes)",
       "totals": {
         "workingDays": "Employee's working days",

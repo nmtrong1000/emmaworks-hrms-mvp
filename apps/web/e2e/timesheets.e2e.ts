@@ -24,7 +24,7 @@ async function start(
   await expect(page).toHaveURL('/');
 }
 
-function addAn(fields: Parameters<FakeApi['addTimesheet']>[1] = {}): void {
+function addAn(fields: Parameters<FakeApi['addTimesheet']>[1] = {}) {
   const an = api.addEmployee({
     code: 'NV001',
     fullName: 'Nguyễn Văn An',
@@ -32,6 +32,7 @@ function addAn(fields: Parameters<FakeApi['addTimesheet']>[1] = {}): void {
   });
   anId = an.id;
   api.addTimesheet(an, fields);
+  return an;
 }
 
 function addDay(date: string, fields: Partial<FakeApi['timesheetDays'][number]>): void {
@@ -189,12 +190,13 @@ test.describe('AC-10.15 HR sees and corrects the days of an employee', () => {
       addAn({
         absentDays: '1',
         incompleteDays: '1',
-        paidLeaveDays: '1.5',
-        leaveDays: [
-          { leaveTypeId: api.leaveTypes[0].id, leaveTypeName: 'Phép năm', paid: true, days: '1.5' },
-        ],
+        paidLeaveDays: '1',
       });
       addDay('2027-03-09', {});
+      addDay('2027-03-10', {
+        status: 'OFF',
+        leaves: [{ leaveTypeName: 'Phép năm', paid: true, part: 'FULL_DAY' }],
+      });
       addDay('2027-03-11', { checkInAt: '2027-03-11T00:55:00.000Z', status: 'INCOMPLETE' });
       addDay('2027-03-14', { dayType: 'REST_DAY', status: 'OFF' });
       await page.goto('/timesheets?month=2027-03');
@@ -208,7 +210,7 @@ test.describe('AC-10.15 HR sees and corrects the days of an employee', () => {
       await expect(getRecord(page, isMobile, '2027-03-09')).toContainText('Vắng');
       await expect(getRecord(page, isMobile, '2027-03-11')).toContainText('Thiếu check-out');
       await expect(page.getByText('2027-03-14')).toHaveCount(0);
-      await expect(getTotal(page, 'Phép năm \\(có lương\\)')).toHaveText('1.5');
+      await expect(getRecord(page, isMobile, '2027-03-10')).toContainText('Phép năm');
     });
 
     test('when HR corrects 2027-03-11, then the day is complete', async ({ page, isMobile }) => {
@@ -265,7 +267,28 @@ test.describe('AC-10.10 leave with a check-in is flagged for HR', () => {
   test.describe('given An was on annual leave on 2027-03-10 and checked in', () => {
     test.beforeEach(async ({ page }) => {
       await start(page, USERS.hr, 'HR');
-      addAn({ paidLeaveDays: '1', checkedInOnLeaveDates: ['2027-03-10'] });
+      const an = addAn({ paidLeaveDays: '1', checkedInOnLeaveDates: ['2027-03-10'] });
+      for (const [day, reason] of [
+        ['2027-03-10', 'Khám bệnh'],
+        ['2027-03-22', 'Về quê'],
+      ]) {
+        api.addLeaveRequest(an, {
+          startDate: day,
+          startHalf: 'MORNING',
+          endDate: day,
+          endHalf: 'AFTERNOON',
+          reason,
+          status: 'APPROVED',
+          canDecide: false,
+          canCancel: true,
+        });
+      }
+      addDay('2027-03-10', {
+        checkInAt: '2027-03-10T01:00:00.000Z',
+        checkOutAt: '2027-03-10T10:00:00.000Z',
+        status: 'PRESENT',
+        leaves: [{ leaveTypeName: 'Phép năm', paid: true, part: 'FULL_DAY' }],
+      });
     });
 
     test('when HR opens the month and then An, then both pages say so', async ({
@@ -273,12 +296,41 @@ test.describe('AC-10.10 leave with a check-in is flagged for HR', () => {
       isMobile,
     }) => {
       await page.goto('/timesheets?month=2027-03');
-      await expect(getRecord(page, isMobile, 'Nguyễn Văn An')).toContainText(
-        'Chấm công khi nghỉ phép',
-      );
+      const flag = getRecord(page, isMobile, 'Nguyễn Văn An').getByRole('img', {
+        name: 'Chấm công khi nghỉ phép: 2027-03-10',
+      });
+      await expect(flag).toBeVisible();
 
       await page.getByRole('link', { name: 'Nguyễn Văn An' }).filter({ visible: true }).click();
-      await expect(page.getByRole('status').filter({ hasText: '2027-03-10' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Chấm công khi nghỉ phép 1' })).toBeVisible();
+      await expect(getRecord(page, isMobile, '2027-03-10')).toContainText(
+        'Chấm công khi nghỉ phép',
+      );
+    });
+
+    test('when HR opens the day in the card, then only the leave request of that day is listed', async ({
+      page,
+      isMobile,
+    }) => {
+      await page.goto(`/timesheets/${anId}?month=2027-03`);
+      await page.getByRole('button', { name: 'Chấm công khi nghỉ phép 1' }).click();
+      await page.getByRole('link', { name: '2027-03-10 Phép năm' }).click();
+
+      const request = getRecord(page, isMobile, 'Nguyễn Văn An');
+      await expect(request).toHaveCount(1);
+      await expect(request).toContainText('Khám bệnh');
+      await expect(page.getByRole('tab', { name: 'Nghỉ phép' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+
+      await request.getByRole('button', { name: 'Thao tác' }).click();
+      await page.getByRole('menuitem', { name: 'Huỷ yêu cầu' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Huỷ yêu cầu' }).click();
+      await expect(request).toContainText('Đã huỷ');
+
+      await page.getByRole('button', { name: 'Bỏ lọc ngày nghỉ 2027-03-10' }).click();
+      await expect(page.getByText('Không có yêu cầu nào đang chờ duyệt.')).toBeVisible();
     });
   });
 });
