@@ -12,8 +12,6 @@
       "title": "Tài khoản",
       "invite": "Mời quản trị",
       "inviteAction": "Mời",
-      "search": "Tìm theo tên hoặc email",
-      "all": "Tất cả",
       "notInvited": "Chưa mời",
       "invited": "Đã gửi lời mời.",
       "roleChanged": "Đã đổi vai trò. Người dùng thấy vai trò mới trong vòng 1 giờ.",
@@ -40,7 +38,11 @@
         "confirm": "Gửi lại",
         "done": "Đã gửi lại lời mời."
       },
-      "empty": "Không có tài khoản nào"
+      "empty": "Không có tài khoản nào",
+      "tabs": {
+        "accounts": "Tài khoản"
+      },
+      "emptyUninvited": "Mọi nhân viên đang làm đều đã được mời."
     },
     "invite": {
       "employeeTitle": "Mời nhân viên",
@@ -49,10 +51,7 @@
     },
     "auditLog": {
       "title": "Nhật ký",
-      "from": "Từ ngày",
-      "to": "Đến ngày",
       "actor": "Người thực hiện",
-      "everyone": "Tất cả",
       "when": "Thời gian",
       "action": "Thao tác",
       "employee": "Nhân viên",
@@ -123,7 +122,8 @@
         "workDate": "Ngày công",
         "workEmail": "Email công việc",
         "year": "Năm"
-      }
+      },
+      "entityType": "Loại bản ghi"
     },
     "calendar": {
       "title": "Lịch nghỉ lễ & làm bù",
@@ -210,8 +210,7 @@
       "addRule": "Thêm mức",
       "removeRule": "Xoá mức",
       "everyone": "Tất cả",
-      "serviceYears": "Nhập số năm từ 1 đến 50.",
-      "unpaid": "Không lương"
+      "serviceYears": "Nhập số năm từ 1 đến 50."
     }
   }
 }

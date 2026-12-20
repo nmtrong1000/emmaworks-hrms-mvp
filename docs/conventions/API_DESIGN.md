@@ -71,10 +71,14 @@ Every list route is paged and takes these query parameters:
 | `page` | Page number, from 1 | `1` |
 | `pageSize` | Items per page, at most 100 | `20` |
 | `sort` | Field name, `-` for descending: `-createdAt` | per route |
-| `q` | Free-text search | — |
+| `q` | Text to search for in every search field of the list, with or without accents | — |
 | `from`, `to` | Date range, inclusive, `YYYY-MM-DD` | — |
-| other | Filter by field name: `status=PENDING` | — |
+| other | Filter by field name; repeated for several values: `status=PENDING&status=APPROVED` | — |
 
+- A list sorts by every data column and filters by every column with a fixed set of values, department, position, shift and date. Which of them a screen offers is set on the screen.
+- Rows with the same sorted value keep the default order, which ends in a unique column. Rows without a value come last in both directions.
+- A `sort` the list does not offer is `400`; one the caller's role may not see, or a filter on such a field, is `403`.
+- The query DTO extends `buildSortedQuery` or `buildSearchQuery` and uses the filter decorators, all in `common/http/list-query.ts`.
 - `data` is the array of items; paging is in `meta.pagination`.
 - The service returns `{ items, total }`.
 

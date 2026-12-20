@@ -1,8 +1,11 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsOptional, MaxLength } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsIn, MaxLength } from 'class-validator';
 import { Role, STAFF_ROLES, type StaffRole } from '@api/common/auth/role';
-import { ListQueryDto } from '@api/common/http/paged';
+import { FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { AccountStatus, Language } from '@api/generated/prisma/enums';
+
+const SORT_FIELDS = ['email', 'role', 'language', 'status'] as const;
+export type AccountSortField = (typeof SORT_FIELDS)[number];
 
 export class UserAccountDto {
   @ApiProperty({ format: 'uuid' })
@@ -27,16 +30,15 @@ export class UserAccountDto {
   readonly createdAt!: string;
 }
 
-export class ListUserAccountsQueryDto extends ListQueryDto {
-  @ApiPropertyOptional({ enum: Role, enumName: 'Role' })
-  @IsOptional()
-  @IsIn(Object.values(Role))
-  readonly role?: Role;
+export class ListUserAccountsQueryDto extends buildSearchQuery(SORT_FIELDS) {
+  @FilterValues(Role, 'Role')
+  readonly role?: Role[];
 
-  @ApiPropertyOptional({ enum: AccountStatus, enumName: 'AccountStatus' })
-  @IsOptional()
-  @IsIn(Object.values(AccountStatus))
-  readonly status?: AccountStatus;
+  @FilterValues(Language, 'Language')
+  readonly language?: Language[];
+
+  @FilterValues(AccountStatus, 'AccountStatus')
+  readonly status?: AccountStatus[];
 }
 
 export class InviteAdminDto {

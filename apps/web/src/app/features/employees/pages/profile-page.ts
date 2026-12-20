@@ -141,7 +141,7 @@ export class ProfilePage {
   private loadPending(): Observable<ProfileChangeRequest | null> {
     return this.api
       .getPage('/me/profile-change-requests', {
-        query: { page: 1, pageSize: 1, status: 'PENDING' },
+        query: { page: 1, pageSize: 1, status: ['PENDING'] },
       })
       .pipe(
         map(({ items }) => items[0] ?? null),

@@ -1,19 +1,16 @@
-import {
-  ApiProperty,
-  ApiPropertyOptional,
-  IntersectionType,
-  PartialType,
-  PickType,
-} from '@nestjs/swagger';
+import { ApiProperty, IntersectionType, PartialType, PickType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
-import { ListQueryDto } from '@api/common/http/paged';
+import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { FilterDay, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { ProfileChangeRequestStatus } from '@api/generated/prisma/enums';
 import {
   PROFILE_CHANGE_FIELDS,
   type ProfileChangeField,
 } from '@api/modules/employees/helpers/personal-details';
 import { CreateEmployeeDto, PersonalDetailsDto } from './employee.dto';
+
+const SORT_FIELDS = ['employeeName', 'createdAt', 'status'] as const;
+export type ProfileChangeSortField = (typeof SORT_FIELDS)[number];
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
@@ -31,14 +28,15 @@ export class RejectProfileChangeRequestDto {
   readonly reason!: string;
 }
 
-export class ListProfileChangeRequestsQueryDto extends ListQueryDto {
-  @ApiPropertyOptional({
-    enum: ProfileChangeRequestStatus,
-    enumName: 'ProfileChangeRequestStatus',
-  })
-  @IsOptional()
-  @IsIn(Object.values(ProfileChangeRequestStatus))
-  readonly status?: ProfileChangeRequestStatus;
+export class ListProfileChangeRequestsQueryDto extends buildSearchQuery(SORT_FIELDS) {
+  @FilterValues(ProfileChangeRequestStatus, 'ProfileChangeRequestStatus')
+  readonly status?: ProfileChangeRequestStatus[];
+
+  @FilterDay()
+  readonly from?: string;
+
+  @FilterDay()
+  readonly to?: string;
 }
 
 export class ProfileChangeDto {

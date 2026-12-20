@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,12 +10,15 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
+import { formatTime } from '@app/core/i18n/date-format';
 import { type LoadState, keepValueWhileLoading, loadValue } from '@app/core/api/load-state';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { createTable, loadRows } from '@app/shared/table-state';
 import { Breadcrumb } from '@app/shared/components/breadcrumb';
 import { MonthNav } from '@app/shared/components/month-nav';
 import { StatusChip } from '@app/shared/components/status-chip';
@@ -26,6 +28,12 @@ import { LeaveCheckIns } from '@app/features/attendance/components/leave-check-i
 import { TimesheetPeriod } from '@app/features/attendance/components/timesheet-period';
 import { TimesheetTotals } from '@app/features/attendance/components/timesheet-totals';
 import {
+  ATTENDANCE_STATUS_OPTIONS,
+  DAY_SORT_READERS,
+  type DayQuery,
+  formatShift,
+} from '@app/features/attendance/models/attendance';
+import {
   type EmployeeTimesheet,
   type TimesheetDay,
   getMonthRange,
@@ -34,16 +42,20 @@ import {
 } from '@app/features/attendance/models/timesheet';
 import { AttendanceCorrector } from '@app/features/attendance/services/attendance-corrector';
 
+interface TimesheetDayQuery extends Omit<DayQuery, 'sort'> {
+  readonly sort?: DayQuery['sort'] | 'overtimeMinutes' | '-overtimeMinutes';
+}
+
 @Component({
   selector: 'app-employee-timesheet-page',
   imports: [
+    DataTable,
+    TableCell,
     AttendanceStatus,
     Breadcrumb,
-    DatePipe,
     LeaveCheckIns,
     LeaveChip,
     MatProgressBarModule,
-    MatTableModule,
     MonthNav,
     StatusChip,
     TimesheetPeriod,
@@ -66,7 +78,6 @@ export class EmployeeTimesheetPage {
     transform: readMonth,
   });
 
-  protected readonly columns = ['date', 'shift', 'checkIn', 'checkOut', 'status', 'overtime'];
   protected readonly range = getMonthRange();
   private readonly version = signal(0);
 
@@ -87,13 +98,72 @@ export class EmployeeTimesheetPage {
     { initialValue: { kind: 'loading' } satisfies LoadState<EmployeeTimesheet> },
   );
 
-  protected readonly days = computed(() => {
+  private readonly days = computed(() => {
     const state = this.state();
     return state.kind === 'loaded' ? state.value.days.filter(isWorthShowing) : [];
   });
 
+  protected readonly table = createTable({
+    name: 'employee-timesheet',
+    columns: [
+      {
+        key: 'date',
+        label: 'attendance.fields.date',
+        sort: 'date',
+        text: ({ date }: TimesheetDay) => date,
+      },
+      {
+        key: 'shift',
+        label: 'attendance.fields.shift',
+        text: formatShift,
+      },
+      {
+        key: 'checkIn',
+        label: 'attendance.fields.checkIn',
+        sort: 'checkInAt',
+        text: ({ checkInAt }: TimesheetDay) => formatTime(checkInAt),
+      },
+      {
+        key: 'checkOut',
+        label: 'attendance.fields.checkOut',
+        sort: 'checkOutAt',
+        text: ({ checkOutAt }: TimesheetDay) => formatTime(checkOutAt),
+      },
+      { key: 'status', label: 'attendance.fields.status' },
+      {
+        key: 'overtime',
+        label: 'attendance.timesheet.overtimeMinutes',
+        sort: 'overtimeMinutes',
+        numeric: true,
+        text: ({ overtimeMinutes }: TimesheetDay) => overtimeMinutes,
+      },
+    ],
+    filters: [
+      {
+        kind: 'values',
+        key: 'status',
+        label: 'attendance.fields.status',
+        options: ATTENDANCE_STATUS_OPTIONS,
+      },
+    ],
+    hasPaging: false,
+    reloadOn: this.days,
+    load: ({ sort, status }: TimesheetDayQuery) =>
+      loadRows(
+        this.days().filter((day) => status?.includes(day.status) ?? true),
+        sort,
+        {
+          ...DAY_SORT_READERS,
+          overtimeMinutes: ({ overtimeMinutes }: TimesheetDay) => overtimeMinutes,
+        },
+      ),
+  });
+
   protected openMonth(month: string): void {
-    void this.router.navigate(['/timesheets', this.employeeId()], { queryParams: { month } });
+    void this.router.navigate(['/timesheets', this.employeeId()], {
+      queryParams: { month },
+      queryParamsHandling: 'merge',
+    });
   }
 
   protected correct({ timesheet }: EmployeeTimesheet, day: TimesheetDay): void {

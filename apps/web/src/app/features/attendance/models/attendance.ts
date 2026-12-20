@@ -1,5 +1,7 @@
 import type { components } from '@app/core/api/schema';
+import { formatTime } from '@app/core/i18n/date-format';
 import type { StatusTone } from '@app/shared/components/status-chip';
+import type { FilterOption } from '@app/shared/table-config';
 
 type Schemas = components['schemas'];
 
@@ -24,4 +26,27 @@ export const ATTENDANCE_STATUS_TONE: Readonly<Record<AttendanceStatus, StatusTon
   NOT_CHECKED_IN: 'cancelled',
   ABSENT: 'rejected',
   OFF: 'cancelled',
+};
+
+export const ATTENDANCE_STATUS_OPTIONS: readonly FilterOption[] = ATTENDANCE_STATUSES.map(
+  (value) => ({ value, label: `attendance.status.${value}` }),
+);
+
+export function formatShift({
+  shiftStartTime,
+  shiftEndTime,
+}: Pick<AttendanceDay, 'shiftStartTime' | 'shiftEndTime'>): string | null {
+  return shiftStartTime === null ? null : `${shiftStartTime}–${shiftEndTime ?? ''}`;
+}
+
+/** The query of a month of days that is already in the browser. */
+export interface DayQuery {
+  readonly sort?: 'date' | '-date' | 'checkInAt' | '-checkInAt' | 'checkOutAt' | '-checkOutAt';
+  readonly status?: AttendanceStatus[];
+}
+
+export const DAY_SORT_READERS = {
+  date: (day: AttendanceDay) => day.date,
+  checkInAt: (day: AttendanceDay) => formatTime(day.checkInAt),
+  checkOutAt: (day: AttendanceDay) => formatTime(day.checkOutAt),
 };

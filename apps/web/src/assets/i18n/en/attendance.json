@@ -17,12 +17,8 @@
     },
     "team": {
       "title": "Team attendance",
-      "search": "Search by name or code",
-      "all": "All",
       "empty": "No employees",
       "emptyAll": "No employees work on this day.",
-      "emptyFiltered": "No employees match the filters.",
-      "clearFilters": "Clear filters",
       "correct": "Correct"
     },
     "timesheet": {
@@ -84,11 +80,6 @@
       "OFF": "Off",
       "LATE": "Late"
     },
-    "dayType": {
-      "WORKING_DAY": "Working day",
-      "REST_DAY": "Weekend",
-      "DAY_OFF": "Day off"
-    },
     "requests": {
       "newCorrection": "Request a correction",
       "newOvertime": "Register overtime",
@@ -111,7 +102,6 @@
       "emptyMine": "You have not sent any requests.",
       "emptyMineHint": "Forgot to check in or worked late? Choose Request a correction or Register overtime.",
       "emptyReview": "No requests are waiting for approval.",
-      "emptyFiltered": "No requests match the filters.",
       "sent": "Request sent.",
       "cancelled": "Request cancelled.",
       "approved": "Request approved.",

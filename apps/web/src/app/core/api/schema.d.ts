@@ -1532,6 +1532,8 @@ export interface components {
             /** @description Null for Admin. */
             status: components["schemas"]["EmployeeStatus"] | null;
         };
+        /** @enum {string} */
+        AccountFilter: "ACTIVE" | "DEACTIVATED" | "CLOSED" | "NONE";
         /**
          * @description Null only on profiles made before it was required.
          * @enum {string}
@@ -2567,10 +2569,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "email" | "-email" | "role" | "-role" | "language" | "-language" | "status" | "-status";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
-                role?: components["schemas"]["Role"];
-                status?: components["schemas"]["AccountStatus"];
+                role?: components["schemas"]["Role"][];
+                language?: components["schemas"]["Language"][];
+                status?: components["schemas"]["AccountStatus"][];
             };
             header?: never;
             path?: never;
@@ -2776,8 +2781,11 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "name" | "-name" | "type" | "-type" | "startDate" | "-startDate" | "days" | "-days";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
+                type?: components["schemas"]["WorkingCalendarEntryType"][];
                 from?: string;
                 to?: string;
             };
@@ -2938,12 +2946,14 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
-                q?: string;
+                /** @description A field, `-` first for descending. */
+                sort?: "createdAt" | "-createdAt" | "action" | "-action" | "entityType" | "-entityType";
+                actorAccountId?: string[];
+                employeeId?: string[];
+                action?: components["schemas"]["AuditAction"][];
+                entityType?: components["schemas"]["AuditEntityType"][];
                 from?: string;
                 to?: string;
-                /** @description Only changes made by this account. */
-                actorAccountId?: string;
             };
             header?: never;
             path?: never;
@@ -2978,7 +2988,9 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "name" | "-name" | "employeeCount" | "-employeeCount";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
             };
             header?: never;
@@ -3105,7 +3117,9 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "name" | "-name" | "employeeCount" | "-employeeCount";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
             };
             header?: never;
@@ -3232,7 +3246,9 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "name" | "-name" | "startTime" | "-startTime" | "employeeCount" | "-employeeCount";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
             };
             header?: never;
@@ -3359,11 +3375,14 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "fullName" | "-fullName" | "code" | "-code" | "workEmail" | "-workEmail" | "departmentName" | "-departmentName" | "positionName" | "-positionName" | "status" | "-status" | "accountStatus" | "-accountStatus";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
-                status?: components["schemas"]["EmployeeStatus"];
-                departmentId?: string;
-                /** @description true: only profiles with an account; false: without. */
+                status?: components["schemas"]["EmployeeStatus"][];
+                departmentId?: string[];
+                positionId?: string[];
+                accountStatus?: components["schemas"]["AccountFilter"][];
                 hasAccount?: boolean;
             };
             header?: never;
@@ -3597,8 +3616,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "shiftName" | "-shiftName" | "effectiveFrom" | "-effectiveFrom";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
+                shiftId?: string[];
+                from?: string;
+                to?: string;
             };
             header?: never;
             path: {
@@ -3723,8 +3747,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "fileName" | "-fileName" | "type" | "-type" | "createdAt" | "-createdAt";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
+                type?: components["schemas"]["DocumentType"][];
+                from?: string;
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -3792,9 +3821,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "employeeName" | "-employeeName" | "createdAt" | "-createdAt" | "status" | "-status";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
-                status?: components["schemas"]["ProfileChangeRequestStatus"];
+                status?: components["schemas"]["ProfileChangeRequestStatus"][];
+                from?: string;
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -3897,9 +3930,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "employeeName" | "-employeeName" | "createdAt" | "-createdAt" | "status" | "-status";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
-                status?: components["schemas"]["ProfileChangeRequestStatus"];
+                status?: components["schemas"]["ProfileChangeRequestStatus"][];
+                from?: string;
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -4041,8 +4078,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "fileName" | "-fileName" | "type" | "-type" | "createdAt" | "-createdAt";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
+                type?: components["schemas"]["DocumentType"][];
+                from?: string;
+                to?: string;
             };
             header?: never;
             path: {
@@ -4296,12 +4338,15 @@ export interface operations {
             query: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "fullName" | "-fullName" | "departmentName" | "-departmentName" | "shiftStartTime" | "-shiftStartTime" | "checkInAt" | "-checkInAt" | "checkOutAt" | "-checkOutAt" | "status" | "-status";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
                 /** @description Today or earlier. */
                 date: string;
-                departmentId?: string;
-                status?: components["schemas"]["AttendanceStatus"];
+                departmentId?: string[];
+                shiftId?: string[];
+                status?: components["schemas"]["AttendanceStatus"][];
             };
             header?: never;
             path?: never;
@@ -4374,11 +4419,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "employeeName" | "-employeeName" | "workDate" | "-workDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
                 from?: string;
                 to?: string;
-                status?: components["schemas"]["CorrectionRequestStatus"];
+                status?: components["schemas"]["CorrectionRequestStatus"][];
             };
             header?: never;
             path?: never;
@@ -4481,11 +4528,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "employeeName" | "-employeeName" | "workDate" | "-workDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
                 from?: string;
                 to?: string;
-                status?: components["schemas"]["CorrectionRequestStatus"];
+                status?: components["schemas"]["CorrectionRequestStatus"][];
             };
             header?: never;
             path?: never;
@@ -4590,11 +4639,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "employeeName" | "-employeeName" | "workDate" | "-workDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
                 from?: string;
                 to?: string;
-                status?: components["schemas"]["OvertimeRequestStatus"];
+                status?: components["schemas"]["OvertimeRequestStatus"][];
             };
             header?: never;
             path?: never;
@@ -4697,11 +4748,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "employeeName" | "-employeeName" | "workDate" | "-workDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
                 from?: string;
                 to?: string;
-                status?: components["schemas"]["OvertimeRequestStatus"];
+                status?: components["schemas"]["OvertimeRequestStatus"][];
             };
             header?: never;
             path?: never;
@@ -4806,10 +4859,12 @@ export interface operations {
             query: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "fullName" | "-fullName" | "departmentName" | "-departmentName" | "workedDays" | "-workedDays" | "absentDays" | "-absentDays" | "incompleteDays" | "-incompleteDays" | "lateArrivals" | "-lateArrivals" | "paidLeaveDays" | "-paidLeaveDays" | "unpaidLeaveDays" | "-unpaidLeaveDays" | "overtimeHours" | "-overtimeHours";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
                 month: string;
-                departmentId?: string;
+                departmentId?: string[];
             };
             header?: never;
             path?: never;
@@ -4944,8 +4999,13 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "name" | "-name" | "maxDaysPerRequest" | "-maxDaysPerRequest" | "paid" | "-paid" | "attachmentsAllowed" | "-attachmentsAllowed" | "active" | "-active";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
+                paid?: boolean;
+                attachmentsAllowed?: boolean;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -5187,12 +5247,15 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "employeeName" | "-employeeName" | "leaveTypeName" | "-leaveTypeName" | "startDate" | "-startDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
+                status?: components["schemas"]["LeaveRequestStatus"][];
+                leaveTypeId?: string[];
+                employeeId?: string;
                 from?: string;
                 to?: string;
-                status?: components["schemas"]["LeaveRequestStatus"];
-                employeeId?: string;
             };
             header?: never;
             path?: never;
@@ -5402,12 +5465,15 @@ export interface operations {
             query?: {
                 page?: number;
                 pageSize?: number;
-                /** @description Free-text search. */
+                /** @description A field, `-` first for descending. */
+                sort?: "employeeName" | "-employeeName" | "leaveTypeName" | "-leaveTypeName" | "startDate" | "-startDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
+                /** @description Text to search for, with or without accents. */
                 q?: string;
+                status?: components["schemas"]["LeaveRequestStatus"][];
+                leaveTypeId?: string[];
+                employeeId?: string;
                 from?: string;
                 to?: string;
-                status?: components["schemas"]["LeaveRequestStatus"];
-                employeeId?: string;
             };
             header?: never;
             path?: never;

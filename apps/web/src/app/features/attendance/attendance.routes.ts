@@ -39,7 +39,7 @@ export const TIMESHEETS_ROUTES: Routes = [
   },
 ];
 
-const approvalsPage = () =>
+const loadApprovalsPage = () =>
   import('./pages/attendance-approvals-page').then((m) => m.AttendanceApprovalsPage);
 
 export const CORRECTION_APPROVALS_ROUTES: Routes = [
@@ -48,7 +48,7 @@ export const CORRECTION_APPROVALS_ROUTES: Routes = [
     title: 'shell.menu.approvals',
     canActivate: [roleGuard],
     data: { ...allowRoles('HR'), kind: 'corrections' },
-    loadComponent: approvalsPage,
+    loadComponent: loadApprovalsPage,
   },
 ];
 
@@ -58,6 +58,6 @@ export const OVERTIME_APPROVALS_ROUTES: Routes = [
     title: 'shell.menu.approvals',
     canActivate: [roleGuard],
     data: { ...allowRoles('HR'), kind: 'overtime' },
-    loadComponent: approvalsPage,
+    loadComponent: loadApprovalsPage,
   },
 ];

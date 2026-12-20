@@ -1,60 +1,33 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   Injector,
-  computed,
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@app/core/auth/auth.service';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { createTable } from '@app/shared/table-state';
 import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
-import { debounceTime, filter, switchMap } from 'rxjs';
-import { ApiClient } from '@app/core/api/api-client';
+import { filter, switchMap } from 'rxjs';
+import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { EmptyState } from '@app/shared/components/empty-state';
 import { ShiftDialog, type ShiftDialogData } from '@app/features/employees/components/shift-dialog';
 import type { SaveShift, Shift } from '@app/features/employees/models/shift';
 import { ShiftsStore } from '@app/features/employees/services/shifts-store';
 
-interface ListFilter {
-  readonly q: string;
-  readonly page: number;
-  readonly pageSize: number;
-  readonly version: number;
-}
-
 @Component({
   selector: 'app-shifts-page',
-  imports: [
-    EmptyState,
-    FormsModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatProgressBarModule,
-    MatTableModule,
-    NgTemplateOutlet,
-    PageTabs,
-    TranslatePipe,
-  ],
+  imports: [DataTable, MatButtonModule, MatIconModule, PageTabs, TableCell, TranslatePipe],
   templateUrl: './shifts-page.html',
   styleUrl: './shifts-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,50 +42,29 @@ export class ShiftsPage {
 
   protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
   protected readonly policyTabs = POLICY_TABS;
-  protected readonly columns = [
-    'name',
-    'time',
-    'employeeCount',
-    ...(this.canEdit ? ['actions'] : []),
-  ];
   protected readonly busy = signal(false);
-  protected readonly filter = signal<ListFilter>({ q: '', page: 1, pageSize: 20, version: 0 });
-  protected readonly isFiltered = computed(() => this.filter().q.trim() !== '');
-
-  protected readonly state = toSignal(
-    toObservable(this.filter).pipe(
-      debounceTime(250),
-      switchMap((current) =>
-        loadList<Shift>(
-          this.api.getPage('/shifts', {
-            query: {
-              page: current.page,
-              pageSize: current.pageSize,
-              q: current.q.trim() === '' ? undefined : current.q.trim(),
-            },
-          }),
-        ),
-      ),
-      keepRowsWhileLoading<Shift>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<Shift> },
-  );
-
-  protected setSearch(q: string): void {
-    this.filter.update((current) => ({ ...current, q, page: 1 }));
-  }
-
-  protected clearSearch(): void {
-    this.setSearch('');
-  }
-
-  protected setPage(event: PageEvent): void {
-    this.filter.update((current) => ({
-      ...current,
-      page: event.pageIndex + 1,
-      pageSize: event.pageSize,
-    }));
-  }
+  protected readonly table = createTable({
+    name: 'shifts',
+    columns: [
+      { key: 'name', label: 'employees.shifts.name', sort: 'name' },
+      {
+        key: 'time',
+        label: 'employees.shifts.time',
+        sort: 'startTime',
+        text: ({ startTime, endTime }: Shift) => `${startTime}–${endTime}`,
+      },
+      {
+        key: 'employeeCount',
+        label: 'employees.shifts.employeeCountHeader',
+        sort: 'employeeCount',
+        numeric: true,
+        text: ({ employeeCount }: Shift) => employeeCount,
+      },
+      ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
+    ],
+    search: 'common.table.search.name',
+    load: (query: QueryParams<'/shifts'>) => this.api.getPage('/shifts', { query }),
+  });
 
   protected add(): void {
     this.askShift(
@@ -182,7 +134,7 @@ export class ShiftsPage {
         this.notifier.show(successKey);
         // The employee form and the change of shift take the shifts from the store.
         this.store.invalidate();
-        this.filter.update((current) => ({ ...current, version: current.version + 1 }));
+        this.table.reload();
       },
       error: (error: unknown) => {
         this.busy.set(false);

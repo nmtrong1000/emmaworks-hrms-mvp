@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsDateString,
-  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -10,7 +9,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { ListQueryDto } from '@api/common/http/paged';
+import { FilterIds, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { CalendarDayType } from '@api/modules/administration/working-calendar.service';
 import { AttendanceStatus } from '@api/modules/attendance/helpers/day-status';
 
@@ -101,20 +100,29 @@ export class DailyAttendanceItemDto extends AttendanceDayDto {
   readonly canCorrect!: boolean;
 }
 
-export class ListDailyAttendanceQueryDto extends ListQueryDto {
+const SORT_FIELDS = [
+  'fullName',
+  'departmentName',
+  'shiftStartTime',
+  'checkInAt',
+  'checkOutAt',
+  'status',
+] as const;
+export type DailyAttendanceSortField = (typeof SORT_FIELDS)[number];
+
+export class ListDailyAttendanceQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @ApiProperty({ format: 'date', description: 'Today or earlier.' })
   @IsDateString({ strict: true })
   readonly date!: string;
 
-  @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
-  readonly departmentId?: string;
+  @FilterIds()
+  readonly departmentId?: string[];
 
-  @ApiPropertyOptional({ enum: AttendanceStatus, enumName: 'AttendanceStatus' })
-  @IsOptional()
-  @IsIn(Object.values(AttendanceStatus))
-  readonly status?: AttendanceStatus;
+  @FilterIds()
+  readonly shiftId?: string[];
+
+  @FilterValues(AttendanceStatus, 'AttendanceStatus')
+  readonly status?: AttendanceStatus[];
 }
 
 export class AttendanceDayParamDto {

@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDateString, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
-import { DateRangeListQueryDto } from '@api/common/http/paged';
+import { IsDateString, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { FilterDay, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { CorrectionRequestStatus, OvertimeRequestStatus } from '@api/generated/prisma/enums';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -62,21 +62,25 @@ export class RejectRequestDto {
   readonly reason!: string;
 }
 
-export class ListCorrectionRequestsQueryDto extends DateRangeListQueryDto {
-  @ApiPropertyOptional({
-    enum: CorrectionRequestStatus,
-    enumName: 'CorrectionRequestStatus',
-  })
-  @IsOptional()
-  @IsIn(Object.values(CorrectionRequestStatus))
-  readonly status?: CorrectionRequestStatus;
+const SORT_FIELDS = ['employeeName', 'workDate', 'reason', 'status', 'createdAt'] as const;
+export type AttendanceRequestSortField = (typeof SORT_FIELDS)[number];
+
+class ListAttendanceRequestsQueryDto extends buildSearchQuery(SORT_FIELDS) {
+  @FilterDay()
+  readonly from?: string;
+
+  @FilterDay()
+  readonly to?: string;
 }
 
-export class ListOvertimeRequestsQueryDto extends DateRangeListQueryDto {
-  @ApiPropertyOptional({ enum: OvertimeRequestStatus, enumName: 'OvertimeRequestStatus' })
-  @IsOptional()
-  @IsIn(Object.values(OvertimeRequestStatus))
-  readonly status?: OvertimeRequestStatus;
+export class ListCorrectionRequestsQueryDto extends ListAttendanceRequestsQueryDto {
+  @FilterValues(CorrectionRequestStatus, 'CorrectionRequestStatus')
+  readonly status?: CorrectionRequestStatus[];
+}
+
+export class ListOvertimeRequestsQueryDto extends ListAttendanceRequestsQueryDto {
+  @FilterValues(OvertimeRequestStatus, 'OvertimeRequestStatus')
+  readonly status?: OvertimeRequestStatus[];
 }
 
 export class CorrectionRequestDto {

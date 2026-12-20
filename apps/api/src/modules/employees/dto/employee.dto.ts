@@ -13,7 +13,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { Role, STAFF_ROLES, type StaffRole } from '@api/common/auth/role';
-import { ListQueryDto } from '@api/common/http/paged';
+import { FilterFlag, FilterIds, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import {
   AccountStatus,
   ContractType,
@@ -22,6 +22,20 @@ import {
   Language,
 } from '@api/generated/prisma/enums';
 import { NATIONAL_ID_PATTERN } from '@api/modules/employees/helpers/national-id';
+
+const SORT_FIELDS = [
+  'fullName',
+  'code',
+  'workEmail',
+  'departmentName',
+  'positionName',
+  'status',
+  'accountStatus',
+] as const;
+export type EmployeeSortField = (typeof SORT_FIELDS)[number];
+
+export const AccountFilter = { ...AccountStatus, NONE: 'NONE' } as const;
+export type AccountFilter = (typeof AccountFilter)[keyof typeof AccountFilter];
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const trimLower = ({ value }: { value: unknown }) =>
@@ -166,23 +180,20 @@ export class EmployeeDto {
   readonly canChangeShift!: boolean;
 }
 
-export class ListEmployeesQueryDto extends ListQueryDto {
-  @ApiPropertyOptional({ enum: EmployeeStatus, enumName: 'EmployeeStatus' })
-  @IsOptional()
-  @IsIn(Object.values(EmployeeStatus))
-  readonly status?: EmployeeStatus;
+export class ListEmployeesQueryDto extends buildSearchQuery(SORT_FIELDS) {
+  @FilterValues(EmployeeStatus, 'EmployeeStatus')
+  readonly status?: EmployeeStatus[];
 
-  @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
-  readonly departmentId?: string;
+  @FilterIds()
+  readonly departmentId?: string[];
 
-  @ApiPropertyOptional({ description: 'true: only profiles with an account; false: without.' })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    value === 'true' ? true : value === 'false' ? false : value,
-  )
-  @IsIn([true, false])
+  @FilterIds()
+  readonly positionId?: string[];
+
+  @FilterValues(AccountFilter, 'AccountFilter')
+  readonly accountStatus?: AccountFilter[];
+
+  @FilterFlag()
   readonly hasAccount?: boolean;
 }
 

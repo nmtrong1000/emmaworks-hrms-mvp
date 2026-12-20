@@ -40,6 +40,8 @@ export interface RequestOptions<P extends keyof paths, M extends Method> {
   readonly query?: QueryOf<Operation<P, M>>;
 }
 
+export type QueryParams<P extends PathOf<'get'>> = QueryOf<Operation<P, 'get'>>;
+
 export interface Pagination {
   readonly page: number;
   readonly pageSize: number;
@@ -147,6 +149,10 @@ function buildParams(query: unknown): HttpParams {
   )) {
     if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       params = params.set(key, String(value));
+    } else if (Array.isArray(value)) {
+      for (const item of value) {
+        params = params.append(key, String(item));
+      }
     }
   }
   return params;

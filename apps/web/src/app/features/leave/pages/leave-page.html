@@ -51,7 +51,7 @@
         <dl class="figures">
           <div class="main">
             <dt>{{ 'leave.balance.available' | translate }}</dt>
-            <dd>{{ days(value.availableDays) }}</dd>
+            <dd>{{ formatDays(value.availableDays) }}</dd>
           </div>
           <div>
             <dt>
@@ -60,19 +60,19 @@
                   | translate
               }}
             </dt>
-            <dd>{{ days(value.entitledDays) }}</dd>
+            <dd>{{ formatDays(value.entitledDays) }}</dd>
           </div>
           <div>
             <dt>{{ 'leave.balance.carriedOver' | translate }}</dt>
-            <dd>{{ days(value.carriedOverDays) }}</dd>
+            <dd>{{ formatDays(value.carriedOverDays) }}</dd>
           </div>
           <div>
             <dt>{{ 'leave.balance.used' | translate }}</dt>
-            <dd>{{ days(value.usedDays) }}</dd>
+            <dd>{{ formatDays(value.usedDays) }}</dd>
           </div>
           <div>
             <dt>{{ 'leave.balance.pending' | translate }}</dt>
-            <dd>{{ days(value.pendingDays) }}</dd>
+            <dd>{{ formatDays(value.pendingDays) }}</dd>
           </div>
         </dl>
         @if (value.asOf !== null) {
@@ -83,105 +83,84 @@
   </div>
 </section>
 
-@let list = requests();
-<section class="form-card section-gap" aria-labelledby="requests-title">
-  <h2 class="form-title" id="requests-title">{{ 'leave.requests.mine' | translate }}</h2>
-  @if (list.kind === 'failed') {
-    <p class="page-notice error" role="alert">{{ list.errorKey | translate }}</p>
-  } @else if (list.kind === 'loading') {
-    <mat-progress-bar mode="indeterminate" />
-  } @else if (list.items.length === 0) {
-    <app-empty-state
-      icon="beach_access"
-      [title]="'leave.requests.emptyMine' | translate"
-      [message]="'leave.requests.emptyMineHint' | translate"
+<section class="section-gap" aria-labelledby="requests-title">
+  <h2 class="requests-title" id="requests-title">{{ 'leave.requests.mine' | translate }}</h2>
+  <app-data-table
+    [table]="table"
+    emptyIcon="beach_access"
+    [emptyTitle]="'leave.requests.emptyMine' | translate"
+    [emptyMessage]="'leave.requests.emptyMineHint' | translate"
+  >
+    <div *appCell="'period' of table; let row" class="cell-days">
+      @for (day of describePeriod(row).split(' – '); track $index) {
+        {{ $first ? '' : '– ' }}<span>{{ day }}</span>
+      }
+      <p class="cell-note">{{ 'leave.days' | translate: { days: formatDays(row.days) } }}</p>
+    </div>
+    <div *appCell="'reason' of table; let row" class="cell-text">
+      {{ row.reason }}
+      @if (row.rejectionReason) {
+        <p class="cell-note">
+          {{ 'leave.requests.rejectionReason' | translate: { reason: row.rejectionReason } }}
+        </p>
+      }
+      @if (row.attachment; as attachment) {
+        <p class="cell-note"><mat-icon inline>attach_file</mat-icon> {{ attachment.fileName }}</p>
+      }
+    </div>
+    <app-status-chip
+      *appCell="'status' of table; let row"
+      [tone]="statusTone[row.status]"
+      [label]="'enums.LeaveRequestStatus.' + row.status | translate"
     />
-  } @else {
-    <ul class="requests">
-      @for (request of list.items; track request.id) {
-        <li>
-          <div class="request-head">
-            <strong>{{ typeName(request) }}</strong>
-            <span class="time">
-              {{ period(request) }} · {{ 'leave.days' | translate: { days: days(request.days) } }}
-            </span>
-            <app-status-chip
-              [tone]="getTone(request)"
-              [label]="'enums.LeaveRequestStatus.' + request.status | translate"
-            />
-            @if (request.canCancel || request.attachment !== null || request.canUploadAttachment) {
-              <button
-                mat-icon-button
-                class="request-action"
-                type="button"
-                [matMenuTriggerFor]="menu"
-                [disabled]="busy()"
-                [attr.aria-label]="'common.actions.label' | translate"
-              >
-                <mat-icon>more_vert</mat-icon>
-              </button>
-              <mat-menu #menu="matMenu" xPosition="before">
-                @if (request.attachment !== null) {
-                  <button mat-menu-item type="button" (click)="download(request)">
-                    <mat-icon>download</mat-icon>
-                    <span>{{ 'common.actions.download' | translate }}</span>
-                  </button>
-                }
-                @if (request.canUploadAttachment) {
-                  <button mat-menu-item type="button" (click)="attach(request)">
-                    <mat-icon>{{ request.attachment === null ? 'add' : 'swap_horiz' }}</mat-icon>
-                    <span>{{
-                      (request.attachment === null
-                        ? 'leave.attachments.add'
-                        : 'leave.attachments.replace'
-                      ) | translate
-                    }}</span>
-                  </button>
-                }
-                @if (request.canCancel) {
-                  <button mat-menu-item type="button" (click)="cancel(request)">
-                    <mat-icon>cancel</mat-icon>
-                    <span>{{ 'leave.request.cancel' | translate }}</span>
-                  </button>
-                }
-              </mat-menu>
-            }
-          </div>
-          <p class="request-reason">{{ request.reason }}</p>
-          @if (request.rejectionReason) {
-            <p class="reason">
-              {{
-                'leave.requests.rejectionReason' | translate: { reason: request.rejectionReason }
-              }}
-            </p>
-          }
-          <ol class="history">
-            @for (step of request.history; track step.status) {
-              <li class="muted">
-                {{ 'enums.LeaveRequestStatus.' + step.status | translate }}
-                · {{ step.at | date }}
-                @if (step.cancelCause !== null) {
-                  · {{ 'enums.LeaveCancelCause.' + step.cancelCause | translate }}
-                } @else if (step.byName !== null) {
-                  · {{ step.byName }}
-                }
-              </li>
-            }
-          </ol>
-          @if (request.attachment; as attachment) {
-            <p class="attachments muted">
-              <mat-icon inline>attach_file</mat-icon> {{ attachment.fileName }}
-            </p>
+    <ol *appCell="'history' of table; let row" class="history">
+      @for (step of row.history; track step.status) {
+        <li class="muted">
+          {{ 'enums.LeaveRequestStatus.' + step.status | translate }}
+          · {{ step.at | date }}
+          @if (step.cancelCause !== null) {
+            · {{ 'enums.LeaveCancelCause.' + step.cancelCause | translate }}
+          } @else if (step.byName !== null) {
+            · {{ step.byName }}
           }
         </li>
       }
-    </ul>
-    <mat-paginator
-      [length]="list.total"
-      [pageIndex]="page() - 1"
-      [pageSize]="pageSize"
-      [hidePageSize]="true"
-      (page)="setPage($event)"
-    />
-  }
+    </ol>
+    <ng-container *appCell="'actions' of table; let row">
+      @if (row.canCancel || row.attachment !== null || row.canUploadAttachment) {
+        <button
+          mat-icon-button
+          type="button"
+          [matMenuTriggerFor]="menu"
+          [disabled]="busy()"
+          [attr.aria-label]="'common.actions.label' | translate"
+        >
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu" xPosition="before">
+          @if (row.attachment !== null) {
+            <button mat-menu-item type="button" (click)="download(row)">
+              <mat-icon>download</mat-icon>
+              <span>{{ 'common.actions.download' | translate }}</span>
+            </button>
+          }
+          @if (row.canUploadAttachment) {
+            <button mat-menu-item type="button" (click)="attach(row)">
+              <mat-icon>{{ row.attachment === null ? 'add' : 'swap_horiz' }}</mat-icon>
+              <span>{{
+                (row.attachment === null ? 'leave.attachments.add' : 'leave.attachments.replace')
+                  | translate
+              }}</span>
+            </button>
+          }
+          @if (row.canCancel) {
+            <button mat-menu-item type="button" (click)="cancel(row)">
+              <mat-icon>cancel</mat-icon>
+              <span>{{ 'leave.request.cancel' | translate }}</span>
+            </button>
+          }
+        </mat-menu>
+      }
+    </ng-container>
+  </app-data-table>
 </section>

@@ -18,154 +18,48 @@
   <p class="page-notice error" role="alert">{{ key | translate }}</p>
 }
 
-@let current = types();
-@if (current.kind === 'failed') {
-  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
-} @else {
-  @let items = current.kind === 'loaded' ? current.items : [];
-  <div class="table-card" [class.first-load]="current.kind === 'loading'">
-    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
-      <mat-progress-bar class="table-progress" mode="indeterminate" />
+<app-data-table [table]="table" [isClickable]="canEdit">
+  <span *appCell="'name' of table; let type" class="type-name row-name">
+    <app-color-dot [color]="type.color" />
+    @if (canEdit) {
+      <button
+        type="button"
+        class="row-link"
+        (click)="edit(type)"
+        [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
+      >
+        {{ type.name }}
+      </button>
+    } @else {
+      {{ type.name }}
     }
-    <div class="table-scroll">
-      <table mat-table [dataSource]="items">
-        <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'administration.leave.fields.name' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let type" class="row-name">
-            <span class="type-name">
-              <app-color-dot [color]="type.color" />
-              @if (canEdit) {
-                <button
-                  type="button"
-                  class="row-link"
-                  (click)="edit(type)"
-                  [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
-                >
-                  {{ type.name }}
-                </button>
-              } @else {
-                {{ type.name }}
-              }
-            </span>
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="maxDays">
-          <th mat-header-cell *matHeaderCellDef class="number">
-            {{ 'administration.leave.fields.maxDaysPerRequest' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let type" class="number">
-            <ng-container *ngTemplateOutlet="maxDays; context: { $implicit: type }" />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="paid">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'administration.leave.fields.paid' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let type">
-            {{ (type.paid ? 'administration.leave.yes' : 'administration.leave.no') | translate }}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="attachments">
-          <th mat-header-cell *matHeaderCellDef class="hide-narrow">
-            {{ 'administration.leave.fields.attachmentsAllowed' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let type" class="hide-narrow">
-            {{
-              (type.attachmentsAllowed ? 'administration.leave.yes' : 'administration.leave.no')
-                | translate
-            }}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'administration.leave.fields.status' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let type">
-            <app-status-chip
-              [tone]="type.active ? 'approved' : 'cancelled'"
-              [label]="
-                (type.active ? 'administration.leave.active' : 'administration.leave.inactive')
-                  | translate
-              "
-            />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef class="actions-cell">
-            <span class="visually-hidden">{{ 'common.actions.label' | translate }}</span>
-          </th>
-          <td mat-cell *matCellDef="let type" class="actions-cell">
-            <ng-container *ngTemplateOutlet="actions; context: { $implicit: type }" />
-          </td>
-        </ng-container>
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let type; columns: columns" [class.clickable]="canEdit"></tr>
-      </table>
-    </div>
-
-    <ul class="card-list">
-      @for (type of items; track type.id) {
-        <li [class.clickable]="canEdit">
-          <div class="card-top row-card">
-            <span class="row-text">
-              <span class="type-name">
-                <app-color-dot [color]="type.color" />
-                @if (canEdit) {
-                  <button
-                    type="button"
-                    class="row-link row-name"
-                    (click)="edit(type)"
-                    [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
-                  >
-                    {{ type.name }}
-                  </button>
-                } @else {
-                  <span class="row-name">{{ type.name }}</span>
-                }
-              </span>
-              <span class="muted">
-                {{ 'administration.leave.fields.maxDaysPerRequest' | translate }}:
-                <ng-container *ngTemplateOutlet="maxDays; context: { $implicit: type }" />
-                ·
-                {{
-                  (type.paid ? 'administration.leave.fields.paid' : 'administration.leave.unpaid')
-                    | translate
-                }}
-              </span>
-              <app-status-chip
-                [tone]="type.active ? 'approved' : 'cancelled'"
-                [label]="
-                  (type.active ? 'administration.leave.active' : 'administration.leave.inactive')
-                    | translate
-                "
-              />
-            </span>
-            <span class="row-actions">
-              <ng-container *ngTemplateOutlet="actions; context: { $implicit: type }" />
-            </span>
-          </div>
-        </li>
-      }
-    </ul>
-  </div>
-}
-
-<ng-template #maxDays let-type>
-  @if (type.balanceRule !== null) {
-    {{ 'administration.leave.byBalance' | translate }}
-  } @else {
-    @if (type.maxDaysPerRequest === null) {
+  </span>
+  <ng-container *appCell="'maxDays' of table; let type">
+    @if (type.balanceRule !== null) {
+      {{ 'administration.leave.byBalance' | translate }}
+    } @else if (type.maxDaysPerRequest === null) {
       <span class="muted">{{ 'administration.leave.noLimit' | translate }}</span>
     } @else {
       {{ type.maxDaysPerRequest }}
     }
-  }
-</ng-template>
-
-<ng-template #actions let-type>
-  @if (canEdit) {
+  </ng-container>
+  <ng-container *appCell="'paid' of table; let type">
+    {{ (type.paid ? 'administration.leave.yes' : 'administration.leave.no') | translate }}
+  </ng-container>
+  <ng-container *appCell="'attachments' of table; let type">
+    {{
+      (type.attachmentsAllowed ? 'administration.leave.yes' : 'administration.leave.no') | translate
+    }}
+  </ng-container>
+  <app-status-chip
+    *appCell="'status' of table; let type"
+    class="status"
+    [tone]="type.active ? 'approved' : 'cancelled'"
+    [label]="
+      (type.active ? 'administration.leave.active' : 'administration.leave.inactive') | translate
+    "
+  />
+  <ng-container *appCell="'actions' of table; let type">
     @if (type.balanceRule === null) {
       <button
         mat-button
@@ -179,5 +73,5 @@
         }}
       </button>
     }
-  }
-</ng-template>
+  </ng-container>
+</app-data-table>

@@ -1,7 +1,9 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsUUID } from 'class-validator';
-import { DateRangeListQueryDto } from '@api/common/http/paged';
+import { ApiProperty } from '@nestjs/swagger';
+import { FilterDay, FilterIds, FilterValues, buildSortedQuery } from '@api/common/http/list-query';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
+
+const SORT_FIELDS = ['createdAt', 'action', 'entityType'] as const;
+export type AuditLogSortField = (typeof SORT_FIELDS)[number];
 
 export class AuditChangeDto {
   @ApiProperty({ example: 'positionId' })
@@ -63,9 +65,22 @@ export class AuditLogEntryDto {
   readonly changes!: AuditChangeDto[];
 }
 
-export class ListAuditLogQueryDto extends DateRangeListQueryDto {
-  @ApiPropertyOptional({ format: 'uuid', description: 'Only changes made by this account.' })
-  @IsOptional()
-  @IsUUID()
-  readonly actorAccountId?: string;
+export class ListAuditLogQueryDto extends buildSortedQuery(SORT_FIELDS) {
+  @FilterIds()
+  readonly actorAccountId?: string[];
+
+  @FilterIds()
+  readonly employeeId?: string[];
+
+  @FilterValues(AuditAction, 'AuditAction')
+  readonly action?: AuditAction[];
+
+  @FilterValues(AuditEntityType, 'AuditEntityType')
+  readonly entityType?: AuditEntityType[];
+
+  @FilterDay()
+  readonly from?: string;
+
+  @FilterDay()
+  readonly to?: string;
 }

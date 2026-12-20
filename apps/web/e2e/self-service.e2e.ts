@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeApi, S3 } from './support/fake-api';
+import { getRecord } from './support/records';
 import { FakeCognito, type FakeUser, USERS, logIn } from './support/fake-cognito';
 
 let api: FakeApi;
@@ -151,8 +152,11 @@ test.describe('AC-4.06 HR decides on profile change requests', () => {
       await page.goto('/approvals');
     });
 
-    test('when HR approves An’s request, then his profile has the new phone', async ({ page }) => {
-      const request = page.getByRole('listitem').filter({ hasText: 'Nguyễn Văn An' });
+    test('when HR approves An’s request, then his profile has the new phone', async ({
+      page,
+      isMobile,
+    }) => {
+      const request = getRecord(page, isMobile, 'Nguyễn Văn An');
       await request.getByRole('button', { name: 'Duyệt' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Duyệt' }).click();
 
@@ -162,8 +166,9 @@ test.describe('AC-4.06 HR decides on profile change requests', () => {
 
     test('when HR rejects Bình’s request without a reason, then the reason is asked for', async ({
       page,
+      isMobile,
     }) => {
-      const request = page.getByRole('listitem').filter({ hasText: 'Lê Văn Bình' });
+      const request = getRecord(page, isMobile, 'Lê Văn Bình');
       await request.getByRole('button', { name: 'Từ chối' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Từ chối' }).click();
 
@@ -174,8 +179,9 @@ test.describe('AC-4.06 HR decides on profile change requests', () => {
 
     test('when HR rejects Bình’s request with a reason, then it is rejected with that reason', async ({
       page,
+      isMobile,
     }) => {
-      const request = page.getByRole('listitem').filter({ hasText: 'Lê Văn Bình' });
+      const request = getRecord(page, isMobile, 'Lê Văn Bình');
       await request.getByRole('button', { name: 'Từ chối' }).click();
       await page.getByLabel('Lý do từ chối').fill('Sai tên ngân hàng');
       await page.getByRole('dialog').getByRole('button', { name: 'Từ chối' }).click();
@@ -230,10 +236,13 @@ test.describe('AC-4.07 HR changes their own profile through a request', () => {
       api.addChangeRequest(own, { phone: '0907777777' });
     });
 
-    test('when they open the approvals, then it waits for another HR user', async ({ page }) => {
+    test('when they open the approvals, then it waits for another HR user', async ({
+      page,
+      isMobile,
+    }) => {
       await page.goto('/approvals');
 
-      const request = page.getByRole('listitem').filter({ hasText: 'Trần Thị Chi' });
+      const request = getRecord(page, isMobile, 'Trần Thị Chi');
       await expect(request.getByText('Chờ nhân sự khác duyệt')).toBeVisible();
       await expect(request.getByRole('button', { name: 'Duyệt' })).toHaveCount(0);
     });

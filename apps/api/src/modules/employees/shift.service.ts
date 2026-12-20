@@ -8,17 +8,39 @@ import {
 } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { rethrowConflict } from '@api/common/database/prisma-errors';
-import { formatDay, formatOptionalDay, getToday, parseDay } from '@api/common/datetime/date';
+import { findIdsByText } from '@api/common/database/text-search';
+import {
+  formatDay,
+  formatOptionalDay,
+  getToday,
+  parseDay,
+  toDayFilter,
+} from '@api/common/datetime/date';
 import { toMinutes, toTimeOfDay } from '@api/common/datetime/time';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { type ListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
+import {
+  type SortColumns,
+  type SortReaders,
+  buildOrderBy,
+  sortItems,
+} from '@api/common/http/list-query';
+import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma, type Shift } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, EmployeeStatus } from '@api/generated/prisma/enums';
 import {
   AdministrationService,
   canApprove,
 } from '@api/modules/administration/administration.service';
-import type { AssignShiftDto, SaveShiftDto, ShiftAssignmentDto, ShiftDto } from './dto/shift.dto';
+import type {
+  AssignShiftDto,
+  AssignmentSortField,
+  ListShiftAssignmentsQueryDto,
+  ListShiftsQueryDto,
+  SaveShiftDto,
+  ShiftAssignmentDto,
+  ShiftDto,
+  ShiftSortField,
+} from './dto/shift.dto';
 import { EmployeesErrorCode } from './employees.errors';
 
 export interface ShiftTimes {
@@ -47,9 +69,24 @@ export interface StaffHistory {
 }
 
 export interface StaffFilter {
-  readonly departmentId?: string;
+  readonly departmentId?: readonly string[];
+  readonly shiftId?: readonly string[];
   readonly q?: string;
 }
+
+const SORT_READERS: SortReaders<ShiftSortField, ShiftDto> = {
+  name: ({ name }) => name,
+  startTime: ({ startTime }) => startTime,
+  employeeCount: ({ employeeCount }) => employeeCount,
+};
+
+const ASSIGNMENT_SORT_COLUMNS: SortColumns<
+  AssignmentSortField,
+  Prisma.ShiftAssignmentOrderByWithRelationInput
+> = {
+  shiftName: (direction) => ({ shift: { name: direction } }),
+  effectiveFrom: (direction) => ({ effectiveFrom: direction }),
+};
 
 const SHIFT_TIMES = { select: { name: true, startMinute: true, endMinute: true } } as const;
 
@@ -84,23 +121,6 @@ function toStaffHistory(
       effectiveFrom: formatDay(assignment.effectiveFrom),
       shift: toShiftTimes(assignment.shift),
     })),
-  };
-}
-
-function getStaffWhere(from: string, to: string, filter: StaffFilter): Prisma.EmployeeWhereInput {
-  return {
-    startDate: { lte: parseDay(to) },
-    OR: [{ lastWorkingDay: null }, { lastWorkingDay: { gte: parseDay(from) } }],
-    departmentId: filter.departmentId,
-    AND:
-      filter.q === undefined
-        ? undefined
-        : {
-            OR: [
-              { fullName: { contains: filter.q, mode: 'insensitive' } },
-              { code: { contains: filter.q, mode: 'insensitive' } },
-            ],
-          },
   };
 }
 
@@ -177,19 +197,18 @@ export class ShiftService {
     private readonly administration: AdministrationService,
   ) {}
 
-  async list(query: ListQueryDto): Promise<Paged<ShiftDto>> {
+  /** Sorted in memory: the number of employees is worked out, and a company has few shifts. */
+  async list(query: ListShiftsQueryDto): Promise<Paged<ShiftDto>> {
     const where: Prisma.ShiftWhereInput =
-      query.q === undefined ? {} : { name: { contains: query.q, mode: 'insensitive' } };
-    const [shifts, total, counts] = await Promise.all([
-      this.prisma.shift.findMany({ where, orderBy: { name: 'asc' }, ...getPageWindow(query) }),
-      this.prisma.shift.count({ where }),
+      query.q === undefined
+        ? {}
+        : { id: { in: await findIdsByText(this.prisma, 'shifts', ['name'], query.q) } };
+    const [shifts, counts] = await Promise.all([
+      this.prisma.shift.findMany({ where, orderBy: { name: 'asc' } }),
       this.countEmployeesByShift(getToday(new Date())),
     ]);
-    return Paged.of(
-      shifts.map((shift) => toShiftDto(shift, counts.get(shift.id) ?? 0)),
-      total,
-      query,
-    );
+    const items = shifts.map((shift) => toShiftDto(shift, counts.get(shift.id) ?? 0));
+    return Paged.slice(sortItems(items, query.sort, SORT_READERS), query);
   }
 
   /** Employees who have no shift yet get this one from their start date. */
@@ -283,15 +302,24 @@ export class ShiftService {
 
   async listAssignments(
     employeeId: string,
-    query: ListQueryDto,
+    query: ListShiftAssignmentsQueryDto,
   ): Promise<Paged<ShiftAssignmentDto>> {
     await this.findEmployee(employeeId);
-    const where = { employeeId };
+    const where: Prisma.ShiftAssignmentWhereInput = {
+      employeeId,
+      effectiveFrom: toDayFilter(query),
+      AND: [
+        { shiftId: { in: query.shiftId } },
+        query.q === undefined
+          ? {}
+          : { shiftId: { in: await findIdsByText(this.prisma, 'shifts', ['name'], query.q) } },
+      ],
+    };
     const [assignments, total] = await Promise.all([
       this.prisma.shiftAssignment.findMany({
         where,
         include: { shift: SHIFT_TIMES },
-        orderBy: { effectiveFrom: 'desc' },
+        orderBy: buildOrderBy(query.sort, ASSIGNMENT_SORT_COLUMNS, [{ effectiveFrom: 'desc' }]),
         ...getPageWindow(query),
       }),
       this.prisma.shiftAssignment.count({ where }),
@@ -403,8 +431,8 @@ export class ShiftService {
   async listStaffOn(day: string, filter: StaffFilter): Promise<StaffMember[]> {
     const date = parseDay(day);
     const employees = await this.prisma.employee.findMany({
-      where: getStaffWhere(day, day, filter),
-      orderBy: { fullName: 'asc' },
+      where: await this.getStaffWhere(day, day, filter),
+      orderBy: [{ fullName: 'asc' }, { code: 'asc' }],
       select: {
         id: true,
         code: true,
@@ -419,8 +447,14 @@ export class ShiftService {
         },
       },
     });
-    return employees.map((employee) => {
+    return employees.flatMap((employee) => {
       const assignment = employee.shiftAssignments.at(0);
+      const isOnShift =
+        filter.shiftId === undefined ||
+        (assignment !== undefined && filter.shiftId.includes(assignment.shiftId));
+      if (!isOnShift) {
+        return [];
+      }
       return {
         id: employee.id,
         code: employee.code,
@@ -435,7 +469,7 @@ export class ShiftService {
   /** The employees who work at least one day of the period, by name. */
   async listStaffHistories(from: string, to: string, filter: StaffFilter): Promise<StaffHistory[]> {
     const employees = await this.prisma.employee.findMany({
-      where: getStaffWhere(from, to, filter),
+      where: await this.getStaffWhere(from, to, filter),
       orderBy: [{ fullName: 'asc' }, { code: 'asc' }],
       select: STAFF_HISTORY,
     });
@@ -509,5 +543,24 @@ export class ShiftService {
       throw new NotFoundException('No such employee');
     }
     return employee;
+  }
+
+  private async getStaffWhere(
+    from: string,
+    to: string,
+    filter: StaffFilter,
+  ): Promise<Prisma.EmployeeWhereInput> {
+    return {
+      startDate: { lte: parseDay(to) },
+      OR: [{ lastWorkingDay: null }, { lastWorkingDay: { gte: parseDay(from) } }],
+      departmentId:
+        filter.departmentId === undefined ? undefined : { in: [...filter.departmentId] },
+      id:
+        filter.q === undefined
+          ? undefined
+          : {
+              in: await findIdsByText(this.prisma, 'employees', ['full_name', 'code'], filter.q),
+            },
+    };
   }
 }

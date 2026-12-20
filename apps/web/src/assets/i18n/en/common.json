@@ -30,6 +30,32 @@
       "first": "First page",
       "last": "Last page"
     },
+    "table": {
+      "search": {
+        "name": "Search name",
+        "email": "Search email",
+        "reason": "Search reason",
+        "person": "Search name, code",
+        "nameOrEmail": "Search name, email",
+        "employee": "Search name, code, email",
+        "personOrReason": "Search name, code, reason"
+      },
+      "filter": "Filters",
+      "apply": "Apply",
+      "clear": "Clear",
+      "clearFilters": "Clear filters",
+      "from": "From",
+      "to": "To",
+      "settings": "Table settings",
+      "columns": "Columns",
+      "moveColumn": "Move column {name}",
+      "reset": "Reset",
+      "sort": "Sort",
+      "ascending": "ascending",
+      "descending": "descending",
+      "empty": "Nothing to show.",
+      "emptyFiltered": "Try another search or filter."
+    },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "datepicker": "Pick a date",

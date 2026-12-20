@@ -13,20 +13,21 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { type Observable, catchError, filter, map, of, scan, startWith, switchMap } from 'rxjs';
-import { ApiClient } from '@app/core/api/api-client';
+import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { FileTransfer } from '@app/core/files/file-transfer';
 import { getCompanyToday } from '@app/core/i18n/date-format';
 import { LanguageService } from '@app/core/i18n/language';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { toEnumOptions, toRecordOptions } from '@app/shared/table-config';
+import { createTable } from '@app/shared/table-state';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { EmptyState } from '@app/shared/components/empty-state';
-import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
+import { StatusChip } from '@app/shared/components/status-chip';
 import {
   LeaveRequestDialog,
   type LeaveRequestDialogData,
@@ -38,13 +39,12 @@ import {
 import {
   type LeaveBalance,
   type LeaveRequest,
+  LEAVE_STATUSES,
   LEAVE_STATUS_TONE,
   describePeriod,
   formatDays,
 } from '@app/features/leave/models/leave';
 import { LeaveTypesStore } from '@app/features/leave/services/leave-types-store';
-
-const REQUEST_PAGE_SIZE = 20;
 
 type BalanceState =
   | { readonly kind: 'loading' }
@@ -56,12 +56,12 @@ const INITIAL_BALANCESTATE: BalanceState = { kind: 'loading' };
 @Component({
   selector: 'app-leave-page',
   imports: [
+    DataTable,
+    TableCell,
     DatePipe,
-    EmptyState,
     MatButtonModule,
     MatIconModule,
     MatMenuModule,
-    MatPaginatorModule,
     MatProgressBarModule,
     StatusChip,
     TranslatePipe,
@@ -86,9 +86,6 @@ export class LeavePage {
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
   private readonly version = signal(0);
-  protected readonly page = signal(1);
-  protected readonly pageSize = REQUEST_PAGE_SIZE;
-
   protected readonly balance = toSignal(
     toObservable(computed(() => ({ year: this.year(), version: this.version() }))).pipe(
       switchMap(({ year }) => this.loadBalance(year)),
@@ -102,40 +99,59 @@ export class LeavePage {
     { initialValue: INITIAL_BALANCESTATE },
   );
 
-  protected readonly requests = toSignal(
-    toObservable(computed(() => ({ page: this.page(), version: this.version() }))).pipe(
-      switchMap(({ page }) =>
-        loadList(
-          this.api.getPage('/me/leave-requests', {
-            query: { page, pageSize: REQUEST_PAGE_SIZE },
-          }),
-        ),
-      ),
-      keepRowsWhileLoading<LeaveRequest>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<LeaveRequest> },
-  );
+  protected readonly statusTone = LEAVE_STATUS_TONE;
 
-  protected getTone(request: LeaveRequest): StatusTone {
-    return LEAVE_STATUS_TONE[request.status];
+  protected readonly table = createTable({
+    name: 'own-leave',
+    columns: [
+      {
+        key: 'type',
+        label: 'leave.fields.type',
+        text: ({ leaveTypeName }: LeaveRequest) => leaveTypeName,
+      },
+      { key: 'period', label: 'leave.fields.period', sort: 'startDate' },
+      { key: 'reason', label: 'leave.fields.reason', sort: 'reason' },
+      { key: 'status', label: 'leave.fields.status' },
+      { key: 'history', label: 'leave.fields.history' },
+      { key: 'actions', label: 'common.actions.label' },
+    ],
+    search: 'common.table.search.reason',
+    filters: [
+      {
+        kind: 'values',
+        key: 'leaveTypeId',
+        label: 'leave.fields.type',
+        options: () => toRecordOptions(this.leaveTypes.items()),
+      },
+      { kind: 'dates', label: 'leave.fields.period' },
+      {
+        kind: 'values',
+        key: 'status',
+        label: 'leave.fields.status',
+        options: toEnumOptions('LeaveRequestStatus', LEAVE_STATUSES),
+      },
+    ],
+    reloadOn: this.version,
+    load: (query: QueryParams<'/me/leave-requests'>) =>
+      this.api.getPage('/me/leave-requests', { query }),
+  });
+
+  constructor() {
+    // Without them the filter has nothing to pick; the list itself still loads.
+    this.leaveTypes
+      .load()
+      .pipe(takeUntilDestroyed())
+      .subscribe({ error: () => undefined });
   }
 
-  protected typeName(request: LeaveRequest): string {
-    return request.leaveTypeName;
-  }
-
-  protected days(value: string): string {
+  protected formatDays(value: string): string {
     return formatDays(value, this.language.current());
   }
 
-  protected period(request: LeaveRequest): string {
+  protected describePeriod(request: LeaveRequest): string {
     return describePeriod(request, (half) =>
       String(this.translate.instant(`enums.DayHalf.${half}`)),
     );
-  }
-
-  protected setPage(event: PageEvent): void {
-    this.page.set(event.pageIndex + 1);
   }
 
   protected showYear(year: number): void {
@@ -173,7 +189,7 @@ export class LeavePage {
       title: 'leave.request.cancelTitle',
       message: 'leave.request.cancelMessage',
       confirm: 'leave.request.cancel',
-      parameters: { type: this.typeName(request), period: this.period(request) },
+      parameters: { type: request.leaveTypeName, period: this.describePeriod(request) },
     };
     this.run(
       this.dialog

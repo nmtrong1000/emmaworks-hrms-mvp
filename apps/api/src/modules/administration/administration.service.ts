@@ -8,8 +8,10 @@ import {
   listChanges,
 } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { getStartOfDay, getStartOfNextDay } from '@api/common/datetime/date';
+import { findIdsByText } from '@api/common/database/text-search';
+import { toMomentFilter } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
+import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
@@ -22,8 +24,16 @@ import {
   type Language,
 } from '@api/generated/prisma/enums';
 import { AdministrationErrorCode } from './administration.errors';
-import type { AuditLogEntryDto, ListAuditLogQueryDto } from './dto/audit-log-entry.dto';
-import type { ListUserAccountsQueryDto, UserAccountDto } from './dto/user-account.dto';
+import type {
+  AuditLogEntryDto,
+  AuditLogSortField,
+  ListAuditLogQueryDto,
+} from './dto/audit-log-entry.dto';
+import type {
+  AccountSortField,
+  ListUserAccountsQueryDto,
+  UserAccountDto,
+} from './dto/user-account.dto';
 import { UserAlreadyExistsError, UserDirectory } from './adapter/user-directory';
 
 /** Days a temporary password is valid; must match the user pool's setting. */
@@ -71,6 +81,34 @@ export interface AccountContact {
   readonly language: Language;
   readonly employeeId: string | null;
 }
+
+const ACCOUNT_OF_EMPLOYEE = { id: true, role: true, status: true, employeeId: true } as const;
+
+function toAccountsByEmployee(
+  accounts: readonly Prisma.UserAccountGetPayload<{ select: typeof ACCOUNT_OF_EMPLOYEE }>[],
+): Map<string, EmployeeAccount> {
+  return new Map(
+    accounts.flatMap(({ employeeId, ...account }) =>
+      employeeId === null ? [] : [[employeeId, account]],
+    ),
+  );
+}
+
+const SORT_COLUMNS: SortColumns<AccountSortField, Prisma.UserAccountOrderByWithRelationInput> = {
+  email: (direction) => ({ email: direction }),
+  role: (direction) => ({ role: direction }),
+  language: (direction) => ({ language: direction }),
+  status: (direction) => ({ status: direction }),
+};
+
+const AUDIT_SORT_COLUMNS: SortColumns<
+  AuditLogSortField,
+  Prisma.AuditLogEntryOrderByWithRelationInput
+> = {
+  createdAt: (direction) => ({ createdAt: direction }),
+  action: (direction) => ({ action: direction }),
+  entityType: (direction) => ({ entityType: direction }),
+};
 
 function toUserAccountDto(account: UserAccount): UserAccountDto {
   return {
@@ -157,14 +195,18 @@ export class AdministrationService {
 
   async list(query: ListUserAccountsQueryDto): Promise<Paged<UserAccountDto>> {
     const where: Prisma.UserAccountWhereInput = {
-      role: query.role,
-      status: query.status,
-      ...(query.q === undefined ? {} : { email: { contains: query.q, mode: 'insensitive' } }),
+      role: { in: query.role },
+      status: { in: query.status },
+      language: { in: query.language },
+      id:
+        query.q === undefined
+          ? undefined
+          : { in: await findIdsByText(this.prisma, 'user_accounts', ['email'], query.q) },
     };
     const [accounts, total] = await Promise.all([
       this.prisma.userAccount.findMany({
         where,
-        orderBy: { email: 'asc' },
+        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [{ email: 'asc' }]),
         ...getPageWindow(query),
       }),
       this.prisma.userAccount.count({ where }),
@@ -314,21 +356,18 @@ export class AdministrationService {
   async findByEmployeeIds(employeeIds: readonly string[]): Promise<Map<string, EmployeeAccount>> {
     const accounts = await this.prisma.userAccount.findMany({
       where: { employeeId: { in: [...employeeIds] } },
-      select: { id: true, role: true, status: true, employeeId: true },
+      select: ACCOUNT_OF_EMPLOYEE,
     });
-    return new Map(
-      accounts.flatMap(({ employeeId, ...account }) =>
-        employeeId === null ? [] : [[employeeId, account]],
-      ),
-    );
+    return toAccountsByEmployee(accounts);
   }
 
-  async listLinkedEmployeeIds(): Promise<string[]> {
-    const accounts = await this.prisma.userAccount.findMany({
-      where: { employeeId: { not: null } },
-      select: { employeeId: true },
-    });
-    return accounts.flatMap(({ employeeId }) => employeeId ?? []);
+  async listEmployeeAccounts(): Promise<Map<string, EmployeeAccount>> {
+    return toAccountsByEmployee(
+      await this.prisma.userAccount.findMany({
+        where: { employeeId: { not: null } },
+        select: ACCOUNT_OF_EMPLOYEE,
+      }),
+    );
   }
 
   async listApproverContacts(employeeId: string): Promise<AccountContact[]> {
@@ -446,16 +485,19 @@ export class AdministrationService {
 
   async listAuditLog(query: ListAuditLogQueryDto): Promise<Paged<AuditLogEntryDto>> {
     const where: Prisma.AuditLogEntryWhereInput = {
-      actorAccountId: query.actorAccountId,
-      createdAt: {
-        ...(query.from === undefined ? {} : { gte: getStartOfDay(query.from) }),
-        ...(query.to === undefined ? {} : { lt: getStartOfNextDay(query.to) }),
-      },
+      actorAccountId: { in: query.actorAccountId },
+      employeeId: { in: query.employeeId },
+      action: { in: query.action },
+      entityType: { in: query.entityType },
+      createdAt: toMomentFilter(query),
     };
     const [entries, total] = await Promise.all([
       this.prisma.auditLogEntry.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy: buildOrderBy(query.sort, AUDIT_SORT_COLUMNS, [
+          { createdAt: 'desc' },
+          { id: 'asc' },
+        ]),
         ...getPageWindow(query),
       }),
       this.prisma.auditLogEntry.count({ where }),

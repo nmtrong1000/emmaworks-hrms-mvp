@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.search {
+  flex: 1 1 240px;
+}
+.buttons {
+  // The filter button has the height and the text size of the search box beside it.
+  --mat-button-outlined-container-height: 48px;
+  --mat-button-outlined-label-text-size: var(--mat-sys-body-large-size);
+
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.count {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 4px;
+  border-radius: 10px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font: var(--mat-sys-label-small);
+  line-height: 20px;
+  text-align: center;
+}
+.card-line {
+  display: grid;
+  grid-template-columns: minmax(96px, 2fr) 3fr;
+  gap: 12px;
+}
+.card-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mat-mdc-cell {
+  padding-block: 8px;
+}
+.actions-cell {
+  width: 1px;
+  background: var(--mat-sys-surface);
+  text-align: right;
+
+  .clickable:hover > & {
+    background: var(--mat-sys-surface-container-low);
+  }
+}
+// A person needs room for a full name before the columns next to it.
+td.mat-column-person {
+  min-width: 240px;
+}
+
+@media (max-width: 599px) {
+  .search {
+    flex: 1 1 100%;
+  }
+}

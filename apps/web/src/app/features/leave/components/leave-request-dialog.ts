@@ -89,7 +89,10 @@ export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
             <mat-hint>
               {{ (type.paid ? 'leave.types.paid' : 'leave.types.unpaid') | translate }}
               @if (type.maxDaysPerRequest !== null) {
-                · {{ 'leave.types.maxDays' | translate: { days: days(type.maxDaysPerRequest) } }}
+                ·
+                {{
+                  'leave.types.maxDays' | translate: { days: formatDays(type.maxDaysPerRequest) }
+                }}
               }
             </mat-hint>
           }
@@ -192,13 +195,15 @@ export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
           <div class="summary" aria-live="polite">
             <p>
               {{
-                'leave.request.summary' | translate: { days: days(count.days), period: period() }
+                'leave.request.summary'
+                  | translate: { days: formatDays(count.days), period: period() }
               }}
             </p>
             @if (count.availableAfter !== null) {
               <p class="muted">
                 {{
-                  'leave.request.availableAfter' | translate: { days: days(count.availableAfter) }
+                  'leave.request.availableAfter'
+                    | translate: { days: formatDays(count.availableAfter) }
                 }}
               </p>
             }
@@ -325,7 +330,7 @@ export class LeaveRequestDialog {
       });
   }
 
-  protected days(value: string): string {
+  protected formatDays(value: string): string {
     return formatDays(value, this.language.current());
   }
 

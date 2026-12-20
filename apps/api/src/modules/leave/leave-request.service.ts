@@ -5,9 +5,11 @@ import { Role } from '@api/common/auth/role';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
+import { findIdsByText } from '@api/common/database/text-search';
 import { formatDay, formatHalfDays, getToday, listDays, parseDay } from '@api/common/datetime/date';
 import { FileService, LINK_VALID_SECONDS } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
+import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
@@ -51,6 +53,7 @@ import {
   type LeavePeriodDto,
   type LeaveRequestDto,
   type LeaveRequestHistoryItemDto,
+  type LeaveRequestSortField,
   type ListLeaveRequestsQueryDto,
   type RejectLeaveRequestDto,
 } from './dto/leave.dto';
@@ -62,6 +65,18 @@ const WITH_DETAILS = {
   leaveType: true,
 } as const satisfies Prisma.LeaveRequestInclude;
 type RequestWithDetails = Prisma.LeaveRequestGetPayload<{ include: typeof WITH_DETAILS }>;
+
+const SORT_COLUMNS: SortColumns<
+  LeaveRequestSortField,
+  Prisma.LeaveRequestOrderByWithRelationInput
+> = {
+  employeeName: (direction) => ({ employee: { fullName: direction } }),
+  leaveTypeName: (direction) => ({ leaveType: { name: direction } }),
+  startDate: (direction) => ({ startDate: direction }),
+  reason: (direction) => ({ reason: direction }),
+  status: (direction) => ({ status: direction }),
+  createdAt: (direction) => ({ createdAt: direction }),
+};
 
 const OPEN_STATUSES = [LeaveRequestStatus.PENDING, LeaveRequestStatus.APPROVED];
 
@@ -109,7 +124,7 @@ function isAllowedContentType(value: string): value is AttachmentContentType {
   return Object.hasOwn(ATTACHMENT_CONTENT_TYPES, value);
 }
 
-function fitsContentType(fileName: string, contentType: AttachmentContentType): boolean {
+function isOfContentType(fileName: string, contentType: AttachmentContentType): boolean {
   const extension = fileName.slice(fileName.lastIndexOf('.') + 1).toLowerCase();
   return ATTACHMENT_CONTENT_TYPES[contentType].some((allowed) => allowed === extension);
 }
@@ -122,7 +137,7 @@ function getAttachmentKey(requestId: string): string {
   return `${getAttachmentFolder(requestId)}attachment`;
 }
 
-function overlaps(a: LeavePeriod, b: LeavePeriod): boolean {
+function hasOverlap(a: LeavePeriod, b: LeavePeriod): boolean {
   const from = a.startDate > b.startDate ? a.startDate : b.startDate;
   const to = a.endDate < b.endDate ? a.endDate : b.endDate;
   if (from > to) {
@@ -268,7 +283,11 @@ export class LeaveRequestService {
       own: true,
       today: getToday(),
     };
-    return this.list({ ...this.getFilter(query), employeeId: profile.id }, query, viewer);
+    return this.list(
+      { ...this.getFilter(query), employeeId: profile.id, ...(await this.getSearch(query, true)) },
+      query,
+      viewer,
+    );
   }
 
   async cancelOwn(id: string, user: CurrentUser): Promise<LeaveRequestDto> {
@@ -312,15 +331,7 @@ export class LeaveRequestService {
       {
         ...this.getFilter(query),
         employeeId: query.employeeId,
-        employee:
-          query.q === undefined
-            ? undefined
-            : {
-                OR: [
-                  { fullName: { contains: query.q, mode: 'insensitive' } },
-                  { code: { contains: query.q, mode: 'insensitive' } },
-                ],
-              },
+        ...(await this.getSearch(query, false)),
       },
       query,
       viewer,
@@ -488,7 +499,7 @@ export class LeaveRequestService {
     user: CurrentUser,
   ): Promise<AttachmentUploadDto> {
     await this.findOwnForAttachment(id, user);
-    if (!fitsContentType(input.fileName, input.contentType)) {
+    if (!isOfContentType(input.fileName, input.contentType)) {
       throw new BusinessException(
         LeaveErrorCode.ATTACHMENT_INVALID,
         'The file name does not fit the content type',
@@ -516,7 +527,7 @@ export class LeaveRequestService {
       file.sizeBytes < 1 ||
       file.sizeBytes > ATTACHMENT_MAX_BYTES ||
       !isAllowedContentType(file.contentType) ||
-      !fitsContentType(input.fileName, file.contentType)
+      !isOfContentType(input.fileName, file.contentType)
     ) {
       await this.files.deleteFile(input.uploadKey);
       throw new BusinessException(
@@ -629,7 +640,11 @@ export class LeaveRequestService {
         where,
         include: WITH_DETAILS,
         // Pending first, then newest first, as the other approval lists.
-        orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [
+          { status: 'asc' },
+          { createdAt: 'desc' },
+          { id: 'asc' },
+        ]),
         ...getPageWindow(query),
       }),
       this.prisma.leaveRequest.count({ where }),
@@ -639,10 +654,26 @@ export class LeaveRequestService {
 
   private getFilter(query: ListLeaveRequestsQueryDto): Prisma.LeaveRequestWhereInput {
     return {
-      status: query.status,
+      status: { in: query.status },
+      leaveTypeId: { in: query.leaveTypeId },
       endDate: query.from === undefined ? undefined : { gte: parseDay(query.from) },
       startDate: query.to === undefined ? undefined : { lte: parseDay(query.to) },
     };
+  }
+
+  private async getSearch(
+    query: ListLeaveRequestsQueryDto,
+    own: boolean,
+  ): Promise<Prisma.LeaveRequestWhereInput> {
+    if (query.q === undefined) {
+      return {};
+    }
+    // Every own request has the same name, so a match in it says nothing.
+    const [employeeIds, ids] = await Promise.all([
+      own ? [] : this.employees.findIdsByPerson(query.q),
+      findIdsByText(this.prisma, 'leave_requests', ['reason'], query.q),
+    ]);
+    return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
   }
 
   private async toDtos(
@@ -707,7 +738,7 @@ export class LeaveRequestService {
     request: RequestWithDetails,
     names: ReadonlyMap<string, string>,
   ): LeaveRequestHistoryItemDto[] {
-    const nameOf = (accountId: string | null) =>
+    const getName = (accountId: string | null) =>
       accountId === null ? null : (names.get(accountId) ?? null);
     const history: LeaveRequestHistoryItemDto[] = [
       {
@@ -723,7 +754,7 @@ export class LeaveRequestService {
       history.push({
         status: approved ? LeaveRequestStatus.APPROVED : LeaveRequestStatus.REJECTED,
         at: request.decidedAt.toISOString(),
-        byName: nameOf(request.decidedByAccountId),
+        byName: getName(request.decidedByAccountId),
         note: request.rejectionReason,
         cancelCause: null,
       });
@@ -732,7 +763,7 @@ export class LeaveRequestService {
       history.push({
         status: LeaveRequestStatus.CANCELLED,
         at: request.cancelledAt.toISOString(),
-        byName: nameOf(request.cancelledByAccountId),
+        byName: getName(request.cancelledByAccountId),
         note: null,
         cancelCause: request.cancelCause,
       });
@@ -838,7 +869,7 @@ export class LeaveRequestService {
         ...(exceptId === null ? {} : { id: { not: exceptId } }),
       },
     });
-    if (others.some((other) => overlaps(period, toPeriod(other)))) {
+    if (others.some((other) => hasOverlap(period, toPeriod(other)))) {
       throw new BusinessException(
         LeaveErrorCode.OVERLAP,
         'The request shares a half day with another pending or approved request',

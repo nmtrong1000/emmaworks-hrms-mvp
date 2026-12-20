@@ -13,7 +13,8 @@
       "employee": "Nhân viên",
       "period": "Thời gian nghỉ",
       "status": "Trạng thái",
-      "leaveTypeId": "Loại nghỉ"
+      "leaveTypeId": "Loại nghỉ",
+      "history": "Lịch sử"
     },
     "balance": {
       "title": "Phép năm {year}",
@@ -56,14 +57,8 @@
       "emptyMine": "Bạn chưa có yêu cầu nghỉ phép nào",
       "emptyMineHint": "Yêu cầu bạn gửi sẽ hiện ở đây cùng trạng thái xử lý.",
       "rejectionReason": "Lý do từ chối: {reason}",
-      "all": "Tất cả",
-      "search": "Tìm theo tên hoặc mã",
       "empty": "Không có yêu cầu nghỉ phép nào",
       "emptyReview": "Không có yêu cầu nào đang chờ duyệt.",
-      "emptyFiltered": "Không có yêu cầu nào khớp bộ lọc.",
-      "day": "Ngày nghỉ: {date}",
-      "clearDay": "Bỏ lọc ngày nghỉ {date}",
-      "clearFilters": "Xoá bộ lọc",
       "confirmMessage": "{name}: {type}, {period}.",
       "approved": "Đã duyệt yêu cầu nghỉ phép."
     },

@@ -1,74 +1,48 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   Injector,
-  computed,
   inject,
-  input,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
+import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, combineLatest, debounceTime, filter, map, switchMap } from 'rxjs';
-import { ApiClient, type Page } from '@app/core/api/api-client';
+import { type Observable, filter, map, switchMap } from 'rxjs';
+import { ApiClient, type Page, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { toEnumOptions } from '@app/shared/table-config';
+import { createTable } from '@app/shared/table-state';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { EmptyState } from '@app/shared/components/empty-state';
 import { APPROVAL_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { Person } from '@app/shared/components/person';
 import { RejectDialog, type RejectDialogData } from '@app/shared/components/reject-dialog';
-import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
+import { StatusChip } from '@app/shared/components/status-chip';
 import {
-  type CorrectionRequest,
-  type OvertimeRequest,
   REQUEST_STATUSES,
   REQUEST_STATUS_TONE,
   type RequestKind,
   type RequestRow,
-  type RequestStatus,
   fromCorrection,
   fromOvertime,
 } from '@app/features/attendance/models/attendance-requests';
 
-interface ListFilter {
-  readonly status: RequestStatus | '';
-  readonly q: string;
-  readonly page: number;
-  readonly pageSize: number;
-  readonly version: number;
-}
-
-type RowPage = Observable<Page<readonly RequestRow[]>>;
+type RequestQuery = QueryParams<'/correction-requests'>;
 
 @Component({
   selector: 'app-attendance-approvals-page',
   imports: [
+    DataTable,
+    TableCell,
     DatePipe,
-    EmptyState,
-    FormsModule,
     MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatProgressBarModule,
-    MatSelectModule,
-    MatTableModule,
-    NgTemplateOutlet,
     PageTabs,
     Person,
     StatusChip,
@@ -79,72 +53,57 @@ type RowPage = Observable<Page<readonly RequestRow[]>>;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AttendanceApprovalsPage {
-  readonly kind = input.required<RequestKind>();
-
   private readonly api = inject(ApiClient);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly statuses = REQUEST_STATUSES;
+  /** Read once: the address of the other kind opens a page of its own. */
+  private readonly kind: RequestKind =
+    inject(ActivatedRoute).snapshot.data['kind'] === 'overtime' ? 'overtime' : 'corrections';
+  protected readonly statusTone = REQUEST_STATUS_TONE;
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
-  protected readonly filter = signal<ListFilter>({
-    status: 'PENDING',
-    q: '',
-    page: 1,
-    pageSize: 20,
-    version: 0,
-  });
   protected readonly tabs = APPROVAL_TABS;
-  protected readonly isFiltered = computed(
-    () => this.filter().q.trim() !== '' || !['', 'PENDING'].includes(this.filter().status),
-  );
-  protected readonly emptyMessage = computed(() => {
-    if (this.isFiltered()) return 'attendance.requests.emptyFiltered';
-    return this.filter().status === 'PENDING' ? 'attendance.requests.emptyReview' : null;
+  protected readonly table = createTable({
+    name: `${this.kind}-approvals`,
+    columns: [
+      { key: 'person', label: 'attendance.fields.employee', sort: 'employeeName' },
+      {
+        key: 'workDate',
+        label: 'attendance.fields.date',
+        sort: 'workDate',
+        text: ({ workDate }: RequestRow) => workDate,
+      },
+      {
+        key: 'times',
+        label:
+          this.kind === 'overtime' ? 'attendance.requests.time' : 'attendance.requests.proposed',
+      },
+      { key: 'reason', label: 'attendance.requests.reason', sort: 'reason' },
+      { key: 'status', label: 'attendance.fields.status' },
+      { key: 'actions', label: 'common.actions.label' },
+    ],
+    search: 'common.table.search.personOrReason',
+    filters: [
+      { kind: 'dates', label: 'attendance.fields.date' },
+      {
+        kind: 'values',
+        key: 'status',
+        label: 'attendance.fields.status',
+        options: toEnumOptions('CorrectionRequestStatus', REQUEST_STATUSES),
+        default: ['PENDING'],
+      },
+    ],
+    load: (query: RequestQuery) => this.loadPage(query),
   });
-  protected readonly columns = ['person', 'workDate', 'times', 'reason', 'status', 'actions'];
-
-  protected readonly state = toSignal(
-    combineLatest([toObservable(this.filter), toObservable(this.kind)]).pipe(
-      debounceTime(250),
-      switchMap(([current, kind]) => loadList(this.loadPage(current, kind))),
-      keepRowsWhileLoading<RequestRow>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<RequestRow> },
-  );
-
-  protected getTone(row: RequestRow): StatusTone {
-    return REQUEST_STATUS_TONE[row.status];
-  }
-
-  protected setStatus(status: RequestStatus | ''): void {
-    this.filter.update((current) => ({ ...current, status, page: 1 }));
-  }
-
-  protected setSearch(q: string): void {
-    this.filter.update((current) => ({ ...current, q, page: 1 }));
-  }
-
-  protected clearFilters(): void {
-    this.filter.update((current) => ({ ...current, status: '', q: '', page: 1 }));
-  }
-
-  protected setPage(event: PageEvent): void {
-    this.filter.update((current) => ({
-      ...current,
-      page: event.pageIndex + 1,
-      pageSize: event.pageSize,
-    }));
-  }
 
   protected approve(row: RequestRow): void {
     this.run(
       this.confirm(row, 'common.approvals.approveTitle', 'common.approvals.approve').pipe(
         switchMap(() =>
-          this.kind() === 'overtime'
+          this.kind === 'overtime'
             ? this.api.post('/overtime-requests/{id}/approve', null, { path: { id: row.id } })
             : this.api.post('/correction-requests/{id}/approve', null, {
                 path: { id: row.id },
@@ -159,7 +118,7 @@ export class AttendanceApprovalsPage {
     const data: RejectDialogData = {
       name: row.employeeName,
       save: (reason) =>
-        this.kind() === 'overtime'
+        this.kind === 'overtime'
           ? this.api.post('/overtime-requests/{id}/reject', { reason }, { path: { id: row.id } })
           : this.api.post('/correction-requests/{id}/reject', { reason }, { path: { id: row.id } }),
     };
@@ -175,24 +134,14 @@ export class AttendanceApprovalsPage {
     );
   }
 
-  private loadPage(current: ListFilter, kind: RequestKind): RowPage {
-    const query = {
-      page: current.page,
-      pageSize: current.pageSize,
-      status: current.status === '' ? undefined : current.status,
-      q: current.q.trim() === '' ? undefined : current.q.trim(),
-    };
-    const corrections = (page: Page<readonly CorrectionRequest[]>) => ({
-      ...page,
-      items: page.items.map(fromCorrection),
-    });
-    const overtime = (page: Page<readonly OvertimeRequest[]>) => ({
-      ...page,
-      items: page.items.map(fromOvertime),
-    });
-    return kind === 'overtime'
-      ? this.api.getPage('/overtime-requests', { query }).pipe(map(overtime))
-      : this.api.getPage('/correction-requests', { query }).pipe(map(corrections));
+  private loadPage(query: RequestQuery): Observable<Page<readonly RequestRow[]>> {
+    return this.kind === 'overtime'
+      ? this.api
+          .getPage('/overtime-requests', { query })
+          .pipe(map((page) => ({ ...page, items: page.items.map(fromOvertime) })))
+      : this.api
+          .getPage('/correction-requests', { query })
+          .pipe(map((page) => ({ ...page, items: page.items.map(fromCorrection) })));
   }
 
   private confirm(row: RequestRow, title: string, confirm: string): Observable<true> {
@@ -225,18 +174,14 @@ export class AttendanceApprovalsPage {
       next: () => {
         this.busy.set(false);
         this.notifier.show(doneKey);
-        this.reload();
+        this.table.reload();
       },
       error: (error: unknown) => {
         this.busy.set(false);
         this.errorKey.set(getErrorKey(error));
         // Someone may have decided or cancelled it meanwhile: show the list as it is now.
-        this.reload();
+        this.table.reload();
       },
     });
-  }
-
-  private reload(): void {
-    this.filter.update((current) => ({ ...current, version: current.version + 1 }));
   }
 }

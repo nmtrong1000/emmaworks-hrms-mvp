@@ -1,19 +1,30 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsUUID, Matches } from 'class-validator';
-import { ListQueryDto } from '@api/common/http/paged';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsUUID, Matches } from 'class-validator';
+import { FilterIds, buildSearchQuery } from '@api/common/http/list-query';
 import { AttendanceDayDto, MONTH_PATTERN } from './attendance.dto';
 
 const LEAVE_DAY_PARTS = ['FULL_DAY', 'MORNING', 'AFTERNOON'] as const;
 
-export class ListTimesheetsQueryDto extends ListQueryDto {
+const SORT_FIELDS = [
+  'fullName',
+  'departmentName',
+  'workedDays',
+  'absentDays',
+  'incompleteDays',
+  'lateArrivals',
+  'paidLeaveDays',
+  'unpaidLeaveDays',
+  'overtimeHours',
+] as const;
+export type TimesheetSortField = (typeof SORT_FIELDS)[number];
+
+export class ListTimesheetsQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @ApiProperty({ example: '2027-03', pattern: MONTH_PATTERN.source })
   @Matches(MONTH_PATTERN)
   readonly month!: string;
 
-  @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
-  @IsUUID()
-  readonly departmentId?: string;
+  @FilterIds()
+  readonly departmentId?: string[];
 }
 
 export class TimesheetParamDto {

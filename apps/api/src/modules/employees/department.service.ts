@@ -3,13 +3,21 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { ListQueryDto, Paged, getPageWindow } from '@api/common/http/paged';
+import { findIdsByText } from '@api/common/database/text-search';
+import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
+import { Paged, getPageWindow } from '@api/common/http/paged';
 import type { Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import { AdministrationService } from '@api/modules/administration/administration.service';
 import type { DepartmentDto } from './dto/department.dto';
+import type { ListUnitsQueryDto, UnitSortField } from './dto/list-units.dto';
 import { EmployeesErrorCode } from './employees.errors';
 import { rethrowConflict } from '@api/common/database/prisma-errors';
+
+const SORT_COLUMNS: SortColumns<UnitSortField, Prisma.DepartmentOrderByWithRelationInput> = {
+  name: (direction) => ({ name: direction }),
+  employeeCount: (direction) => ({ employees: { _count: direction } }),
+};
 
 @Injectable()
 export class DepartmentService {
@@ -19,13 +27,15 @@ export class DepartmentService {
     private readonly administration: AdministrationService,
   ) {}
 
-  async list(query: ListQueryDto): Promise<Paged<DepartmentDto>> {
+  async list(query: ListUnitsQueryDto): Promise<Paged<DepartmentDto>> {
     const where: Prisma.DepartmentWhereInput =
-      query.q === undefined ? {} : { name: { contains: query.q, mode: 'insensitive' } };
+      query.q === undefined
+        ? {}
+        : { id: { in: await findIdsByText(this.prisma, 'departments', ['name'], query.q) } };
     const [items, total] = await Promise.all([
       this.prisma.department.findMany({
         where,
-        orderBy: { name: 'asc' },
+        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [{ name: 'asc' }]),
         include: { _count: { select: { employees: true } } },
         ...getPageWindow(query),
       }),

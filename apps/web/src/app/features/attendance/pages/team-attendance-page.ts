@@ -1,74 +1,31 @@
-import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Injector,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, type PageEvent } from '@angular/material/paginator';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, debounceTime, map, of, switchMap } from 'rxjs';
-import { ApiClient } from '@app/core/api/api-client';
+import { catchError, map, of, switchMap } from 'rxjs';
+import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import type { components } from '@app/core/api/schema';
-import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
-import { getCompanyToday } from '@app/core/i18n/date-format';
-import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
-import { EmptyState } from '@app/shared/components/empty-state';
+import { formatTime, getCompanyToday } from '@app/core/i18n/date-format';
+import { DataTable } from '@app/shared/components/data-table';
+import { TableCell } from '@app/shared/components/table-cell';
+import { toRecordOptions } from '@app/shared/table-config';
+import { createTable } from '@app/shared/table-state';
 import { Person } from '@app/shared/components/person';
 import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
 import { LeaveChip } from '@app/features/attendance/components/leave-chip';
 import {
-  ATTENDANCE_STATUSES,
-  type AttendanceStatus as Status,
+  ATTENDANCE_STATUS_OPTIONS,
   type DailyAttendanceItem,
+  formatShift,
 } from '@app/features/attendance/models/attendance';
 import { AttendanceCorrector } from '@app/features/attendance/services/attendance-corrector';
 
-const DEPARTMENT_PAGE_SIZE = 100;
+const OPTIONS_PAGE_SIZE = 100;
 
 type LeaveDay = components['schemas']['LeaveDayDto'];
 
-interface ListFilter {
-  readonly date: string;
-  readonly departmentId: string;
-  readonly status: Status | '';
-  readonly q: string;
-  readonly page: number;
-  readonly pageSize: number;
-}
-
 @Component({
   selector: 'app-team-attendance-page',
-  imports: [
-    AttendanceStatus,
-    DatePipe,
-    EmptyState,
-    FormsModule,
-    LeaveChip,
-    MatButtonModule,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatProgressBarModule,
-    MatSelectModule,
-    MatTableModule,
-    Person,
-    TranslatePipe,
-  ],
+  imports: [DataTable, TableCell, AttendanceStatus, LeaveChip, Person, TranslatePipe],
   templateUrl: './team-attendance-page.html',
   styleUrl: './team-attendance-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,35 +35,89 @@ export class TeamAttendancePage {
   private readonly injector = inject(Injector);
   private readonly corrector = inject(AttendanceCorrector);
 
-  protected readonly columns = ['person', 'department', 'shift', 'checkIn', 'checkOut', 'status'];
-  protected readonly statuses = ATTENDANCE_STATUSES;
-  protected readonly maxDate = fromDay(getCompanyToday());
-  protected readonly filter = signal<ListFilter>({
-    date: getCompanyToday(),
-    departmentId: '',
-    status: '',
-    q: '',
-    page: 1,
-    pageSize: 50,
-  });
-  protected readonly selectedDate = computed(() => fromDay(this.filter().date));
-  protected readonly isFiltered = computed(() => {
-    const current = this.filter();
-    return current.departmentId !== '' || current.status !== '' || current.q.trim() !== '';
-  });
-
-  // Without departments the filter offers only "All"; the list itself still loads.
-  protected readonly departments = toSignal(
-    this.api.getPage('/departments', { query: { pageSize: DEPARTMENT_PAGE_SIZE } }).pipe(
-      map((page) => page.items),
+  // Without them the filters have nothing to pick; the list itself still loads.
+  private readonly departments = toSignal(
+    this.api.getPage('/departments', { query: { pageSize: OPTIONS_PAGE_SIZE } }).pipe(
+      map((page) => toRecordOptions(page.items)),
+      catchError(() => of([])),
+    ),
+    { initialValue: [] },
+  );
+  private readonly shifts = toSignal(
+    this.api.getPage('/shifts', { query: { pageSize: OPTIONS_PAGE_SIZE } }).pipe(
+      map((page) => toRecordOptions(page.items)),
       catchError(() => of([])),
     ),
     { initialValue: [] },
   );
 
+  protected readonly table = createTable({
+    name: 'team-attendance',
+    columns: [
+      { key: 'person', label: 'attendance.fields.employee', sort: 'fullName' },
+      {
+        key: 'department',
+        label: 'attendance.fields.department',
+        sort: 'departmentName',
+        text: ({ departmentName }: DailyAttendanceItem) => departmentName,
+      },
+      {
+        key: 'shift',
+        label: 'attendance.fields.shift',
+        sort: 'shiftStartTime',
+        text: formatShift,
+      },
+      {
+        key: 'checkIn',
+        label: 'attendance.fields.checkIn',
+        sort: 'checkInAt',
+        text: ({ checkInAt }: DailyAttendanceItem) => formatTime(checkInAt),
+      },
+      {
+        key: 'checkOut',
+        label: 'attendance.fields.checkOut',
+        sort: 'checkOutAt',
+        text: ({ checkOutAt }: DailyAttendanceItem) => formatTime(checkOutAt),
+      },
+      { key: 'status', label: 'attendance.fields.status' },
+    ],
+    search: 'common.table.search.person',
+    filters: [
+      {
+        kind: 'day',
+        key: 'date',
+        label: 'attendance.fields.date',
+        default: getCompanyToday(),
+        max: getCompanyToday(),
+      },
+      {
+        kind: 'values',
+        key: 'departmentId',
+        label: 'attendance.fields.department',
+        options: this.departments,
+      },
+      {
+        kind: 'values',
+        key: 'shiftId',
+        label: 'attendance.fields.shift',
+        options: this.shifts,
+      },
+      {
+        kind: 'values',
+        key: 'status',
+        label: 'attendance.fields.status',
+        options: ATTENDANCE_STATUS_OPTIONS,
+      },
+    ],
+    load: (query: QueryParams<'/attendance-days'>) =>
+      this.api.getPage('/attendance-days', { query }),
+  });
+
+  protected readonly day = computed(() => this.table.getFilterValues('date')[0]);
+
   /** Approved leave on the chosen day, by employee; a failure shows no leave. */
   protected readonly leaveByEmployee = toSignal(
-    toObservable(computed(() => this.filter().date)).pipe(
+    toObservable(this.day).pipe(
       switchMap((date) =>
         this.api.get('/leave-days', { query: { date } }).pipe(
           map((list) => new Map(list.items.map((item) => [item.employeeId, item]))),
@@ -117,55 +128,15 @@ export class TeamAttendancePage {
     { initialValue: new Map<string, LeaveDay>() },
   );
 
-  protected readonly state = toSignal(
-    toObservable(this.filter).pipe(
-      debounceTime(250),
-      switchMap((current) =>
-        loadList<DailyAttendanceItem>(
-          this.api.getPage('/attendance-days', {
-            query: {
-              date: current.date,
-              departmentId: current.departmentId === '' ? undefined : current.departmentId,
-              status: current.status === '' ? undefined : current.status,
-              q: current.q.trim() === '' ? undefined : current.q.trim(),
-              page: current.page,
-              pageSize: current.pageSize,
-            },
-          }),
-        ),
-      ),
-      keepRowsWhileLoading<DailyAttendanceItem>(),
-    ),
-    { initialValue: { kind: 'loading' } satisfies ListState<DailyAttendanceItem> },
-  );
-
-  protected setFilter(change: Partial<Omit<ListFilter, 'page' | 'pageSize'>>): void {
-    this.filter.update((current) => ({ ...current, ...change, page: 1 }));
-  }
-
-  protected setDate(date: Date | null): void {
-    if (date !== null) {
-      this.setFilter({ date: toDay(date) });
-    }
-  }
-
-  protected clearFilters(): void {
-    this.setFilter({ departmentId: '', status: '', q: '' });
+  protected canCorrect({ canCorrect }: DailyAttendanceItem): boolean {
+    return canCorrect;
   }
 
   protected correct(item: DailyAttendanceItem): void {
     this.corrector
       .correct({ id: item.employeeId, fullName: item.fullName }, item, this.injector)
       .subscribe(() => {
-        this.filter.update((current) => ({ ...current }));
+        this.table.reload();
       });
-  }
-
-  protected setPage(event: PageEvent): void {
-    this.filter.update((current) => ({
-      ...current,
-      page: event.pageIndex + 1,
-      pageSize: event.pageSize,
-    }));
   }
 }

@@ -25,7 +25,7 @@
   >
     <mat-icon>chevron_left</mat-icon>
   </button>
-  <h2 class="year">{{ filter().year }}</h2>
+  <h2 class="year">{{ year() }}</h2>
   <button
     mat-icon-button
     type="button"
@@ -36,128 +36,39 @@
   </button>
 </div>
 
-<ng-template #actions let-entry>
-  @if (canEdit) {
-    <button mat-button type="button" [disabled]="deletingId() === entry.id" (click)="remove(entry)">
-      {{ 'common.actions.delete' | translate }}
-    </button>
-  }
-</ng-template>
-
-<ng-template #dates let-entry>
-  {{ entry.startDate }}
-  @if (entry.endDate !== entry.startDate) {
-    – {{ entry.endDate }}
-  }
-</ng-template>
-
-@let current = state();
-@if (current.kind === 'failed') {
-  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
-} @else {
-  @let items = current.kind === 'loaded' ? current.items : [];
-  <div class="table-card" [class.first-load]="current.kind === 'loading'">
-    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
-      <mat-progress-bar class="table-progress" mode="indeterminate" />
+<app-data-table
+  [table]="table"
+  [isClickable]="canEdit"
+  emptyIcon="calendar_month"
+  [emptyTitle]="'administration.calendar.empty' | translate: { year: year() }"
+  [emptyMessage]="canEdit ? ('administration.calendar.emptyAll' | translate) : null"
+>
+  <span *appCell="'name' of table; let entry" class="row-name">
+    @if (canEdit) {
+      <button
+        type="button"
+        class="row-link"
+        (click)="edit(entry)"
+        [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
+      >
+        {{ entry.name }}
+      </button>
+    } @else {
+      {{ entry.name }}
     }
-    <div class="table-scroll">
-      <table mat-table [dataSource]="items">
-        <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'administration.calendar.name' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let entry" class="row-name">
-            @if (canEdit) {
-              <button
-                type="button"
-                class="row-link"
-                (click)="edit(entry)"
-                [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
-              >
-                {{ entry.name }}
-              </button>
-            } @else {
-              {{ entry.name }}
-            }
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="type">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'administration.calendar.type' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let entry">
-            <app-status-chip
-              [tone]="tone(entry)"
-              [label]="'administration.calendar.types.' + entry.type | translate"
-            />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="dates">
-          <th mat-header-cell *matHeaderCellDef>
-            {{ 'administration.calendar.dates' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let entry" class="time">
-            <ng-container *ngTemplateOutlet="dates; context: { $implicit: entry }" />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="days">
-          <th mat-header-cell *matHeaderCellDef class="number">
-            {{ 'administration.calendar.days' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let entry" class="number">{{ countDays(entry) }}</td>
-        </ng-container>
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef class="actions-cell">
-            <span class="visually-hidden">{{ 'common.actions.label' | translate }}</span>
-          </th>
-          <td mat-cell *matCellDef="let entry" class="actions-cell">
-            <ng-container *ngTemplateOutlet="actions; context: { $implicit: entry }" />
-          </td>
-        </ng-container>
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let entry; columns: columns" [class.clickable]="canEdit"></tr>
-      </table>
-    </div>
-
-    <ul class="card-list">
-      @for (entry of items; track entry.id) {
-        <li [class.clickable]="canEdit">
-          <div class="card-top row-card">
-            <span class="row-text">
-              @if (canEdit) {
-                <button
-                  type="button"
-                  class="row-link row-name"
-                  (click)="edit(entry)"
-                  [attr.aria-label]="('common.actions.edit' | translate) + ': ' + entry.name"
-                >
-                  {{ entry.name }}
-                </button>
-              } @else {
-                <span class="row-name">{{ entry.name }}</span>
-              }
-              <span class="muted time">
-                <ng-container *ngTemplateOutlet="dates; context: { $implicit: entry }" />
-              </span>
-              <app-status-chip
-                [tone]="tone(entry)"
-                [label]="'administration.calendar.types.' + entry.type | translate"
-              />
-            </span>
-            <span class="row-actions">
-              <ng-container *ngTemplateOutlet="actions; context: { $implicit: entry }" />
-            </span>
-          </div>
-        </li>
-      }
-    </ul>
-
-    @if (current.kind === 'loaded' && items.length === 0) {
-      <app-empty-state
-        icon="calendar_month"
-        [title]="'administration.calendar.empty' | translate: { year: filter().year }"
-        [message]="canEdit ? ('administration.calendar.emptyAll' | translate) : null"
-      />
-    }
-  </div>
-}
+  </span>
+  <app-status-chip
+    *appCell="'type' of table; let entry"
+    [tone]="typeTone[entry.type]"
+    [label]="'administration.calendar.types.' + entry.type | translate"
+  />
+  <button
+    *appCell="'actions' of table; let entry"
+    mat-button
+    type="button"
+    [disabled]="deletingId() === entry.id"
+    (click)="remove(entry)"
+  >
+    {{ 'common.actions.delete' | translate }}
+  </button>
+</app-data-table>

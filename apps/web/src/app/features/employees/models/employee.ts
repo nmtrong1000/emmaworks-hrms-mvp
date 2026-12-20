@@ -32,6 +32,8 @@ export const EMPLOYEE_STATUS_TONE: Readonly<Record<EmployeeStatus, StatusTone>> 
   RESIGNED: 'cancelled',
 };
 
+export const ACCOUNT_STATUSES: readonly AccountStatus[] = ['ACTIVE', 'DEACTIVATED', 'CLOSED'];
+
 export const ACCOUNT_STATUS_TONE: Readonly<Record<AccountStatus, StatusTone>> = {
   ACTIVE: 'approved',
   DEACTIVATED: 'rejected',

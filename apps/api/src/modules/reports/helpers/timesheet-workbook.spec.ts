@@ -24,7 +24,7 @@ function buildDay(date: string, fields: Partial<Day> = {}): Day {
   };
 }
 
-function worked(checkIn: string, checkOut: string | null, late = false): Partial<Day> {
+function buildWorkedFields(checkIn: string, checkOut: string | null, late = false): Partial<Day> {
   return {
     status: checkOut === null ? 'INCOMPLETE' : 'PRESENT',
     late,
@@ -34,7 +34,7 @@ function worked(checkIn: string, checkOut: string | null, late = false): Partial
   };
 }
 
-function leave(part: Leave['part'], paid = true): Leave {
+function buildLeave(part: Leave['part'], paid = true): Leave {
   return { leaveTypeName: paid ? 'Phép năm' : 'Nghỉ không lương', paid, part };
 }
 
@@ -68,52 +68,52 @@ function buildEmployee(fullName: string, fields: Partial<EmployeeMonth['timeshee
 describe('AC-10.06 a cell of the daily sheet has the status and the times', () => {
   describe('given one day of an employee', () => {
     it.each([
-      ['worked on time', worked('07:55', '17:20'), 'X (07:55-17:20)'],
-      ['worked and late', worked('08:12', '17:00', true), 'M (08:12-17:00)'],
+      ['worked on time', buildWorkedFields('07:55', '17:20'), 'X (07:55-17:20)'],
+      ['worked and late', buildWorkedFields('08:12', '17:00', true), 'M (08:12-17:00)'],
       ['absent', {}, 'V'],
-      ['on paid leave', { leaves: [leave('FULL_DAY')] }, 'P'],
-      ['on unpaid leave', { leaves: [leave('FULL_DAY', false)] }, 'KL'],
+      ['on paid leave', { leaves: [buildLeave('FULL_DAY')] }, 'P'],
+      ['on unpaid leave', { leaves: [buildLeave('FULL_DAY', false)] }, 'KL'],
       [
         'on full-day leave with a check-in',
-        { ...worked('08:00', '17:00'), leaves: [leave('FULL_DAY')] },
+        { ...buildWorkedFields('08:00', '17:00'), leaves: [buildLeave('FULL_DAY')] },
         'P (08:00-17:00)',
       ],
       [
         'on full-day leave with a check-in only',
-        { ...worked('08:00', null), leaves: [leave('FULL_DAY')] },
+        { ...buildWorkedFields('08:00', null), leaves: [buildLeave('FULL_DAY')] },
         'P (08:00-)',
       ],
       [
         'on morning leave, then worked',
-        { ...worked('13:30', '17:30'), leaves: [leave('MORNING')] },
+        { ...buildWorkedFields('13:30', '17:30'), leaves: [buildLeave('MORNING')] },
         'P/2 + X/2 (13:30-17:30)',
       ],
       [
         'late, then on afternoon leave',
-        { ...worked('08:12', '12:00', true), leaves: [leave('AFTERNOON', false)] },
+        { ...buildWorkedFields('08:12', '12:00', true), leaves: [buildLeave('AFTERNOON', false)] },
         'KL/2 + M/2 (08:12-12:00)',
       ],
-      ['on morning leave, then absent', { leaves: [leave('MORNING')] }, 'P/2 + V/2'],
+      ['on morning leave, then absent', { leaves: [buildLeave('MORNING')] }, 'P/2 + V/2'],
       [
         'on two half days of different leave',
-        { leaves: [leave('MORNING'), leave('AFTERNOON', false)] },
+        { leaves: [buildLeave('MORNING'), buildLeave('AFTERNOON', false)] },
         'P/2 + KL/2',
       ],
       ['a rest day', { dayType: 'REST_DAY', status: 'OFF' }, ''],
       [
         'a rest day inside a leave',
-        { dayType: 'REST_DAY', status: 'OFF', leaves: [leave('FULL_DAY')] },
+        { dayType: 'REST_DAY', status: 'OFF', leaves: [buildLeave('FULL_DAY')] },
         '',
       ],
       ['a public holiday', { dayType: 'DAY_OFF', status: 'OFF' }, 'L'],
       [
         'a rest day with a check-in',
-        { ...worked('08:00', '12:00'), dayType: 'REST_DAY' },
+        { ...buildWorkedFields('08:00', '12:00'), dayType: 'REST_DAY' },
         'TC (08:00-12:00)',
       ],
       [
         'a public holiday with a check-in',
-        { ...worked('08:00', '12:00'), dayType: 'DAY_OFF' },
+        { ...buildWorkedFields('08:00', '12:00'), dayType: 'DAY_OFF' },
         'TC (08:00-12:00)',
       ],
     ] satisfies [string, Partial<Day>, string][])(
@@ -199,7 +199,10 @@ describe('AC-10.06 the daily sheet has one row per employee and one column per d
       employees: [
         {
           timesheet: buildEmployee('An'),
-          days: [buildDay('2027-03-09'), buildDay('2027-03-10', worked('07:55', '17:20'))],
+          days: [
+            buildDay('2027-03-09'),
+            buildDay('2027-03-10', buildWorkedFields('07:55', '17:20')),
+          ],
         },
       ],
     };
@@ -212,13 +215,16 @@ describe('AC-10.06 the daily sheet has one row per employee and one column per d
     });
 
     it('when only Bình checked in on Saturday, then Saturday has a column and Sunday has none', () => {
-      const weekend = (fields: Partial<Day> = {}) => [
+      const buildWeekend = (fields: Partial<Day> = {}) => [
         buildDay('2027-03-13', { dayType: 'REST_DAY', status: 'OFF', ...fields }),
         buildDay('2027-03-14', { dayType: 'REST_DAY', status: 'OFF' }),
       ];
       const employees = [
-        { timesheet: buildEmployee('An'), days: weekend() },
-        { timesheet: buildEmployee('Bình'), days: weekend(worked('08:00', '12:00')) },
+        { timesheet: buildEmployee('An'), days: buildWeekend() },
+        {
+          timesheet: buildEmployee('Bình'),
+          days: buildWeekend(buildWorkedFields('08:00', '12:00')),
+        },
       ];
       const [, , header, an, binh] = buildDaysRows({ ...data, employees }, EXPORTED_AT);
 

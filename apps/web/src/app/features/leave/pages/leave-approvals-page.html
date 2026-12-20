@@ -3,85 +3,60 @@
 </div>
 <app-page-tabs [tabs]="tabs" />
 
-<div class="toolbar compact-fields">
-  <mat-form-field class="fixed" subscriptSizing="dynamic">
-    <mat-label>{{ 'leave.fields.status' | translate }}</mat-label>
-    <mat-select [ngModel]="filter().status" (ngModelChange)="setStatus($event)">
-      <mat-option value="">{{ 'leave.requests.all' | translate }}</mat-option>
-      @for (status of statuses; track status) {
-        <mat-option [value]="status">
-          {{ 'enums.LeaveRequestStatus.' + status | translate }}
-        </mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
-  <mat-form-field class="grow" subscriptSizing="dynamic">
-    <mat-icon matPrefix>search</mat-icon>
-    <input
-      matInput
-      type="search"
-      [placeholder]="'leave.requests.search' | translate"
-      [attr.aria-label]="'leave.requests.search' | translate"
-      [ngModel]="filter().q"
-      (ngModelChange)="setSearch($event)"
-    />
-  </mat-form-field>
-  @if (filter().date; as day) {
-    <button
-      mat-stroked-button
-      type="button"
-      class="day-filter"
-      [attr.aria-label]="'leave.requests.clearDay' | translate: { date: day }"
-      (click)="clearDay()"
-    >
-      {{ 'leave.requests.day' | translate: { date: day } }}
-      <mat-icon iconPositionEnd>close</mat-icon>
-    </button>
-  }
-</div>
-
 @if (errorKey(); as key) {
   <p class="page-notice error" role="alert">{{ key | translate }}</p>
 }
 
-<ng-template #periodCell let-row>
-  {{ period(row) }}
-  <p class="muted note">{{ 'leave.days' | translate: { days: days(row.days) } }}</p>
-</ng-template>
-
-<ng-template #reasonCell let-row>
-  {{ row.reason }}
-  @if (row.rejectionReason) {
-    <p class="muted note">
-      {{ 'leave.requests.rejectionReason' | translate: { reason: row.rejectionReason } }}
-    </p>
-  }
-  @if (row.attachment; as attachment) {
-    <p class="muted note"><mat-icon inline>attach_file</mat-icon> {{ attachment.fileName }}</p>
-  }
-</ng-template>
-
-<ng-template #statusCell let-row>
-  <app-status-chip
-    [tone]="getTone(row)"
-    [label]="'enums.LeaveRequestStatus.' + row.status | translate"
+<app-data-table
+  [table]="table"
+  emptyIcon="beach_access"
+  [emptyTitle]="'leave.requests.empty' | translate"
+  [emptyMessage]="'leave.requests.emptyReview' | translate"
+>
+  <app-person
+    *appCell="'person' of table; let row"
+    [name]="row.employeeName"
+    [detail]="row.employeeCode"
   />
-  @if (row.selfApproved) {
-    <p class="muted note">{{ 'common.approvals.selfApproved' | translate }}</p>
-  }
-  @if (row.status === 'PENDING' && !row.canDecide) {
-    <p class="muted note">{{ 'common.approvals.waitingOther' | translate }}</p>
-  }
-  @if (row.status === 'CANCELLED') {
-    @let last = row.history[row.history.length - 1];
-    @if (last.cancelCause !== null) {
-      <p class="muted note">{{ 'enums.LeaveCancelCause.' + last.cancelCause | translate }}</p>
+  <ng-container *appCell="'type' of table; let row">
+    {{ row.leaveTypeName }}
+    @if (!row.paid) {
+      <p class="cell-note">{{ 'leave.types.unpaid' | translate }}</p>
     }
-  }
-</ng-template>
-
-<ng-template #actions let-row>
-  <div class="actions">
+  </ng-container>
+  <div *appCell="'period' of table; let row" class="cell-days">
+    @for (day of describePeriod(row).split(' – '); track $index) {
+      {{ $first ? '' : '– ' }}<span>{{ day }}</span>
+    }
+    <p class="cell-note">{{ 'leave.days' | translate: { days: formatDays(row.days) } }}</p>
+  </div>
+  <div *appCell="'reason' of table; let row" class="cell-text">
+    {{ row.reason }}
+    @if (row.rejectionReason) {
+      <p class="cell-note">
+        {{ 'leave.requests.rejectionReason' | translate: { reason: row.rejectionReason } }}
+      </p>
+    }
+    @if (row.attachment; as attachment) {
+      <p class="cell-note"><mat-icon inline>attach_file</mat-icon> {{ attachment.fileName }}</p>
+    }
+  </div>
+  <ng-container *appCell="'status' of table; let row">
+    <app-status-chip
+      [tone]="statusTone[row.status]"
+      [label]="'enums.LeaveRequestStatus.' + row.status | translate"
+    />
+    @if (row.selfApproved) {
+      <p class="cell-note">{{ 'common.approvals.selfApproved' | translate }}</p>
+    }
+    @if (row.status === 'PENDING' && !row.canDecide) {
+      <p class="cell-note">{{ 'common.approvals.waitingOther' | translate }}</p>
+    }
+    @if (row.status === 'CANCELLED' && row.history.at(-1)?.cancelCause; as cause) {
+      <p class="cell-note">{{ 'enums.LeaveCancelCause.' + cause | translate }}</p>
+    }
+  </ng-container>
+  <div *appCell="'actions' of table; let row" class="row-actions">
     @if (row.canDecide) {
       <button mat-button type="button" [disabled]="busy()" (click)="reject(row)">
         {{ 'common.approvals.reject' | translate }}
@@ -116,110 +91,4 @@
       </mat-menu>
     }
   </div>
-</ng-template>
-
-@let current = state();
-@if (current.kind === 'failed') {
-  <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
-} @else {
-  @let items = current.kind === 'loaded' ? current.items : [];
-  <div class="table-card" [class.first-load]="current.kind === 'loading'">
-    @if (current.kind === 'loading' || (current.kind === 'loaded' && current.isLoading)) {
-      <mat-progress-bar class="table-progress" mode="indeterminate" />
-    }
-    <div class="table-scroll">
-      <table mat-table [dataSource]="items">
-        <ng-container matColumnDef="person">
-          <th mat-header-cell *matHeaderCellDef>{{ 'leave.fields.employee' | translate }}</th>
-          <td mat-cell *matCellDef="let row">
-            <app-person [name]="row.employeeName" [detail]="row.employeeCode" />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="type">
-          <th mat-header-cell *matHeaderCellDef>{{ 'leave.fields.type' | translate }}</th>
-          <td mat-cell *matCellDef="let row">
-            {{ typeName(row) }}
-            @if (!row.paid) {
-              <p class="muted note">{{ 'leave.types.unpaid' | translate }}</p>
-            }
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="period">
-          <th mat-header-cell *matHeaderCellDef>{{ 'leave.fields.period' | translate }}</th>
-          <td mat-cell *matCellDef="let row" class="time">
-            <ng-container *ngTemplateOutlet="periodCell; context: { $implicit: row }" />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="reason">
-          <th mat-header-cell *matHeaderCellDef class="hide-narrow">
-            {{ 'leave.fields.reason' | translate }}
-          </th>
-          <td mat-cell *matCellDef="let row" class="hide-narrow request-reason">
-            <ng-container *ngTemplateOutlet="reasonCell; context: { $implicit: row }" />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef>{{ 'leave.fields.status' | translate }}</th>
-          <td mat-cell *matCellDef="let row">
-            <ng-container *ngTemplateOutlet="statusCell; context: { $implicit: row }" />
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="actions">
-          <th mat-header-cell *matHeaderCellDef>
-            <span class="visually-hidden">{{ 'common.actions.label' | translate }}</span>
-          </th>
-          <td mat-cell *matCellDef="let row">
-            <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
-          </td>
-        </ng-container>
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns"></tr>
-      </table>
-    </div>
-
-    <ul class="card-list">
-      @for (row of items; track row.id) {
-        <li>
-          <div class="card-top">
-            <app-person [name]="row.employeeName" [detail]="typeName(row)" />
-          </div>
-          <div class="card-bottom">
-            <span class="muted time">
-              <ng-container *ngTemplateOutlet="periodCell; context: { $implicit: row }" />
-            </span>
-            <span>
-              <ng-container *ngTemplateOutlet="statusCell; context: { $implicit: row }" />
-            </span>
-          </div>
-          <div class="muted note">
-            <ng-container *ngTemplateOutlet="reasonCell; context: { $implicit: row }" />
-          </div>
-          <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
-        </li>
-      }
-    </ul>
-
-    @if (current.kind === 'loaded' && items.length === 0) {
-      @let message = emptyMessage();
-      <app-empty-state
-        icon="beach_access"
-        [title]="'leave.requests.empty' | translate"
-        [message]="message === null ? null : (message | translate)"
-      >
-        @if (isFiltered()) {
-          <button mat-stroked-button type="button" (click)="clearFilters()">
-            {{ 'leave.requests.clearFilters' | translate }}
-          </button>
-        }
-      </app-empty-state>
-    }
-
-    <mat-paginator
-      [length]="current.kind === 'loaded' ? current.total : 0"
-      [pageIndex]="filter().page - 1"
-      [pageSize]="filter().pageSize"
-      [pageSizeOptions]="[20, 50, 100]"
-      (page)="setPage($event)"
-    />
-  </div>
-}
+</app-data-table>

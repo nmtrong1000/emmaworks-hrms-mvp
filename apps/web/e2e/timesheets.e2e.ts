@@ -82,9 +82,9 @@ test.describe('AC-10.01 HR sees the totals of each employee of a month', () => {
 
     test('when HR searches a name that no one has, then the list says so', async ({ page }) => {
       await page.goto('/timesheets?month=2027-03');
-      await page.getByRole('searchbox', { name: 'Tìm theo tên hoặc mã' }).fill('Zed');
+      await page.getByRole('searchbox', { name: 'Tìm họ tên, mã nhân viên' }).fill('Zed');
 
-      await expect(page.getByText('Không có nhân viên nào khớp bộ lọc.')).toBeVisible();
+      await expect(page.getByText('Thử tìm hoặc lọc theo cách khác.')).toBeVisible();
     });
   });
 });
@@ -329,8 +329,12 @@ test.describe('AC-10.10 leave with a check-in is flagged for HR', () => {
       await page.getByRole('dialog').getByRole('button', { name: 'Huỷ yêu cầu' }).click();
       await expect(request).toContainText('Đã huỷ');
 
-      await page.getByRole('button', { name: 'Bỏ lọc ngày nghỉ 2027-03-10' }).click();
-      await expect(page.getByText('Không có yêu cầu nào đang chờ duyệt.')).toBeVisible();
+      await page.getByRole('button', { name: /^Bộ lọc/ }).click();
+      const filters = page.getByRole('dialog', { name: 'Bộ lọc' });
+      await filters.getByRole('textbox', { name: 'Từ ngày' }).fill('');
+      await filters.getByRole('textbox', { name: 'Đến ngày' }).fill('');
+      await filters.getByRole('button', { name: 'Áp dụng' }).click();
+      await expect(request).toHaveCount(2);
     });
   });
 });

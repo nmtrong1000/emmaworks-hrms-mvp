@@ -1,7 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsDateString, IsIn, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
+import { FilterDay, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { WorkingCalendarEntryType } from '@api/generated/prisma/enums';
+
+const SORT_FIELDS = ['name', 'type', 'startDate', 'days'] as const;
+export type WorkingCalendarSortField = (typeof SORT_FIELDS)[number];
 
 export class WorkingCalendarEntryDto {
   @ApiProperty({ format: 'uuid' })
@@ -18,6 +22,17 @@ export class WorkingCalendarEntryDto {
 
   @ApiProperty({ format: 'date', description: 'The same as startDate for a WORKING_DAY.' })
   readonly endDate!: string;
+}
+
+export class ListWorkingCalendarEntriesQueryDto extends buildSearchQuery(SORT_FIELDS) {
+  @FilterValues(WorkingCalendarEntryType, 'WorkingCalendarEntryType')
+  readonly type?: WorkingCalendarEntryType[];
+
+  @FilterDay()
+  readonly from?: string;
+
+  @FilterDay()
+  readonly to?: string;
 }
 
 export class SaveWorkingCalendarEntryDto {

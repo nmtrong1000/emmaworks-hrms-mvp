@@ -9,6 +9,13 @@ export const ACCOUNTS_ROUTES: Routes = [
     data: allowRoles('ADMIN'),
     loadComponent: () => import('./pages/accounts-page').then((m) => m.AccountsPage),
   },
+  {
+    path: 'not-invited',
+    title: 'shell.menu.accounts',
+    canActivate: [roleGuard],
+    data: allowRoles('ADMIN'),
+    loadComponent: () => import('./pages/uninvited-page').then((m) => m.UninvitedPage),
+  },
 ];
 
 export const AUDIT_LOG_ROUTES: Routes = [

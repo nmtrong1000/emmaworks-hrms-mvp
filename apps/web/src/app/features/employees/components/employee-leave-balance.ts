@@ -101,27 +101,28 @@ let nextId = 0;
                     ) | translate
                   }}
                 </dt>
-                <dd>{{ days(value.entitledDays) }}</dd>
+                <dd>{{ formatDays(value.entitledDays) }}</dd>
               </div>
               @if (!value.openingBalance) {
                 <div class="term" data-sign="+">
                   <dt>{{ 'employees.leaveBalance.carriedOver' | translate }}</dt>
-                  <dd>{{ days(value.carriedOverDays) }}</dd>
+                  <dd>{{ formatDays(value.carriedOverDays) }}</dd>
                 </div>
               }
               <div class="term" data-sign="−">
                 <dt>{{ 'employees.leaveBalance.used' | translate }}</dt>
-                <dd>{{ days(value.usedDays) }}</dd>
+                <dd>{{ formatDays(value.usedDays) }}</dd>
               </div>
               <div class="term" data-sign="−">
                 <dt>{{ 'employees.leaveBalance.pending' | translate }}</dt>
-                <dd>{{ days(value.pendingDays) }}</dd>
+                <dd>{{ formatDays(value.pendingDays) }}</dd>
               </div>
               <div class="term result" data-sign="=">
                 <dt>{{ 'employees.leaveBalance.available' | translate }}</dt>
                 <dd>
                   {{
-                    'employees.leaveBalance.days' | translate: { days: days(value.availableDays) }
+                    'employees.leaveBalance.days'
+                      | translate: { days: formatDays(value.availableDays) }
                   }}
                 </dd>
               </div>
@@ -198,11 +199,13 @@ export class EmployeeLeaveBalance {
   );
 
   protected openOpening(balance: LeaveBalance): void {
-    this.form.reset({ openingDays: balance.openingBalance ? this.days(balance.entitledDays) : '' });
+    this.form.reset({
+      openingDays: balance.openingBalance ? this.formatDays(balance.entitledDays) : '',
+    });
     this.editing.set(true);
   }
 
-  protected days(value: string): string {
+  protected formatDays(value: string): string {
     return this.language.current() === 'vi' ? value.replace('.', ',') : value;
   }
 

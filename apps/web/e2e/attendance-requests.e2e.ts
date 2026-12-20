@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeApi } from './support/fake-api';
 import { FakeCognito, type FakeUser, USERS, logIn } from './support/fake-cognito';
-import { getRecord } from './support/records';
+import { applyFilter, getRecord } from './support/records';
 
 let api: FakeApi;
 
@@ -24,10 +24,6 @@ async function start(page: Page, user: FakeUser, role: 'HR' | 'EMPLOYEE'): Promi
   await page.goto('/login');
   await logIn(page, user);
   await expect(page).toHaveURL('/');
-}
-
-function getOwnRequest(page: Page, text: string) {
-  return page.getByRole('listitem').filter({ hasText: text });
 }
 
 function addAn() {
@@ -53,6 +49,7 @@ test.describe('AC-6.01 an employee asks for a correction of a day', () => {
 
     test('when the employee asks to correct today to 08:00–17:00, then it shows as pending', async ({
       page,
+      isMobile,
     }) => {
       await page.getByRole('button', { name: 'Đề nghị sửa công' }).click();
       const dialog = page.getByRole('dialog');
@@ -62,9 +59,9 @@ test.describe('AC-6.01 an employee asks for a correction of a day', () => {
       await dialog.getByRole('button', { name: 'Lưu' }).click();
 
       await expect(page.getByText('Đã gửi yêu cầu.')).toBeVisible();
-      const record = getOwnRequest(page, 'Quên chấm công');
-      await expect(record).toContainText('Sửa công');
-      await expect(record).toContainText(`${TODAY} · 08:00–17:00`);
+      const record = getRecord(page, isMobile, 'Quên chấm công');
+      await expect(record).toContainText(TODAY);
+      await expect(record).toContainText('08:00–17:00');
       await expect(record.getByText('Chờ duyệt', { exact: true })).toBeVisible();
       expect(api.correctionRequests[0]).toMatchObject({
         workDate: TODAY,
@@ -87,8 +84,8 @@ test.describe('AC-6.01 an employee asks for a correction of a day', () => {
       await page.goto('/attendance');
     });
 
-    test('when the employee cancels it, then it shows as cancelled', async ({ page }) => {
-      const record = getOwnRequest(page, 'Quên chấm công');
+    test('when the employee cancels it, then it shows as cancelled', async ({ page, isMobile }) => {
+      const record = getRecord(page, isMobile, 'Quên chấm công');
       await record.getByRole('button', { name: 'Huỷ yêu cầu' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Huỷ yêu cầu' }).click();
 
@@ -113,11 +110,12 @@ test.describe('AC-6.04 an employee registers overtime in advance', () => {
 
     test('when the employee opens attendance, then it shows the counted minutes', async ({
       page,
+      isMobile,
     }) => {
       await page.goto('/attendance');
+      await page.getByRole('tab', { name: 'Tăng ca' }).click();
 
-      const record = getOwnRequest(page, 'Chốt số liệu');
-      await expect(record).toContainText('Tăng ca');
+      const record = getRecord(page, isMobile, 'Chốt số liệu');
       await expect(record).toContainText('Đã duyệt');
       await expect(record).toContainText('Tính 60 phút');
     });
@@ -147,6 +145,7 @@ test.describe('AC-6.04 an employee registers overtime in advance', () => {
 
     test('when the employee registers 17:30 to 19:30, then the request is pending', async ({
       page,
+      isMobile,
     }) => {
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel('Từ giờ').fill('17:30');
@@ -154,7 +153,8 @@ test.describe('AC-6.04 an employee registers overtime in advance', () => {
       await dialog.getByRole('button', { name: 'Lưu' }).click();
 
       await expect(page.getByText('Đã gửi yêu cầu.')).toBeVisible();
-      await expect(getOwnRequest(page, 'Triển khai hệ thống')).toContainText('Chờ duyệt');
+      await page.getByRole('tab', { name: 'Tăng ca' }).click();
+      await expect(getRecord(page, isMobile, 'Triển khai hệ thống')).toContainText('Chờ duyệt');
       expect(api.overtimeRequests[0]).toMatchObject({
         workDate: TOMORROW,
         startAt: at(TOMORROW, '17:30'),
@@ -186,7 +186,7 @@ test.describe('AC-6.02 HR decides on corrections', () => {
       api.addCorrectionRequest(binh, { ...times, reason: 'Máy chấm công lỗi' });
       await page.goto('/approvals');
       await page.getByRole('tab', { name: 'Sửa công' }).click();
-      await expect(page).toHaveURL('/approvals/corrections');
+      await expect(page).toHaveURL('/approvals/corrections?status=PENDING');
     });
 
     test('when HR approves An’s request, then it is approved', async ({ page, isMobile }) => {
@@ -260,8 +260,7 @@ test.describe('AC-6.06 HR does not approve their own overtime', () => {
         .click();
       await page.getByRole('dialog').getByRole('button', { name: 'Duyệt' }).click();
       await expect(page.getByText('Đã duyệt yêu cầu.')).toBeVisible();
-      await page.getByRole('combobox', { name: 'Trạng thái' }).click();
-      await page.getByRole('option', { name: 'Đã duyệt' }).click();
+      await applyFilter(page, 'Trạng thái', ['Đã duyệt']);
 
       await expect(
         getRecord(page, isMobile, 'Trần Thị Chi').getByText('Tự duyệt (nhân sự duy nhất)'),

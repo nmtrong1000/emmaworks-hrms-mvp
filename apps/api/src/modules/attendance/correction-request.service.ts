@@ -2,9 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
+import { findIdsByText } from '@api/common/database/text-search';
 import { isUniqueViolation } from '@api/common/database/prisma-errors';
-import { formatDay, parseDay } from '@api/common/datetime/date';
+import { formatDay, parseDay, toDayFilter } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
+import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, CorrectionRequestStatus } from '@api/generated/prisma/enums';
@@ -14,15 +16,12 @@ import {
   canApprove,
   isSelfApproval,
 } from '@api/modules/administration/administration.service';
+import { EmployeesService } from '@api/modules/employees/employees.service';
 import { AttendanceErrorCode } from './attendance.errors';
 import { AttendanceService } from './attendance.service';
-import {
-  getEmployeeFilter,
-  getWorkDateFilter,
-  refuseInvalidTimes,
-  refuseOwnRequest,
-} from './helpers/request-rules';
+import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
 import type {
+  AttendanceRequestSortField,
   CorrectionRequestDto,
   CreateCorrectionRequestDto,
   ListCorrectionRequestsQueryDto,
@@ -30,6 +29,17 @@ import type {
 } from './dto/requests.dto';
 
 const WITH_EMPLOYEE = { employee: { select: { code: true, fullName: true } } } as const;
+const SORT_COLUMNS: SortColumns<
+  AttendanceRequestSortField,
+  Prisma.CorrectionRequestOrderByWithRelationInput
+> = {
+  employeeName: (direction) => ({ employee: { fullName: direction } }),
+  workDate: (direction) => ({ workDate: direction }),
+  reason: (direction) => ({ reason: direction }),
+  status: (direction) => ({ status: direction }),
+  createdAt: (direction) => ({ createdAt: direction }),
+};
+
 type RequestWithEmployee = Prisma.CorrectionRequestGetPayload<{
   include: typeof WITH_EMPLOYEE;
 }>;
@@ -63,6 +73,7 @@ export class CorrectionRequestService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
+    private readonly employees: EmployeesService,
     private readonly administration: AdministrationService,
     private readonly attendance: AttendanceService,
   ) {}
@@ -123,7 +134,7 @@ export class CorrectionRequestService {
   ): Promise<Paged<CorrectionRequestDto>> {
     const employeeId = await this.attendance.requireOwnEmployeeId(user);
     return this.list(
-      { employeeId, status: query.status, workDate: getWorkDateFilter(query) },
+      { employeeId, ...(await this.getSearch(query, true)) },
       query,
       await this.administration.getApprover(user),
     );
@@ -134,11 +145,7 @@ export class CorrectionRequestService {
     user: CurrentUser,
   ): Promise<Paged<CorrectionRequestDto>> {
     return this.list(
-      {
-        status: query.status,
-        workDate: getWorkDateFilter(query),
-        employee: getEmployeeFilter(query.q),
-      },
+      await this.getSearch(query, false),
       query,
       await this.administration.getApprover(user),
     );
@@ -226,15 +233,24 @@ export class CorrectionRequestService {
   }
 
   private async list(
-    where: Prisma.CorrectionRequestWhereInput,
+    scope: Prisma.CorrectionRequestWhereInput,
     query: ListCorrectionRequestsQueryDto,
     approver: Approver,
   ): Promise<Paged<CorrectionRequestDto>> {
+    const where: Prisma.CorrectionRequestWhereInput = {
+      ...scope,
+      status: { in: query.status },
+      workDate: toDayFilter(query),
+    };
     const [requests, total] = await Promise.all([
       this.prisma.correctionRequest.findMany({
         where,
         include: WITH_EMPLOYEE,
-        orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [
+          { status: 'asc' },
+          { createdAt: 'desc' },
+          { id: 'asc' },
+        ]),
         ...getPageWindow(query),
       }),
       this.prisma.correctionRequest.count({ where }),
@@ -244,6 +260,21 @@ export class CorrectionRequestService {
       total,
       query,
     );
+  }
+
+  private async getSearch(
+    query: ListCorrectionRequestsQueryDto,
+    own: boolean,
+  ): Promise<Prisma.CorrectionRequestWhereInput> {
+    if (query.q === undefined) {
+      return {};
+    }
+    // Every own request has the same name, so a match in it says nothing.
+    const [employeeIds, ids] = await Promise.all([
+      own ? [] : this.employees.findIdsByPerson(query.q),
+      findIdsByText(this.prisma, 'correction_requests', ['reason'], query.q),
+    ]);
+    return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
   }
 
   private async find(id: string): Promise<RequestWithEmployee> {
