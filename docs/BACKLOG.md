@@ -18,27 +18,6 @@
 - For each employee and day in a new file, its punches replace those of an earlier import, so importing the same file twice changes nothing.
 - Tech and cost: a library that reads Excel and CSV files. No noticeable cost.
 
-## Contract management
-
-- An employee moves through probation, then definite term, then indefinite term (Labour Code 2019, Art. 20 and 24). Each step has its own contract, and the system makes the file.
-- Each contract is a record on the employee: contract number, type, start date, end date (none for indefinite term), salary and allowances. Salary and allowances follow the national ID and bank account rule of BRD v1.5.6: encrypted at column level, and only HR and the employee can see them.
-- The system makes the contract number from a pattern, such as `012/2027/HĐLĐ`; HR can change it.
-- The employee sees their own contracts and appendices and downloads the signed scans; they cannot change them.
-- HR uploads a Word template with placeholders, one per contract type and one for appendices, and can replace it without a deploy. The system fills the template with the company, employee and contract data and exports a `.docx`; HR may edit it before printing.
-- Admin enters the company details in company settings: name, tax code, address, legal representative and their title.
-- After both sides sign on paper, HR uploads the signed scan to that contract record.
-- The contract in effect sets the employee's contract type, so the probation rule of BRD v1.5.4 keeps working.
-- The system follows the Labour Code and refuses a contract that breaks it:
-  - A definite-term contract lasts at most 36 months (Art. 20).
-  - After one definite-term contract, only one more may be signed; the next one is indefinite term (Art. 20).
-  - Probation happens once per job and lasts at most 180, 60, 30 or 6 days, depending on the job (Art. 24 and 25).
-  - HR can mark a contract as a legal exception to the definite-term rules, with its reason: older worker, foreign worker or union officer (Art. 149, 151 and 177). The system then does not refuse it.
-- A contract can have appendices, such as a salary change. HR enters the changed terms, the system makes the file from an appendix template the same way, and HR uploads the signed scan to that appendix.
-- The dashboard reminds HR of a contract 60, 30 and 7 days before its end date, and keeps reminding after the end date until a new contract is entered. The system does not change the contract type on its own, even though the law turns the contract into the next type after 30 days of work without a new one (Art. 20).
-- When an employee resigns, the contract in effect ends on their last working day.
-- Existing employees: HR enters the contract now in effect.
-- Tech and cost: a library that fills `.docx` templates; templates and generated files in S3. No noticeable cost.
-
 ## Payroll
 
 - HR sets the pay period cut-off day in settings; for example, cut-off day 25 means the 26th of last month to the 25th of this month.
@@ -55,7 +34,7 @@
 - HR marks each allowance type as taxable or tax-free, with its legal cap if any.
 - The payroll report also shows the employer's share: insurance and the union fee.
 - New employee data: number of dependants, and the insurance salary when it differs from the contract salary.
-- Payroll data follows the salary rule of contract management: encrypted at column level, and only HR and the employee can see it.
+- Payroll data follows the salary rule of BRD v6.5.6: encrypted at column level, and only HR and the employee can see it.
 - The payslip shows paid days, pay for those days, each allowance, overtime pay, night pay, each insurance, personal income tax, other deductions and net pay.
 - After the lock, each employee sees their payslip in the app and gets it by email as a PDF. The PDF password is the last 6 digits of the employee's national ID.
 - The monthly timesheet export stays, so the accountant can still run payroll and HR can compare the two results.
@@ -75,7 +54,7 @@
 ## Profile entry from scanned documents
 
 - HR fills forms from a document instead of typing each field. Only HR uses it.
-- Forms with a "Scan from file" action: create employee, edit employee, and the contract and appendix forms of contract management.
+- Forms with a "Scan from file" action: create employee, edit employee, and the contract and appendix forms of BRD v6.5.8.
 - HR presses "Scan from file" and picks one file: PDF, JPG or PNG, a scan or a phone photo, at most 10 MB and 20 pages. The form fills itself from the document. Nothing is saved until HR checks the form and saves it; the usual validation and audit log apply.
 - What each document fills:
   - National ID card: national ID number, full name, date of birth, gender, hometown, permanent address, issue date, issue place.

@@ -1,7 +1,7 @@
 ---
-version: 5
+version: 6
 status: active
-date: 2026-12-17
+date: 2026-12-20
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -31,15 +31,15 @@ Emmaworks does only these jobs, and does them simply.
 | UI language | Vietnamese and English; the user can switch. Vietnamese is the default |
 | Time zone | All day boundaries (attendance day, month close, yearly reset) use **Asia/Ho_Chi_Minh** |
 
-**Not included:** payroll (including salary data), recruitment, performance reviews, training, mobile app, check-in location or IP restriction. The monthly timesheet export is enough for the accountant to run payroll in their own tool.
+**Not included:** payroll calculation, recruitment, performance reviews, training, mobile app, check-in location or IP restriction. The monthly timesheet export is enough for the accountant to run payroll in their own tool.
 
 ## 3. Users — 3 roles
 
 | Role | Who | What they do |
 | --- | --- | --- |
-| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (departments, positions, shifts, public holidays, leave types). System administrator, not an employee |
-| **HR** | HR staff (1–3 people) | Manages employee records and assigns their shifts, reviews attendance, approves requests, exports monthly reports |
-| **Employee** | Every staff member | Views own profile and documents, checks in and out, views own timesheet, requests leave, overtime and corrections |
+| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (company details, departments, positions, shifts, public holidays, leave types, allowance types). System administrator, not an employee |
+| **HR** | HR staff (1–3 people) | Manages employee records and contracts, assigns shifts, reviews attendance, approves requests, exports monthly reports |
+| **Employee** | Every staff member | Views own profile, contracts and documents, checks in and out, views own timesheet, requests leave, overtime and corrections |
 
 Rules:
 
@@ -56,13 +56,14 @@ Rules:
 | **Employees** | Employee information is spread over several spreadsheets and is often out of date | It is the base of the system: attendance and leave records must belong to an employee |
 | **Attendance** | Attendance is tracked by hand and checked only at the end of the month | The monthly timesheet is what the accountant uses to pay salaries |
 | **Leave** | Leave requests come through chat or email, and nobody knows the real remaining balance | Approved leave changes the timesheet: a day on leave is not an absence |
-| **Administration** | — (supports the other three) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays to count days; sensitive HR data needs an audit log |
+| **Contracts** | Contracts are Word files made by hand, and nobody is warned before one ends | The contract decides whether an employee can use annual leave and from when it is counted |
+| **Administration** | — (supports the other four) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays to count days; sensitive HR data needs an audit log |
 
 ### 4.1 Employees
-- Employee profile: personal info, contact, gender (male or female, as on the national ID), department, position, shift, start date, official contract start date, contract type (probation / official / …), status (active / resigned), last working day.
+- Employee profile: personal info, contact, gender (male or female, as on the national ID), department, position, shift, start date, status (active / resigned), last working day.
 - Departments and positions, set by Admin.
-- Upload documents to the profile (contract, ID copy). The employee can view and download their own documents but cannot change them.
-- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date, contract type and official contract start date.
+- Upload documents to the profile (ID copy, degrees). Contract scans belong to Contracts. The employee can view and download their own documents but cannot change them.
+- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date.
 
 ### 4.2 Attendance
 - Check in / check out from the web, from any location.
@@ -79,21 +80,30 @@ Rules:
 - The leave balance updates automatically. An email is sent on submit and on decision.
 - Leave calendar: a month with who is off, the public holidays, the make-up working days and the birthdays of employees.
 
-### 4.4 Administration
+### 4.4 Contracts
+- Contracts of each employee: probation, definite term, indefinite term, each with its salary, allowances, appendices and signed scans. HR manages them; the employee views their own and downloads the signed scans but cannot change them.
+- Allowance types, set by Admin.
+- Word templates, uploaded by HR. The system fills one in and makes the contract or appendix file (`.docx`).
+- Reminders on the dashboard for HR: contracts about to end or already ended, and active employees without a contract.
+- The module gives the contract type and the official contract start date of an employee to the other modules. The profile only shows them.
+
+### 4.5 Administration
 - User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Employee) and deactivates.
-- Company settings: departments, positions, shifts, public holidays and make-up working days.
+- Company settings: company details (name, tax code, address, legal representative and their title), departments, positions, shifts, public holidays and make-up working days.
 - Audit log: who changed what and when.
 
-### 4.5 Permissions
+### 4.6 Permissions
 
 | Feature | Admin | HR | Employee |
 | --- | :---: | :---: | :---: |
 | Manage user accounts and roles | ✓ | – | – |
-| Manage company settings (departments, positions, shifts, holidays, leave types, leave policy) | ✓ | – | – |
+| Manage company settings (company details, departments, positions, shifts, holidays, leave types, leave policy, allowance types) | ✓ | – | – |
 | View company settings | ✓ | ✓ | – |
 | Assign shifts to employees | – | ✓ | – |
 | View audit log | ✓ | – | – |
 | Create / edit employee profiles, documents | – | ✓ | – |
+| Create / edit contracts and appendices, contract templates | – | ✓ | – |
+| View own contracts | – | ✓ | ✓ |
 | View all employees | ✓ (name and email only) | ✓ | – |
 | View own profile and documents | – | ✓ | ✓ |
 | Request profile change | – | ✓ | ✓ |
@@ -143,7 +153,7 @@ Rules:
 - **Rehire:** an employee who resigns and comes back gets a new profile and is counted from zero, as a new employee.
 - **Rounding:** a pro-rata amount is rounded down to the nearest half day.
 - **Policy:** Admin can change the days per month, the two yearly amounts and the carry-over cap.
-- **Probation:** annual leave cannot be used while the contract type is *probation*. The employee can still take unpaid or sick leave.
+- **Probation:** annual leave cannot be used while the contract type is *probation* or the employee has no contract. The employee can still take unpaid or sick leave.
 - **Within the balance:** an annual leave request cannot be larger than the remaining balance; pending requests count as used. A half day counts as 0.5 day. The employee sends the extra days as a separate unpaid leave request.
 - **Carry-over:** on 1 January, up to **6 days** of unused annual leave move to the new year; the rest is lost. Carried-over days **do not expire**, and the total carried never exceeds the cap. A request still pending on 1 January counts as used; if it is later rejected or cancelled, the carry-over is recalculated.
 - **Next year:** a request for next year sent before 1 January uses next year's entitlement calculated ahead; the 1 January recalculation confirms it.
@@ -165,8 +175,8 @@ Rules:
 - Daily reminder for a missing check-out.
 
 ### 5.6 Employee data and privacy
-- **Sensitive fields:** national ID (CCCD) number and bank account are **encrypted at column level**. Only HR and the employee can see them. The audit log records changes to these fields with masked values (only the last 4 digits visible). Salary is not stored.
-- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated at once**, when HR saves the status. Leave requests after the last working day are cancelled.
+- **Sensitive fields:** national ID (CCCD) number, bank account, and the salary and allowances of a contract are **encrypted at column level**. Only HR and the employee can see them. The audit log records changes to the national ID and bank account with masked values (only the last 4 digits visible), and changes to salary and allowances without the amounts.
+- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated at once**, when HR saves the status. Leave requests after the last working day are cancelled, and the contract in effect ends on that day.
 - **Retention:** data of a resigned employee is kept for **5 years** after the last working day, then deleted by a scheduled job.
 - **Audit log** entries are kept for **2 years**.
 
@@ -178,6 +188,24 @@ Rules:
 - **Go-live import** from one Excel template defined by us: departments, positions, employees. The development team runs it once with a script; there is no import screen.
 - **Opening leave balances:** at go-live, HR enters each employee's remaining annual leave on a screen, carry-over included. HR can change it until the employee's first request. An employee on probation has none.
 
+### 5.8 Contracts
+- **Steps:** an employee moves through probation, then definite term, then indefinite term (Labour Code 2019, Art. 20 and 24). Each step has its own contract.
+- **Contract:** contract number, type, start date, end date (none for indefinite term), salary and allowances. An allowance is a type from the list Admin sets, with a monthly amount.
+- **Contract number:** made from a pattern, such as `012/2027/HĐLĐ`; HR can change it.
+- **Profile:** the contract in effect sets the employee's contract type. The first contract that is not probation sets the official contract start date. Nobody edits these two on the profile.
+- **No contract yet:** a new profile has no contract type until HR enters a contract. The employee can check in.
+- **Existing employees:** HR enters only the contract now in effect, with the official contract start date (filled in from the profile) and the number of definite-term contracts signed before it. Until then the profile keeps its contract type and official contract start date.
+- **Legal limits:** the system refuses a contract that breaks them:
+  - A definite-term contract lasts at most 36 months (Art. 20).
+  - After one definite-term contract, only one more may be signed; the next one is indefinite term (Art. 20).
+  - Probation happens once per job and lasts at most 180, 60, 30 or 6 days, depending on the job group HR picks on the contract (Art. 24 and 25).
+- **Legal exception:** HR can mark a contract as an exception to the definite-term limits, with its reason: older worker, foreign worker or union officer (Art. 149, 151 and 177). The system then does not refuse it.
+- **No overlap:** a new contract that starts before the current one ends closes the current one on the day before. For example, probation runs to 30 April and a definite-term contract starts on 15 April: probation ends on 14 April.
+- **Signed scan:** after both sides sign on paper, HR uploads the scan to the contract or appendix. HR can edit or delete it only until then; after that, terms change through an appendix. Deleting a wrong scan unlocks it again, and the audit log records it.
+- **Appendix:** HR enters the changed terms, such as a new salary, and the date they apply from. An appendix does not change the dates of the contract (Art. 22).
+- **Templates:** HR uploads one Word template with placeholders per contract type and one for appendices, and can replace them at any time. The system fills in the company, employee and contract data; HR may edit the `.docx` before printing.
+- **Reminder:** the dashboard reminds HR of a contract 60, 30 and 7 days before its end date, and keeps reminding after it until a new contract is entered. The system never changes the contract type on its own, even though the law does after 30 days of work without a new contract (Art. 20).
+
 ## 6. Compliance (before go-live)
 
 - Prepare the **impact assessment for transferring personal data abroad**, because the database is hosted by Supabase in Singapore (Decree 13/2023, PDP Law 2026).
@@ -185,6 +213,13 @@ Rules:
 - Inform employees how their personal data is processed.
 
 ## Changelog
+
+### Version 6 — 2026-12-20
+
+- **Contracts:** a new module. HR keeps each employee's contracts and appendices with salary, allowances and signed scans, within the limits of the Labour Code, and is reminded before a contract ends.
+- **Contract files:** made as `.docx` from the Word templates HR uploads, with the company details Admin sets.
+- **Profile:** the contract type and the official contract start date come from the contracts; nobody edits them, and an HR user no longer asks to change their own. An employee without a contract cannot use annual leave.
+- **Salary and allowances:** now stored, encrypted. Payroll calculation stays out of scope.
 
 ### Version 5 — 2026-12-17
 
