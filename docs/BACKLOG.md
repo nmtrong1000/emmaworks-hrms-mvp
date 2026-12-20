@@ -55,7 +55,8 @@
   - An Employee's request is approved by an HR user or a Manager.
   - An HR user's request is approved by a Manager only. No HR user approves a request of their own or of another HR user.
   - A Manager approves any request, their own included. The audit log marks a Manager's approval of their own request as self-approved.
-- An HR user cannot change their own employee record or correct their own attendance directly. They submit a request, and a Manager approves it.
+- An HR user cannot change their own employee record or correct their own attendance directly. They submit a request, and a Manager approves it. They can change those of another HR user or of a Manager directly.
+- A Manager does not change their own record or attendance directly either: they submit a request and approve it themselves.
 - The approver sees the same request details HR sees today.
 - New requests are emailed to everyone who can approve them and appear in their pending list (BRD v1.5.5).
 - The system must always have at least one active Manager: it refuses to deactivate the last active Manager or change their role. This replaces the same rule for the last active HR user.

@@ -1,9 +1,9 @@
 ---
-phase: 13
+phase: 14
 status: planned
 ---
 
-# Phase 13: Contract management
+# Phase 14: Contract management
 
 This phase runs by [docs/WORKFLOW.md](../WORKFLOW.md).
 
@@ -13,7 +13,7 @@ HR keeps every employee's contracts and appendices within the limits of the Labo
 
 **In:** A separate Contracts module: contracts and their history, contract numbers, allowance types set by Admin, encrypted salary and allowances, legal limits and exceptions, appendices, signed scans and the lock they set, contract type and official contract start date taken from the contracts, the contract now in effect of existing employees, end of the contract at resignation, employee view of their own contracts, dashboard reminders.
 
-**Out:** Company details, Word templates and contract files (phase 14), payroll calculation, reading a contract from a scan.
+**Out:** Company details, Word templates and contract files (phase 15), payroll calculation, reading a contract from a scan.
 
 ## Tasks
 

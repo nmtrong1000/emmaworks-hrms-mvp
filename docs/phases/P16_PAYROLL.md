@@ -1,9 +1,9 @@
 ---
-phase: 15
+phase: 16
 status: planned
 ---
 
-# Phase 15: Payroll
+# Phase 16: Payroll
 
 This phase runs by [docs/WORKFLOW.md](../WORKFLOW.md).
 
@@ -13,7 +13,7 @@ HR gets the pay of every employee for each pay period, checks it against the acc
 
 **In:** A separate Payroll module: cut-off day, monthly timesheet and Excel export by pay period, rates and limits with the date they apply from, tax and insurance marks on allowance types, number of dependants and insurance salary of an employee, gross pay, insurance, personal income tax, net pay, employer's share, added items and other deductions, lock and reopen.
 
-**Out:** Payslips in the app, as PDF and by email (phase 16), bank payment, tax and insurance filing.
+**Out:** Payslips in the app, as PDF and by email (phase 17), bank payment, tax and insurance filing.
 
 ## Tasks
 
