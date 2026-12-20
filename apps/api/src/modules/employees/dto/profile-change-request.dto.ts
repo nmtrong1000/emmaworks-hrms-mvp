@@ -1,12 +1,7 @@
 import { ApiProperty, IntersectionType, PartialType, PickType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import {
-  FilterDay,
-  FilterValues,
-  PERSON_SEARCH_FIELDS,
-  buildSearchQuery,
-} from '@api/common/http/list-query';
+import { FilterDay, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { ProfileChangeRequestStatus } from '@api/generated/prisma/enums';
 import {
   PROFILE_CHANGE_FIELDS,
@@ -33,10 +28,7 @@ export class RejectProfileChangeRequestDto {
   readonly reason!: string;
 }
 
-export class ListProfileChangeRequestsQueryDto extends buildSearchQuery(
-  SORT_FIELDS,
-  PERSON_SEARCH_FIELDS,
-) {
+export class ListProfileChangeRequestsQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @FilterValues(ProfileChangeRequestStatus, 'ProfileChangeRequestStatus')
   readonly status?: ProfileChangeRequestStatus[];
 

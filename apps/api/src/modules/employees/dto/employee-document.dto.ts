@@ -22,7 +22,7 @@ export type DocumentSortField = (typeof SORT_FIELDS)[number];
 
 const FILE_NAME = /^[^\\/\p{Cc}]+\.(pdf|doc|docx|jpg|jpeg|png)$/iu;
 
-export class ListDocumentsQueryDto extends buildSearchQuery(SORT_FIELDS, ['fileName']) {
+export class ListDocumentsQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @FilterValues(DocumentType, 'DocumentType')
   readonly type?: DocumentType[];
 

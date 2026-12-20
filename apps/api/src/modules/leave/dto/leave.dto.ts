@@ -13,13 +13,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import {
-  FilterDay,
-  FilterIds,
-  FilterValues,
-  PERSON_SEARCH_FIELDS,
-  buildSearchQuery,
-} from '@api/common/http/list-query';
+import { FilterDay, FilterIds, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { DayHalf, LeaveCancelCause, LeaveRequestStatus } from '@api/generated/prisma/enums';
 import { HALF_DAYS_PATTERN, LeaveDayPart } from '@api/modules/leave/helpers/leave-days';
 
@@ -291,10 +285,7 @@ const SORT_FIELDS = [
 ] as const;
 export type LeaveRequestSortField = (typeof SORT_FIELDS)[number];
 
-export class ListLeaveRequestsQueryDto extends buildSearchQuery(SORT_FIELDS, [
-  ...PERSON_SEARCH_FIELDS,
-  'reason',
-]) {
+export class ListLeaveRequestsQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @FilterValues(LeaveRequestStatus, 'LeaveRequestStatus')
   readonly status?: LeaveRequestStatus[];
 

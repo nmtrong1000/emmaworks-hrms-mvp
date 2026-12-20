@@ -24,7 +24,7 @@ export class WorkingCalendarEntryDto {
   readonly endDate!: string;
 }
 
-export class ListWorkingCalendarEntriesQueryDto extends buildSearchQuery(SORT_FIELDS, ['name']) {
+export class ListWorkingCalendarEntriesQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @FilterValues(WorkingCalendarEntryType, 'WorkingCalendarEntryType')
   readonly type?: WorkingCalendarEntryType[];
 

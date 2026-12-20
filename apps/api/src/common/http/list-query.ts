@@ -20,10 +20,6 @@ export type SortReaders<F extends string, T> = Readonly<
   Record<F, (item: T) => string | number | boolean | null>
 >;
 
-/** The search fields of a list whose rows belong to an employee. */
-export const PERSON_SEARCH_FIELDS = ['employeeName', 'employeeCode'] as const;
-export type PersonSearchField = (typeof PERSON_SEARCH_FIELDS)[number];
-
 const MAX_FILTER_VALUES = 100;
 const collator = new Intl.Collator('vi');
 
@@ -90,13 +86,6 @@ export function sortItems<F extends string, T>(
   });
 }
 
-export function getSearchFields<S extends string>(
-  query: { readonly searchField?: S },
-  fields: readonly S[],
-): readonly S[] {
-  return query.searchField === undefined ? fields : [query.searchField];
-}
-
 export function buildSortedQuery<const F extends string>(sortFields: readonly F[]) {
   const values = sortFields.flatMap((field) => [field, toDescending(field)]);
   class SortedQueryDto extends ListQueryDto {
@@ -108,24 +97,13 @@ export function buildSortedQuery<const F extends string>(sortFields: readonly F[
   return SortedQueryDto;
 }
 
-export function buildSearchQuery<const F extends string, const S extends string>(
-  sortFields: readonly F[],
-  searchFields: readonly S[],
-) {
+export function buildSearchQuery<const F extends string>(sortFields: readonly F[]) {
   class SearchQueryDto extends buildSortedQuery(sortFields) {
     @ApiPropertyOptional({ description: 'Text to search for, with or without accents.' })
     @IsOptional()
     @IsString()
     @MaxLength(100)
     readonly q?: string;
-
-    @ApiPropertyOptional({
-      enum: searchFields,
-      description: 'The only field to search in; without it, all of them.',
-    })
-    @IsOptional()
-    @IsIn(searchFields)
-    readonly searchField?: S;
   }
   return SearchQueryDto;
 }

@@ -16,7 +16,7 @@ import {
   canApprove,
   isSelfApproval,
 } from '@api/modules/administration/administration.service';
-import { EmployeesService, getRequestSearch } from '@api/modules/employees/employees.service';
+import { EmployeesService } from '@api/modules/employees/employees.service';
 import { AttendanceErrorCode } from './attendance.errors';
 import { AttendanceService } from './attendance.service';
 import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
@@ -269,10 +269,10 @@ export class CorrectionRequestService {
     if (query.q === undefined) {
       return {};
     }
-    const { people, inReason } = getRequestSearch(query, own);
+    // Every own request has the same name, so a match in it says nothing.
     const [employeeIds, ids] = await Promise.all([
-      this.employees.findIdsByPerson(query.q, people),
-      inReason ? findIdsByText(this.prisma, 'correction_requests', ['reason'], query.q) : [],
+      own ? [] : this.employees.findIdsByPerson(query.q),
+      findIdsByText(this.prisma, 'correction_requests', ['reason'], query.q),
     ]);
     return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
   }

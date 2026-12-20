@@ -121,18 +121,14 @@ async function addAttendance(employeeId: string, checkIn: string): Promise<void>
   });
 }
 
-describe('AC-12.01 a list is searched in all its search fields or in one', () => {
+describe('AC-12.01 a list is searched in all its search fields at once', () => {
   describe('given An has the code NV01 and no other field contains it', () => {
-    it.each([
-      ['every field', '/employees?q=NV01', ['NV01']],
-      ['the code', '/employees?q=NV01&searchField=code', ['NV01']],
-      ['the name', '/employees?q=NV01&searchField=fullName', []],
-    ])('when HR searches “NV01” in %s, then the list is right', async (_field, path, codes) => {
-      expect(await list(path, 'code')).toEqual(codes);
+    it('when HR searches “NV01”, then An is found by the code', async () => {
+      expect(await list('/employees?q=NV01', 'code')).toEqual(['NV01']);
     });
 
-    it.each(['/employees?q=a&searchField=phone', '/audit-log?q=a'])(
-      'when Admin sends %s, a field the list does not offer, then it is refused',
+    it.each(['/employees?sort=phone', '/audit-log?q=a'])(
+      'when Admin sends %s, which the list does not offer, then it is refused',
       async (path) => {
         const response = await get(path, admin).expect(400);
 
@@ -141,7 +137,6 @@ describe('AC-12.01 a list is searched in all its search fields or in one', () =>
     );
 
     it.each([
-      '/employees?q=NV01&searchField=code',
       '/employees?sort=departmentName',
       '/employees?sort=code',
       '/employees?sort=positionName',
@@ -152,7 +147,7 @@ describe('AC-12.01 a list is searched in all its search fields or in one', () =>
       await get(path, admin).expect(403);
     });
 
-    it('when Admin searches “NV01” in every field, then nothing is found', async () => {
+    it('when Admin searches “NV01”, a code Admin does not see, then nothing is found', async () => {
       expect(await list('/employees?q=NV01', 'id', admin)).toEqual([]);
     });
   });
@@ -169,13 +164,12 @@ describe('AC-12.01 a list is searched in all its search fields or in one', () =>
 
     it.each([
       ['/leave-requests?q=cưới', ['Nguyễn Văn An']],
-      ['/leave-requests?q=cưới&searchField=employeeName', []],
       ['/leave-requests?q=bình', ['Lê Bình']],
-      ['/leave-requests?q=NV03&searchField=employeeCode', ['Lê Bình']],
-      ['/correction-requests?q=hong&searchField=reason', ['Lê Bình']],
+      ['/leave-requests?q=NV03', ['Lê Bình']],
+      ['/correction-requests?q=hong', ['Lê Bình']],
       ['/correction-requests?q=NV01', ['Nguyễn Văn An']],
       ['/overtime-requests?q=chot', ['Nguyễn Văn An']],
-      ['/overtime-requests?q=le&searchField=employeeName', ['Lê Bình']],
+      ['/overtime-requests?q=le', ['Lê Bình']],
     ])('when HR gets %s, then the requests of %j are listed', async (path, names) => {
       expect(await list(path, 'employeeName')).toEqual(names);
     });
@@ -321,7 +315,6 @@ describe('AC-12.10 search finds text typed with or without accents', () => {
       ['/leave-types?q=om', 'name', ['Nghỉ ốm']],
       ['/attendance-days?date=2027-03-10&q=dung', 'employeeCode', ['NV02']],
       ['/timesheets?month=2027-03&q=nguyen', 'employeeCode', ['NV01']],
-      ['/timesheets?month=2027-03&q=nguyen&searchField=employeeCode', 'employeeCode', []],
     ])('when HR gets %s, then each %s is %j', async (path, field, values) => {
       expect(await list(path, field)).toEqual(values);
     });

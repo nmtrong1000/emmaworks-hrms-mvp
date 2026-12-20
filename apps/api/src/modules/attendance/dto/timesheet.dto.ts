@@ -18,10 +18,7 @@ const SORT_FIELDS = [
 ] as const;
 export type TimesheetSortField = (typeof SORT_FIELDS)[number];
 
-export class ListTimesheetsQueryDto extends buildSearchQuery(SORT_FIELDS, [
-  'fullName',
-  'employeeCode',
-]) {
+export class ListTimesheetsQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @ApiProperty({ example: '2027-03', pattern: MONTH_PATTERN.source })
   @Matches(MONTH_PATTERN)
   readonly month!: string;

@@ -7,12 +7,7 @@ import { formatDay, formatOptionalDay, parseDay, toMomentFilter } from '@api/com
 import { PrismaService } from '@api/common/database/prisma.service';
 import { isUniqueViolation, isUniqueViolationOn } from '@api/common/database/prisma-errors';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import {
-  PERSON_SEARCH_FIELDS,
-  type SortColumns,
-  buildOrderBy,
-  getSearchFields,
-} from '@api/common/http/list-query';
+import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
@@ -197,14 +192,7 @@ export class ProfileChangeRequestService {
   ): Promise<Paged<ProfileChangeRequestDto>> {
     const where: Prisma.ProfileChangeRequestWhereInput = {
       employeeId:
-        query.q === undefined
-          ? undefined
-          : {
-              in: await this.employees.findIdsByPerson(
-                query.q,
-                getSearchFields(query, PERSON_SEARCH_FIELDS),
-              ),
-            },
+        query.q === undefined ? undefined : { in: await this.employees.findIdsByPerson(query.q) },
     };
     return this.listRequests(where, query, await this.administration.getApprover(user));
   }

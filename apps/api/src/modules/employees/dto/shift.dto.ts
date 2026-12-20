@@ -27,11 +27,9 @@ export class ShiftDto {
   readonly employeeCount!: number;
 }
 
-export class ListShiftsQueryDto extends buildSearchQuery(SHIFT_SORT_FIELDS, ['name']) {}
+export class ListShiftsQueryDto extends buildSearchQuery(SHIFT_SORT_FIELDS) {}
 
-export class ListShiftAssignmentsQueryDto extends buildSearchQuery(ASSIGNMENT_SORT_FIELDS, [
-  'shiftName',
-]) {
+export class ListShiftAssignmentsQueryDto extends buildSearchQuery(ASSIGNMENT_SORT_FIELDS) {
   @FilterIds()
   readonly shiftId?: string[];
 

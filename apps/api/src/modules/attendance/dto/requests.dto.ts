@@ -1,12 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsDateString, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
-import {
-  FilterDay,
-  FilterValues,
-  PERSON_SEARCH_FIELDS,
-  buildSearchQuery,
-} from '@api/common/http/list-query';
+import { FilterDay, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { CorrectionRequestStatus, OvertimeRequestStatus } from '@api/generated/prisma/enums';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -70,10 +65,7 @@ export class RejectRequestDto {
 const SORT_FIELDS = ['employeeName', 'workDate', 'reason', 'status', 'createdAt'] as const;
 export type AttendanceRequestSortField = (typeof SORT_FIELDS)[number];
 
-class ListAttendanceRequestsQueryDto extends buildSearchQuery(SORT_FIELDS, [
-  ...PERSON_SEARCH_FIELDS,
-  'reason',
-]) {
+class ListAttendanceRequestsQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @FilterDay()
   readonly from?: string;
 

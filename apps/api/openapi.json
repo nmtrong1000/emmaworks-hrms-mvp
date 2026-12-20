@@ -148,18 +148,6 @@
             }
           },
           {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "email"
-              ]
-            }
-          },
-          {
             "name": "role",
             "required": false,
             "in": "query",
@@ -591,18 +579,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "name"
-              ]
             }
           },
           {
@@ -1098,18 +1074,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "name"
-              ]
-            }
           }
         ],
         "responses": {
@@ -1359,18 +1323,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "name"
-              ]
             }
           }
         ],
@@ -1623,18 +1575,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "name"
-              ]
             }
           }
         ],
@@ -1895,20 +1835,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "fullName",
-                "code",
-                "workEmail"
-              ]
             }
           },
           {
@@ -2416,18 +2342,6 @@
             }
           },
           {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "shiftName"
-              ]
-            }
-          },
-          {
             "name": "shiftId",
             "required": false,
             "in": "query",
@@ -2710,18 +2624,6 @@
             }
           },
           {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "fileName"
-              ]
-            }
-          },
-          {
             "name": "type",
             "required": false,
             "in": "query",
@@ -2906,19 +2808,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "employeeName",
-                "employeeCode"
-              ]
             }
           },
           {
@@ -3163,19 +3052,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "employeeName",
-                "employeeCode"
-              ]
             }
           },
           {
@@ -3573,18 +3449,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "fileName"
-              ]
             }
           },
           {
@@ -4033,19 +3897,6 @@
             }
           },
           {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "fullName",
-                "employeeCode"
-              ]
-            }
-          },
-          {
             "name": "date",
             "required": true,
             "in": "query",
@@ -4331,20 +4182,6 @@
             }
           },
           {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "employeeName",
-                "employeeCode",
-                "reason"
-              ]
-            }
-          },
-          {
             "name": "from",
             "required": false,
             "in": "query",
@@ -4533,20 +4370,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "employeeName",
-                "employeeCode",
-                "reason"
-              ]
             }
           },
           {
@@ -4866,20 +4689,6 @@
             }
           },
           {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "employeeName",
-                "employeeCode",
-                "reason"
-              ]
-            }
-          },
-          {
             "name": "from",
             "required": false,
             "in": "query",
@@ -5068,20 +4877,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "employeeName",
-                "employeeCode",
-                "reason"
-              ]
             }
           },
           {
@@ -5349,19 +5144,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "fullName",
-                "employeeCode"
-              ]
             }
           },
           {
@@ -5677,18 +5459,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "name"
-              ]
             }
           },
           {
@@ -6239,20 +6009,6 @@
             }
           },
           {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "employeeName",
-                "employeeCode",
-                "reason"
-              ]
-            }
-          },
-          {
             "name": "status",
             "required": false,
             "in": "query",
@@ -6662,20 +6418,6 @@
             "description": "Text to search for, with or without accents.",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "searchField",
-            "required": false,
-            "in": "query",
-            "description": "The only field to search in; without it, all of them.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "employeeName",
-                "employeeCode",
-                "reason"
-              ]
             }
           },
           {

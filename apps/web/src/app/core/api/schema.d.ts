@@ -2573,8 +2573,6 @@ export interface operations {
                 sort?: "email" | "-email" | "role" | "-role" | "language" | "-language" | "status" | "-status";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "email";
                 role?: components["schemas"]["Role"][];
                 language?: components["schemas"]["Language"][];
                 status?: components["schemas"]["AccountStatus"][];
@@ -2787,8 +2785,6 @@ export interface operations {
                 sort?: "name" | "-name" | "type" | "-type" | "startDate" | "-startDate" | "days" | "-days";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "name";
                 type?: components["schemas"]["WorkingCalendarEntryType"][];
                 from?: string;
                 to?: string;
@@ -2996,8 +2992,6 @@ export interface operations {
                 sort?: "name" | "-name" | "employeeCount" | "-employeeCount";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "name";
             };
             header?: never;
             path?: never;
@@ -3127,8 +3121,6 @@ export interface operations {
                 sort?: "name" | "-name" | "employeeCount" | "-employeeCount";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "name";
             };
             header?: never;
             path?: never;
@@ -3258,8 +3250,6 @@ export interface operations {
                 sort?: "name" | "-name" | "startTime" | "-startTime" | "employeeCount" | "-employeeCount";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "name";
             };
             header?: never;
             path?: never;
@@ -3389,8 +3379,6 @@ export interface operations {
                 sort?: "fullName" | "-fullName" | "code" | "-code" | "workEmail" | "-workEmail" | "departmentName" | "-departmentName" | "positionName" | "-positionName" | "status" | "-status" | "accountStatus" | "-accountStatus";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "fullName" | "code" | "workEmail";
                 status?: components["schemas"]["EmployeeStatus"][];
                 departmentId?: string[];
                 positionId?: string[];
@@ -3632,8 +3620,6 @@ export interface operations {
                 sort?: "shiftName" | "-shiftName" | "effectiveFrom" | "-effectiveFrom";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "shiftName";
                 shiftId?: string[];
                 from?: string;
                 to?: string;
@@ -3765,8 +3751,6 @@ export interface operations {
                 sort?: "fileName" | "-fileName" | "type" | "-type" | "createdAt" | "-createdAt";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "fileName";
                 type?: components["schemas"]["DocumentType"][];
                 from?: string;
                 to?: string;
@@ -3841,8 +3825,6 @@ export interface operations {
                 sort?: "employeeName" | "-employeeName" | "createdAt" | "-createdAt" | "status" | "-status";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "employeeName" | "employeeCode";
                 status?: components["schemas"]["ProfileChangeRequestStatus"][];
                 from?: string;
                 to?: string;
@@ -3952,8 +3934,6 @@ export interface operations {
                 sort?: "employeeName" | "-employeeName" | "createdAt" | "-createdAt" | "status" | "-status";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "employeeName" | "employeeCode";
                 status?: components["schemas"]["ProfileChangeRequestStatus"][];
                 from?: string;
                 to?: string;
@@ -4102,8 +4082,6 @@ export interface operations {
                 sort?: "fileName" | "-fileName" | "type" | "-type" | "createdAt" | "-createdAt";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "fileName";
                 type?: components["schemas"]["DocumentType"][];
                 from?: string;
                 to?: string;
@@ -4364,8 +4342,6 @@ export interface operations {
                 sort?: "fullName" | "-fullName" | "departmentName" | "-departmentName" | "shiftStartTime" | "-shiftStartTime" | "checkInAt" | "-checkInAt" | "checkOutAt" | "-checkOutAt" | "status" | "-status";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "fullName" | "employeeCode";
                 /** @description Today or earlier. */
                 date: string;
                 departmentId?: string[];
@@ -4447,8 +4423,6 @@ export interface operations {
                 sort?: "employeeName" | "-employeeName" | "workDate" | "-workDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "employeeName" | "employeeCode" | "reason";
                 from?: string;
                 to?: string;
                 status?: components["schemas"]["CorrectionRequestStatus"][];
@@ -4558,8 +4532,6 @@ export interface operations {
                 sort?: "employeeName" | "-employeeName" | "workDate" | "-workDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "employeeName" | "employeeCode" | "reason";
                 from?: string;
                 to?: string;
                 status?: components["schemas"]["CorrectionRequestStatus"][];
@@ -4671,8 +4643,6 @@ export interface operations {
                 sort?: "employeeName" | "-employeeName" | "workDate" | "-workDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "employeeName" | "employeeCode" | "reason";
                 from?: string;
                 to?: string;
                 status?: components["schemas"]["OvertimeRequestStatus"][];
@@ -4782,8 +4752,6 @@ export interface operations {
                 sort?: "employeeName" | "-employeeName" | "workDate" | "-workDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "employeeName" | "employeeCode" | "reason";
                 from?: string;
                 to?: string;
                 status?: components["schemas"]["OvertimeRequestStatus"][];
@@ -4895,8 +4863,6 @@ export interface operations {
                 sort?: "fullName" | "-fullName" | "departmentName" | "-departmentName" | "workedDays" | "-workedDays" | "absentDays" | "-absentDays" | "incompleteDays" | "-incompleteDays" | "lateArrivals" | "-lateArrivals" | "paidLeaveDays" | "-paidLeaveDays" | "unpaidLeaveDays" | "-unpaidLeaveDays" | "overtimeHours" | "-overtimeHours";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "fullName" | "employeeCode";
                 month: string;
                 departmentId?: string[];
             };
@@ -5037,8 +5003,6 @@ export interface operations {
                 sort?: "name" | "-name" | "maxDaysPerRequest" | "-maxDaysPerRequest" | "paid" | "-paid" | "attachmentsAllowed" | "-attachmentsAllowed" | "active" | "-active";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "name";
                 paid?: boolean;
                 attachmentsAllowed?: boolean;
                 active?: boolean;
@@ -5287,8 +5251,6 @@ export interface operations {
                 sort?: "employeeName" | "-employeeName" | "leaveTypeName" | "-leaveTypeName" | "startDate" | "-startDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "employeeName" | "employeeCode" | "reason";
                 status?: components["schemas"]["LeaveRequestStatus"][];
                 leaveTypeId?: string[];
                 employeeId?: string;
@@ -5507,8 +5469,6 @@ export interface operations {
                 sort?: "employeeName" | "-employeeName" | "leaveTypeName" | "-leaveTypeName" | "startDate" | "-startDate" | "reason" | "-reason" | "status" | "-status" | "createdAt" | "-createdAt";
                 /** @description Text to search for, with or without accents. */
                 q?: string;
-                /** @description The only field to search in; without it, all of them. */
-                searchField?: "employeeName" | "employeeCode" | "reason";
                 status?: components["schemas"]["LeaveRequestStatus"][];
                 leaveTypeId?: string[];
                 employeeId?: string;

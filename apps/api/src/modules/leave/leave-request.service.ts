@@ -37,11 +37,7 @@ import {
   isValidPeriod,
 } from './helpers/leave-days';
 import { type LeaveTypeInfo, LeaveTypeService, toLeaveTypeInfo } from './leave-type.service';
-import {
-  EmployeesService,
-  type LeaveProfile,
-  getRequestSearch,
-} from '@api/modules/employees/employees.service';
+import { EmployeesService, type LeaveProfile } from '@api/modules/employees/employees.service';
 import {
   ATTACHMENT_CONTENT_TYPES,
   ATTACHMENT_MAX_BYTES,
@@ -672,10 +668,10 @@ export class LeaveRequestService {
     if (query.q === undefined) {
       return {};
     }
-    const { people, inReason } = getRequestSearch(query, own);
+    // Every own request has the same name, so a match in it says nothing.
     const [employeeIds, ids] = await Promise.all([
-      this.employees.findIdsByPerson(query.q, people),
-      inReason ? findIdsByText(this.prisma, 'leave_requests', ['reason'], query.q) : [],
+      own ? [] : this.employees.findIdsByPerson(query.q),
+      findIdsByText(this.prisma, 'leave_requests', ['reason'], query.q),
     ]);
     return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
   }

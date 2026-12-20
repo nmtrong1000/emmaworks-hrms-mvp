@@ -127,7 +127,7 @@ export class LeaveTypeDto {
 const SORT_FIELDS = ['name', 'maxDaysPerRequest', 'paid', 'attachmentsAllowed', 'active'] as const;
 export type LeaveTypeSortField = (typeof SORT_FIELDS)[number];
 
-export class ListLeaveTypesQueryDto extends buildSearchQuery(SORT_FIELDS, ['name']) {
+export class ListLeaveTypesQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @FilterFlag()
   readonly paid?: boolean;
 

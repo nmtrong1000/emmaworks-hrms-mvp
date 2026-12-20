@@ -22,13 +22,7 @@ import {
   subtractYears,
 } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import {
-  type PersonSearchField,
-  type SortColumns,
-  buildOrderBy,
-  getSearchFields,
-  sortItems,
-} from '@api/common/http/list-query';
+import { type SortColumns, buildOrderBy, sortItems } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
 import type { Department, Employee, Position } from '@api/generated/prisma/client';
@@ -50,7 +44,6 @@ import type {
   CreateEmployeeDto,
   EmployeeDto,
   EmployeeListItemDto,
-  EmployeeSearchField,
   EmployeeSortField,
   InviteEmployeeDto,
   ListEmployeesQueryDto,
@@ -84,10 +77,8 @@ export const UNIT_NAMES = {
   position: { select: { name: true } },
 } as const;
 
-const SEARCH_COLUMNS = { fullName: 'full_name', code: 'code', workEmail: 'work_email' } as const;
-const PERSON_SEARCH_COLUMNS = { employeeName: 'full_name', employeeCode: 'code' } as const;
-
-const ADMIN_SEARCH_FIELDS: readonly EmployeeSearchField[] = ['fullName', 'workEmail'];
+const HR_SEARCH_COLUMNS = ['full_name', 'code', 'work_email'] as const;
+const ADMIN_SEARCH_COLUMNS = ['full_name', 'work_email'] as const;
 const ADMIN_SORT_FIELDS: readonly EmployeeSortField[] = ['fullName', 'workEmail', 'accountStatus'];
 
 type DatabaseSortField = Exclude<EmployeeSortField, 'accountStatus'>;
@@ -114,14 +105,7 @@ function refuseHiddenFields(query: ListEmployeesQueryDto): void {
   const isSortVisible =
     query.sort === undefined ||
     ADMIN_SORT_FIELDS.some((field) => query.sort === field || query.sort === `-${field}`);
-  const isSearchVisible =
-    query.searchField === undefined || ADMIN_SEARCH_FIELDS.includes(query.searchField);
-  if (
-    !isSortVisible ||
-    !isSearchVisible ||
-    query.departmentId !== undefined ||
-    query.positionId !== undefined
-  ) {
+  if (!isSortVisible || query.departmentId !== undefined || query.positionId !== undefined) {
     throw new ForbiddenException('Admin does not see this field');
   }
 }
@@ -212,21 +196,6 @@ export function toEmployeeDto(
     // The same rule as ShiftService.assign.
     canChangeShift: employee.status !== EmployeeStatus.RESIGNED && canApproveEmployee,
   };
-}
-
-/** Where a list of requests is searched. Every own request has the same name, so it says nothing. */
-export function getRequestSearch(
-  query: { readonly searchField?: PersonSearchField | 'reason' },
-  own: boolean,
-): { readonly people: readonly PersonSearchField[]; readonly inReason: boolean } {
-  switch (query.searchField) {
-    case undefined:
-      return { people: own ? [] : ['employeeName', 'employeeCode'], inReason: true };
-    case 'reason':
-      return { people: [], inReason: true };
-    default:
-      return { people: [query.searchField], inReason: false };
-  }
 }
 
 export interface EmployeeBirthday {
@@ -330,16 +299,20 @@ export class EmployeesService {
     if (user.role !== Role.HR) {
       refuseHiddenFields(query);
     }
+    const isHr = user.role === Role.HR;
+    const searchColumns = isHr ? HR_SEARCH_COLUMNS : ADMIN_SEARCH_COLUMNS;
     const accounts = await this.administration.listEmployeeAccounts();
     const where: Prisma.EmployeeWhereInput = {
       status: { in: query.status },
       departmentId: { in: query.departmentId },
       positionId: { in: query.positionId },
       AND: getAccountFilter(query, accounts),
-      id: query.q === undefined ? undefined : { in: await this.search(query, query.q, user) },
+      id:
+        query.q === undefined
+          ? undefined
+          : { in: await findIdsByText(this.prisma, 'employees', searchColumns, query.q) },
     };
     const { employees, total } = await this.listPage(where, query, accounts);
-    const isHr = user.role === Role.HR;
     const items = employees.map((employee): EmployeeListItemDto => ({
       id: employee.id,
       fullName: employee.fullName,
@@ -353,28 +326,8 @@ export class EmployeesService {
     return Paged.of(items, total, query);
   }
 
-  async findIdsByPerson(text: string, fields: readonly PersonSearchField[]): Promise<string[]> {
-    return fields.length === 0
-      ? []
-      : findIdsByText(
-          this.prisma,
-          'employees',
-          fields.map((field) => PERSON_SEARCH_COLUMNS[field]),
-          text,
-        );
-  }
-
-  private search(query: ListEmployeesQueryDto, text: string, user: CurrentUser): Promise<string[]> {
-    const fields = getSearchFields(
-      query,
-      user.role === Role.HR ? (['fullName', 'code', 'workEmail'] as const) : ADMIN_SEARCH_FIELDS,
-    );
-    return findIdsByText(
-      this.prisma,
-      'employees',
-      fields.map((field) => SEARCH_COLUMNS[field]),
-      text,
-    );
+  findIdsByPerson(text: string): Promise<string[]> {
+    return findIdsByText(this.prisma, 'employees', ['full_name', 'code'], text);
   }
 
   private async listPage(

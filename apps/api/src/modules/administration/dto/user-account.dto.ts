@@ -30,7 +30,7 @@ export class UserAccountDto {
   readonly createdAt!: string;
 }
 
-export class ListUserAccountsQueryDto extends buildSearchQuery(SORT_FIELDS, ['email']) {
+export class ListUserAccountsQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @FilterValues(Role, 'Role')
   readonly role?: Role[];
 

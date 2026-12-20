@@ -72,7 +72,6 @@ export interface StaffFilter {
   readonly departmentId?: readonly string[];
   readonly shiftId?: readonly string[];
   readonly q?: string;
-  readonly searchField?: 'fullName' | 'employeeCode';
 }
 
 const SORT_READERS: SortReaders<ShiftSortField, ShiftDto> = {
@@ -88,8 +87,6 @@ const ASSIGNMENT_SORT_COLUMNS: SortColumns<
   shiftName: (direction) => ({ shift: { name: direction } }),
   effectiveFrom: (direction) => ({ effectiveFrom: direction }),
 };
-
-const STAFF_SEARCH_COLUMNS = { fullName: 'full_name', employeeCode: 'code' } as const;
 
 const SHIFT_TIMES = { select: { name: true, startMinute: true, endMinute: true } } as const;
 
@@ -562,14 +559,7 @@ export class ShiftService {
         filter.q === undefined
           ? undefined
           : {
-              in: await findIdsByText(
-                this.prisma,
-                'employees',
-                filter.searchField === undefined
-                  ? Object.values(STAFF_SEARCH_COLUMNS)
-                  : [STAFF_SEARCH_COLUMNS[filter.searchField]],
-                filter.q,
-              ),
+              in: await findIdsByText(this.prisma, 'employees', ['full_name', 'code'], filter.q),
             },
     };
   }

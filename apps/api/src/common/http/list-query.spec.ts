@@ -11,7 +11,7 @@ import {
 
 const Color = { RED: 'RED', BLUE: 'BLUE' } as const;
 
-class ListCarsQueryDto extends buildSearchQuery(['name', 'doors'], ['name', 'plate']) {
+class ListCarsQueryDto extends buildSearchQuery(['name', 'doors']) {
   @FilterValues(Color, 'Color')
   readonly color?: (keyof typeof Color)[];
 
@@ -28,15 +28,14 @@ function readQuery(query: object) {
 }
 
 describe('buildSearchQuery', () => {
-  describe('given a list that sorts by name and doors and searches name and plate', () => {
+  describe('given a list that sorts by name and doors and has a search', () => {
     it.each([
       [{ sort: 'name' }, []],
       [{ sort: '-doors' }, []],
       [{ sort: 'plate' }, ['sort']],
       [{ sort: '--name' }, ['sort']],
       [{ sort: ['name', 'doors'] }, ['sort']],
-      [{ q: 'a', searchField: 'plate' }, []],
-      [{ q: 'a', searchField: 'doors' }, ['searchField']],
+      [{ q: 'a' }, []],
       [{ q: 'a'.repeat(101) }, ['q']],
       [{ color: 'GREEN' }, ['color']],
       [{ color: ['RED', 'GREEN'] }, ['color']],

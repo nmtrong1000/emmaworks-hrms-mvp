@@ -19,7 +19,7 @@ import {
   CalendarDayType,
   WorkingCalendarService,
 } from '@api/modules/administration/working-calendar.service';
-import { EmployeesService, getRequestSearch } from '@api/modules/employees/employees.service';
+import { EmployeesService } from '@api/modules/employees/employees.service';
 import { AttendanceErrorCode } from './attendance.errors';
 import { AttendanceService } from './attendance.service';
 import { type CheckTimes, getCountedMinutes } from './helpers/overtime';
@@ -305,10 +305,10 @@ export class OvertimeRequestService {
     if (query.q === undefined) {
       return {};
     }
-    const { people, inReason } = getRequestSearch(query, own);
+    // Every own request has the same name, so a match in it says nothing.
     const [employeeIds, ids] = await Promise.all([
-      this.employees.findIdsByPerson(query.q, people),
-      inReason ? findIdsByText(this.prisma, 'overtime_requests', ['reason'], query.q) : [],
+      own ? [] : this.employees.findIdsByPerson(query.q),
+      findIdsByText(this.prisma, 'overtime_requests', ['reason'], query.q),
     ]);
     return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
   }

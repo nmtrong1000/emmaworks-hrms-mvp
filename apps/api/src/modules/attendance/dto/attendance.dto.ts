@@ -110,10 +110,7 @@ const SORT_FIELDS = [
 ] as const;
 export type DailyAttendanceSortField = (typeof SORT_FIELDS)[number];
 
-export class ListDailyAttendanceQueryDto extends buildSearchQuery(SORT_FIELDS, [
-  'fullName',
-  'employeeCode',
-]) {
+export class ListDailyAttendanceQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @ApiProperty({ format: 'date', description: 'Today or earlier.' })
   @IsDateString({ strict: true })
   readonly date!: string;

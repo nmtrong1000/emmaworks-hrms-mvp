@@ -34,9 +34,6 @@ const SORT_FIELDS = [
 ] as const;
 export type EmployeeSortField = (typeof SORT_FIELDS)[number];
 
-const SEARCH_FIELDS = ['fullName', 'code', 'workEmail'] as const;
-export type EmployeeSearchField = (typeof SEARCH_FIELDS)[number];
-
 export const AccountFilter = { ...AccountStatus, NONE: 'NONE' } as const;
 export type AccountFilter = (typeof AccountFilter)[keyof typeof AccountFilter];
 
@@ -183,7 +180,7 @@ export class EmployeeDto {
   readonly canChangeShift!: boolean;
 }
 
-export class ListEmployeesQueryDto extends buildSearchQuery(SORT_FIELDS, SEARCH_FIELDS) {
+export class ListEmployeesQueryDto extends buildSearchQuery(SORT_FIELDS) {
   @FilterValues(EmployeeStatus, 'EmployeeStatus')
   readonly status?: EmployeeStatus[];
 
