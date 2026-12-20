@@ -155,7 +155,7 @@ export class OwnRequests {
         { key: 'status', label: 'attendance.fields.status' },
         { key: 'actions', label: 'common.actions.label' },
       ],
-      search: [{ field: 'reason', label: 'common.table.fields.reason' }],
+      search: 'common.table.search.reason',
       filters: [
         { kind: 'dates', label: 'attendance.fields.date' },
         {

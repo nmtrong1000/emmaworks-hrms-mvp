@@ -13,6 +13,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     locale: 'vi-VN',
     timezoneId: 'Asia/Ho_Chi_Minh',
+    // A dialog takes the focus once its opening motion ends, away from the field a test is filling.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

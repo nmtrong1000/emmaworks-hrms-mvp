@@ -68,10 +68,7 @@ export class ApprovalsPage {
       { key: 'status', label: 'employees.fields.status' },
       { key: 'actions', label: 'common.actions.label' },
     ],
-    search: [
-      { field: 'employeeName', label: 'common.table.fields.fullName' },
-      { field: 'employeeCode', label: 'common.table.fields.employeeCode' },
-    ],
+    search: 'common.table.search.person',
     filters: [
       { kind: 'dates', label: 'employees.approvals.createdAt' },
       {

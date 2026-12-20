@@ -65,11 +65,7 @@ export class EmployeesPage {
       { key: 'status', label: 'employees.fields.status' },
       { key: 'account', label: 'employees.fields.account' },
     ],
-    search: [
-      { field: 'fullName', label: 'common.table.fields.fullName' },
-      { field: 'code', label: 'common.table.fields.employeeCode' },
-      { field: 'workEmail', label: 'common.table.fields.workEmail' },
-    ],
+    search: 'common.table.search.employee',
     filters: [
       {
         kind: 'values',

@@ -31,9 +31,15 @@
       "last": "Last page"
     },
     "table": {
-      "search": "Search",
-      "searchField": "Search in",
-      "allFields": "All",
+      "search": {
+        "name": "Search name",
+        "email": "Search email",
+        "reason": "Search reason",
+        "person": "Search name, code",
+        "nameOrEmail": "Search name, email",
+        "employee": "Search name, code, email",
+        "personOrReason": "Search name, code, reason"
+      },
       "filter": "Filters",
       "apply": "Apply",
       "clear": "Clear",
@@ -48,15 +54,7 @@
       "ascending": "ascending",
       "descending": "descending",
       "empty": "Nothing to show.",
-      "emptyFiltered": "Try another search or filter.",
-      "fields": {
-        "name": "Name",
-        "fullName": "Full name",
-        "employeeCode": "Employee code",
-        "workEmail": "Work email",
-        "email": "Email",
-        "reason": "Reason"
-      }
+      "emptyFiltered": "Try another search or filter."
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",

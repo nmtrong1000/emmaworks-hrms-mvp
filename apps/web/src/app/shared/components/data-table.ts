@@ -22,7 +22,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule, type Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -50,7 +49,6 @@ const PHONE_LAYOUT = '(max-width: 599px)';
     MatMenuModule,
     MatPaginatorModule,
     MatProgressBarModule,
-    MatSelectModule,
     MatSortModule,
     MatTableModule,
     NgTemplateOutlet,
@@ -101,7 +99,7 @@ export class DataTable<Row> implements OnInit {
   protected readonly hasToolbar = computed(() => {
     const table = this.table();
     return (
-      table.search.length > 0 ||
+      table.search !== undefined ||
       table.filters.length > 0 ||
       table.hasSettings ||
       (this.isPhone() && this.sortableColumns().length > 0)

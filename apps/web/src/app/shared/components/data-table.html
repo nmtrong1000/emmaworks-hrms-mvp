@@ -4,34 +4,19 @@
 
 @if (hasToolbar()) {
   <div class="tools compact-fields">
-    @if (table().search.length > 0) {
+    @if (table().search; as search) {
       <mat-form-field class="search" subscriptSizing="dynamic">
         <mat-icon matPrefix>search</mat-icon>
         <input
           matInput
           type="search"
           maxlength="100"
-          [placeholder]="'common.table.search' | translate"
-          [attr.aria-label]="'common.table.search' | translate"
+          [placeholder]="search | translate"
+          [attr.aria-label]="search | translate"
           [ngModel]="view.q"
           (ngModelChange)="table().setSearch($event)"
         />
       </mat-form-field>
-      @if (table().search.length > 1) {
-        <mat-form-field class="field" subscriptSizing="dynamic">
-          <mat-select
-            canSelectNullableOptions
-            [aria-label]="'common.table.searchField' | translate"
-            [ngModel]="view.searchField"
-            (ngModelChange)="table().setSearchField($event)"
-          >
-            <mat-option [value]="null">{{ 'common.table.allFields' | translate }}</mat-option>
-            @for (item of table().search; track item.field) {
-              <mat-option [value]="item.field">{{ item.label | translate }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      }
     }
     <div class="buttons">
       @if (table().filters.length > 0) {

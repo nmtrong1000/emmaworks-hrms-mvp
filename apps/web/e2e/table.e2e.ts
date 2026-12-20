@@ -65,25 +65,25 @@ async function sortByName(page: Page, isMobile: boolean): Promise<void> {
   }
 }
 
-test.describe('AC-12.01 a user searches all fields or one of them', () => {
-  test.describe('given HR typed the code KT001', () => {
+test.describe('AC-12.01 a user searches all the fields the box names', () => {
+  test.describe('given HR opened the employees', () => {
     test.beforeEach(async ({ page }) => {
       await page.goto('/employees');
-      await page.getByRole('searchbox', { name: 'Tìm kiếm' }).fill('KT001');
     });
 
-    test('when all fields are searched, then Trần Yến is listed', async ({ page, isMobile }) => {
+    test('when HR types the code KT001, then Trần Yến is listed', async ({ page, isMobile }) => {
+      await page.getByPlaceholder('Tìm họ tên, mã nhân viên, email').fill('KT001');
+
       await expect(getRecord(page, isMobile, 'Trần Yến')).toBeVisible();
 
       await expect(getRecord(page, isMobile, 'NV001')).toHaveCount(0);
     });
 
-    test('when only the name is searched, then the list is empty and can be cleared', async ({
+    test('when nothing matches, then the list is empty and can be cleared', async ({
       page,
       isMobile,
     }) => {
-      await page.getByRole('combobox', { name: 'Tìm theo' }).click();
-      await page.getByRole('option', { name: 'Họ tên' }).click();
+      await page.getByRole('searchbox').fill('Zed');
       await expect(page.getByText('Thử tìm hoặc lọc theo cách khác.')).toBeVisible();
 
       await page.getByRole('button', { name: 'Xoá bộ lọc' }).click();

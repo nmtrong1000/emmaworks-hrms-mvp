@@ -32,7 +32,6 @@ import type { EmployeeTimesheet } from '@app/features/attendance/models/timeshee
                   routerLink="/approvals/leave"
                   [queryParams]="{
                     q: value().timesheet.employeeCode,
-                    searchField: 'employeeCode',
                     from: day.date,
                     to: day.date,
                     status: '',

@@ -115,7 +115,7 @@ export class LeavePage {
       { key: 'history', label: 'leave.fields.history' },
       { key: 'actions', label: 'common.actions.label' },
     ],
-    search: [{ field: 'reason', label: 'common.table.fields.reason' }],
+    search: 'common.table.search.reason',
     filters: [
       {
         kind: 'values',

@@ -81,10 +81,7 @@ export class TeamAttendancePage {
       },
       { key: 'status', label: 'attendance.fields.status' },
     ],
-    search: [
-      { field: 'fullName', label: 'common.table.fields.fullName' },
-      { field: 'employeeCode', label: 'common.table.fields.employeeCode' },
-    ],
+    search: 'common.table.search.person',
     filters: [
       {
         kind: 'day',

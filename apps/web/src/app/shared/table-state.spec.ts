@@ -16,7 +16,6 @@ interface CarQuery {
   page?: number;
   pageSize?: number;
   q?: string;
-  searchField?: 'name' | 'plate';
   sort?: 'name' | '-name' | 'doors' | '-doors';
   color?: ('RED' | 'BLUE')[];
   ownerId?: string[];
@@ -51,10 +50,7 @@ function createCars(): TableState<Car> {
       { key: 'color', label: 'color' },
       { key: 'actions', label: 'actions' },
     ],
-    search: [
-      { field: 'name', label: 'name' },
-      { field: 'plate', label: 'plate' },
-    ],
+    search: 'search',
     filters: [
       COLOR,
       { kind: 'values', key: 'ownerId', label: 'owner', options: owners },
@@ -124,8 +120,7 @@ describe('AC-12.07 the page address holds the list', () => {
       ['/cars?color=', { page: 1, pageSize: 20 }],
       ['/cars?color=GREEN', { color: ['RED'], page: 1, pageSize: 20 }],
       ['/cars?color=BLUE&color=RED', { color: ['BLUE', 'RED'], page: 1, pageSize: 20 }],
-      ['/cars?q=an&searchField=plate', { q: 'an', searchField: 'plate' }],
-      ['/cars?q=an&searchField=owner', { q: 'an', searchField: undefined }],
+      ['/cars?q=an', { q: 'an' }],
       ['/cars?sort=-doors&page=2', { sort: '-doors', page: 2, pageSize: 20 }],
       ['/cars?sort=color&pageSize=7&page=x', { sort: undefined, page: 1, pageSize: 20 }],
       [`/cars?ownerId=${ID}&ownerId=an`, { ownerId: [ID] }],
@@ -149,15 +144,6 @@ describe('AC-12.07 the page address holds the list', () => {
       await settle();
 
       expect(getAddress()).toBe('/cars?color=&day=2027-03-01');
-    });
-
-    it('when the user chooses a search field without text, then only the address changes', async () => {
-      const table = await open('/cars');
-      table.setSearchField('plate');
-      await settle();
-
-      expect(getAddress()).toBe('/cars?color=RED&day=2027-03-01&searchField=plate');
-      expect(queries).toHaveLength(1);
     });
 
     it('when the user sorts and turns the page, then both are in the address', async () => {

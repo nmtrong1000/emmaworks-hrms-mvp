@@ -83,7 +83,7 @@ export class CalendarPage {
       },
       ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
     ],
-    search: [{ field: 'name', label: 'common.table.fields.name' }],
+    search: 'common.table.search.name',
     filters: [
       {
         kind: 'values',

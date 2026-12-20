@@ -85,14 +85,8 @@ function read(item: unknown, field: string): unknown {
 /** Search, sorting and paging as the API does them; its own tests cover the details. */
 function pickRows(params: URLSearchParams, items: readonly unknown[]): readonly unknown[] {
   const q = params.get('q')?.toLowerCase() ?? '';
-  const searchField = params.get('searchField');
   const found = items.filter((item) => {
-    const values: unknown[] =
-      searchField !== null
-        ? [read(item, searchField)]
-        : typeof item === 'object' && item !== null
-          ? Object.values(item)
-          : [];
+    const values: unknown[] = typeof item === 'object' && item !== null ? Object.values(item) : [];
     return values.some((value) => typeof value === 'string' && value.toLowerCase().includes(q));
   });
   const sort = params.get('sort');

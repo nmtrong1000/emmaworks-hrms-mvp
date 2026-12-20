@@ -53,18 +53,26 @@ export class TableFilters {
     return getFilterOptions(filter);
   }
 
-  /** Kept as objects: a new Date on every check makes ngModel ask for another check, without end. */
-  protected readonly dates = computed<Readonly<Record<string, Date | null>>>(() =>
-    Object.fromEntries(
-      this.filters()
-        .filter(({ kind }) => kind === 'dates' || kind === 'day')
-        .flatMap((filter) => getFilterKeys(filter))
-        .map((key) => {
-          const value = this.draft()[key]?.[0];
-          return [key, value === undefined ? null : fromDay(value)];
-        }),
-    ),
-  );
+  /**
+   * The Date of a day stays the same object until the day changes: with a new one, ngModel writes
+   * the field again, over what the user is typing in it.
+   */
+  protected readonly dates = linkedSignal<FilterValues, Readonly<Record<string, Date | null>>>({
+    source: this.draft,
+    computation: (draft, previous) =>
+      Object.fromEntries(
+        this.filters()
+          .filter(({ kind }) => kind === 'dates' || kind === 'day')
+          .flatMap((filter) => getFilterKeys(filter))
+          .map((key) => {
+            const day = draft[key]?.[0];
+            if (previous !== undefined && previous.source[key]?.[0] === day) {
+              return [key, previous.value[key] ?? null];
+            }
+            return [key, day === undefined ? null : fromDay(day)];
+          }),
+      ),
+  }).asReadonly();
 
   protected readonly maxDates = computed<Readonly<Record<string, Date | null>>>(() =>
     Object.fromEntries(

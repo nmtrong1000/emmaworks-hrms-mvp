@@ -85,11 +85,7 @@ export class AttendanceApprovalsPage {
       { key: 'status', label: 'attendance.fields.status' },
       { key: 'actions', label: 'common.actions.label' },
     ],
-    search: [
-      { field: 'employeeName', label: 'common.table.fields.fullName' },
-      { field: 'employeeCode', label: 'common.table.fields.employeeCode' },
-      { field: 'reason', label: 'common.table.fields.reason' },
-    ],
+    search: 'common.table.search.personOrReason',
     filters: [
       { kind: 'dates', label: 'attendance.fields.date' },
       {

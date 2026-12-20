@@ -17,7 +17,6 @@ import {
   ACTIONS_COLUMN,
   type FilterValues,
   PAGE_SIZES,
-  type SearchField,
   type TableColumn,
   type TableConfig,
   type TableFilter,
@@ -51,7 +50,7 @@ export class TableState<Row> {
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage;
 
   readonly columns: readonly TableColumn<Row>[];
-  readonly search: readonly SearchField[];
+  readonly search: string | undefined;
   readonly filters: readonly TableFilter[];
   readonly hasSettings: boolean;
   readonly hasPaging: boolean;
@@ -95,9 +94,9 @@ export class TableState<Row> {
         .some((key) => !hasSameValues(this.getFilterValues(key), this.defaultFilters[key])),
   );
 
-  constructor(private readonly config: TableConfig<Row, object, string, string, string>) {
+  constructor(private readonly config: TableConfig<Row, object, string, string>) {
     this.columns = config.columns;
-    this.search = config.search ?? [];
+    this.search = config.search;
     this.filters = config.filters ?? [];
     this.hasSettings = config.hasSettings ?? true;
     this.hasPaging = config.hasPaging ?? true;
@@ -147,10 +146,6 @@ export class TableState<Row> {
   setSearch(q: string): void {
     this.change({ q });
     this.isTyping = true;
-  }
-
-  setSearchField(searchField: string | null): void {
-    this.change({ searchField });
   }
 
   setFilters(filters: FilterValues): void {
@@ -221,7 +216,7 @@ export class TableState<Row> {
   /** What the table shows when the address says nothing about it. */
   private getFirstView(): TableView {
     const { sort, pageSize } = this.readSettings();
-    return { q: '', searchField: null, filters: this.defaultFilters, sort, page: 1, pageSize };
+    return { q: '', filters: this.defaultFilters, sort, page: 1, pageSize };
   }
 
   private change(change: Partial<TableView>): void {
@@ -298,7 +293,6 @@ export class TableState<Row> {
     return {
       ...Object.fromEntries(filters),
       ...(q === '' ? {} : { q }),
-      ...(q === '' || view.searchField === null ? {} : { searchField: view.searchField }),
       ...(view.sort === null ? {} : { sort: view.sort }),
       ...(this.hasPaging ? { page: view.page, pageSize: view.pageSize } : {}),
     };

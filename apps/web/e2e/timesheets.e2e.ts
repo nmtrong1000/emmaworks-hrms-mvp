@@ -82,7 +82,7 @@ test.describe('AC-10.01 HR sees the totals of each employee of a month', () => {
 
     test('when HR searches a name that no one has, then the list says so', async ({ page }) => {
       await page.goto('/timesheets?month=2027-03');
-      await page.getByRole('searchbox', { name: 'Tìm kiếm' }).fill('Zed');
+      await page.getByRole('searchbox', { name: 'Tìm họ tên, mã nhân viên' }).fill('Zed');
 
       await expect(page.getByText('Thử tìm hoặc lọc theo cách khác.')).toBeVisible();
     });

@@ -109,10 +109,7 @@ export class TimesheetsPage {
         numeric: true,
       })),
     ],
-    search: [
-      { field: 'fullName', label: 'common.table.fields.fullName' },
-      { field: 'employeeCode', label: 'common.table.fields.employeeCode' },
-    ],
+    search: 'common.table.search.person',
     filters: [
       {
         kind: 'values',

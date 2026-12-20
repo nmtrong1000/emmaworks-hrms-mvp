@@ -5,12 +5,9 @@ export const PAGE_SIZES: readonly number[] = [20, 50, 100];
 /** The key of the column without a header that holds the buttons of a row. */
 export const ACTIONS_COLUMN = 'actions';
 
-type ListParam = 'page' | 'pageSize' | 'q' | 'searchField' | 'sort';
+type ListParam = 'page' | 'pageSize' | 'q' | 'sort';
 type SortFieldOf<Query> = Query extends { sort?: infer Sort }
   ? Exclude<Sort, `-${string}` | undefined> & string
-  : never;
-type SearchFieldOf<Query> = Query extends { searchField?: infer Field }
-  ? Exclude<Field, undefined> & string
   : never;
 type FilterKeyOf<Query> = Exclude<keyof Query, ListParam> & string;
 
@@ -22,11 +19,6 @@ export interface TableColumn<Row, SortField = string> {
   readonly numeric?: boolean;
   /** The content of a cell without a template of its own. */
   text?(row: Row): string | number | null;
-}
-
-export interface SearchField<Field = string> {
-  readonly field: Field;
-  readonly label: string;
 }
 
 export interface FilterOption {
@@ -69,7 +61,6 @@ export interface TableConfig<
   Row,
   Query,
   SortField = SortFieldOf<Query>,
-  Field = SearchFieldOf<Query>,
   FilterKey = FilterKeyOf<Query>,
 > {
   /** Names what the browser keeps for this table. */
@@ -78,8 +69,8 @@ export interface TableConfig<
   readonly prefix?: string;
   /** The first column always shows, and so do the actions. */
   readonly columns: readonly TableColumn<NoInfer<Row>, SortField>[];
-  /** Without it there is no search box. */
-  readonly search?: readonly SearchField<Field>[];
+  /** The translation key of what the search box searches in; without it there is no search box. */
+  readonly search?: string;
   /** Without it there is no filter button. */
   readonly filters?: readonly TableFilter<FilterKey>[];
   readonly hasSettings?: boolean;
@@ -91,7 +82,6 @@ export interface TableConfig<
 
 export interface TableView {
   readonly q: string;
-  readonly searchField: string | null;
   readonly filters: FilterValues;
   readonly sort: string | null;
   readonly page: number;

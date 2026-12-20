@@ -31,9 +31,15 @@
       "last": "Trang cuối"
     },
     "table": {
-      "search": "Tìm kiếm",
-      "searchField": "Tìm theo",
-      "allFields": "Tất cả",
+      "search": {
+        "name": "Tìm tên",
+        "email": "Tìm email",
+        "reason": "Tìm lý do",
+        "person": "Tìm họ tên, mã nhân viên",
+        "nameOrEmail": "Tìm họ tên, email",
+        "employee": "Tìm họ tên, mã nhân viên, email",
+        "personOrReason": "Tìm họ tên, mã nhân viên, lý do"
+      },
       "filter": "Bộ lọc",
       "apply": "Áp dụng",
       "clear": "Xoá",
@@ -48,15 +54,7 @@
       "ascending": "tăng dần",
       "descending": "giảm dần",
       "empty": "Không có dữ liệu.",
-      "emptyFiltered": "Thử tìm hoặc lọc theo cách khác.",
-      "fields": {
-        "name": "Tên",
-        "fullName": "Họ tên",
-        "employeeCode": "Mã nhân viên",
-        "workEmail": "Email công việc",
-        "email": "Email",
-        "reason": "Lý do"
-      }
+      "emptyFiltered": "Thử tìm hoặc lọc theo cách khác."
     },
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",

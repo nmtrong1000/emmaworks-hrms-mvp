@@ -39,7 +39,7 @@ export class TableAddress {
 
   constructor(
     private readonly config: Pick<
-      TableConfig<never, object, string, string, string>,
+      TableConfig<never, object, string, string>,
       'columns' | 'filters' | 'prefix' | 'search'
     >,
     private readonly defaultFilters: FilterValues,
@@ -47,19 +47,17 @@ export class TableAddress {
 
   /** Null when the address has nothing of this table; with anything of it, it is taken whole. */
   read(params: ParamMap = this.route.snapshot.queryParamMap): TableView | null {
-    const { columns, search = [], filters = [] } = this.config;
-    const keys = ['q', 'searchField', 'sort', 'page', 'pageSize'];
+    const { columns, search, filters = [] } = this.config;
+    const keys = ['q', 'sort', 'page', 'pageSize'];
     const filterKeys = filters.flatMap(getFilterKeys);
     const isEmpty = ![...keys, ...filterKeys].some((key) => params.has(this.getParamName(key)));
     if (isEmpty) {
       return null;
     }
     const read = (key: string) => params.get(this.getParamName(key));
-    const searchField = read('searchField');
     const page = Number(read('page'));
     return {
-      q: search.length === 0 ? '' : (read('q') ?? '').slice(0, SEARCH_MAX_LENGTH),
-      searchField: search.some(({ field }) => field === searchField) ? searchField : null,
+      q: search === undefined ? '' : (read('q') ?? '').slice(0, SEARCH_MAX_LENGTH),
       filters: this.readFilters(params),
       sort: readSort(columns, read('sort')),
       page: Number.isInteger(page) && page > 0 ? page : 1,
@@ -136,7 +134,6 @@ export class TableAddress {
     );
     const params: [string, string | readonly string[] | null][] = [
       ['q', q === '' ? null : q],
-      ['searchField', view.searchField],
       ...filters,
       ['sort', view.sort],
       ['page', view.page === 1 ? null : String(view.page)],

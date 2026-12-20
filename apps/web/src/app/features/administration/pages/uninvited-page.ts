@@ -34,10 +34,7 @@ export class UninvitedPage {
       { key: 'person', label: 'employees.list.employee', sort: 'fullName' },
       { key: 'actions', label: 'common.actions.label' },
     ],
-    search: [
-      { field: 'fullName', label: 'common.table.fields.fullName' },
-      { field: 'workEmail', label: 'common.table.fields.workEmail' },
-    ],
+    search: 'common.table.search.nameOrEmail',
     load: (query: QueryParams<'/employees'>) =>
       this.api.getPage('/employees', {
         query: { ...query, hasAccount: false, status: ['ACTIVE'] },
