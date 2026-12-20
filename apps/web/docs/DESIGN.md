@@ -97,14 +97,19 @@ An event on the calendar has its color (`app-color-dot`) at its start, as a stri
 
 ### Tables
 
-- A list is a table in a `.table-card`: a progress bar over its top edge while it loads, the paginator at the bottom with 20, 50 or 100 rows a page.
+- Every list is an `app-data-table`: the page gives it its columns, search placeholder, filters and a function that loads a page, and templates for the cells that are not plain text. A screen switches off what it does not need; everything else below is the same on every list.
+- A progress bar runs over the top edge while it loads. The paginator is at the bottom with 20, 50 or 100 rows a page.
+- Text, long text too, numbers, dates and times can be sorted by a click on the header: ascending, descending, then the default order. A column with a fixed set of values has a filter instead; department, position, shift and days have both.
 - Numbers, days and money are right-aligned and use tabular figures.
-- Below 1100px, columns that are not needed to act (such as department) are hidden.
-- Below 600px the table becomes a list of cards with the same fields. The parts of a card (person, times and status, note, actions) are one under the other, 12px apart.
+- No column is hidden by the width of the screen: the table scrolls sideways, and the actions column stays at the right edge.
+- The gear opens the column settings: show, hide, move by dragging or with the arrow keys, and reset. A change applies at once. The first column and the actions always show.
+- The browser keeps the columns, their order, the sorting and the page size of each list. Search and filters are not kept.
+- Search, filters (the default ones too), sorting and page are always in the page address, which wins over what the browser keeps. A link to a filtered list writes them in its query.
+- Below 600px each row is a card: the first column on top, then a line with the header and the value of each visible column, then the actions. Sorting has its own button next to the filters, and columns cannot be moved.
 
 #### Row actions
 
-These rules hold for the rows of a table and for the cards of a card list alike.
+These rules hold for the rows of a table and for its cards alike.
 
 - The main action of a row is the one done most with it: open its page, edit it, correct it. It runs on a click anywhere on the row. A pointer and a hover background (`.clickable`) show that the row can be clicked.
 - The row's name is a `.row-link`, so the keyboard reaches the main action: a link to the page, or a button labeled with the action and the name, such as "Edit: Office hours", whose click goes up to the row.
@@ -121,9 +126,13 @@ These rules hold for the rows of a table and for the cards of a card list alike.
 
 ### Filters and search
 
-- Filters are outlined fields above the list, one density step smaller, with no line under them: the search box grows, each select is 200px wide.
-- A filter applies as soon as it changes; there is no "Apply" button.
-- "Clear filters" appears only in the empty state of a filtered list.
+- Above the table, in one row: the search box, the filter button and the gear. Below 600px the search box has a row of its own and the others share the next one.
+- The search box searches every search field of the list at once; its placeholder names them: "Search name, code".
+- Search runs when the user stops typing.
+- The filters are in a panel under their button, the whole screen below 600px. The list changes only on "Apply"; "Clear" goes back to the default filters of the list; closing the panel changes nothing.
+- The button shows how many filters are active; what they are is only in the panel, so the table never moves.
+- "Clear filters" appears only in the empty state of a searched or filtered list.
+- The month or year of a page stays outside the table, at the page head or above the list. The day of a list that is a filter is written after the title, with a "·" between them.
 
 ### Detail pages
 
