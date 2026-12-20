@@ -18,28 +18,6 @@
 - For each employee and day in a new file, its punches replace those of an earlier import, so importing the same file twice changes nothing.
 - Tech and cost: a library that reads Excel and CSV files. No noticeable cost.
 
-## Payroll
-
-- HR sets the pay period cut-off day in settings; for example, cut-off day 25 means the 26th of last month to the 25th of this month.
-- After each pay period, the system calculates payroll for every employee. HR compares it with the accountant's result, fixes it where needed and locks the period.
-- HR can reopen a locked period to fix an error and lock it again. The audit log records the reopen, and the corrected payslips are sent again.
-- Gross pay: the salary of the contract in effect × paid days / standard working days of the period, plus allowances, overtime pay and night pay. Days and overtime come from attendance, leave and approved overtime requests.
-  - Paid days are days worked, paid leave, sick leave and public holidays. Unpaid leave is not paid.
-  - When an appendix changes the salary inside a period, the old salary pays the days before the change and the new salary the days from it.
-  - Overtime pays 150% on working days, 200% on weekly rest days and 300% on public holidays (Labour Code 2019, Art. 98).
-  - Hours worked between 22:00 and 06:00 get at least 30% more; overtime in those hours gets a further 20% of the daytime rate (Art. 98).
-- Deductions: the employee's social, health and unemployment insurance (8%, 1.5% and 1%) on the insurance salary up to the legal cap; personal income tax on the progressive scale after the personal and dependant deductions; other deductions such as salary advances.
-- Net pay is gross pay minus deductions.
-- Insurance rates, caps, tax brackets and deductions change with the law. HR sets them, with the date they apply from; they are not fixed in code.
-- HR marks each allowance type as taxable or tax-free, with its legal cap if any.
-- The payroll report also shows the employer's share: insurance and the union fee.
-- New employee data: number of dependants, and the insurance salary when it differs from the contract salary.
-- Payroll data follows the salary rule of BRD v6.5.6: encrypted at column level, and only HR and the employee can see it.
-- The payslip shows paid days, pay for those days, each allowance, overtime pay, night pay, each insurance, personal income tax, other deductions and net pay.
-- After the lock, each employee sees their payslip in the app and gets it by email as a PDF. The PDF password is the last 6 digits of the employee's national ID.
-- The monthly timesheet export stays, so the accountant can still run payroll and HR can compare the two results.
-- Tech and cost: a library that makes password-protected PDFs; payslips stored in S3 and sent through SES. No noticeable cost.
-
 ## AI assistant over MCP
 
 - A separate app is a remote MCP server. HR and employees add it as a connector in ChatGPT or Claude and ask questions about Emmaworks data in plain language. Admin does not use it.
