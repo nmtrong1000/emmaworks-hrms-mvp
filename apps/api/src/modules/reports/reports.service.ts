@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { Row } from 'write-excel-file/node';
 import { FileService, LINK_VALID_SECONDS } from '@api/common/files/file.service';
-import { TimesheetService } from '@api/modules/attendance/timesheet.service';
+import { TimesheetQueries } from '@api/modules/attendance/timesheet.queries';
 import type { TimesheetExportDto } from './dto/timesheet-export.dto';
 import { type SheetCell, buildDaysRows, buildSummaryRows } from './helpers/timesheet-workbook';
 
@@ -64,12 +64,12 @@ function toExcelRows(
 @Injectable()
 export class ReportsService {
   constructor(
-    private readonly timesheets: TimesheetService,
+    private readonly timesheetQueries: TimesheetQueries,
     private readonly files: FileService,
   ) {}
 
   async exportTimesheets(month: string): Promise<TimesheetExportDto> {
-    const data = await this.timesheets.getExportData(month);
+    const data = await this.timesheetQueries.getExportData(month);
     const now = new Date();
     const summary = buildSummaryRows(data, now);
     const days = buildDaysRows(data, now);

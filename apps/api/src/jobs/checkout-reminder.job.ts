@@ -1,15 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@api/common/database/prisma.service';
-import { getToday, parseDay } from '@api/common/datetime/date';
+import { getToday } from '@api/common/datetime/date';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
-import { AccountStatus } from '@api/generated/prisma/enums';
+import { AdministrationQueries } from '@api/modules/administration/administration.queries';
+import { AttendanceQueries } from '@api/modules/attendance/attendance.queries';
+import { AttendanceService } from '@api/modules/attendance/attendance.service';
 
 /** A day is reminded once, so a retried run does not send it again. */
 @Injectable()
 export class CheckoutReminderJob {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly attendanceQueries: AttendanceQueries,
+    private readonly attendance: AttendanceService,
+    private readonly administrationQueries: AdministrationQueries,
     private readonly mail: MailService,
     private readonly logger: JsonLogger,
   ) {}
@@ -17,18 +20,10 @@ export class CheckoutReminderJob {
   async run(now: Date = new Date()): Promise<{ sent: number; failed: number }> {
     const today = getToday(now);
     this.log('started', { today });
-    const records = await this.prisma.attendanceRecord.findMany({
-      where: { workDate: parseDay(today), checkOutAt: null, checkoutReminderSentAt: null },
-      select: { id: true, employeeId: true, employee: { select: { fullName: true } } },
-    });
-    const accounts = await this.prisma.userAccount.findMany({
-      where: {
-        employeeId: { in: records.map(({ employeeId }) => employeeId) },
-        status: AccountStatus.ACTIVE,
-      },
-      select: { id: true, employeeId: true, email: true, language: true },
-    });
-    const accountByEmployee = new Map(accounts.map((account) => [account.employeeId, account]));
+    const records = await this.attendanceQueries.listMissingCheckouts(today);
+    const accountByEmployee = await this.administrationQueries.listContactsOfEmployees(
+      records.map(({ employeeId }) => employeeId),
+    );
     let sent = 0;
     let failed = 0;
     for (const record of records) {
@@ -38,13 +33,10 @@ export class CheckoutReminderJob {
         await this.mail.sendMissingCheckoutReminder({
           to: account.email,
           language: account.language,
-          employeeName: record.employee.fullName,
+          employeeName: record.employeeName,
           workDate: today,
         });
-        await this.prisma.attendanceRecord.update({
-          where: { id: record.id },
-          data: { checkoutReminderSentAt: now },
-        });
+        await this.attendance.markCheckoutReminderSent(record.id, now);
         sent += 1;
       } catch (error) {
         failed += 1;
@@ -53,7 +45,7 @@ export class CheckoutReminderJob {
           event: 'job.checkout-reminder.failed',
           message: 'A checkout reminder could not be sent',
           fields: {
-            accountId: account.id,
+            accountId: account.accountId,
             errorName: error instanceof Error ? error.name : 'UnknownError',
           },
         });

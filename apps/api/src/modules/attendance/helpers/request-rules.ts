@@ -1,6 +1,6 @@
 import { getToday } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { type Approver, canApprove } from '@api/modules/administration/administration.service';
+import { type Approver, canApprove } from '@api/modules/administration/administration.queries';
 import { AttendanceErrorCode } from '@api/modules/attendance/attendance.errors';
 
 export function refuseOwnRequest(approver: Approver, employeeId: string): void {

@@ -1,5 +1,6 @@
-// Which folders may import which (eslint-plugin-boundaries). Every linted file must belong to one
-// of the elements below; an import between elements is an error unless a policy allows it.
+// Which folders may import which (eslint-plugin-boundaries), and which API files may read or
+// write which Prisma models. Every linted file must belong to one of the elements below; an import
+// between elements is an error unless a policy allows it.
 import boundaries from 'eslint-plugin-boundaries';
 
 function defineElement(type, pattern, options = {}) {
@@ -58,11 +59,105 @@ const moduleArrows = {
   me: ['employees', 'attendance', 'leave'],
 };
 
+// The module that writes each Prisma model; only its services do. Queries of any module read any.
+const modelOwners = {
+  administration: ['department', 'position', 'shift', 'userAccount', 'workingCalendarEntry'],
+  employees: ['employee', 'employeeDocument', 'profileChangeRequest', 'shiftAssignment'],
+  attendance: ['attendanceRecord', 'correctionRequest', 'overtimeRequest'],
+  leave: ['leaveType', 'leaveEntitlement', 'leaveRequest'],
+  common: ['auditLogEntry'],
+};
+
+const writeMethods = [
+  'create',
+  'createMany',
+  'update',
+  'updateMany',
+  'upsert',
+  'delete',
+  'deleteMany',
+];
+
+function oneOf(names) {
+  return `/^(${names.join('|')})$/`;
+}
+
+// `<client>.<model>.<method>(...)`, as in `this.prisma.employee.update(...)` or `client.shift.delete(...)`.
+function callOn(models, methods) {
+  const method = methods === undefined ? '' : `[callee.property.name=${oneOf(methods)}]`;
+  return `CallExpression[callee.object.property.name=${oneOf(models)}]${method}`;
+}
+
+const rawWrite = [
+  'TaggedTemplateExpression[tag.property.name=/^\\$executeRaw/]',
+  'CallExpression[callee.property.name=/^\\$executeRaw/]',
+];
+
+function refuse(selector, message) {
+  return { selector, message };
+}
+
+function othersOf(name) {
+  return Object.entries(modelOwners).flatMap(([owner, models]) => (owner === name ? [] : models));
+}
+
+const allModels = Object.values(modelOwners).flat();
+const apiModules = ['administration', 'employees', 'attendance', 'leave', 'reports', 'me'];
+
+const prismaChecks = [
+  ...apiModules.flatMap((name) => {
+    const folder = `apps/api/src/modules/${name}`;
+    const others = othersOf(name);
+    const noForeignWrite = refuse(
+      callOn(others, writeMethods),
+      `A module writes only its own tables; call the owner's service.`,
+    );
+    return [
+      {
+        files: [`${folder}/**/*.ts`],
+        rules: { 'no-restricted-syntax': ['error', noForeignWrite] },
+      },
+      {
+        files: [`${folder}/**/*.service.ts`],
+        rules: {
+          'no-restricted-syntax': [
+            'error',
+            refuse(
+              callOn(others),
+              `A service reads only its own tables; read others through their queries.`,
+            ),
+          ],
+        },
+      },
+    ];
+  }),
+  {
+    files: ['apps/api/src/modules/**/*.queries.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[callOn(allModels, writeMethods), ...rawWrite].map((selector) =>
+          refuse(selector, 'Queries only read; a change goes through a service.'),
+        ),
+      ],
+    },
+  },
+  {
+    files: ['apps/api/src/jobs/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        refuse(callOn(allModels), 'A job reads through queries and writes through services.'),
+      ],
+    },
+  },
+].map((config) => ({ ...config, ignores: ['**/*.spec.ts'] }));
+
 const anything = [{ element: { type: '*' } }, { file: { path: '**' } }];
 
 const sameName = { captured: { name: '{{ from.element.captured.name }}' } };
 
-export default {
+const importChecks = {
   files: ['**/*.{ts,mjs,js}'],
   plugins: { boundaries },
   settings: {
@@ -132,8 +227,8 @@ export default {
                 file: {
                   path:
                     from === 'me'
-                      ? ['**/*.{module,service}.ts', '**/dto/*.ts']
-                      : '**/*.{module,service}.ts',
+                      ? ['**/*.{module,service,queries}.ts', '**/dto/*.ts']
+                      : '**/*.{module,service,queries}.ts',
                 },
               },
             },
@@ -150,3 +245,5 @@ export default {
     ],
   },
 };
+
+export default [importChecks, ...prismaChecks];

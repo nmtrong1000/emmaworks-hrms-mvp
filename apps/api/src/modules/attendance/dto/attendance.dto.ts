@@ -10,7 +10,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { FilterIds, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
-import { CalendarDayType } from '@api/modules/administration/working-calendar.service';
+import { CalendarDayType } from '@api/modules/administration/working-calendar.queries';
 import { AttendanceStatus } from '@api/modules/attendance/helpers/day-status';
 
 export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;

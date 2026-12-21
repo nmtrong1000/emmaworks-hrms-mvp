@@ -3,9 +3,9 @@ import type { AttendanceRecord } from '@api/generated/prisma/client';
 import {
   type CalendarDay,
   CalendarDayType,
-} from '@api/modules/administration/working-calendar.service';
+} from '@api/modules/administration/working-calendar.queries';
 import type { AttendanceDayDto } from '@api/modules/attendance/dto/attendance.dto';
-import type { ShiftTimes, StaffHistory } from '@api/modules/employees/shift-assignment.service';
+import type { ShiftTimes, StaffHistory } from '@api/modules/employees/shift-assignment.queries';
 
 export const AttendanceStatus = {
   PRESENT: 'PRESENT',

@@ -1,3 +1,4 @@
+import { EntitlementService } from '@api/modules/leave/entitlement.service';
 import { type Actor, TestWorld, readData, readError } from './support/world';
 
 interface Balance {
@@ -134,6 +135,11 @@ function typeId(code: string): string {
   const type = types.get(code);
   if (type === undefined) throw new Error(`No leave type ${code}`);
   return type.id;
+}
+
+/** What the job of 1 January runs. */
+async function grantYear(year: number): Promise<void> {
+  await world.app.get(EntitlementService).grantYear(year);
 }
 
 async function getBalance(actor: Actor, year?: number): Promise<Balance> {
@@ -404,6 +410,7 @@ describe('AC-7.03 on 1 January the entitlement is recalculated and unused days c
 
     it('when 2028 begins, then he has 12 days plus 3 carried over', async () => {
       world.setNow('2028-01-01T00:05:00+07:00');
+      await grantYear(2028);
       const balance = await getBalance(an.actor, 2028);
 
       expect(balance).toMatchObject({
@@ -422,6 +429,7 @@ describe('AC-7.03 on 1 January the entitlement is recalculated and unused days c
 
     it('when 2028 begins, then the 4.5 days carry over', async () => {
       world.setNow('2028-01-01T00:05:00+07:00');
+      await grantYear(2028);
       const balance = await getBalance(hr, 2028);
 
       expect(balance).toMatchObject({
@@ -439,6 +447,7 @@ describe('AC-7.03 on 1 January the entitlement is recalculated and unused days c
 
     it('when 2028 begins, then only 6 carry over', async () => {
       world.setNow('2028-01-03T09:00:00+07:00');
+      await grantYear(2028);
       const balance = await getBalance(hr, 2028);
 
       expect(balance).toMatchObject({ carriedOverDays: '6', availableDays: '22.5' });

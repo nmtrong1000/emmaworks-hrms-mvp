@@ -4,6 +4,7 @@ import { getStartOfDay, getToday, subtractYears } from '@api/common/datetime/dat
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { EmployeesService } from '@api/modules/employees/employees.service';
 import { LeaveRequestService } from '@api/modules/leave/leave-request.service';
+import { EmployeesQueries } from '@api/modules/employees/employees.queries';
 
 export const AUDIT_LOG_RETENTION_YEARS = 2;
 
@@ -14,6 +15,7 @@ export class CleanupJob {
     private readonly leaveRequests: LeaveRequestService,
     private readonly auditLog: AuditLogService,
     private readonly logger: JsonLogger,
+    private readonly employeesQueries: EmployeesQueries,
   ) {}
 
   async run(
@@ -29,7 +31,7 @@ export class CleanupJob {
     const leaveRequests = await this.leaveRequests.cancelAllAfterResignation();
     // Files first: if this fails, the rows stay and the next run tries again.
     await this.leaveRequests.deleteAttachmentFilesOf(
-      await this.employees.listExpiredEmployeeIds(today),
+      await this.employeesQueries.listExpiredEmployeeIds(today),
     );
     const employees = await this.employees.deleteExpiredEmployees(today);
     const auditLogEntries = await this.auditLog.deleteOlderThan(

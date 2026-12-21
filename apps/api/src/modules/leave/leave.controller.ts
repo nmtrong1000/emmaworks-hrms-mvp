@@ -34,7 +34,7 @@ import {
 } from './dto/leave.dto';
 import { LeaveCalendarMonthDto, LeaveCalendarMonthParamDto } from './dto/leave-calendar.dto';
 import { EntitlementService } from './entitlement.service';
-import { LeaveCalendarService } from './leave-calendar.service';
+import { LeaveCalendarQueries } from './leave-calendar.queries';
 import { LeaveRequestService } from './leave-request.service';
 import { LeaveTypeService } from './leave-type.service';
 import {
@@ -43,6 +43,9 @@ import {
   ListLeaveTypesQueryDto,
   UpdateLeaveTypeDto,
 } from './dto/leave-type.dto';
+import { LeaveTypeQueries } from './leave-type.queries';
+import { LeaveRequestQueries } from './leave-request.queries';
+import { EntitlementQueries } from './entitlement.queries';
 
 @ApiTags('leave')
 @ApiBearerAuth()
@@ -52,7 +55,10 @@ export class LeaveController {
     private readonly entitlements: EntitlementService,
     private readonly requests: LeaveRequestService,
     private readonly leaveTypes: LeaveTypeService,
-    private readonly calendar: LeaveCalendarService,
+    private readonly leaveCalendarQueries: LeaveCalendarQueries,
+    private readonly leaveTypeQueries: LeaveTypeQueries,
+    private readonly leaveRequestQueries: LeaveRequestQueries,
+    private readonly entitlementQueries: EntitlementQueries,
   ) {}
 
   @Get('types')
@@ -63,7 +69,7 @@ export class LeaveController {
     @Query() query: ListLeaveTypesQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<LeaveTypeDto>> {
-    return this.leaveTypes.list(query, user);
+    return this.leaveTypeQueries.list(query, user);
   }
 
   @Post('types')
@@ -121,7 +127,7 @@ export class LeaveController {
     @Query() query: ListLeaveRequestsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<LeaveRequestDto>> {
-    return this.requests.listAll(query, user);
+    return this.leaveRequestQueries.listAll(query, user);
   }
 
   @Post('requests/:id/approve')
@@ -166,7 +172,7 @@ export class LeaveController {
   @ApiOperation({ summary: 'Get a 5-minute link to the file of a leave request' })
   @ApiOkEnvelope(AttachmentDownloadLinkDto)
   createDownloadLink(@Param() params: LeaveRequestParamsDto): Promise<AttachmentDownloadLinkDto> {
-    return this.requests.createDownloadLinkForHr(params.id);
+    return this.leaveRequestQueries.createDownloadLinkForHr(params.id);
   }
 
   @Get('days')
@@ -174,7 +180,7 @@ export class LeaveController {
   @ApiOperation({ summary: 'List approved leave on one day, for the daily attendance list' })
   @ApiOkEnvelope(LeaveDayListDto)
   listLeaveDays(@Query() query: LeaveDaysQueryDto): Promise<LeaveDayListDto> {
-    return this.requests.listLeaveDays(query.date);
+    return this.leaveRequestQueries.listLeaveDays(query.date);
   }
 
   @Get('calendar-months/:month')
@@ -187,7 +193,7 @@ export class LeaveController {
     @Param() params: LeaveCalendarMonthParamDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<LeaveCalendarMonthDto> {
-    return this.calendar.getMonth(params.month, user);
+    return this.leaveCalendarQueries.getMonth(params.month, user);
   }
 
   @Get('balances/:employeeId/:year')
@@ -195,7 +201,7 @@ export class LeaveController {
   @ApiOperation({ summary: "Get an employee's annual leave of a year" })
   @ApiOkEnvelope(LeaveBalanceDto)
   getEmployeeBalance(@Param() params: LeaveBalanceParamsDto): Promise<LeaveBalanceDto> {
-    return this.entitlements.getEmployeeBalance(params.employeeId, params.year);
+    return this.entitlementQueries.getEmployeeBalance(params.employeeId, params.year);
   }
 
   @Patch('balances/:employeeId/:year')

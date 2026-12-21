@@ -36,7 +36,7 @@ import {
 } from '@api/modules/attendance/dto/requests.dto';
 import { TimesheetDto } from '@api/modules/attendance/dto/timesheet.dto';
 import { OvertimeRequestService } from '@api/modules/attendance/overtime-request.service';
-import { TimesheetService } from '@api/modules/attendance/timesheet.service';
+import { TimesheetQueries } from '@api/modules/attendance/timesheet.queries';
 import {
   DownloadLinkDto,
   EmployeeDocumentDto,
@@ -48,8 +48,6 @@ import {
   ListProfileChangeRequestsQueryDto,
   ProfileChangeRequestDto,
 } from '@api/modules/employees/dto/profile-change-request.dto';
-import { EmployeeDocumentService } from '@api/modules/employees/employee-document.service';
-import { EmployeesService } from '@api/modules/employees/employees.service';
 import { ProfileChangeRequestService } from '@api/modules/employees/profile-change-request.service';
 import {
   AttachmentDownloadLinkDto,
@@ -65,9 +63,16 @@ import {
   ListLeaveRequestsQueryDto,
   SaveAttachmentDto,
 } from '@api/modules/leave/dto/leave.dto';
-import { EntitlementService } from '@api/modules/leave/entitlement.service';
 import { LeaveRequestService } from '@api/modules/leave/leave-request.service';
 import { MeDto } from './dto/me.dto';
+import { EmployeesQueries } from '@api/modules/employees/employees.queries';
+import { EmployeeDocumentQueries } from '@api/modules/employees/employee-document.queries';
+import { ProfileChangeRequestQueries } from '@api/modules/employees/profile-change-request.queries';
+import { AttendanceQueries } from '@api/modules/attendance/attendance.queries';
+import { CorrectionRequestQueries } from '@api/modules/attendance/correction-request.queries';
+import { OvertimeRequestQueries } from '@api/modules/attendance/overtime-request.queries';
+import { LeaveRequestQueries } from '@api/modules/leave/leave-request.queries';
+import { EntitlementQueries } from '@api/modules/leave/entitlement.queries';
 
 /** The routes of the logged-in user's own data. The modules that own the data keep the rules. */
 @ApiTags('me')
@@ -75,15 +80,20 @@ import { MeDto } from './dto/me.dto';
 @Controller('me')
 export class MeController {
   constructor(
-    private readonly employees: EmployeesService,
-    private readonly documents: EmployeeDocumentService,
     private readonly profileChanges: ProfileChangeRequestService,
     private readonly attendance: AttendanceService,
     private readonly corrections: CorrectionRequestService,
     private readonly overtime: OvertimeRequestService,
-    private readonly timesheets: TimesheetService,
-    private readonly entitlements: EntitlementService,
+    private readonly timesheetQueries: TimesheetQueries,
     private readonly leaveRequests: LeaveRequestService,
+    private readonly employeesQueries: EmployeesQueries,
+    private readonly employeeDocumentQueries: EmployeeDocumentQueries,
+    private readonly profileChangeRequestQueries: ProfileChangeRequestQueries,
+    private readonly attendanceQueries: AttendanceQueries,
+    private readonly correctionRequestQueries: CorrectionRequestQueries,
+    private readonly overtimeRequestQueries: OvertimeRequestQueries,
+    private readonly leaveRequestQueries: LeaveRequestQueries,
+    private readonly entitlementQueries: EntitlementQueries,
   ) {}
 
   @Get()
@@ -99,7 +109,7 @@ export class MeController {
   @ApiOperation({ summary: 'Get your own employee profile' })
   @ApiOkEnvelope(OwnProfileDto)
   getOwnProfile(@LoggedInUser() user: CurrentUser): Promise<OwnProfileDto> {
-    return this.employees.getOwnProfile(user);
+    return this.employeesQueries.getOwnProfile(user);
   }
 
   @Get('documents')
@@ -110,7 +120,7 @@ export class MeController {
     @Query() query: ListDocumentsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<EmployeeDocumentDto>> {
-    return this.documents.listOwnDocuments(user, query);
+    return this.employeeDocumentQueries.listOwnDocuments(user, query);
   }
 
   @Get('documents/:documentId/download-url')
@@ -121,7 +131,7 @@ export class MeController {
     @Param('documentId', ParseUUIDPipe) documentId: string,
     @LoggedInUser() user: CurrentUser,
   ): Promise<DownloadLinkDto> {
-    return this.documents.createOwnDownloadLink(user, documentId);
+    return this.employeeDocumentQueries.createOwnDownloadLink(user, documentId);
   }
 
   @Get('profile-change-requests')
@@ -132,7 +142,7 @@ export class MeController {
     @Query() query: ListProfileChangeRequestsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<ProfileChangeRequestDto>> {
-    return this.profileChanges.listOwnRequests(query, user);
+    return this.profileChangeRequestQueries.listOwnRequests(query, user);
   }
 
   @Post('profile-change-requests')
@@ -181,7 +191,7 @@ export class MeController {
   @ApiOperation({ summary: 'Get your attendance today' })
   @ApiOkEnvelope(AttendanceDayDto)
   getOwnToday(@LoggedInUser() user: CurrentUser): Promise<AttendanceDayDto> {
-    return this.attendance.getOwnToday(user);
+    return this.attendanceQueries.getOwnToday(user);
   }
 
   @Get('attendance-months/:month')
@@ -192,7 +202,7 @@ export class MeController {
     @Param() params: MonthParamDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<AttendanceMonthDto> {
-    return this.attendance.getOwnMonth(user, params.month);
+    return this.attendanceQueries.getOwnMonth(user, params.month);
   }
 
   @Post('correction-requests')
@@ -214,7 +224,7 @@ export class MeController {
     @Query() query: ListCorrectionRequestsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<CorrectionRequestDto>> {
-    return this.corrections.listOwn(query, user);
+    return this.correctionRequestQueries.listOwn(query, user);
   }
 
   @Post('correction-requests/:id/cancel')
@@ -248,7 +258,7 @@ export class MeController {
     @Query() query: ListOvertimeRequestsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<OvertimeRequestDto>> {
-    return this.overtime.listOwn(query, user);
+    return this.overtimeRequestQueries.listOwn(query, user);
   }
 
   @Post('overtime-requests/:id/cancel')
@@ -271,7 +281,7 @@ export class MeController {
     @Param() params: MonthParamDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<TimesheetDto> {
-    return this.timesheets.getOwn(user, params.month);
+    return this.timesheetQueries.getOwn(user, params.month);
   }
 
   @Get('leave-balance')
@@ -282,7 +292,7 @@ export class MeController {
     @Query() query: LeaveBalanceQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<LeaveBalanceDto> {
-    return this.entitlements.getOwnBalance(user, query.year);
+    return this.entitlementQueries.getOwnBalance(user, query.year);
   }
 
   @Post('leave-day-count')
@@ -294,7 +304,7 @@ export class MeController {
     @Body() body: LeavePeriodDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<LeaveDayCountDto> {
-    return this.leaveRequests.countDays(body, user);
+    return this.leaveRequestQueries.countDays(body, user);
   }
 
   @Post('leave-requests')
@@ -316,7 +326,7 @@ export class MeController {
     @Query() query: ListLeaveRequestsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<LeaveRequestDto>> {
-    return this.leaveRequests.listOwn(query, user);
+    return this.leaveRequestQueries.listOwn(query, user);
   }
 
   @Post('leave-requests/:id/cancel')
@@ -368,6 +378,6 @@ export class MeController {
     @Param() params: LeaveRequestParamsDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<AttachmentDownloadLinkDto> {
-    return this.leaveRequests.createOwnDownloadLink(params.id, user);
+    return this.leaveRequestQueries.createOwnDownloadLink(params.id, user);
   }
 }

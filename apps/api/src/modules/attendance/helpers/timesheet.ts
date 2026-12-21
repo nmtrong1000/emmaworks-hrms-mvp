@@ -1,5 +1,5 @@
 import { isWeekend } from '@api/common/datetime/date';
-import { CalendarDayType } from '@api/modules/administration/working-calendar.service';
+import { CalendarDayType } from '@api/modules/administration/working-calendar.queries';
 import {
   AttendanceStatus,
   type DayFacts,

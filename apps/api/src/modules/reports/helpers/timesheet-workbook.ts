@@ -1,6 +1,6 @@
 import { getLastDayOfMonth, getToday, listDays } from '@api/common/datetime/date';
 import { getMinuteOfDay, toTimeOfDay } from '@api/common/datetime/time';
-import type { EmployeeMonth, TimesheetExportData } from '@api/modules/attendance/timesheet.service';
+import type { EmployeeMonth, TimesheetExportData } from '@api/modules/attendance/timesheet.queries';
 
 export type SheetCell = string | number | null;
 

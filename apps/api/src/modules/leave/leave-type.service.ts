@@ -1,83 +1,20 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { findIdsByText } from '@api/common/database/text-search';
 import { formatHalfDays } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
-import { Paged, getPageWindow } from '@api/common/http/paged';
 import { type LeaveType, Prisma } from '@api/generated/prisma/client';
-import { AuditAction, AuditEntityType, type Gender } from '@api/generated/prisma/enums';
-import { AdministrationService } from '@api/modules/administration/administration.service';
-import type {
-  CreateLeaveTypeDto,
-  LeaveTypeDto,
-  LeaveTypeSortField,
-  ListLeaveTypesQueryDto,
-  UpdateLeaveTypeDto,
-} from './dto/leave-type.dto';
+import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
+import type { CreateLeaveTypeDto, LeaveTypeDto, UpdateLeaveTypeDto } from './dto/leave-type.dto';
 import { LeaveErrorCode } from './leave.errors';
-import { type BalanceRule, findBalanceRuleProblem, readBalanceRule } from './helpers/entitlement';
+import { type BalanceRule, findBalanceRuleProblem } from './helpers/entitlement';
 import { toHalfDays } from './helpers/leave-days';
-
-const SORT_COLUMNS: SortColumns<LeaveTypeSortField, Prisma.LeaveTypeOrderByWithRelationInput> = {
-  name: (direction) => ({ name: direction }),
-  maxDaysPerRequest: (direction) => ({ maxDaysPerRequest: { sort: direction, nulls: 'last' } }),
-  paid: (direction) => ({ paid: direction }),
-  attachmentsAllowed: (direction) => ({ attachmentsAllowed: direction }),
-  active: (direction) => ({ active: direction }),
-};
-
-export interface LeaveTypeInfo {
-  readonly id: string;
-  readonly name: string;
-  readonly isAnnual: boolean;
-  readonly maxHalfDaysPerRequest: number | null;
-  readonly paid: boolean;
-  readonly attachmentsAllowed: boolean;
-  readonly active: boolean;
-}
-
-export interface LeavePolicyValues {
-  readonly halfDaysPerMonth: number;
-  readonly carryOverCapHalfDays: number;
-  readonly yearlyRules: readonly {
-    readonly gender: Gender | null;
-    readonly minServiceYears: number;
-    readonly yearlyHalfDays: number;
-  }[];
-}
-
-export function toLeaveTypeInfo(type: LeaveType): LeaveTypeInfo {
-  return {
-    id: type.id,
-    name: type.name,
-    isAnnual: type.balanceRule !== null,
-    maxHalfDaysPerRequest:
-      type.maxDaysPerRequest === null ? null : toHalfDays(type.maxDaysPerRequest),
-    paid: type.paid,
-    attachmentsAllowed: type.attachmentsAllowed,
-    active: type.active,
-  };
-}
-
-function toLeaveTypeDto(type: LeaveType): LeaveTypeDto {
-  return {
-    id: type.id,
-    code: type.code,
-    name: type.name,
-    maxDaysPerRequest:
-      type.maxDaysPerRequest === null ? null : formatHalfDays(toHalfDays(type.maxDaysPerRequest)),
-    paid: type.paid,
-    attachmentsAllowed: type.attachmentsAllowed,
-    active: type.active,
-    sortOrder: type.sortOrder,
-    color: type.color,
-    balanceRule: readBalanceRule(type.balanceRule),
-  };
-}
+import { AdministrationQueries } from '@api/modules/administration/administration.queries';
+import { toLeaveTypeDto } from './leave-type.queries';
+import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
+import { getToday } from '@api/common/datetime/date';
+import { EntitlementService } from './entitlement.service';
 
 function toTypeSnapshot(type: LeaveTypeDto) {
   return {
@@ -140,38 +77,13 @@ export class LeaveTypeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly administration: AdministrationService,
+    private readonly administrationQueries: AdministrationQueries,
+    private readonly entitlements: EntitlementService,
   ) {}
-
-  async list(query: ListLeaveTypesQueryDto, user: CurrentUser): Promise<Paged<LeaveTypeDto>> {
-    const where: Prisma.LeaveTypeWhereInput = {
-      AND: [user.role === Role.ADMIN ? {} : { active: true }],
-      paid: query.paid,
-      attachmentsAllowed: query.attachmentsAllowed,
-      active: query.active,
-      id:
-        query.q === undefined
-          ? undefined
-          : { in: await findIdsByText(this.prisma, 'leave_types', ['name'], query.q) },
-    };
-    const [types, total] = await Promise.all([
-      this.prisma.leaveType.findMany({
-        where,
-        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [
-          { sortOrder: 'asc' },
-          { name: 'asc' },
-          { id: 'asc' },
-        ]),
-        ...getPageWindow(query),
-      }),
-      this.prisma.leaveType.count({ where }),
-    ]);
-    return Paged.of(types.map(toLeaveTypeDto), total, query);
-  }
 
   async create(input: CreateLeaveTypeDto, actor: CurrentUser): Promise<LeaveTypeDto> {
     checkMaxDays(input.maxDaysPerRequest, false);
-    const actorAccountId = await this.administration.getActorAccountId(actor);
+    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
     return this.prisma.$transaction(async (client) => {
       const created = toLeaveTypeDto(
         await client.leaveType.create({
@@ -216,6 +128,11 @@ export class LeaveTypeService {
           : { balanceRule: normalizeBalanceRule(input.balanceRule) }),
       },
       actor,
+      // The rows granted so far keep the rule they were granted with.
+      input.balanceRule === undefined
+        ? undefined
+        : (client, actorAccountId) =>
+            this.entitlements.freezeYear(client, Number(getToday().slice(0, 4)), actorAccountId),
     );
   }
 
@@ -230,39 +147,16 @@ export class LeaveTypeService {
     return this.save(id, before, { active }, actor);
   }
 
-  async findTypeInfo(id: string): Promise<LeaveTypeInfo | null> {
-    const type = await this.prisma.leaveType.findUnique({ where: { id } });
-    return type === null ? null : toLeaveTypeInfo(type);
-  }
-
-  async findAnnualType(): Promise<LeaveTypeInfo> {
-    return toLeaveTypeInfo(await this.findAnnualRow());
-  }
-
-  async getPolicyValues(): Promise<LeavePolicyValues> {
-    const rule = readBalanceRule((await this.findAnnualRow()).balanceRule);
-    if (rule === null) {
-      throw new Error('Annual leave has no balance rule');
-    }
-    return {
-      halfDaysPerMonth: toHalfDays(rule.daysPerMonth),
-      carryOverCapHalfDays: toHalfDays(rule.carryOverCap),
-      yearlyRules: rule.yearlyRules.map((step) => ({
-        gender: step.gender,
-        minServiceYears: step.minServiceYears,
-        yearlyHalfDays: toHalfDays(step.yearlyDays),
-      })),
-    };
-  }
-
   private async save(
     id: string,
     before: LeaveTypeDto,
     data: Prisma.LeaveTypeUpdateInput,
     actor: CurrentUser,
+    beforeSave?: (client: DatabaseClient, actorAccountId: string | null) => Promise<void>,
   ): Promise<LeaveTypeDto> {
-    const actorAccountId = await this.administration.getActorAccountId(actor);
+    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
     return this.prisma.$transaction(async (client) => {
+      await beforeSave?.(client, actorAccountId);
       const after = toLeaveTypeDto(await client.leaveType.update({ where: { id }, data }));
       const changes = listChanges(toTypeSnapshot(before), toTypeSnapshot(after));
       if (changes.length > 0) {
@@ -284,11 +178,5 @@ export class LeaveTypeService {
       throw new NotFoundException('No such leave type');
     }
     return type;
-  }
-
-  private async findAnnualRow(): Promise<LeaveType> {
-    return this.prisma.leaveType.findFirstOrThrow({
-      where: { balanceRule: { not: Prisma.DbNull } },
-    });
   }
 }

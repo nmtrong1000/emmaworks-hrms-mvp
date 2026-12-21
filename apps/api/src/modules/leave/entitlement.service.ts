@@ -1,15 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import {
-  formatDay,
-  formatHalfDays,
-  formatOptionalDay,
-  getToday,
-  parseDay,
-} from '@api/common/datetime/date';
+import { formatHalfDays, formatOptionalDay, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import type { LeaveEntitlement } from '@api/generated/prisma/client';
 import {
@@ -18,59 +12,16 @@ import {
   ContractType,
   EmployeeStatus,
   LeaveEntitlementSource,
-  LeaveRequestStatus,
 } from '@api/generated/prisma/enums';
-import {
-  AdministrationService,
-  canApprove,
-} from '@api/modules/administration/administration.service';
-import { countHalfDays, toHalfDays } from './helpers/leave-days';
-import { LeaveTypeService, type LeavePolicyValues } from './leave-type.service';
-import {
-  CalendarDayType,
-  WorkingCalendarService,
-} from '@api/modules/administration/working-calendar.service';
-import { EmployeesService, type LeaveProfile } from '@api/modules/employees/employees.service';
-import {
-  EntitlementStatus,
-  type LeaveBalanceDto,
-  type UpdateLeaveBalanceDto,
-} from './dto/leave.dto';
-import {
-  calculateCarryOver,
-  calculateEntitlement,
-  calculateEntitlementUntil,
-} from './helpers/entitlement';
+import { canApprove } from '@api/modules/administration/administration.queries';
+import { toHalfDays } from './helpers/leave-days';
+import { type LeavePolicyValues, LeaveTypeQueries } from './leave-type.queries';
+import { type LeaveProfile, EmployeesQueries } from '@api/modules/employees/employees.queries';
+import { type LeaveBalanceDto, type UpdateLeaveBalanceDto } from './dto/leave.dto';
 import { LeaveErrorCode } from './leave.errors';
-
-export interface Balance {
-  readonly year: number;
-  readonly status: EntitlementStatus;
-  readonly openingBalance: boolean;
-  readonly entitled: number;
-  readonly carriedOver: number;
-  readonly used: number;
-  readonly pending: number;
-  readonly available: number;
-  /** The last working day of a resigned employee in that year. */
-  readonly asOf: string | null;
-}
-
-const NOT_CALCULATED = (year: number): Balance => ({
-  year,
-  status: EntitlementStatus.NOT_CALCULATED,
-  openingBalance: false,
-  entitled: 0,
-  carriedOver: 0,
-  used: 0,
-  pending: 0,
-  available: 0,
-  asOf: null,
-});
-
-function getYear(day: string): number {
-  return Number(day.slice(0, 4));
-}
+import { AdministrationQueries } from '@api/modules/administration/administration.queries';
+import { EntitlementQueries, keepsRow, calculateRow } from './entitlement.queries';
+import { LockArea, takeLock } from '@api/common/database/advisory-lock';
 
 function toSnapshot(row: LeaveEntitlement) {
   return {
@@ -88,27 +39,11 @@ export class EntitlementService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly leaveTypes: LeaveTypeService,
-    private readonly calendar: WorkingCalendarService,
-    private readonly employees: EmployeesService,
-    private readonly administration: AdministrationService,
+    private readonly administrationQueries: AdministrationQueries,
+    private readonly employeesQueries: EmployeesQueries,
+    private readonly entitlementQueries: EntitlementQueries,
+    private readonly leaveTypeQueries: LeaveTypeQueries,
   ) {}
-
-  async getOwnBalance(
-    user: CurrentUser,
-    year: number = getYear(getToday()),
-  ): Promise<LeaveBalanceDto> {
-    const employeeId = await this.administration.getEmployeeIdOf(user);
-    const profile = employeeId === null ? null : await this.employees.findLeaveProfile(employeeId);
-    if (profile === null) {
-      throw new NotFoundException('You have no employee profile');
-    }
-    return this.getBalanceDto(profile, year, false);
-  }
-
-  async getEmployeeBalance(employeeId: string, year: number): Promise<LeaveBalanceDto> {
-    return this.getBalanceDto(await this.requireProfile(employeeId), year, true);
-  }
 
   async updateOpeningBalance(
     employeeId: string,
@@ -116,8 +51,8 @@ export class EntitlementService {
     input: UpdateLeaveBalanceDto,
     user: CurrentUser,
   ): Promise<LeaveBalanceDto> {
-    const profile = await this.requireProfile(employeeId);
-    const approver = await this.administration.getApprover(user);
+    const profile = await this.entitlementQueries.requireProfile(employeeId);
+    const approver = await this.administrationQueries.getApprover(user);
     if (!canApprove(approver, employeeId)) {
       throw new BusinessException(
         LeaveErrorCode.OWN_REQUEST,
@@ -125,144 +60,57 @@ export class EntitlementService {
       );
     }
     await this.setOpeningBalance(profile, year, input.openingDays, approver.accountId);
-    return this.getBalanceDto(profile, year, true);
-  }
-
-  private async requireProfile(employeeId: string): Promise<LeaveProfile> {
-    const profile = await this.employees.findLeaveProfile(employeeId);
-    if (profile === null) {
-      throw new NotFoundException('No such employee');
-    }
-    return profile;
-  }
-
-  async getBalanceDto(
-    profile: LeaveProfile,
-    year: number,
-    isHr: boolean,
-  ): Promise<LeaveBalanceDto> {
-    const balance = await this.getBalance(this.prisma, profile, year, null);
-    const editable = isHr && (await this.isOpeningBalanceEditable(profile, year));
-    return {
-      year,
-      status: balance.status,
-      openingBalance: balance.openingBalance,
-      openingBalanceEditable: editable,
-      entitledDays: formatHalfDays(balance.entitled),
-      carriedOverDays: formatHalfDays(balance.carriedOver),
-      usedDays: formatHalfDays(balance.used),
-      pendingDays: formatHalfDays(balance.pending),
-      availableDays: formatHalfDays(balance.available),
-      asOf: balance.asOf,
-    };
+    return this.entitlementQueries.getBalanceDto(profile, year, true);
   }
 
   /**
-   * Makes the year's row if missing, and recalculates every row up to it that no longer fits the
-   * profile.
+   * Saves each active employee's row of the year that is missing or no longer fits, with the
+   * policy of now. It runs before Admin changes the policy, so the rows already granted keep the
+   * old one, and on 1 January for the year that ends.
    */
-  async getBalance(
+  async freezeYear(
     client: DatabaseClient,
-    profile: LeaveProfile,
     year: number,
     actorAccountId: string | null,
-  ): Promise<Balance> {
-    const policy = await this.leaveTypes.getPolicyValues();
-    const current = await this.ensure(client, profile, year, policy, actorAccountId);
-    if (current === null) {
-      return NOT_CALCULATED(year);
+  ): Promise<void> {
+    const policy = await this.leaveTypeQueries.getPolicyValues();
+    const profiles = await this.employeesQueries.listLeaveProfiles(EmployeeStatus.ACTIVE);
+    // An opening balance saved meanwhile is not overwritten. Ids in order, so two freezes cannot
+    // deadlock.
+    for (const id of profiles.map((profile) => profile.id).sort()) {
+      await takeLock(client, LockArea.LEAVE, id);
     }
-    const rows = await client.leaveEntitlement.findMany({
-      where: { employeeId: profile.id, year: { lte: year } },
-      orderBy: { year: 'asc' },
-    });
-    const firstYear = rows[0]?.year ?? year;
-    const usage = await this.countAnnualUsage(client, profile.id, firstYear, year);
-    let previous: { year: number; left: number } | null = null;
-    let balance: Balance = NOT_CALCULATED(year);
-    for (const row of rows) {
-      const opening = row.source === LeaveEntitlementSource.OPENING_BALANCE;
-      const carried: number =
-        opening || previous === null || previous.year !== row.year - 1
-          ? 0
-          : calculateCarryOver(previous.left, toHalfDays(row.carryOverCap));
-      let entitled = toHalfDays(row.entitledDays);
-      let asOf: string | null = null;
-      if (
-        !opening &&
-        profile.lastWorkingDay !== null &&
-        getYear(profile.lastWorkingDay) === row.year
-      ) {
-        asOf = profile.lastWorkingDay;
-        entitled = calculateEntitlementUntil(profile, profile.lastWorkingDay, policy) ?? entitled;
-      }
-      const used = usage.get(row.year)?.used ?? 0;
-      const pending = usage.get(row.year)?.pending ?? 0;
-      const available: number = entitled + carried - used - pending;
-      balance = {
-        year: row.year,
-        status: EntitlementStatus.CALCULATED,
-        openingBalance: opening,
-        entitled,
-        carriedOver: carried,
-        used,
-        pending,
-        available,
-        asOf,
-      };
-      previous = { year: row.year, left: available };
-    }
-    return balance;
-  }
-
-  async ensure(
-    client: DatabaseClient,
-    profile: LeaveProfile,
-    year: number,
-    policy: LeavePolicyValues,
-    actorAccountId: string | null,
-  ): Promise<LeaveEntitlement | null> {
-    const row = await client.leaveEntitlement.findUnique({
-      where: { employeeId_year: { employeeId: profile.id, year } },
-    });
-    if (row?.source === LeaveEntitlementSource.OPENING_BALANCE) {
-      return row;
-    }
-    const fitsProfile =
-      row !== null &&
-      row.gender === profile.gender &&
-      formatOptionalDay(row.officialStartDate) === profile.officialStartDate;
-    if (year < getYear(getToday())) {
-      // A past year is never made or recalculated: a new row would change later carry-overs.
-      return row;
-    }
-    if (row !== null && fitsProfile) {
-      return row;
-    }
-    return this.save(client, profile, year, policy, row, actorAccountId);
-  }
-
-  async grantYear(year: number): Promise<{ granted: number; notCalculated: number }> {
-    const policy = await this.leaveTypes.getPolicyValues();
-    const profiles = await this.employees.listLeaveProfiles(EmployeeStatus.ACTIVE);
     const rows = new Map(
       (
-        await this.prisma.leaveEntitlement.findMany({
+        await client.leaveEntitlement.findMany({
           where: { year, employeeId: { in: profiles.map(({ id }) => id) } },
         })
       ).map((row) => [row.employeeId, row]),
     );
+    for (const profile of profiles) {
+      const row = rows.get(profile.id) ?? null;
+      if (!keepsRow(profile, year, row)) {
+        await this.save(client, profile, year, policy, row, actorAccountId);
+      }
+    }
+  }
+
+  async grantYear(year: number): Promise<{ granted: number; notCalculated: number }> {
+    await this.prisma.$transaction((client) => this.freezeYear(client, year - 1, null));
+    const policy = await this.leaveTypeQueries.getPolicyValues();
+    const profiles = await this.employeesQueries.listLeaveProfiles(EmployeeStatus.ACTIVE);
     let granted = 0;
     let notCalculated = 0;
     for (const profile of profiles) {
-      const row = rows.get(profile.id) ?? null;
-      if (row?.source === LeaveEntitlementSource.OPENING_BALANCE) {
-        granted += 1;
-        continue;
-      }
-      const saved = await this.prisma.$transaction((client) =>
-        this.save(client, profile, year, policy, row, null),
-      );
+      const saved = await this.prisma.$transaction(async (client) => {
+        // An opening balance HR saves meanwhile is kept, not overwritten.
+        await takeLock(client, LockArea.LEAVE, profile.id);
+        const row = await client.leaveEntitlement.findUnique({
+          where: { employeeId_year: { employeeId: profile.id, year } },
+        });
+        if (row?.source === LeaveEntitlementSource.OPENING_BALANCE) return row;
+        return this.save(client, profile, year, policy, row, null);
+      });
       if (saved === null) {
         notCalculated += 1;
       } else {
@@ -284,14 +132,16 @@ export class EntitlementService {
         'An employee on probation has no annual leave to enter',
       );
     }
-    if (!(await this.isOpeningBalanceEditable(profile, year))) {
-      throw new BusinessException(
-        LeaveErrorCode.OPENING_BALANCE_LOCKED,
-        'The employee has sent a leave request; the opening balance cannot change',
-      );
-    }
-    const policy = await this.leaveTypes.getPolicyValues();
+    const policy = await this.leaveTypeQueries.getPolicyValues();
     await this.prisma.$transaction(async (client) => {
+      // The employee's leave requests wait, so none is sent between the check and the save.
+      await takeLock(client, LockArea.LEAVE, profile.id);
+      if (!(await this.entitlementQueries.isOpeningBalanceEditable(profile, year))) {
+        throw new BusinessException(
+          LeaveErrorCode.OPENING_BALANCE_LOCKED,
+          'The employee has sent a leave request; the opening balance cannot change',
+        );
+      }
       const before = await client.leaveEntitlement.findUnique({
         where: { employeeId_year: { employeeId: profile.id, year } },
       });
@@ -312,14 +162,6 @@ export class EntitlementService {
     });
   }
 
-  async isOpeningBalanceEditable(profile: LeaveProfile, year: number): Promise<boolean> {
-    if (year !== getYear(getToday()) || profile.contractType === ContractType.PROBATION) {
-      return false;
-    }
-    const requests = await this.prisma.leaveRequest.count({ where: { employeeId: profile.id } });
-    return requests === 0;
-  }
-
   private async save(
     client: DatabaseClient,
     profile: LeaveProfile,
@@ -328,22 +170,14 @@ export class EntitlementService {
     before: LeaveEntitlement | null,
     actorAccountId: string | null,
   ): Promise<LeaveEntitlement | null> {
-    const halfDays = calculateEntitlement(profile, year, policy);
-    if (halfDays === null) {
+    const data = calculateRow(profile, year, policy);
+    if (data === null) {
       if (before !== null) {
         await client.leaveEntitlement.delete({ where: { id: before.id } });
         await this.recordChange(client, before, null, actorAccountId);
       }
       return null;
     }
-    const data = {
-      entitledDays: formatHalfDays(halfDays),
-      source: LeaveEntitlementSource.CALCULATED,
-      carryOverCap: formatHalfDays(policy.carryOverCapHalfDays),
-      gender: profile.gender,
-      officialStartDate:
-        profile.officialStartDate === null ? null : parseDay(profile.officialStartDate),
-    };
     const after = await client.leaveEntitlement.upsert({
       where: { employeeId_year: { employeeId: profile.id, year } },
       create: { employeeId: profile.id, year, ...data },
@@ -383,58 +217,5 @@ export class EntitlementService {
       employeeId: row.employeeId,
       changes,
     });
-  }
-
-  private async countAnnualUsage(
-    client: DatabaseClient,
-    employeeId: string,
-    firstYear: number,
-    lastYear: number,
-  ): Promise<Map<number, { used: number; pending: number }>> {
-    const annual = await this.leaveTypes.findAnnualType();
-    const from = `${firstYear}-01-01`;
-    const to = `${lastYear}-12-31`;
-    const requests = await client.leaveRequest.findMany({
-      select: { startDate: true, startHalf: true, endDate: true, endHalf: true, status: true },
-      where: {
-        employeeId,
-        leaveTypeId: annual.id,
-        status: { in: [LeaveRequestStatus.PENDING, LeaveRequestStatus.APPROVED] },
-        startDate: { gte: parseDay(from), lte: parseDay(to) },
-      },
-    });
-    const usage = new Map<number, { used: number; pending: number }>();
-    if (requests.length === 0) {
-      return usage;
-    }
-    const workingDates = await this.getWorkingDates(from, to);
-    for (const request of requests) {
-      const startDate = formatDay(request.startDate);
-      const halfDays = countHalfDays(
-        {
-          startDate,
-          startHalf: request.startHalf,
-          endDate: formatDay(request.endDate),
-          endHalf: request.endHalf,
-        },
-        workingDates,
-      );
-      const year = getYear(startDate);
-      const entry = usage.get(year) ?? { used: 0, pending: 0 };
-      if (request.status === LeaveRequestStatus.APPROVED) {
-        entry.used += halfDays;
-      } else {
-        entry.pending += halfDays;
-      }
-      usage.set(year, entry);
-    }
-    return usage;
-  }
-
-  async getWorkingDates(from: string, to: string): Promise<Set<string>> {
-    const days = await this.calendar.getDays(from, to);
-    return new Set(
-      days.filter((day) => day.type === CalendarDayType.WORKING_DAY).map((day) => day.date),
-    );
   }
 }

@@ -1,9 +1,5 @@
-import {
-  generateTemporaryPassword,
-  type Approver,
-  canApprove,
-  isSelfApproval,
-} from './administration.service';
+import { generateTemporaryPassword } from './administration.service';
+import { type Approver, canApprove, isSelfApproval } from './administration.queries';
 
 function hr(isOnlyActiveHr: boolean): Approver {
   return { accountId: 'account-mai', employeeId: 'employee-mai', isOnlyActiveHr };

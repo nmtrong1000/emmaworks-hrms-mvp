@@ -6,6 +6,8 @@ import { FilesModule } from '@api/common/files/files.module';
 import { DatabaseModule } from '@api/common/database/database.module';
 import { LoggingModule } from '@api/common/logging/logging.module';
 import { MailModule } from '@api/common/mail/mail.module';
+import { AdministrationModule } from '@api/modules/administration/administration.module';
+import { AttendanceModule } from '@api/modules/attendance/attendance.module';
 import { EmployeesModule } from '@api/modules/employees/employees.module';
 import { LeaveModule } from '@api/modules/leave/leave.module';
 import { CleanupJob } from './cleanup.job';
@@ -21,7 +23,9 @@ import { LeaveYearlyJob } from './leave-yearly.job';
     FilesModule,
     AuditLogModule,
     MailModule,
+    AdministrationModule,
     EmployeesModule,
+    AttendanceModule,
     LeaveModule,
   ],
   providers: [CleanupJob, CheckoutReminderJob, LeaveYearlyJob],

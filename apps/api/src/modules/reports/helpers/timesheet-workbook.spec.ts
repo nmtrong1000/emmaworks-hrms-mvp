@@ -1,4 +1,4 @@
-import type { EmployeeMonth, TimesheetExportData } from '@api/modules/attendance/timesheet.service';
+import type { EmployeeMonth, TimesheetExportData } from '@api/modules/attendance/timesheet.queries';
 import { buildDaysRows, buildSummaryRows, formatDayCell } from './timesheet-workbook';
 
 type Day = EmployeeMonth['days'][number];

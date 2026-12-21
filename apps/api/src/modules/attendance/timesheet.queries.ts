@@ -14,25 +14,21 @@ import { type SortReaders, type SortValue, sortItems } from '@api/common/http/li
 import { Paged } from '@api/common/http/paged';
 import type { AttendanceRecord } from '@api/generated/prisma/client';
 import { CorrectionRequestStatus, OvertimeRequestStatus } from '@api/generated/prisma/enums';
-import {
-  AdministrationService,
-  canApprove,
-} from '@api/modules/administration/administration.service';
+import { canApprove } from '@api/modules/administration/administration.queries';
 import {
   type CalendarDay,
   CalendarDayType,
-  WorkingCalendarService,
-} from '@api/modules/administration/working-calendar.service';
+  WorkingCalendarQueries,
+} from '@api/modules/administration/working-calendar.queries';
 import {
-  ShiftAssignmentService,
   type StaffHistory,
-} from '@api/modules/employees/shift-assignment.service';
+  ShiftAssignmentQueries,
+} from '@api/modules/employees/shift-assignment.queries';
 import {
   type ApprovedLeaveDay,
-  LeaveRequestService,
-} from '@api/modules/leave/leave-request.service';
+  LeaveRequestQueries,
+} from '@api/modules/leave/leave-request.queries';
 import { AttendanceErrorCode } from './attendance.errors';
-import { AttendanceService } from './attendance.service';
 import type {
   EmployeeTimesheetDto,
   ListTimesheetsQueryDto,
@@ -45,6 +41,8 @@ import type {
 import { findShiftOn, toAttendanceDayDto } from './helpers/day-status';
 import { formatHours, getCountedMinutes, sumOvertime } from './helpers/overtime';
 import { countDays, countLeaveHalfDays, sumLeaves } from './helpers/timesheet';
+import { AdministrationQueries } from '@api/modules/administration/administration.queries';
+import { AttendanceQueries } from './attendance.queries';
 
 type ProfileSortField = 'fullName' | 'departmentName';
 type TotalSortField = Exclude<TimesheetSortField, ProfileSortField>;
@@ -208,14 +206,14 @@ function toTimesheetDayDto(staffDay: StaffDay, member: StaffHistory): TimesheetD
 }
 
 @Injectable()
-export class TimesheetService {
+export class TimesheetQueries {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly administration: AdministrationService,
-    private readonly attendance: AttendanceService,
-    private readonly calendar: WorkingCalendarService,
-    private readonly shifts: ShiftAssignmentService,
-    private readonly leave: LeaveRequestService,
+    private readonly administrationQueries: AdministrationQueries,
+    private readonly workingCalendarQueries: WorkingCalendarQueries,
+    private readonly shiftAssignmentQueries: ShiftAssignmentQueries,
+    private readonly attendanceQueries: AttendanceQueries,
+    private readonly leaveRequestQueries: LeaveRequestQueries,
   ) {}
 
   /**
@@ -225,7 +223,7 @@ export class TimesheetService {
   async list(query: ListTimesheetsQueryDto): Promise<Paged<TimesheetDto>> {
     const { sort } = query;
     const period = getPeriod(query.month);
-    const staff = await this.shifts.listStaffHistories(
+    const staff = await this.shiftAssignmentQueries.listStaffHistories(
       period.from,
       period.countedTo ?? period.from,
       query,
@@ -249,7 +247,7 @@ export class TimesheetService {
 
   async getMonth(month: string): Promise<TimesheetMonthDto> {
     const period = getPeriod(month);
-    const calendar = await this.calendar.getDays(period.from, period.monthEnd);
+    const calendar = await this.workingCalendarQueries.getDays(period.from, period.monthEnd);
     const blockers =
       period.countedTo === null
         ? { pendingCorrections: 0, pendingOvertime: 0, pendingLeave: 0, missingCheckOuts: [] }
@@ -274,8 +272,8 @@ export class TimesheetService {
   ): Promise<EmployeeTimesheetDto> {
     const period = getPeriod(month);
     const [member, approver] = await Promise.all([
-      this.shifts.getStaffHistory(employeeId),
-      this.administration.getApprover(user),
+      this.shiftAssignmentQueries.getStaffHistory(employeeId),
+      this.administrationQueries.getApprover(user),
     ]);
     const { calendar, months } = await this.build(period, [member]);
     return {
@@ -287,8 +285,8 @@ export class TimesheetService {
 
   async getOwn(user: CurrentUser, month: string): Promise<TimesheetDto> {
     const period = getPeriod(month);
-    const employeeId = await this.attendance.requireOwnEmployeeId(user);
-    const member = await this.shifts.getStaffHistory(employeeId);
+    const employeeId = await this.attendanceQueries.requireOwnEmployeeId(user);
+    const member = await this.shiftAssignmentQueries.getStaffHistory(employeeId);
     const { calendar, months } = await this.build(period, [member]);
     return toTimesheetDto(months[0], period, countWorkingDays(calendar));
   }
@@ -303,7 +301,11 @@ export class TimesheetService {
         'The month has pending requests, missing check-outs or no counted day yet',
       );
     }
-    const staff = await this.shifts.listStaffHistories(period.from, period.countedTo, {});
+    const staff = await this.shiftAssignmentQueries.listStaffHistories(
+      period.from,
+      period.countedTo,
+      {},
+    );
     const { calendar, months } = await this.build(period, staff);
     const monthWorkingDays = countWorkingDays(calendar);
     return {
@@ -323,7 +325,7 @@ export class TimesheetService {
   ): Promise<{ calendar: CalendarDay[]; months: StaffMonth[] }> {
     const { from, monthEnd, countedTo } = period;
     if (countedTo === null) {
-      const calendar = await this.calendar.getDays(from, monthEnd);
+      const calendar = await this.workingCalendarQueries.getDays(from, monthEnd);
       return { calendar, months: staff.map((member) => ({ member, days: [] })) };
     }
     const where = {
@@ -331,13 +333,13 @@ export class TimesheetService {
       workDate: { gte: parseDay(from), lte: parseDay(countedTo) },
     };
     const [calendar, records, overtime, leaves] = await Promise.all([
-      this.calendar.getDays(from, monthEnd),
+      this.workingCalendarQueries.getDays(from, monthEnd),
       this.prisma.attendanceRecord.findMany({ where }),
       this.prisma.overtimeRequest.findMany({
         where: { ...where, status: OvertimeRequestStatus.APPROVED },
         select: { employeeId: true, workDate: true, startAt: true, endAt: true },
       }),
-      this.leave.listApprovedLeaveDays(
+      this.leaveRequestQueries.listApprovedLeaveDays(
         from,
         countedTo,
         staff.length === 1 ? staff[0].id : undefined,
@@ -386,7 +388,7 @@ export class TimesheetService {
       this.prisma.overtimeRequest.count({
         where: { status: OvertimeRequestStatus.PENDING, workDate },
       }),
-      this.leave.countPendingBetween(from, to),
+      this.leaveRequestQueries.countPendingBetween(from, to),
       this.prisma.attendanceRecord.findMany({
         where: { checkOutAt: null, workDate },
         select: {
@@ -396,7 +398,7 @@ export class TimesheetService {
         },
         orderBy: [{ workDate: 'asc' }, { employee: { fullName: 'asc' } }],
       }),
-      this.leave.listApprovedLeaveDays(from, to),
+      this.leaveRequestQueries.listApprovedLeaveDays(from, to),
     ]);
     const workingDates = new Set(
       calendar.filter(({ type }) => type === CalendarDayType.WORKING_DAY).map(({ date }) => date),
