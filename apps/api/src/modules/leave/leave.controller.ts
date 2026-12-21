@@ -22,19 +22,12 @@ import {
 } from '@api/common/openapi/api-envelope.decorators';
 import {
   AttachmentDownloadLinkDto,
-  AttachmentUploadDto,
-  CreateAttachmentUploadDto,
-  CreateLeaveRequestDto,
   LeaveBalanceDto,
   LeaveBalanceParamsDto,
-  LeaveBalanceQueryDto,
-  LeaveDayCountDto,
   LeaveDayListDto,
   LeaveDaysQueryDto,
-  LeavePeriodDto,
   LeaveRequestDto,
   LeaveRequestParamsDto,
-  SaveAttachmentDto,
   ListLeaveRequestsQueryDto,
   RejectLeaveRequestDto,
   UpdateLeaveBalanceDto,
@@ -53,7 +46,7 @@ import {
 
 @ApiTags('leave')
 @ApiBearerAuth()
-@Controller()
+@Controller('leave')
 export class LeaveController {
   constructor(
     private readonly entitlements: EntitlementService,
@@ -62,7 +55,7 @@ export class LeaveController {
     private readonly calendar: LeaveCalendarService,
   ) {}
 
-  @Get('leave-types')
+  @Get('types')
   @Roles(Role.ADMIN, Role.HR, Role.EMPLOYEE)
   @ApiOperation({ summary: 'List leave types; staff see only the active ones' })
   @ApiPagedEnvelope(LeaveTypeDto)
@@ -73,7 +66,7 @@ export class LeaveController {
     return this.leaveTypes.list(query, user);
   }
 
-  @Post('leave-types')
+  @Post('types')
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Add a leave type' })
   @ApiCreatedEnvelope(LeaveTypeDto)
@@ -84,7 +77,7 @@ export class LeaveController {
     return this.leaveTypes.create(body, user);
   }
 
-  @Patch('leave-types/:id')
+  @Patch('types/:id')
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Change a leave type' })
   @ApiOkEnvelope(LeaveTypeDto)
@@ -96,7 +89,7 @@ export class LeaveController {
     return this.leaveTypes.update(id, body, user);
   }
 
-  @Post('leave-types/:id/deactivate')
+  @Post('types/:id/deactivate')
   @HttpCode(HttpStatus.OK)
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Stop new requests of a leave type; annual leave stays active' })
@@ -108,7 +101,7 @@ export class LeaveController {
     return this.leaveTypes.setActive(id, false, user);
   }
 
-  @Post('leave-types/:id/activate')
+  @Post('types/:id/activate')
   @HttpCode(HttpStatus.OK)
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Allow new requests of a leave type again' })
@@ -120,104 +113,7 @@ export class LeaveController {
     return this.leaveTypes.setActive(id, true, user);
   }
 
-  @Get('me/leave-balance')
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @ApiOperation({ summary: 'Get your annual leave of a year' })
-  @ApiOkEnvelope(LeaveBalanceDto)
-  getOwnBalance(
-    @Query() query: LeaveBalanceQueryDto,
-    @LoggedInUser() user: CurrentUser,
-  ): Promise<LeaveBalanceDto> {
-    return this.entitlements.getOwnBalance(user, query.year);
-  }
-
-  @Post('me/leave-day-count')
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Count the working days of a request before sending it' })
-  @ApiOkEnvelope(LeaveDayCountDto)
-  countDays(
-    @Body() body: LeavePeriodDto,
-    @LoggedInUser() user: CurrentUser,
-  ): Promise<LeaveDayCountDto> {
-    return this.requests.countDays(body, user);
-  }
-
-  @Post('me/leave-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @ApiOperation({ summary: 'Ask HR for leave' })
-  @ApiCreatedEnvelope(LeaveRequestDto)
-  submit(
-    @Body() body: CreateLeaveRequestDto,
-    @LoggedInUser() user: CurrentUser,
-  ): Promise<LeaveRequestDto> {
-    return this.requests.submit(body, user);
-  }
-
-  @Get('me/leave-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @ApiOperation({ summary: 'List your leave requests' })
-  @ApiPagedEnvelope(LeaveRequestDto)
-  listOwn(
-    @Query() query: ListLeaveRequestsQueryDto,
-    @LoggedInUser() user: CurrentUser,
-  ): Promise<Paged<LeaveRequestDto>> {
-    return this.requests.listOwn(query, user);
-  }
-
-  @Post('me/leave-requests/:id/cancel')
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Cancel your pending leave request, or an approved one before its start date',
-  })
-  @ApiOkEnvelope(LeaveRequestDto)
-  cancelOwn(
-    @Param() params: LeaveRequestParamsDto,
-    @LoggedInUser() user: CurrentUser,
-  ): Promise<LeaveRequestDto> {
-    return this.requests.cancelOwn(params.id, user);
-  }
-
-  @Post('me/leave-requests/:id/attachment-uploads')
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @ApiOperation({ summary: 'Get a form to upload a file for your leave request to S3' })
-  @ApiCreatedEnvelope(AttachmentUploadDto)
-  createAttachmentUpload(
-    @Param() params: LeaveRequestParamsDto,
-    @Body() body: CreateAttachmentUploadDto,
-    @LoggedInUser() user: CurrentUser,
-  ): Promise<AttachmentUploadDto> {
-    return this.requests.createAttachmentUpload(params.id, body, user);
-  }
-
-  @Post('me/leave-requests/:id/attach')
-  @HttpCode(HttpStatus.OK)
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @ApiOperation({
-    summary: 'Attach an uploaded file to your leave request; it replaces the file there',
-  })
-  @ApiOkEnvelope(LeaveRequestDto)
-  attach(
-    @Param() params: LeaveRequestParamsDto,
-    @Body() body: SaveAttachmentDto,
-    @LoggedInUser() user: CurrentUser,
-  ): Promise<LeaveRequestDto> {
-    return this.requests.attach(params.id, body, user);
-  }
-
-  @Get('me/leave-requests/:id/attachment/download-url')
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @ApiOperation({ summary: 'Get a 5-minute link to the file of your leave request' })
-  @ApiOkEnvelope(AttachmentDownloadLinkDto)
-  createOwnDownloadLink(
-    @Param() params: LeaveRequestParamsDto,
-    @LoggedInUser() user: CurrentUser,
-  ): Promise<AttachmentDownloadLinkDto> {
-    return this.requests.createOwnDownloadLink(params.id, user);
-  }
-
-  @Get('leave-requests')
+  @Get('requests')
   @Roles(Role.HR)
   @ApiOperation({ summary: 'List leave requests' })
   @ApiPagedEnvelope(LeaveRequestDto)
@@ -228,7 +124,7 @@ export class LeaveController {
     return this.requests.listAll(query, user);
   }
 
-  @Post('leave-requests/:id/approve')
+  @Post('requests/:id/approve')
   @Roles(Role.HR)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Approve a pending leave request' })
@@ -240,7 +136,7 @@ export class LeaveController {
     return this.requests.approve(params.id, user);
   }
 
-  @Post('leave-requests/:id/reject')
+  @Post('requests/:id/reject')
   @Roles(Role.HR)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Reject a pending leave request with a reason' })
@@ -253,7 +149,7 @@ export class LeaveController {
     return this.requests.reject(params.id, body, user);
   }
 
-  @Post('leave-requests/:id/cancel')
+  @Post('requests/:id/cancel')
   @Roles(Role.HR)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancel an approved leave request; its days return to the balance' })
@@ -265,7 +161,7 @@ export class LeaveController {
     return this.requests.cancelByHr(params.id, user);
   }
 
-  @Get('leave-requests/:id/attachment/download-url')
+  @Get('requests/:id/attachment/download-url')
   @Roles(Role.HR)
   @ApiOperation({ summary: 'Get a 5-minute link to the file of a leave request' })
   @ApiOkEnvelope(AttachmentDownloadLinkDto)
@@ -273,7 +169,7 @@ export class LeaveController {
     return this.requests.createDownloadLinkForHr(params.id);
   }
 
-  @Get('leave-days')
+  @Get('days')
   @Roles(Role.HR)
   @ApiOperation({ summary: 'List approved leave on one day, for the daily attendance list' })
   @ApiOkEnvelope(LeaveDayListDto)
@@ -281,7 +177,7 @@ export class LeaveController {
     return this.requests.listLeaveDays(query.date);
   }
 
-  @Get('leave-calendar-months/:month')
+  @Get('calendar-months/:month')
   @Roles(Role.HR, Role.EMPLOYEE)
   @ApiOperation({
     summary: 'Get who is off, the holidays, make-up working days and birthdays of a month',
@@ -294,7 +190,7 @@ export class LeaveController {
     return this.calendar.getMonth(params.month, user);
   }
 
-  @Get('employees/:employeeId/leave-balances/:year')
+  @Get('balances/:employeeId/:year')
   @Roles(Role.HR)
   @ApiOperation({ summary: "Get an employee's annual leave of a year" })
   @ApiOkEnvelope(LeaveBalanceDto)
@@ -302,7 +198,7 @@ export class LeaveController {
     return this.entitlements.getEmployeeBalance(params.employeeId, params.year);
   }
 
-  @Patch('employees/:employeeId/leave-balances/:year')
+  @Patch('balances/:employeeId/:year')
   @Roles(Role.HR)
   @ApiOperation({
     summary: 'Enter the remaining annual leave at go-live, until the first leave request',

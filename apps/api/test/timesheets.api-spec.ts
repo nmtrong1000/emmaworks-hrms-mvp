@@ -189,7 +189,7 @@ function get(actor: Actor, path: string) {
 }
 
 async function listTimesheets(query: string): Promise<Timesheet[]> {
-  return readData<Timesheet[]>(await get(hr, `/timesheets?${query}`).expect(200));
+  return readData<Timesheet[]>(await get(hr, `/attendance/timesheets?${query}`).expect(200));
 }
 
 async function getOf(code: string, month = '2027-03'): Promise<Timesheet | undefined> {
@@ -197,11 +197,13 @@ async function getOf(code: string, month = '2027-03'): Promise<Timesheet | undef
 }
 
 async function getMonth(month = '2027-03'): Promise<TimesheetMonth> {
-  return readData<TimesheetMonth>(await get(hr, `/timesheet-months/${month}`).expect(200));
+  return readData<TimesheetMonth>(
+    await get(hr, `/attendance/timesheet-months/${month}`).expect(200),
+  );
 }
 
 async function getDays(employeeId: string): Promise<EmployeeTimesheet> {
-  const response = await get(hr, `/employees/${employeeId}/timesheets/2027-03`).expect(200);
+  const response = await get(hr, `/attendance/timesheets/${employeeId}/2027-03`).expect(200);
   return readData<EmployeeTimesheet>(response);
 }
 
@@ -244,7 +246,10 @@ describe('AC-10.01 HR sees the totals of each employee for a month', () => {
     });
 
     it('when HR asks for page 2 of 2, then it has the third employee by name', async () => {
-      const response = await get(hr, '/timesheets?month=2027-03&page=2&pageSize=2').expect(200);
+      const response = await get(
+        hr,
+        '/attendance/timesheets?month=2027-03&page=2&pageSize=2',
+      ).expect(200);
 
       expect(readData<Timesheet[]>(response).map(({ fullName }) => fullName)).toEqual([
         'Trần Thị Mai',
@@ -253,7 +258,7 @@ describe('AC-10.01 HR sees the totals of each employee for a month', () => {
     });
 
     it('when the month is not a month, then the request is refused', async () => {
-      const response = await get(hr, '/timesheets?month=2027-13').expect(400);
+      const response = await get(hr, '/attendance/timesheets?month=2027-13').expect(400);
 
       expect(readError(response).details).toMatchObject([{ field: 'month' }]);
     });
@@ -370,7 +375,7 @@ describe('AC-10.05 each person sees their own timesheet', () => {
     });
 
     it('when An asks for the days of Bình, then it is refused', async () => {
-      await get(an, `/employees/${binhId}/timesheets/2027-03`).expect(403);
+      await get(an, `/attendance/timesheets/${binhId}/2027-03`).expect(403);
     });
   });
 });
@@ -385,7 +390,7 @@ describe('AC-10.07 the timesheet follows later changes', () => {
     it('when HR corrects the day, then it moves from incomplete to worked', async () => {
       await world
         .http()
-        .put(`/employees/${anId}/attendance-days/2027-03-11`)
+        .patch(`/attendance/days/${anId}/2027-03-11`)
         .set('Authorization', hr.token)
         .send({
           checkInAt: toMoment('2027-03-11', '08:00').toISOString(),
@@ -468,7 +473,7 @@ describe('AC-10.09 the current month counts up to yesterday', () => {
     it('when HR asks for the next month, then it is refused', async () => {
       world.setNow('2027-03-31T23:59:59+07:00');
 
-      const response = await get(hr, '/timesheets?month=2027-04').expect(422);
+      const response = await get(hr, '/attendance/timesheets?month=2027-04').expect(422);
 
       expect(readError(response).code).toBe('ATTENDANCE_MONTH_IN_FUTURE');
     });
@@ -496,7 +501,7 @@ describe('AC-10.10 full-day leave wins over a check-in and is flagged', () => {
     it('when HR cancels the leave, then the day is worked', async () => {
       await world
         .http()
-        .post(`/leave-requests/${leaveId}/cancel`)
+        .post(`/leave/requests/${leaveId}/cancel`)
         .set('Authorization', hr.token)
         .expect(200);
 
@@ -662,7 +667,7 @@ describe('AC-10.15 HR sees each day behind the totals', () => {
     });
 
     it('when the employee does not exist, then it is not found', async () => {
-      await get(hr, `/employees/${randomUUID()}/timesheets/2027-03`).expect(404);
+      await get(hr, `/attendance/timesheets/${randomUUID()}/2027-03`).expect(404);
     });
   });
 });
@@ -686,7 +691,7 @@ describe('AC-10.13 approved morning leave is not a late arrival in the attendanc
     ])('when An has %s, then late in the daily list is %s', async (_case, leave, late) => {
       await addLeave(anId, '2027-03-10', '2027-03-10', leave);
 
-      const response = await get(hr, '/attendance-days?date=2027-03-10&q=NV001').expect(200);
+      const response = await get(hr, '/attendance/days?date=2027-03-10&q=NV001').expect(200);
 
       expect(readData<{ late: boolean }[]>(response)[0].late).toBe(late);
     });

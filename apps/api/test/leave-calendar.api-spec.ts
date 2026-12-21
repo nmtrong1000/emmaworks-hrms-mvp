@@ -71,7 +71,7 @@ async function addLeave(employeeId: string, leave: Leave): Promise<string> {
 async function addCalendarEntry(name: string, type: string, from: string, to = from) {
   await world
     .http()
-    .post('/working-calendar-entries')
+    .post('/administration/working-calendar-entries')
     .set('Authorization', admin.token)
     .send({ name, type, startDate: from, endDate: to })
     .expect(201);
@@ -85,7 +85,7 @@ async function setBirth(employeeId: string, dateOfBirth: string): Promise<void> 
 }
 
 function askMonth(actor: Actor, month: string) {
-  return world.http().get(`/leave-calendar-months/${month}`).set('Authorization', actor.token);
+  return world.http().get(`/leave/calendar-months/${month}`).set('Authorization', actor.token);
 }
 
 async function getMonth(actor: Actor, month = '2027-09'): Promise<CalendarMonth> {
@@ -93,20 +93,20 @@ async function getMonth(actor: Actor, month = '2027-09'): Promise<CalendarMonth>
 }
 
 async function findType(code: string): Promise<LeaveType> {
-  const response = await world.http().get('/leave-types').set('Authorization', admin.token);
+  const response = await world.http().get('/leave/types').set('Authorization', admin.token);
   const type = readData<LeaveType[]>(response).find((item) => item.code === code);
   if (type === undefined) throw new Error(`No leave type ${code}`);
   return type;
 }
 
 function changeType(id: string, body: Record<string, unknown>) {
-  return world.http().patch(`/leave-types/${id}`).set('Authorization', admin.token).send(body);
+  return world.http().patch(`/leave/types/${id}`).set('Authorization', admin.token).send(body);
 }
 
 function addType(body: Record<string, unknown>) {
   return world
     .http()
-    .post('/leave-types')
+    .post('/leave/types')
     .set('Authorization', admin.token)
     .send({
       name: 'Nghỉ hiếu hỷ',

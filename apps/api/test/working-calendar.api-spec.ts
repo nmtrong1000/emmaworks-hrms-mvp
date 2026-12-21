@@ -35,7 +35,7 @@ beforeEach(async () => {
 function postEntry(actor: Actor, body: object) {
   return world
     .http()
-    .post('/working-calendar-entries')
+    .post('/administration/working-calendar-entries')
     .set('Authorization', actor.token)
     .send(body);
 }
@@ -47,7 +47,7 @@ async function addEntry(body: object): Promise<Entry> {
 function listEntries(actor: Actor, from: string, to: string) {
   return world
     .http()
-    .get(`/working-calendar-entries?from=${from}&to=${to}`)
+    .get(`/administration/working-calendar-entries?from=${from}&to=${to}`)
     .set('Authorization', actor.token);
 }
 
@@ -85,7 +85,7 @@ describe('AC-5.01 Admin enters public holidays and make-up working days', () => 
     it('when Admin moves its start to 2020-01-23, then it is saved and the audit log has the change', async () => {
       const response = await world
         .http()
-        .patch(`/working-calendar-entries/${entry.id}`)
+        .patch(`/administration/working-calendar-entries/${entry.id}`)
         .set('Authorization', admin.token)
         .send({ ...TET, startDate: '2020-01-23', endDate: '2020-01-29' })
         .expect(200);
@@ -100,7 +100,7 @@ describe('AC-5.01 Admin enters public holidays and make-up working days', () => 
     it('when Admin deletes it, then the audit log has its creation and deletion', async () => {
       await world
         .http()
-        .delete(`/working-calendar-entries/${entry.id}`)
+        .delete(`/administration/working-calendar-entries/${entry.id}`)
         .set('Authorization', admin.token)
         .expect(204);
 

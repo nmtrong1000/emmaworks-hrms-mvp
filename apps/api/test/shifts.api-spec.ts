@@ -30,7 +30,7 @@ beforeEach(async () => {
 });
 
 function postShift(actor: Actor, body: object) {
-  return world.http().post('/shifts').set('Authorization', actor.token).send(body);
+  return world.http().post('/administration/shifts').set('Authorization', actor.token).send(body);
 }
 
 async function createShift(name: string, startTime: string, endTime: string): Promise<Shift> {
@@ -42,6 +42,13 @@ function addAn(): Promise<string> {
     code: 'NV001',
     fullName: 'Nguyễn Văn An',
     workEmail: 'an@emmaworks.store',
+  });
+}
+
+/** Gives a shift as HR did when the employee was created. */
+async function giveShift(employeeId: string, shiftId: string): Promise<void> {
+  await world.prisma.shiftAssignment.create({
+    data: { employeeId, shiftId, effectiveFrom: new Date('2027-03-01T00:00:00.000Z') },
   });
 }
 
@@ -75,7 +82,11 @@ describe('AC-5.02 Admin manages shifts', () => {
       const shift = await createShift('Ca hành chính', '08:00', '17:00');
 
       expect(shift).toMatchObject({ name: 'Ca hành chính', startTime: '08:00', endTime: '17:00' });
-      const response = await world.http().get('/shifts').set('Authorization', hr.token).expect(200);
+      const response = await world
+        .http()
+        .get('/administration/shifts')
+        .set('Authorization', hr.token)
+        .expect(200);
       expect(readData<Shift[]>(response).map(({ name }) => name)).toEqual(['Ca hành chính']);
     });
 
@@ -84,13 +95,13 @@ describe('AC-5.02 Admin manages shifts', () => {
         'ends before it starts',
         { startTime: '18:00', endTime: '08:00' },
         422,
-        'EMPLOYEES_SHIFT_ENDS_BEFORE_START',
+        'ADMINISTRATION_SHIFT_ENDS_BEFORE_START',
       ],
       [
         'ends when it starts',
         { startTime: '08:00', endTime: '08:00' },
         422,
-        'EMPLOYEES_SHIFT_ENDS_BEFORE_START',
+        'ADMINISTRATION_SHIFT_ENDS_BEFORE_START',
       ],
       [
         'has a time that is not HH:mm',
@@ -140,15 +151,16 @@ describe('AC-5.02 Admin manages shifts', () => {
     let unused: Shift;
 
     beforeEach(async () => {
-      await addAn();
+      const anId = await addAn();
       used = await createShift('Ca hành chính', '08:00', '17:00');
       unused = await createShift('Ca chiều', '13:00', '22:00');
+      await giveShift(anId, used.id);
     });
 
     it('when Admin changes the times of “Ca hành chính”, then it keeps its employee', async () => {
       const response = await world
         .http()
-        .patch(`/shifts/${used.id}`)
+        .patch(`/administration/shifts/${used.id}`)
         .set('Authorization', admin.token)
         .send({ name: 'Ca hành chính', startTime: '08:30', endTime: '17:30' })
         .expect(200);
@@ -159,17 +171,17 @@ describe('AC-5.02 Admin manages shifts', () => {
     it('when Admin deletes “Ca hành chính”, then it is refused', async () => {
       const response = await world
         .http()
-        .delete(`/shifts/${used.id}`)
+        .delete(`/administration/shifts/${used.id}`)
         .set('Authorization', admin.token)
         .expect(422);
 
-      expect(readError(response).code).toBe('EMPLOYEES_SHIFT_IN_USE');
+      expect(readError(response).code).toBe('ADMINISTRATION_SHIFT_IN_USE');
     });
 
     it('when Admin deletes “Ca chiều”, then it is deleted', async () => {
       await world
         .http()
-        .delete(`/shifts/${unused.id}`)
+        .delete(`/administration/shifts/${unused.id}`)
         .set('Authorization', admin.token)
         .expect(204);
     });
@@ -177,24 +189,6 @@ describe('AC-5.02 Admin manages shifts', () => {
 });
 
 describe('AC-5.03 HR assigns shifts by date', () => {
-  describe('given An has no shift', () => {
-    let anId: string;
-
-    beforeEach(async () => {
-      anId = await addAn();
-    });
-
-    it('when Admin creates the first shift, then An gets it from his start date', async () => {
-      const first = await createShift('Ca hành chính', '08:00', '17:00');
-      await createShift('Ca chiều', '13:00', '22:00');
-
-      expect(first.employeeCount).toBe(1);
-      expect(await listAssignments(anId)).toEqual([
-        expect.objectContaining({ effectiveFrom: '2027-03-01', shiftName: 'Ca hành chính' }),
-      ]);
-    });
-  });
-
   describe('given An has had “Ca hành chính” since 2027-03-01 and today is 2027-03-10', () => {
     let anId: string;
     let office: Shift;
@@ -204,6 +198,7 @@ describe('AC-5.03 HR assigns shifts by date', () => {
       anId = await addAn();
       office = await createShift('Ca hành chính', '08:00', '17:00');
       late = await createShift('Ca muộn', '09:00', '18:00');
+      await giveShift(anId, office.id);
     });
 
     it('when HR assigns “Ca muộn” from 2027-03-15, then earlier days keep the old shift', async () => {
@@ -296,6 +291,23 @@ describe('AC-5.03 an HR user changes their own shift only as the only active HR 
       const response = await assignShift(chi, chiId, office.id, '2027-03-11').expect(422);
 
       expect(readError(response).code).toBe('EMPLOYEES_OWN_PROFILE');
+    });
+  });
+});
+
+describe('AC-13.05 creating a shift gives it to nobody', () => {
+  describe('given An has no shift', () => {
+    let anId: string;
+
+    beforeEach(async () => {
+      anId = await addAn();
+    });
+
+    it('when Admin adds “Ca tối”, then An still has no shift', async () => {
+      const created = await createShift('Ca tối', '14:00', '22:00');
+
+      expect(created.employeeCount).toBe(0);
+      expect(await listAssignments(anId)).toEqual([]);
     });
   });
 });

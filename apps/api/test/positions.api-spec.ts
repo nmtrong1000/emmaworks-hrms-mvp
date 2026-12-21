@@ -14,11 +14,15 @@ beforeEach(async () => {
 });
 
 function postPosition(actor: Actor, name: string) {
-  return world.http().post('/positions').set('Authorization', actor.token).send({ name });
+  return world
+    .http()
+    .post('/administration/positions')
+    .set('Authorization', actor.token)
+    .send({ name });
 }
 
 function deletePosition(id: string) {
-  return world.http().delete(`/positions/${id}`).set('Authorization', admin.token);
+  return world.http().delete(`/administration/positions/${id}`).set('Authorization', admin.token);
 }
 
 describe('AC-3.01 Admin manages positions', () => {
@@ -40,7 +44,11 @@ describe('AC-3.01 Admin manages positions', () => {
     it('when an employee lists them, then it is forbidden', async () => {
       const employee = await world.addActor('an@emmaworks.store', 'EMPLOYEE');
 
-      await world.http().get('/positions').set('Authorization', employee.token).expect(403);
+      await world
+        .http()
+        .get('/administration/positions')
+        .set('Authorization', employee.token)
+        .expect(403);
     });
   });
 
@@ -54,13 +62,13 @@ describe('AC-3.01 Admin manages positions', () => {
     it('when Admin renames it to “Kế toán trưởng”, then HR sees the new name', async () => {
       await world
         .http()
-        .patch(`/positions/${id}`)
+        .patch(`/administration/positions/${id}`)
         .set('Authorization', admin.token)
         .send({ name: 'Kế toán trưởng' })
         .expect(200);
       const response = await world
         .http()
-        .get('/positions')
+        .get('/administration/positions')
         .set('Authorization', hr.token)
         .expect(200);
 
@@ -97,7 +105,7 @@ describe('AC-3.01 Admin manages positions', () => {
     it('when Admin deletes it, then it is refused', async () => {
       const response = await deletePosition(positionId).expect(422);
 
-      expect(readError(response).code).toBe('EMPLOYEES_POSITION_IN_USE');
+      expect(readError(response).code).toBe('ADMINISTRATION_POSITION_IN_USE');
     });
   });
 });

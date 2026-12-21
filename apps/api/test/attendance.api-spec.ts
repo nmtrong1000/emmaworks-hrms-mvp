@@ -95,7 +95,7 @@ async function checkOut(actor: Actor, moment: string, status = 200) {
 function getDayList(date: string, query = '', actor = hr) {
   return world
     .http()
-    .get(`/attendance-days?date=${date}${query}`)
+    .get(`/attendance/days?date=${date}${query}`)
     .set('Authorization', actor.token);
 }
 

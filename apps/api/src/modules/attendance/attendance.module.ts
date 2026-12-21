@@ -17,6 +17,6 @@ import { TimesheetService } from './timesheet.service';
     OvertimeRequestService,
     TimesheetService,
   ],
-  exports: [TimesheetService],
+  exports: [AttendanceService, CorrectionRequestService, OvertimeRequestService, TimesheetService],
 })
 export class AttendanceModule {}

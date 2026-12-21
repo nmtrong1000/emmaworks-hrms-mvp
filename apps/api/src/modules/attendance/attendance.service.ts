@@ -16,7 +16,7 @@ import {
   isSelfApproval,
 } from '@api/modules/administration/administration.service';
 import { WorkingCalendarService } from '@api/modules/administration/working-calendar.service';
-import { ShiftService } from '@api/modules/employees/shift.service';
+import { ShiftAssignmentService } from '@api/modules/employees/shift-assignment.service';
 import { LeaveRequestService } from '@api/modules/leave/leave-request.service';
 import { AttendanceErrorCode } from './attendance.errors';
 import type {
@@ -54,7 +54,7 @@ export class AttendanceService {
     private readonly auditLog: AuditLogService,
     private readonly administration: AdministrationService,
     private readonly calendar: WorkingCalendarService,
-    private readonly shifts: ShiftService,
+    private readonly shifts: ShiftAssignmentService,
     private readonly leave: LeaveRequestService,
   ) {}
 

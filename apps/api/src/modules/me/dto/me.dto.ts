@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Role } from './role';
+import { Role } from '@api/common/auth/role';
 
 export class MeDto {
   @ApiProperty({ format: 'uuid', description: 'Cognito user id.' })

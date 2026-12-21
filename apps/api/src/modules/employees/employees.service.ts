@@ -54,7 +54,7 @@ import { AccountFilter } from './dto/employee.dto';
 import { EmployeesErrorCode } from './employees.errors';
 import { isUniqueViolation, isUniqueViolationOn } from '@api/common/database/prisma-errors';
 import { EmployeeDocumentService } from './employee-document.service';
-import { ShiftService } from './shift.service';
+import { ShiftAssignmentService } from './shift-assignment.service';
 import {
   type PersonalDetails,
   checkNationalIdFits,
@@ -193,7 +193,7 @@ export function toEmployeeDto(
     lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
     account: account ?? null,
     isOwnProfile,
-    // The same rule as ShiftService.assign.
+    // The same rule as ShiftAssignmentService.assign.
     canChangeShift: employee.status !== EmployeeStatus.RESIGNED && canApproveEmployee,
   };
 }
@@ -246,7 +246,7 @@ export class EmployeesService {
     private readonly administration: AdministrationService,
     private readonly cipher: ColumnCipher,
     private readonly documents: EmployeeDocumentService,
-    private readonly shifts: ShiftService,
+    private readonly shifts: ShiftAssignmentService,
   ) {}
 
   async findLeaveProfile(id: string): Promise<LeaveProfile | null> {

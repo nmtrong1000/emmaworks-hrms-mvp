@@ -21,7 +21,7 @@ beforeEach(async () => {
 });
 
 function getAuditLog(query = '', actor = admin) {
-  return world.http().get(`/audit-log${query}`).set('Authorization', actor.token);
+  return world.http().get(`/administration/audit-log${query}`).set('Authorization', actor.token);
 }
 
 describe('AC-3.08 changes are recorded with who and when', () => {
@@ -47,7 +47,7 @@ describe('AC-3.08 changes are recorded with who and when', () => {
         .expect(200);
       await world
         .http()
-        .patch(`/departments/${departmentId}`)
+        .patch(`/administration/departments/${departmentId}`)
         .set('Authorization', admin.token)
         .send({ name: 'Công nghệ' })
         .expect(200);

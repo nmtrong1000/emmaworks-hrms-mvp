@@ -57,7 +57,10 @@ async function addPendingOvertime(date: string): Promise<void> {
 }
 
 function exportMonth(month = '2027-03') {
-  return world.http().post(`/timesheet-months/${month}/export`).set('Authorization', hr.token);
+  return world
+    .http()
+    .post(`/reports/timesheet-months/${month}/export`)
+    .set('Authorization', hr.token);
 }
 
 describe('AC-10.06 HR exports a month to one Excel file', () => {

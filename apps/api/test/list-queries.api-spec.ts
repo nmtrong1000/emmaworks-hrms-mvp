@@ -127,7 +127,7 @@ describe('AC-12.01 a list is searched in all its search fields at once', () => {
       expect(await list('/employees?q=NV01', 'code')).toEqual(['NV01']);
     });
 
-    it.each(['/employees?sort=phone', '/audit-log?q=a'])(
+    it.each(['/employees?sort=phone', '/administration/audit-log?q=a'])(
       'when Admin sends %s, which the list does not offer, then it is refused',
       async (path) => {
         const response = await get(path, admin).expect(400);
@@ -163,13 +163,13 @@ describe('AC-12.01 a list is searched in all its search fields at once', () => {
     });
 
     it.each([
-      ['/leave-requests?q=cưới', ['Nguyễn Văn An']],
-      ['/leave-requests?q=bình', ['Lê Bình']],
-      ['/leave-requests?q=NV03', ['Lê Bình']],
-      ['/correction-requests?q=hong', ['Lê Bình']],
-      ['/correction-requests?q=NV01', ['Nguyễn Văn An']],
-      ['/overtime-requests?q=chot', ['Nguyễn Văn An']],
-      ['/overtime-requests?q=le', ['Lê Bình']],
+      ['/leave/requests?q=cưới', ['Nguyễn Văn An']],
+      ['/leave/requests?q=bình', ['Lê Bình']],
+      ['/leave/requests?q=NV03', ['Lê Bình']],
+      ['/attendance/correction-requests?q=hong', ['Lê Bình']],
+      ['/attendance/correction-requests?q=NV01', ['Nguyễn Văn An']],
+      ['/attendance/overtime-requests?q=chot', ['Nguyễn Văn An']],
+      ['/attendance/overtime-requests?q=le', ['Lê Bình']],
     ])('when HR gets %s, then the requests of %j are listed', async (path, names) => {
       expect(await list(path, 'employeeName')).toEqual(names);
     });
@@ -202,13 +202,17 @@ describe('AC-12.02 the whole list is sorted by a column', () => {
       ['/employees?sort=-departmentName', 'code', ['NV02', 'NV03', 'NV01']],
       ['/employees?sort=positionName', 'code', ['NV02', 'NV03', 'NV01']],
       ['/employees?sort=accountStatus', 'code', ['NV01', 'NV02', 'NV03']],
-      ['/departments?sort=name', 'name', ['Đào tạo', 'Kế toán', 'Kinh doanh']],
-      ['/departments?sort=-employeeCount', 'name', ['Kinh doanh', 'Kế toán', 'Đào tạo']],
-      ['/positions?sort=employeeCount', 'name', ['Lập trình viên', 'Nhân viên']],
-      ['/shifts?sort=startTime', 'name', ['Ca hành chính', 'Ca chiều']],
-      ['/shifts?sort=-employeeCount', 'name', ['Ca hành chính', 'Ca chiều']],
-      ['/leave-types?sort=maxDaysPerRequest&pageSize=1', 'name', ['Con kết hôn']],
-      ['/leave-types?sort=-maxDaysPerRequest&pageSize=3', 'maxDaysPerRequest', ['3', '3', '1']],
+      ['/administration/departments?sort=name', 'name', ['Đào tạo', 'Kế toán', 'Kinh doanh']],
+      [
+        '/administration/departments?sort=-employeeCount',
+        'name',
+        ['Kinh doanh', 'Kế toán', 'Đào tạo'],
+      ],
+      ['/administration/positions?sort=employeeCount', 'name', ['Lập trình viên', 'Nhân viên']],
+      ['/administration/shifts?sort=startTime', 'name', ['Ca hành chính', 'Ca chiều']],
+      ['/administration/shifts?sort=-employeeCount', 'name', ['Ca hành chính', 'Ca chiều']],
+      ['/leave/types?sort=maxDaysPerRequest&pageSize=1', 'name', ['Con kết hôn']],
+      ['/leave/types?sort=-maxDaysPerRequest&pageSize=3', 'maxDaysPerRequest', ['3', '3', '1']],
     ])('when HR gets %s, then each %s is %j', async (path, field, values) => {
       expect(await list(path, field)).toEqual(values);
     });
@@ -223,8 +227,8 @@ describe('AC-12.02 the whole list is sorted by a column', () => {
     );
 
     it.each([
-      ['/user-accounts?sort=-email', ['owner@…', 'hr@…', 'an@…']],
-      ['/user-accounts?sort=role', ['owner@…', 'hr@…', 'an@…']],
+      ['/administration/user-accounts?sort=-email', ['owner@…', 'hr@…', 'an@…']],
+      ['/administration/user-accounts?sort=role', ['owner@…', 'hr@…', 'an@…']],
     ])('when Admin gets %s, then the accounts are %j', async (path, emails) => {
       expect(await list(path, 'email', admin)).toEqual(
         emails.map((email) => email.replace('…', 'emmaworks.store')),
@@ -245,7 +249,7 @@ describe('AC-12.02 the whole list is sorted by a column', () => {
       ['sort=departmentName', ['NV01', 'NV02', 'NV03']],
       ['sort=-fullName&pageSize=1', ['NV01']],
     ])('when HR gets the day with %s, then the employees are %j', async (query, codes) => {
-      expect(await list(`/attendance-days?date=${DAY}&${query}`, 'employeeCode')).toEqual(codes);
+      expect(await list(`/attendance/days?date=${DAY}&${query}`, 'employeeCode')).toEqual(codes);
     });
 
     it.each([
@@ -254,7 +258,9 @@ describe('AC-12.02 the whole list is sorted by a column', () => {
       ['sort=-fullName', ['NV01', 'NV03', 'NV02']],
       ['sort=lateArrivals', ['NV02', 'NV03', 'NV01']],
     ])('when HR gets the timesheets with %s, then they are %j', async (query, codes) => {
-      expect(await list(`/timesheets?month=2027-03&${query}`, 'employeeCode')).toEqual(codes);
+      expect(await list(`/attendance/timesheets?month=2027-03&${query}`, 'employeeCode')).toEqual(
+        codes,
+      );
     });
   });
 
@@ -275,17 +281,17 @@ describe('AC-12.02 the whole list is sorted by a column', () => {
     });
 
     it.each([
-      ['/leave-requests', ['Nguyễn Văn An', 'Lê Bình']],
-      ['/leave-requests?sort=startDate', ['Lê Bình', 'Nguyễn Văn An']],
-      ['/leave-requests?sort=reason', ['Lê Bình', 'Nguyễn Văn An']],
-      ['/leave-requests?sort=-status', ['Lê Bình', 'Nguyễn Văn An']],
-      ['/leave-requests?sort=employeeName', ['Lê Bình', 'Nguyễn Văn An']],
-      ['/correction-requests?sort=-workDate', ['Lê Bình', 'Nguyễn Văn An']],
-      ['/correction-requests?sort=-reason', ['Nguyễn Văn An', 'Lê Bình']],
-      ['/overtime-requests?sort=workDate', ['Nguyễn Văn An', 'Lê Bình']],
-      ['/overtime-requests?sort=employeeName', ['Lê Bình', 'Nguyễn Văn An']],
-      ['/profile-change-requests?sort=-employeeName', ['Nguyễn Văn An', 'Lê Bình']],
-      ['/profile-change-requests', ['Lê Bình', 'Nguyễn Văn An']],
+      ['/leave/requests', ['Nguyễn Văn An', 'Lê Bình']],
+      ['/leave/requests?sort=startDate', ['Lê Bình', 'Nguyễn Văn An']],
+      ['/leave/requests?sort=reason', ['Lê Bình', 'Nguyễn Văn An']],
+      ['/leave/requests?sort=-status', ['Lê Bình', 'Nguyễn Văn An']],
+      ['/leave/requests?sort=employeeName', ['Lê Bình', 'Nguyễn Văn An']],
+      ['/attendance/correction-requests?sort=-workDate', ['Lê Bình', 'Nguyễn Văn An']],
+      ['/attendance/correction-requests?sort=-reason', ['Nguyễn Văn An', 'Lê Bình']],
+      ['/attendance/overtime-requests?sort=workDate', ['Nguyễn Văn An', 'Lê Bình']],
+      ['/attendance/overtime-requests?sort=employeeName', ['Lê Bình', 'Nguyễn Văn An']],
+      ['/employees/profile-change-requests?sort=-employeeName', ['Nguyễn Văn An', 'Lê Bình']],
+      ['/employees/profile-change-requests', ['Lê Bình', 'Nguyễn Văn An']],
     ])('when HR gets %s, then the requests are of %j', async (path, names) => {
       expect(await list(path, 'employeeName')).toEqual(names);
     });
@@ -309,12 +315,12 @@ describe('AC-12.10 search finds text typed with or without accents', () => {
     });
 
     it.each([
-      ['/departments?q=ke toan', 'name', ['Kế toán']],
-      ['/positions?q=lap trinh', 'name', ['Lập trình viên']],
-      ['/shifts?q=chieu', 'name', ['Ca chiều']],
-      ['/leave-types?q=om', 'name', ['Nghỉ ốm']],
-      ['/attendance-days?date=2027-03-10&q=dung', 'employeeCode', ['NV02']],
-      ['/timesheets?month=2027-03&q=nguyen', 'employeeCode', ['NV01']],
+      ['/administration/departments?q=ke toan', 'name', ['Kế toán']],
+      ['/administration/positions?q=lap trinh', 'name', ['Lập trình viên']],
+      ['/administration/shifts?q=chieu', 'name', ['Ca chiều']],
+      ['/leave/types?q=om', 'name', ['Nghỉ ốm']],
+      ['/attendance/days?date=2027-03-10&q=dung', 'employeeCode', ['NV02']],
+      ['/attendance/timesheets?month=2027-03&q=nguyen', 'employeeCode', ['NV01']],
     ])('when HR gets %s, then each %s is %j', async (path, field, values) => {
       expect(await list(path, field)).toEqual(values);
     });
@@ -337,7 +343,9 @@ describe('AC-12.10 search finds text typed with or without accents', () => {
         ],
       });
 
-      expect(await list('/working-calendar-entries?q=tet', 'name')).toEqual(['Tết Nguyên đán']);
+      expect(await list('/administration/working-calendar-entries?q=tet', 'name')).toEqual([
+        'Tết Nguyên đán',
+      ]);
     });
   });
 });
@@ -364,14 +372,13 @@ describe('AC-12.11 fixed values and dates are filtered, several values at once',
     });
 
     it('when Admin filters the accounts by two roles, then both are listed', async () => {
-      expect(await list('/user-accounts?role=HR&role=ADMIN', 'role', admin)).toEqual([
-        'HR',
-        'ADMIN',
-      ]);
+      expect(await list('/administration/user-accounts?role=HR&role=ADMIN', 'role', admin)).toEqual(
+        ['HR', 'ADMIN'],
+      );
     });
 
     it('when HR filters the day by shift, then only its employees are listed', async () => {
-      const path = `/attendance-days?date=${DAY}&shiftId=${officeShiftId}`;
+      const path = `/attendance/days?date=${DAY}&shiftId=${officeShiftId}`;
 
       expect(await list(path, 'employeeCode')).toEqual(['NV03', 'NV01']);
     });
@@ -379,7 +386,7 @@ describe('AC-12.11 fixed values and dates are filtered, several values at once',
     it('when HR filters the day by two statuses, then both are listed', async () => {
       await addAttendance(anId, '08:30');
 
-      const path = `/attendance-days?date=${DAY}&status=ABSENT&status=PRESENT`;
+      const path = `/attendance/days?date=${DAY}&status=ABSENT&status=PRESENT`;
 
       expect(await list(path, 'employeeCode')).toEqual(['NV02', 'NV03', 'NV01']);
     });
@@ -393,13 +400,13 @@ describe('AC-12.11 fixed values and dates are filtered, several values at once',
 
     it('when HR filters annual leave in December 2027, then one request is listed', async () => {
       const annual = await world.prisma.leaveType.findUniqueOrThrow({ where: { code: 'ANNUAL' } });
-      const path = `/leave-requests?leaveTypeId=${annual.id}&from=2027-12-01&to=2027-12-31`;
+      const path = `/leave/requests?leaveTypeId=${annual.id}&from=2027-12-01&to=2027-12-31`;
 
       expect(await list(path, 'employeeName')).toEqual(['Nguyễn Văn An']);
     });
 
     it('when HR filters two statuses, then both requests are listed', async () => {
-      const path = '/leave-requests?status=PENDING&status=APPROVED';
+      const path = '/leave/requests?status=PENDING&status=APPROVED';
 
       expect(await list(path, 'status')).toEqual(['PENDING', 'APPROVED']);
     });
@@ -409,9 +416,9 @@ describe('AC-12.11 fixed values and dates are filtered, several values at once',
     beforeEach(async () => {
       const send = (method: 'post' | 'patch', path: string, name: string) =>
         world.http()[method](path).set('Authorization', admin.token).send({ name });
-      await send('post', '/departments', 'Kho');
+      await send('post', '/administration/departments', 'Kho');
       world.setNow('2027-03-20T09:05:00+07:00');
-      await send('patch', `/departments/${salesId}`, 'Bán hàng');
+      await send('patch', `/administration/departments/${salesId}`, 'Bán hàng');
     });
 
     it.each([
@@ -422,7 +429,7 @@ describe('AC-12.11 fixed values and dates are filtered, several values at once',
       ['from=2027-03-20&to=2027-03-20&sort=action', ['CREATE', 'UPDATE']],
       ['to=2027-03-19', []],
     ])('when Admin filters the audit log by %s, then it shows %j', async (query, actions) => {
-      expect(await list(`/audit-log?${query}`, 'action', admin)).toEqual(actions);
+      expect(await list(`/administration/audit-log?${query}`, 'action', admin)).toEqual(actions);
     });
   });
 });
