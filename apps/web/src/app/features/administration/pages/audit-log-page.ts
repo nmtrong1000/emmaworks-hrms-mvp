@@ -38,7 +38,7 @@ export class AuditLogPage {
 
   private readonly lookups = toSignal(
     forkJoin([
-      this.api.getPage('/user-accounts', { query: { pageSize: 100 } }),
+      this.api.getPage('/administration/user-accounts', { query: { pageSize: 100 } }),
       this.api.getPage('/employees', { query: { pageSize: 100 } }),
     ]).pipe(
       map(([accounts, employees]): Lookups => ({
@@ -86,7 +86,8 @@ export class AuditLogPage {
         options: toEnumOptions('AuditEntityType', AUDIT_ENTITY_TYPES),
       },
     ],
-    load: (query: QueryParams<'/audit-log'>) => this.api.getPage('/audit-log', { query }),
+    load: (query: QueryParams<'/administration/audit-log'>) =>
+      this.api.getPage('/administration/audit-log', { query }),
   });
 
   protected getActorLabel(entry: AuditLogEntry): string {

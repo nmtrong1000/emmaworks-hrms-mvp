@@ -21,9 +21,12 @@ import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { NameDialog, type NameDialogData } from '@app/features/employees/components/name-dialog';
-import type { Position } from '@app/features/employees/models/position';
-import { PositionsStore } from '@app/features/employees/services/positions-store';
+import {
+  NameDialog,
+  type NameDialogData,
+} from '@app/features/administration/components/name-dialog';
+import type { Position } from '@app/shared/models/position';
+import { PositionsStore } from '@app/shared/services/positions-store';
 
 @Component({
   selector: 'app-positions-page',
@@ -46,10 +49,10 @@ export class PositionsPage {
   protected readonly table = createTable({
     name: 'positions',
     columns: [
-      { key: 'name', label: 'employees.positions.name', sort: 'name' },
+      { key: 'name', label: 'administration.positions.name', sort: 'name' },
       {
         key: 'employeeCount',
-        label: 'employees.positions.employeeCountHeader',
+        label: 'administration.positions.employeeCountHeader',
         sort: 'employeeCount',
         numeric: true,
         text: ({ employeeCount }: Position) => employeeCount,
@@ -57,16 +60,19 @@ export class PositionsPage {
       ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
     ],
     search: 'common.table.search.name',
-    load: (query: QueryParams<'/positions'>) => this.api.getPage('/positions', { query }),
+    load: (query: QueryParams<'/administration/positions'>) =>
+      this.api.getPage('/administration/positions', { query }),
   });
 
   protected add(): void {
-    this.askName('employees.positions.add', '', (name) => this.api.post('/positions', { name }));
+    this.askName('administration.positions.add', '', (name) =>
+      this.api.post('/administration/positions', { name }),
+    );
   }
 
   protected rename(position: Position): void {
-    this.askName('employees.positions.rename', position.name, (name) =>
-      this.api.patch('/positions/{id}', { name }, { path: { id: position.id } }),
+    this.askName('administration.positions.rename', position.name, (name) =>
+      this.api.patch('/administration/positions/{id}', { name }, { path: { id: position.id } }),
     );
   }
 
@@ -76,8 +82,8 @@ export class PositionsPage {
         ConfirmDialog,
         createDialogConfig(
           {
-            title: 'employees.positions.delete',
-            message: 'employees.positions.deleteConfirm',
+            title: 'administration.positions.delete',
+            message: 'administration.positions.deleteConfirm',
             confirm: 'common.actions.delete',
             parameters: { name: position.name },
           },
@@ -89,25 +95,28 @@ export class PositionsPage {
         filter((confirmed) => confirmed === true),
         switchMap(() => {
           this.busy.set(true);
-          return this.api.delete('/positions/{id}', { path: { id: position.id } });
+          return this.api.delete('/administration/positions/{id}', { path: { id: position.id } });
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.positions.deleted'));
+      .subscribe(this.handle('administration.positions.deleted'));
   }
 
   private askName(title: string, name: string, save: NameDialogData['save']): void {
     this.dialog
       .open<NameDialog, NameDialogData, true>(
         NameDialog,
-        createDialogConfig({ title, label: 'employees.positions.name', name, save }, this.injector),
+        createDialogConfig(
+          { title, label: 'administration.positions.name', name, save },
+          this.injector,
+        ),
       )
       .afterClosed()
       .pipe(
         filter((saved) => saved === true),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.positions.saved'));
+      .subscribe(this.handle('administration.positions.saved'));
   }
 
   private handle(successKey: string) {

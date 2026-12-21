@@ -115,7 +115,7 @@ test.describe('AC-5.08 HR views the daily attendance list', () => {
       await expect(
         page.getByText('Không có nhân viên nào đang làm việc vào ngày này.'),
       ).toBeVisible();
-      expect(api.calls).toContain('GET /attendance-days');
+      expect(api.calls).toContain('GET /attendance/days');
     });
   });
 });

@@ -12,8 +12,8 @@ import {
   AssignShiftDialog,
   type AssignShiftDialogData,
 } from '@app/features/employees/components/assign-shift-dialog';
-import type { ShiftAssignment } from '@app/features/employees/models/shift';
-import { ShiftsStore } from './shifts-store';
+import type { ShiftAssignment } from '@app/features/employees/models/shift-assignment';
+import { ShiftsStore } from '@app/shared/services/shifts-store';
 
 const PAGE_SIZE = 100;
 

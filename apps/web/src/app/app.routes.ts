@@ -11,17 +11,17 @@ const FEATURE_ROUTES: Routes = [
   {
     path: 'departments',
     loadChildren: () =>
-      import('./features/employees/employees.routes').then((m) => m.DEPARTMENTS_ROUTES),
+      import('./features/administration/administration.routes').then((m) => m.DEPARTMENTS_ROUTES),
   },
   {
     path: 'positions',
     loadChildren: () =>
-      import('./features/employees/employees.routes').then((m) => m.POSITIONS_ROUTES),
+      import('./features/administration/administration.routes').then((m) => m.POSITIONS_ROUTES),
   },
   {
     path: 'shifts',
     loadChildren: () =>
-      import('./features/employees/employees.routes').then((m) => m.SHIFTS_ROUTES),
+      import('./features/administration/administration.routes').then((m) => m.SHIFTS_ROUTES),
   },
   {
     path: 'attendance',
@@ -99,17 +99,17 @@ const FEATURE_ROUTES: Routes = [
       {
         path: 'departments',
         loadComponent: () =>
-          import('./features/employees/pages/departments-page').then((m) => m.DepartmentsPage),
+          import('./features/administration/pages/departments-page').then((m) => m.DepartmentsPage),
       },
       {
         path: 'positions',
         loadComponent: () =>
-          import('./features/employees/pages/positions-page').then((m) => m.PositionsPage),
+          import('./features/administration/pages/positions-page').then((m) => m.PositionsPage),
       },
       {
         path: 'shifts',
         loadComponent: () =>
-          import('./features/employees/pages/shifts-page').then((m) => m.ShiftsPage),
+          import('./features/administration/pages/shifts-page').then((m) => m.ShiftsPage),
       },
       {
         path: 'calendar',

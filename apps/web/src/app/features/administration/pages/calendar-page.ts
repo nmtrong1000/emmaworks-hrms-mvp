@@ -96,8 +96,8 @@ export class CalendarPage {
       },
     ],
     reloadOn: this.year,
-    load: (query: QueryParams<'/working-calendar-entries'>) =>
-      this.api.getPage('/working-calendar-entries', {
+    load: (query: QueryParams<'/administration/working-calendar-entries'>) =>
+      this.api.getPage('/administration/working-calendar-entries', {
         query: {
           ...query,
           from: `${String(this.year())}-01-01`,
@@ -112,13 +112,15 @@ export class CalendarPage {
 
   protected add(): void {
     this.ask('administration.calendar.add', null, (entry) =>
-      this.api.post('/working-calendar-entries', entry),
+      this.api.post('/administration/working-calendar-entries', entry),
     );
   }
 
   protected edit(entry: WorkingCalendarEntry): void {
     this.ask('administration.calendar.edit', entry, (changed) =>
-      this.api.patch('/working-calendar-entries/{id}', changed, { path: { id: entry.id } }),
+      this.api.patch('/administration/working-calendar-entries/{id}', changed, {
+        path: { id: entry.id },
+      }),
     );
   }
 
@@ -141,7 +143,9 @@ export class CalendarPage {
         filter((confirmed) => confirmed === true),
         switchMap(() => {
           this.deletingId.set(entry.id);
-          return this.api.delete('/working-calendar-entries/{id}', { path: { id: entry.id } });
+          return this.api.delete('/administration/working-calendar-entries/{id}', {
+            path: { id: entry.id },
+          });
         }),
         takeUntilDestroyed(this.destroyRef),
       )

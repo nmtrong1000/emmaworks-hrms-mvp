@@ -1,9 +1,9 @@
 <div class="page-head">
   @if (canEdit) {
-    <h1>{{ 'employees.shifts.title' | translate }}</h1>
+    <h1>{{ 'administration.shifts.title' | translate }}</h1>
     <button mat-flat-button type="button" (click)="add()">
       <mat-icon>add</mat-icon>
-      {{ 'employees.shifts.add' | translate }}
+      {{ 'administration.shifts.add' | translate }}
     </button>
   } @else {
     <h1>{{ 'shell.menu.policies' | translate }}</h1>
@@ -18,8 +18,8 @@
   [table]="table"
   [isClickable]="canEdit"
   emptyIcon="event_repeat"
-  [emptyTitle]="'employees.shifts.empty' | translate"
-  [emptyMessage]="canEdit ? ('employees.shifts.emptyAll' | translate) : null"
+  [emptyTitle]="'administration.shifts.empty' | translate"
+  [emptyMessage]="canEdit ? ('administration.shifts.emptyAll' | translate) : null"
 >
   <span *appCell="'name' of table; let shift" class="row-name">
     @if (canEdit) {

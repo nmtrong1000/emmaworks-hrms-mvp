@@ -88,8 +88,10 @@ describe('ApiClient', () => {
     });
 
     it('when a POST is sent, then its body goes out and the created data comes back', async () => {
-      const created = firstValueFrom(apiClient.post('/departments', { name: 'Kế toán' }));
-      const post = http.expectOne('http://localhost:3000/departments');
+      const created = firstValueFrom(
+        apiClient.post('/administration/departments', { name: 'Kế toán' }),
+      );
+      const post = http.expectOne('http://localhost:3000/administration/departments');
       post.flush(
         { data: { id: '1', name: 'Kế toán', employeeCount: 0 }, meta: {} },
         { status: 201, statusText: 'Created' },
@@ -101,8 +103,10 @@ describe('ApiClient', () => {
     });
 
     it('when a DELETE is sent, then nothing comes back', async () => {
-      const deleted = firstValueFrom(apiClient.delete('/departments/{id}', { path: { id: '1' } }));
-      const request = http.expectOne('http://localhost:3000/departments/1');
+      const deleted = firstValueFrom(
+        apiClient.delete('/administration/departments/{id}', { path: { id: '1' } }),
+      );
+      const request = http.expectOne('http://localhost:3000/administration/departments/1');
       request.flush(null, { status: 204, statusText: 'No Content' });
 
       expect(request.request.method).toBe('DELETE');

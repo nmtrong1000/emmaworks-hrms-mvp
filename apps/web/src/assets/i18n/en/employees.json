@@ -59,32 +59,6 @@
       "confirm": "Confirm resignation",
       "done": "Resignation saved and account deactivated."
     },
-    "departments": {
-      "title": "Departments",
-      "add": "Add department",
-      "rename": "Rename department",
-      "delete": "Delete department",
-      "empty": "No departments",
-      "emptyAll": "Add the first department with Add department.",
-      "name": "Name",
-      "employeeCountHeader": "Employees",
-      "saved": "Saved.",
-      "deleted": "Deleted.",
-      "deleteConfirm": "Delete \"{name}\"?"
-    },
-    "positions": {
-      "title": "Positions",
-      "add": "Add position",
-      "rename": "Rename position",
-      "delete": "Delete position",
-      "empty": "No positions",
-      "emptyAll": "Add the first position with Add position.",
-      "name": "Name",
-      "employeeCountHeader": "Employees",
-      "saved": "Saved.",
-      "deleted": "Deleted.",
-      "deleteConfirm": "Delete \"{name}\"?"
-    },
     "documents": {
       "title": "Documents",
       "upload": "Upload document",
@@ -133,23 +107,6 @@
       "createdAt": "Sent on",
       "changes": "Changes",
       "rejectionReason": "Rejection reason: {reason}"
-    },
-    "shifts": {
-      "title": "Shifts",
-      "add": "Add shift",
-      "edit": "Edit shift",
-      "delete": "Delete shift",
-      "empty": "No shifts yet",
-      "emptyAll": "Add the first shift with Add shift. It is given to every employee without a shift.",
-      "name": "Shift name",
-      "startTime": "Start",
-      "endTime": "End",
-      "time": "Hours",
-      "endsBeforeStart": "The end must be after the start.",
-      "employeeCountHeader": "Employees today",
-      "saved": "Saved.",
-      "deleted": "Deleted.",
-      "deleteConfirm": "Delete the shift \"{name}\"?"
     },
     "employeeShifts": {
       "title": "Shift",

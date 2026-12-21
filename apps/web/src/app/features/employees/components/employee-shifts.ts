@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { ListState } from '@app/core/api/list-state';
-import type { ShiftAssignment } from '@app/features/employees/models/shift';
+import type { ShiftAssignment } from '@app/features/employees/models/shift-assignment';
 
 let nextId = 0;
 

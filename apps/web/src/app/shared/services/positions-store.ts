@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, defer, map, of, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
-import type { Position } from '@app/features/employees/models/position';
+import type { Position } from '@app/shared/models/position';
 
 const PAGE_SIZE = 100;
 
@@ -16,7 +16,7 @@ export class PositionsStore {
     return defer(() =>
       this.isLoaded
         ? of(undefined)
-        : this.api.getPage('/positions', { query: { pageSize: PAGE_SIZE } }).pipe(
+        : this.api.getPage('/administration/positions', { query: { pageSize: PAGE_SIZE } }).pipe(
             tap((page) => {
               this.items.set(page.items);
               this.isLoaded = true;

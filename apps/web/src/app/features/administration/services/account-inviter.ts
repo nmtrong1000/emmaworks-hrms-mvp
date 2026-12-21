@@ -45,7 +45,7 @@ export class AccountInviter {
         { path: { id: employeeId } },
       );
     }
-    return this.api.post('/user-accounts', {
+    return this.api.post('/administration/user-accounts', {
       email: invitation.email,
       language: invitation.language,
     });

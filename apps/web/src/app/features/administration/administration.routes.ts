@@ -47,3 +47,33 @@ export const LEAVE_SETTINGS_ROUTES: Routes = [
     loadComponent: () => import('./pages/leave-settings-page').then((m) => m.LeaveSettingsPage),
   },
 ];
+
+export const DEPARTMENTS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.departments',
+    canActivate: [roleGuard],
+    data: allowRoles('ADMIN'),
+    loadComponent: () => import('./pages/departments-page').then((m) => m.DepartmentsPage),
+  },
+];
+
+export const POSITIONS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.positions',
+    canActivate: [roleGuard],
+    data: allowRoles('ADMIN'),
+    loadComponent: () => import('./pages/positions-page').then((m) => m.PositionsPage),
+  },
+];
+
+export const SHIFTS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.shifts',
+    canActivate: [roleGuard],
+    data: allowRoles('ADMIN'),
+    loadComponent: () => import('./pages/shifts-page').then((m) => m.ShiftsPage),
+  },
+];

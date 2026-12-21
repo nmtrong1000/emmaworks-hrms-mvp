@@ -23,7 +23,7 @@ const DAY: AttendanceDay = {
 
 describe('AttendanceCorrector', () => {
   const open = jest.fn();
-  const put = jest.fn(() => of(DAY));
+  const patch = jest.fn(() => of(DAY));
   const show = jest.fn();
   const saved = jest.fn();
 
@@ -40,7 +40,7 @@ describe('AttendanceCorrector', () => {
     jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
-        { provide: ApiClient, useValue: { put } },
+        { provide: ApiClient, useValue: { patch } },
         { provide: MatDialog, useValue: { open } },
         { provide: Notifier, useValue: { show } },
       ],
@@ -63,8 +63,8 @@ describe('AttendanceCorrector', () => {
       const data = correct(true);
       data?.save({ workDate: '2027-03-11', startAt: 'in', endAt: null, reason: 'Quên' });
 
-      expect(put).toHaveBeenCalledWith(
-        '/employees/{employeeId}/attendance-days/{date}',
+      expect(patch).toHaveBeenCalledWith(
+        '/attendance/days/{employeeId}/{date}',
         { checkInAt: 'in', checkOutAt: null, note: 'Quên' },
         { path: { employeeId: 'an', date: '2027-03-11' } },
       );

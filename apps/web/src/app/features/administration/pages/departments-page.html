@@ -1,9 +1,9 @@
 <div class="page-head">
   @if (canEdit) {
-    <h1>{{ 'employees.departments.title' | translate }}</h1>
+    <h1>{{ 'administration.departments.title' | translate }}</h1>
     <button mat-flat-button type="button" (click)="add()">
       <mat-icon>add</mat-icon>
-      {{ 'employees.departments.add' | translate }}
+      {{ 'administration.departments.add' | translate }}
     </button>
   } @else {
     <h1>{{ 'shell.menu.policies' | translate }}</h1>
@@ -18,8 +18,8 @@
   [table]="table"
   [isClickable]="canEdit"
   emptyIcon="account_tree"
-  [emptyTitle]="'employees.departments.empty' | translate"
-  [emptyMessage]="canEdit ? ('employees.departments.emptyAll' | translate) : null"
+  [emptyTitle]="'administration.departments.empty' | translate"
+  [emptyMessage]="canEdit ? ('administration.departments.emptyAll' | translate) : null"
 >
   <span *appCell="'name' of table; let department" class="row-name">
     @if (canEdit) {

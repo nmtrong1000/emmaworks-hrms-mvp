@@ -22,7 +22,7 @@ describe('LeaveTypesStore', () => {
     beforeEach(async () => {
       const loaded = firstValueFrom(store.load());
       http
-        .expectOne((request) => request.url.endsWith('/leave-types'))
+        .expectOne((request) => request.url.endsWith('/leave/types'))
         .flush({ data: [ANNUAL], meta: { requestId: 'r' } });
       await loaded;
     });

@@ -21,9 +21,12 @@ import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { ShiftDialog, type ShiftDialogData } from '@app/features/employees/components/shift-dialog';
-import type { SaveShift, Shift } from '@app/features/employees/models/shift';
-import { ShiftsStore } from '@app/features/employees/services/shifts-store';
+import {
+  ShiftDialog,
+  type ShiftDialogData,
+} from '@app/features/administration/components/shift-dialog';
+import type { SaveShift, Shift } from '@app/shared/models/shift';
+import { ShiftsStore } from '@app/shared/services/shifts-store';
 
 @Component({
   selector: 'app-shifts-page',
@@ -46,16 +49,16 @@ export class ShiftsPage {
   protected readonly table = createTable({
     name: 'shifts',
     columns: [
-      { key: 'name', label: 'employees.shifts.name', sort: 'name' },
+      { key: 'name', label: 'administration.shifts.name', sort: 'name' },
       {
         key: 'time',
-        label: 'employees.shifts.time',
+        label: 'administration.shifts.time',
         sort: 'startTime',
         text: ({ startTime, endTime }: Shift) => `${startTime}–${endTime}`,
       },
       {
         key: 'employeeCount',
-        label: 'employees.shifts.employeeCountHeader',
+        label: 'administration.shifts.employeeCountHeader',
         sort: 'employeeCount',
         numeric: true,
         text: ({ employeeCount }: Shift) => employeeCount,
@@ -63,20 +66,21 @@ export class ShiftsPage {
       ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
     ],
     search: 'common.table.search.name',
-    load: (query: QueryParams<'/shifts'>) => this.api.getPage('/shifts', { query }),
+    load: (query: QueryParams<'/administration/shifts'>) =>
+      this.api.getPage('/administration/shifts', { query }),
   });
 
   protected add(): void {
     this.askShift(
-      'employees.shifts.add',
+      'administration.shifts.add',
       { name: '', startTime: '08:00', endTime: '17:00' },
-      (shift) => this.api.post('/shifts', shift),
+      (shift) => this.api.post('/administration/shifts', shift),
     );
   }
 
   protected edit(shift: Shift): void {
-    this.askShift('employees.shifts.edit', shift, (changed) =>
-      this.api.patch('/shifts/{id}', changed, { path: { id: shift.id } }),
+    this.askShift('administration.shifts.edit', shift, (changed) =>
+      this.api.patch('/administration/shifts/{id}', changed, { path: { id: shift.id } }),
     );
   }
 
@@ -86,8 +90,8 @@ export class ShiftsPage {
         ConfirmDialog,
         createDialogConfig(
           {
-            title: 'employees.shifts.delete',
-            message: 'employees.shifts.deleteConfirm',
+            title: 'administration.shifts.delete',
+            message: 'administration.shifts.deleteConfirm',
             confirm: 'common.actions.delete',
             parameters: { name: shift.name },
           },
@@ -99,11 +103,11 @@ export class ShiftsPage {
         filter((confirmed) => confirmed === true),
         switchMap(() => {
           this.busy.set(true);
-          return this.api.delete('/shifts/{id}', { path: { id: shift.id } });
+          return this.api.delete('/administration/shifts/{id}', { path: { id: shift.id } });
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.shifts.deleted'));
+      .subscribe(this.handle('administration.shifts.deleted'));
   }
 
   private askShift(title: string, shift: SaveShift, save: ShiftDialogData['save']): void {
@@ -124,7 +128,7 @@ export class ShiftsPage {
         filter((saved) => saved === true),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.shifts.saved'));
+      .subscribe(this.handle('administration.shifts.saved'));
   }
 
   private handle(successKey: string) {

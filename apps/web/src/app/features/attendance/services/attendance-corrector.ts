@@ -36,8 +36,8 @@ export class AttendanceCorrector {
       end: formatTime(day.checkOutAt) ?? '',
       endRequired: false,
       save: (times) =>
-        this.api.put(
-          '/employees/{employeeId}/attendance-days/{date}',
+        this.api.patch(
+          '/attendance/days/{employeeId}/{date}',
           { checkInAt: times.startAt, checkOutAt: times.endAt, note: times.reason },
           { path: { employeeId: employee.id, date: day.date } },
         ),

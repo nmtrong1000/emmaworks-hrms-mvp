@@ -12,8 +12,8 @@ import { StatusChip } from '@app/shared/components/status-chip';
 import { TableCell } from '@app/shared/components/table-cell';
 import { toEnumOptions, toRecordOptions } from '@app/shared/table-config';
 import { createTable } from '@app/shared/table-state';
-import { DepartmentsStore } from '@app/features/employees/services/departments-store';
-import { PositionsStore } from '@app/features/employees/services/positions-store';
+import { DepartmentsStore } from '@app/shared/services/departments-store';
+import { PositionsStore } from '@app/shared/services/positions-store';
 import {
   ACCOUNT_STATUSES,
   ACCOUNT_STATUS_TONE,

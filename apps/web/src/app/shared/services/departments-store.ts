@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, defer, map, of, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
-import type { Department } from '@app/features/employees/models/department';
+import type { Department } from '@app/shared/models/department';
 
 const PAGE_SIZE = 100;
 
@@ -16,7 +16,7 @@ export class DepartmentsStore {
     return defer(() =>
       this.isLoaded
         ? of(undefined)
-        : this.api.getPage('/departments', { query: { pageSize: PAGE_SIZE } }).pipe(
+        : this.api.getPage('/administration/departments', { query: { pageSize: PAGE_SIZE } }).pipe(
             tap((page) => {
               this.items.set(page.items);
               this.isLoaded = true;
