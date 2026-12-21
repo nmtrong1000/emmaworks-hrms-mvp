@@ -20,7 +20,7 @@ emmaworks-hrms/
 │   │       │       ├── components/         # UI parts used by the pages
 │   │       │       ├── services/           # module state, calls through the API Client
 │   │       │       └── models/             # types used by the module
-│   │       └── shared/                     # components and pipes used by several modules
+│   │       └── shared/                     # components, pipes, stores and models used by several modules
 │   │
 │   └── api/                                # NestJS (API Function and Scheduled Jobs containers)
 │       ├── docs/                           # docs that concern only the API and jobs
@@ -32,7 +32,7 @@ emmaworks-hrms/
 │           ├── lambda.ts                   # Lambda Handler
 │           ├── jobs/                       # Scheduled Jobs Lambda: leave grant, reminders, data clean-up
 │           ├── modules/
-│           │   └── <module-name>/          # employees, attendance, leave, administration, reports
+│           │   └── <module-name>/          # employees, attendance, leave, administration, reports, me
 │           │       ├── <module-name>.module.ts
 │           │       ├── <module-name>.controller.ts   # the module's only controller: routes, roles allowed per route
 │           │       ├── <module-name>.service.ts      # business logic, queries through Prisma

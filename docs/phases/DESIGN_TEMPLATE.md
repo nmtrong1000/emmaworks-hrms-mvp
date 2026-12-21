@@ -48,7 +48,7 @@ One row per new or changed route. Role: who may call it, from BRD v1.4.5. Reques
 
 | Method | Path | Role | Request | Response | New / changed |
 | --- | --- | --- | --- | --- | --- |
-| <GET> | </leave-requests> | <EMPLOYEE, HR> | <DTO or —> | <DTO> | <new> |
+| <GET> | </leave/requests> | <EMPLOYEE, HR> | <DTO or —> | <DTO> | <new> |
 
 ### DTOs
 
