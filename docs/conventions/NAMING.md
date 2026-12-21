@@ -18,7 +18,7 @@ Error codes are named in [API_DESIGN.md](API_DESIGN.md), translation keys in [I1
 | Angular pipe | `local-date-pipe.ts` | `LocalDatePipe` |
 | Angular routes | `leave.routes.ts` | `LEAVE_ROUTES` |
 | Web types | `models/leave-request.ts` | `LeaveRequest` |
-| Nest module, controller, service | `leave.module.ts`, `leave.controller.ts`, `leave.service.ts` | `LeaveModule`, `LeaveController`, `LeaveService` |
+| Nest module, controller, service, queries | `leave.module.ts`, `leave.controller.ts`, `leave.service.ts`, `leave-request.queries.ts` | `LeaveModule`, `LeaveController`, `LeaveService`, `LeaveRequestQueries` |
 | Nest DTO | `create-leave-request.dto.ts`, `leave-request.dto.ts` | `CreateLeaveRequestDto`, `LeaveRequestDto` |
 | Module error codes | `leave.errors.ts` | `LeaveErrorCode` |
 | API types | `leave-request.types.ts` | `LeaveRequest` |
