@@ -14,7 +14,7 @@ const SHIFT = {
 };
 
 function flushPage(http: HttpTestingController, items: readonly object[]): void {
-  http.expectOne(`${API}/shifts?pageSize=100`).flush({
+  http.expectOne(`${API}/administration/shifts?pageSize=100`).flush({
     data: items,
     meta: { requestId: 'r', pagination: { page: 1, pageSize: 100, total: items.length } },
   });
@@ -42,7 +42,7 @@ describe('ShiftsStore', () => {
     it('when they are loaded again, then they are not fetched again', async () => {
       await firstValueFrom(store.load());
 
-      http.expectNone(`${API}/shifts?pageSize=100`);
+      http.expectNone(`${API}/administration/shifts?pageSize=100`);
       expect(store.items()).toEqual([SHIFT]);
     });
 

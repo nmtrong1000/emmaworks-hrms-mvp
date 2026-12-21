@@ -95,7 +95,7 @@ export class LeaveApprovalsPage {
         default: ['PENDING'],
       },
     ],
-    load: (query: QueryParams<'/leave-requests'>) => this.api.getPage('/leave-requests', { query }),
+    load: (query: QueryParams<'/leave/requests'>) => this.api.getPage('/leave/requests', { query }),
   });
 
   constructor() {
@@ -120,7 +120,7 @@ export class LeaveApprovalsPage {
     this.run(
       this.confirm(request, 'common.approvals.approveTitle', 'common.approvals.approve').pipe(
         switchMap(() =>
-          this.api.post('/leave-requests/{id}/approve', null, { path: { id: request.id } }),
+          this.api.post('/leave/requests/{id}/approve', null, { path: { id: request.id } }),
         ),
       ),
       'leave.requests.approved',
@@ -131,7 +131,7 @@ export class LeaveApprovalsPage {
     this.run(
       this.confirm(request, 'leave.request.cancelTitle', 'leave.request.cancel').pipe(
         switchMap(() =>
-          this.api.post('/leave-requests/{id}/cancel', null, { path: { id: request.id } }),
+          this.api.post('/leave/requests/{id}/cancel', null, { path: { id: request.id } }),
         ),
       ),
       'leave.request.cancelled',
@@ -142,7 +142,7 @@ export class LeaveApprovalsPage {
     const data: RejectDialogData = {
       name: request.employeeName,
       save: (reason) =>
-        this.api.post('/leave-requests/{id}/reject', { reason }, { path: { id: request.id } }),
+        this.api.post('/leave/requests/{id}/reject', { reason }, { path: { id: request.id } }),
     };
     this.run(
       this.dialog
@@ -159,7 +159,7 @@ export class LeaveApprovalsPage {
   protected download(request: LeaveRequest): void {
     this.errorKey.set(null);
     this.api
-      .get('/leave-requests/{id}/attachment/download-url', { path: { id: request.id } })
+      .get('/leave/requests/{id}/attachment/download-url', { path: { id: request.id } })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (link) => {

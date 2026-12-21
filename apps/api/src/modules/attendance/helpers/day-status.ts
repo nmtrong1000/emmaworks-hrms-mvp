@@ -5,7 +5,7 @@ import {
   CalendarDayType,
 } from '@api/modules/administration/working-calendar.service';
 import type { AttendanceDayDto } from '@api/modules/attendance/dto/attendance.dto';
-import type { ShiftTimes, StaffHistory } from '@api/modules/employees/shift.service';
+import type { ShiftTimes, StaffHistory } from '@api/modules/employees/shift-assignment.service';
 
 export const AttendanceStatus = {
   PRESENT: 'PRESENT',

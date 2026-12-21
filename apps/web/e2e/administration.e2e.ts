@@ -224,7 +224,7 @@ test.describe('AC-3.03 Admin invites users', () => {
       await page.getByRole('button', { name: 'Gửi lời mời' }).click();
 
       await expect(getRecord(page, isMobile, 'partner@gmail.com')).toContainText('Quản trị');
-      expect(api.calls).toContain('POST /user-accounts');
+      expect(api.calls).toContain('POST /administration/user-accounts');
     });
   });
 });
@@ -353,7 +353,7 @@ test.describe('Busy button', () => {
       const answered = new Promise<void>((resolve) => {
         answer = resolve;
       });
-      await page.route('http://localhost:3000/departments', async (route) => {
+      await page.route('http://localhost:3000/administration/departments', async (route) => {
         if (route.request().method() === 'POST') {
           await answered;
         }

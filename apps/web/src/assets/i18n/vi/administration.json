@@ -211,6 +211,49 @@
       "removeRule": "Xoá mức",
       "everyone": "Tất cả",
       "serviceYears": "Nhập số năm từ 1 đến 50."
+    },
+    "departments": {
+      "title": "Phòng ban",
+      "add": "Thêm phòng ban",
+      "rename": "Đổi tên phòng ban",
+      "delete": "Xoá phòng ban",
+      "empty": "Chưa có phòng ban nào",
+      "emptyAll": "Thêm phòng ban đầu tiên bằng nút Thêm phòng ban.",
+      "name": "Tên",
+      "employeeCountHeader": "Số nhân viên",
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "deleteConfirm": "Xoá \"{name}\"?"
+    },
+    "positions": {
+      "title": "Chức vụ",
+      "add": "Thêm chức vụ",
+      "rename": "Đổi tên chức vụ",
+      "delete": "Xoá chức vụ",
+      "empty": "Chưa có chức vụ nào",
+      "emptyAll": "Thêm chức vụ đầu tiên bằng nút Thêm chức vụ.",
+      "name": "Tên",
+      "employeeCountHeader": "Số nhân viên",
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "deleteConfirm": "Xoá \"{name}\"?"
+    },
+    "shifts": {
+      "title": "Ca làm việc",
+      "add": "Thêm ca",
+      "edit": "Sửa ca",
+      "delete": "Xoá ca",
+      "empty": "Chưa có ca nào",
+      "emptyAll": "Thêm ca đầu tiên bằng nút Thêm ca.",
+      "name": "Tên ca",
+      "startTime": "Giờ vào",
+      "endTime": "Giờ ra",
+      "time": "Giờ làm",
+      "endsBeforeStart": "Giờ ra phải sau giờ vào.",
+      "employeeCountHeader": "Số nhân viên hôm nay",
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "deleteConfirm": "Xoá ca \"{name}\"?"
     }
   }
 }

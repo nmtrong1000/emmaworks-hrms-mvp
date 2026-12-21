@@ -595,8 +595,8 @@
         <text class="t" x="294" y="292">Employees</text>
         <text class="k" x="294" y="310">[Component: Angular]</text>
         <text class="s" x="294" y="330">Manages profiles,</text>
-        <text class="s" x="294" y="346">departments,</text>
-        <text class="s" x="294" y="362">documents</text>
+        <text class="s" x="294" y="346">documents, shift</text>
+        <text class="s" x="294" y="362">of each employee</text>
 
         <rect class="b" x="455" y="266" width="155" height="110" rx="8" />
         <text class="t" x="469" y="292">Attendance</text>
@@ -721,7 +721,7 @@
           <tr>
             <td>Employees</td>
             <td>Angular, Reactive Forms</td>
-            <td>Manages employee profiles, departments, positions, shifts and documents; shows the own profile and its change requests</td>
+            <td>Manages employee profiles, their documents and the shift of each employee; shows the own profile and its change requests</td>
           </tr>
           <tr>
             <td>Attendance</td>
@@ -736,7 +736,7 @@
           <tr>
             <td>Administration</td>
             <td>Angular, Reactive Forms</td>
-            <td>Manages user accounts, roles and company settings (public holidays, leave types); shows the audit log</td>
+            <td>Manages user accounts, roles and company settings (departments, positions, shifts, public holidays, leave types); shows the audit log</td>
           </tr>
           <tr>
             <td>API Client</td>
@@ -771,11 +771,11 @@
       <!-- ============================ C3 ============================ -->
       <h2>C3 · Components — API Function</h2>
       <svg
-        viewBox="0 0 1575 1010"
+        viewBox="0 0 1575 1040"
         role="img"
-        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Employees, Attendance, Reports, Leave and Administration modules. Reports uses Attendance; Leave reads working days and holidays from Administration; Attendance reads working days from Administration, employees with their shifts from Employees and leave days from Leave; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports uses the database. Audit Log writes to the database, File Service to S3, Mail Service to SES."
+        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Me, Employees, Attendance, Reports, Leave and Administration modules. Me holds the routes of the user's own data and calls Attendance, Leave and Employees. Reports uses Attendance; Leave reads working days and holidays from Administration, and employees from Employees; Attendance reads working days from Administration, employees with their shifts from Employees and leave days from Leave; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports and Me uses the database. Audit Log writes to the database, File Service to S3, Mail Service to SES."
       >
-        <rect class="bd" x="230" y="30" width="1095" height="800" rx="12" />
+        <rect class="bd" x="230" y="30" width="1095" height="830" rx="12" />
         <text class="bl" x="248" y="54">API Function [AWS Lambda, Node.js / NestJS]</text>
 
         <!-- row 1 -->
@@ -807,7 +807,7 @@
         <text class="l" x="648" y="206">Passes allowed requests to</text>
 
         <!-- modules: 2 rows of 4 slots -->
-        <rect class="bd" x="265" y="230" width="1030" height="400" rx="10" />
+        <rect class="bd" x="265" y="230" width="1030" height="430" rx="10" />
         <text class="bl" x="283" y="252">Modules [NestJS]</text>
 
         <!-- modules, row 1 -->
@@ -851,67 +851,84 @@
         <line class="e" x1="560" y1="355" x2="487" y2="355" />
         <text class="l" x="523" y="333" text-anchor="middle">Reads</text>
         <text class="l" x="523" y="347" text-anchor="middle">timesheets</text>
-        <path class="e" d="M440,410 V430 H870 V412" />
-        <text class="l" x="650" y="424" text-anchor="middle">Reads leave days from</text>
+        <path class="e" d="M440,410 V430 H840 V412" />
+        <text class="l" x="640" y="424" text-anchor="middle">Reads leave days from</text>
         <line class="e" x1="995" y1="355" x2="1068" y2="355" />
         <text class="l" x="1032" y="333" text-anchor="middle">Reads</text>
         <text class="l" x="1032" y="347" text-anchor="middle">holidays</text>
-        <path class="e" d="M395,410 V535 H1068" />
-        <text class="l" x="730" y="527" text-anchor="middle">Reads employees and their shifts from</text>
+        <path class="e" d="M340,410 V625 H1160 V592" />
+        <text class="l" x="750" y="617" text-anchor="middle">Reads employees and their shifts from</text>
         <line class="e" x1="1160" y1="480" x2="1160" y2="412" />
-        <text class="l" x="1150" y="450" text-anchor="end">Asks to disable the account of a resigned employee</text>
-        <path class="e" d="M905,410 V575 H1068" />
-        <text class="l" x="913" y="594">Reads employees from</text>
+        <text class="l" x="1168" y="434">Asks to disable the</text>
+        <text class="l" x="1168" y="448">account of a resigned</text>
+        <text class="l" x="1168" y="462">employee</text>
+        <path class="e" d="M960,410 V500 H1068" />
+        <text class="l" x="968" y="476">Reads</text>
+        <text class="l" x="968" y="490">employees from</text>
+
+        <rect class="b" x="560" y="480" width="180" height="110" rx="8" />
+        <text class="t" x="574" y="506">Me</text>
+        <text class="k" x="574" y="524">[Component: NestJS module]</text>
+        <text class="s" x="574" y="544">Takes requests about</text>
+        <text class="s" x="574" y="560">the user's own data</text>
+
+        <path class="e" d="M560,535 H395 V412" />
+        <text class="l" x="477" y="513" text-anchor="middle">Passes attendance</text>
+        <text class="l" x="477" y="527" text-anchor="middle">requests to</text>
+        <path class="e" d="M650,480 V455 H890 V412" />
+        <text class="l" x="770" y="449" text-anchor="middle">Passes leave requests to</text>
+        <line class="e" x1="740" y1="555" x2="1068" y2="555" />
+        <text class="l" x="904" y="547" text-anchor="middle">Passes profile requests to</text>
 
         <!-- shared components -->
-        <rect class="b" x="283" y="700" width="170" height="96" rx="8" />
-        <text class="t" x="297" y="726">File Service</text>
-        <text class="k" x="297" y="744">[Component: NestJS, S3]</text>
-        <text class="s" x="297" y="764">Issues short-lived</text>
-        <text class="s" x="297" y="782">file links</text>
+        <rect class="b" x="283" y="730" width="170" height="96" rx="8" />
+        <text class="t" x="297" y="756">File Service</text>
+        <text class="k" x="297" y="774">[Component: NestJS, S3]</text>
+        <text class="s" x="297" y="794">Issues short-lived</text>
+        <text class="s" x="297" y="812">file links</text>
 
-        <rect class="b" x="592" y="700" width="170" height="96" rx="8" />
-        <text class="t" x="606" y="726">Audit Log</text>
-        <text class="k" x="606" y="744">[Component: Prisma]</text>
-        <text class="s" x="606" y="764">Records who changed</text>
-        <text class="s" x="606" y="782">what and when</text>
+        <rect class="b" x="592" y="730" width="170" height="96" rx="8" />
+        <text class="t" x="606" y="756">Audit Log</text>
+        <text class="k" x="606" y="774">[Component: Prisma]</text>
+        <text class="s" x="606" y="794">Records who changed</text>
+        <text class="s" x="606" y="812">what and when</text>
 
-        <rect class="b" x="1004" y="700" width="170" height="96" rx="8" />
-        <text class="t" x="1018" y="726">Mail Service</text>
-        <text class="k" x="1018" y="744">[Component: NestJS, SES]</text>
-        <text class="s" x="1018" y="764">Sends emails in the</text>
-        <text class="s" x="1018" y="782">recipient's language</text>
+        <rect class="b" x="1004" y="730" width="170" height="96" rx="8" />
+        <text class="t" x="1018" y="756">Mail Service</text>
+        <text class="k" x="1018" y="774">[Component: NestJS, SES]</text>
+        <text class="s" x="1018" y="794">Sends emails in the</text>
+        <text class="s" x="1018" y="812">recipient's language</text>
 
-        <line class="e" x1="368" y1="630" x2="368" y2="698" />
-        <text class="l" x="376" y="668">Gets file links from</text>
-        <line class="e" x1="677" y1="630" x2="677" y2="698" />
-        <text class="l" x="685" y="668">Records changes in</text>
-        <line class="e" x1="883" y1="630" x2="883" y2="882" />
-        <text class="l" x="891" y="668">Reads and writes</text>
-        <text class="l" x="891" y="683">data in [SQL/TLS]</text>
-        <line class="e" x1="1089" y1="630" x2="1089" y2="698" />
-        <text class="l" x="1097" y="668">Sends email with</text>
-        <line class="e" x1="742" y1="796" x2="818" y2="882" />
-        <text class="l" x="750" y="836" text-anchor="end">Writes entries to</text>
-        <text class="l" x="750" y="850" text-anchor="end">[SQL/TLS]</text>
+        <line class="e" x1="368" y1="660" x2="368" y2="728" />
+        <text class="l" x="376" y="698">Gets file links from</text>
+        <line class="e" x1="677" y1="660" x2="677" y2="728" />
+        <text class="l" x="685" y="698">Records changes in</text>
+        <line class="e" x1="883" y1="660" x2="883" y2="912" />
+        <text class="l" x="891" y="698">Reads and writes</text>
+        <text class="l" x="891" y="713">data in [SQL/TLS]</text>
+        <line class="e" x1="1089" y1="660" x2="1089" y2="728" />
+        <text class="l" x="1097" y="698">Sends email with</text>
+        <line class="e" x1="742" y1="826" x2="818" y2="912" />
+        <text class="l" x="750" y="866" text-anchor="end">Writes entries to</text>
+        <text class="l" x="750" y="880" text-anchor="end">[SQL/TLS]</text>
 
         <!-- outside -->
-        <rect class="x" x="283" y="884" width="170" height="96" rx="8" />
-        <text class="t" x="297" y="910">Amazon S3</text>
-        <text class="k" x="297" y="928">[Container: Amazon S3]</text>
-        <text class="s" x="297" y="948">Keeps uploaded</text>
-        <text class="s" x="297" y="966">documents and exports</text>
+        <rect class="x" x="283" y="914" width="170" height="96" rx="8" />
+        <text class="t" x="297" y="940">Amazon S3</text>
+        <text class="k" x="297" y="958">[Container: Amazon S3]</text>
+        <text class="s" x="297" y="978">Keeps uploaded</text>
+        <text class="s" x="297" y="996">documents and exports</text>
 
-        <rect class="x" x="798" y="884" width="170" height="96" rx="8" />
-        <text class="t" x="812" y="910">Database</text>
-        <text class="k" x="812" y="928">[Container: PostgreSQL]</text>
-        <text class="s" x="812" y="948">Keeps all HR data</text>
+        <rect class="x" x="798" y="914" width="170" height="96" rx="8" />
+        <text class="t" x="812" y="940">Database</text>
+        <text class="k" x="812" y="958">[Container: PostgreSQL]</text>
+        <text class="s" x="812" y="978">Keeps all HR data</text>
 
-        <rect class="x" x="1004" y="884" width="170" height="96" rx="8" />
-        <text class="t" x="1018" y="910">Amazon SES</text>
-        <text class="k" x="1018" y="928">[Software System]</text>
-        <text class="s" x="1018" y="948">Delivers the app's</text>
-        <text class="s" x="1018" y="966">emails</text>
+        <rect class="x" x="1004" y="914" width="170" height="96" rx="8" />
+        <text class="t" x="1018" y="940">Amazon SES</text>
+        <text class="k" x="1018" y="958">[Software System]</text>
+        <text class="s" x="1018" y="978">Delivers the app's</text>
+        <text class="s" x="1018" y="996">emails</text>
 
         <rect class="x" x="1385" y="307" width="170" height="96" rx="8" />
         <text class="t" x="1399" y="333">Amazon Cognito</text>
@@ -919,12 +936,12 @@
         <text class="s" x="1399" y="371">Keeps user accounts</text>
         <text class="s" x="1399" y="389">and role groups</text>
 
-        <line class="e" x1="368" y1="796" x2="368" y2="882" />
-        <text class="l" x="376" y="832">Moves and deletes</text>
-        <text class="l" x="376" y="846">files in [HTTPS]</text>
-        <line class="e" x1="1089" y1="796" x2="1089" y2="882" />
-        <text class="l" x="1097" y="832">Sends email through</text>
-        <text class="l" x="1097" y="846">[HTTPS]</text>
+        <line class="e" x1="368" y1="826" x2="368" y2="912" />
+        <text class="l" x="376" y="862">Moves and deletes</text>
+        <text class="l" x="376" y="876">files in [HTTPS]</text>
+        <line class="e" x1="1089" y1="826" x2="1089" y2="912" />
+        <text class="l" x="1097" y="862">Sends email through</text>
+        <text class="l" x="1097" y="876">[HTTPS]</text>
         <line class="e" x1="1250" y1="355" x2="1383" y2="355" />
         <text class="l" x="1316" y="331" text-anchor="middle">Manages users</text>
         <text class="l" x="1316" y="345" text-anchor="middle">and groups in</text>
@@ -953,7 +970,7 @@
           <tr>
             <td>Employees</td>
             <td>NestJS module, Prisma</td>
-            <td>Keeps profiles, departments, positions, shifts with each employee's shift from a date, and documents; handles profile change requests; encrypts national ID numbers and bank accounts; asks the Administration module to disable the account when an employee resigns</td>
+            <td>Keeps profiles, each employee's shift from a date, and documents; handles profile change requests; encrypts national ID numbers and bank accounts; asks the Administration module to disable the account when an employee resigns</td>
           </tr>
           <tr>
             <td>Attendance</td>
@@ -968,12 +985,17 @@
           <tr>
             <td>Administration</td>
             <td>NestJS module, Prisma</td>
-            <td>Manages users, roles and company settings (holidays); creates, updates and deactivates user accounts in Cognito</td>
+            <td>Manages users, roles and company settings (departments, positions, shifts, holidays); creates, updates and deactivates user accounts in Cognito</td>
           </tr>
           <tr>
             <td>Reports</td>
             <td>NestJS module</td>
             <td>Builds the monthly Excel export from the timesheets of the Attendance module and stores it in S3 for download</td>
+          </tr>
+          <tr>
+            <td>Me</td>
+            <td>NestJS module</td>
+            <td>Takes every request about the logged-in user's own data and passes it to the Employees, Attendance or Leave module, which keeps the rules</td>
           </tr>
           <tr>
             <td>Audit Log</td>
@@ -994,8 +1016,8 @@
       </table>
       <p>
         Every module may use the shared components: File Service, Audit Log and Mail Service.
-        Arrows between modules show the only calls one module makes to another. Reports does not
-        touch the database directly; it reads through Attendance.
+        Arrows between modules show the only calls one module makes to another. Reports and Me do
+        not touch the database directly; they go through the modules they call.
       </p>
 
       <!-- ============================ Trade-offs ============================ -->

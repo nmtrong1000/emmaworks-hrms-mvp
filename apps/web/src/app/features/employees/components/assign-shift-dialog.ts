@@ -14,7 +14,7 @@ import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { required } from '@app/shared/validators';
-import type { Shift } from '@app/features/employees/models/shift';
+import type { Shift } from '@app/shared/models/shift';
 
 export interface AssignShiftDialogData {
   readonly fullName: string;

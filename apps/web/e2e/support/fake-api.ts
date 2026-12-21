@@ -435,20 +435,55 @@ export class FakeApi {
         headers: {
           ...CORS,
           'access-control-allow-headers': 'authorization, content-type',
-          'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE',
+          'access-control-allow-methods': 'GET, POST, PATCH, DELETE',
         },
       });
     }
     this.calls.push(`${method} ${url.pathname}`);
     const parts = url.pathname.split('/').filter((part) => part !== '');
-    const [resource, id, action, subId, subAction] = parts;
+    const [module, ...rest] = parts;
     const body = readBody(request);
 
-    switch (resource) {
+    switch (module) {
       case 'me':
-        return this.handleMe(route, method, url, id, action, subId, body);
-      case 'profile-change-requests':
-        return this.handleDecision(route, method, url, id, action, body);
+        return this.handleMe(route, method, url, rest[0], rest[1], rest[2], body);
+      case 'employees':
+        return this.handleEmployeesModule(route, method, url, rest, body);
+      case 'administration':
+        return this.handleAdministration(route, method, rest, body);
+      case 'attendance':
+        return this.handleAttendance(route, method, url, rest, body);
+      case 'leave':
+        return this.handleLeave(route, method, url, rest, body);
+      case 'reports':
+        return rest[0] === 'timesheet-months' && rest[2] === 'export'
+          ? this.handleTimesheetMonth(route, method, rest[1])
+          : fail(route, 404, 'NOT_FOUND');
+      default:
+        return fail(route, 404, 'NOT_FOUND');
+    }
+  }
+
+  private handleEmployeesModule(
+    route: Route,
+    method: string,
+    url: URL,
+    [id, action, subId, subAction]: string[],
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (id === 'profile-change-requests') {
+      return this.handleDecision(route, method, url, action, subId, body);
+    }
+    return this.handleEmployees(route, method, url, [id, action, subId, subAction], body);
+  }
+
+  private handleAdministration(
+    route: Route,
+    method: string,
+    [resource, id, action]: string[],
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    switch (resource) {
       case 'departments':
         return this.handleDepartments(route, method, id, body);
       case 'positions':
@@ -457,47 +492,75 @@ export class FakeApi {
         return this.handleShifts(route, method, id, body);
       case 'working-calendar-entries':
         return this.handleCalendar(route, method, id, body);
-      case 'attendance-days':
+      case 'calendar-months':
+        return ok(route, getCalendarMonth(id));
+      case 'user-accounts':
+        return this.handleAccounts(route, method, id, action, body);
+      case 'audit-log':
+        return page(route, this.auditLog);
+      default:
+        return fail(route, 404, 'NOT_FOUND');
+    }
+  }
+
+  private handleAttendance(
+    route: Route,
+    method: string,
+    url: URL,
+    parts: string[],
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    const [resource, id, action] = parts;
+    switch (resource) {
+      case 'days':
+        if (method === 'PATCH') {
+          this.correctedDays.push({ employeeId: id, date: action, ...body });
+          const corrected = this.timesheetDays.find(({ date }) => date === action);
+          if (corrected !== undefined) {
+            Object.assign(corrected, body, { status: 'PRESENT' });
+          }
+          return ok(route, { date: action, ...body });
+        }
         return page(route, this.attendanceDays);
       case 'correction-requests':
         return this.handleRequests(route, method, url, this.correctionRequests, id, action, body);
       case 'overtime-requests':
         return this.handleRequests(route, method, url, this.overtimeRequests, id, action, body);
       case 'timesheets':
-        return page(route, this.timesheets);
-      case 'timesheet-months':
-        return this.handleTimesheetMonth(route, method, id);
-      case 'employees':
-        if (action === 'timesheets') {
+        // timesheets/:employeeId/:month
+        if (parts.length === 3) {
           return ok(route, {
-            timesheet: { ...this.findTimesheet(id), month: subId },
+            timesheet: { ...this.findTimesheet(id), month: action },
             canCorrect: id !== this.ownEmployeeId || this.isOnlyActiveHr,
             days: this.timesheetDays,
           });
         }
-        if (action === 'attendance-days' && method === 'PUT') {
-          this.correctedDays.push({ employeeId: id, date: subId, ...body });
-          const corrected = this.timesheetDays.find(({ date }) => date === subId);
-          if (corrected !== undefined) {
-            Object.assign(corrected, body, { status: 'PRESENT' });
-          }
-          return ok(route, { date: subId, ...body });
-        }
-        return this.handleEmployees(route, method, url, [id, action, subId, subAction], body);
-      case 'user-accounts':
-        return this.handleAccounts(route, method, id, action, body);
-      case 'audit-log':
-        return page(route, this.auditLog);
-      case 'leave-types':
+        return page(route, this.timesheets);
+      case 'timesheet-months':
+        return this.handleTimesheetMonth(route, method, id);
+      default:
+        return fail(route, 404, 'NOT_FOUND');
+    }
+  }
+
+  private handleLeave(
+    route: Route,
+    method: string,
+    url: URL,
+    [resource, id, action]: string[],
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    switch (resource) {
+      case 'types':
         return this.handleLeaveTypes(route, method, id, body);
-      case 'calendar-months':
-        return ok(route, getCalendarMonth(id));
-      case 'leave-calendar-months':
-        return ok(route, this.getLeaveCalendarMonth(id));
-      case 'leave-days':
-        return ok(route, { date: url.searchParams.get('date'), items: this.leaveDays });
-      case 'leave-requests':
+      case 'requests':
         return this.handleLeaveRequests(route, method, url, id, action, body);
+      case 'days':
+        return ok(route, { date: url.searchParams.get('date'), items: this.leaveDays });
+      case 'calendar-months':
+        return ok(route, this.getLeaveCalendarMonth(id));
+      case 'balances':
+        return ok(route, { ...this.leaveBalance, year: Number(action) });
       default:
         return fail(route, 404, 'NOT_FOUND');
     }
@@ -528,7 +591,7 @@ export class FakeApi {
       return ok(route, department);
     }
     if (department.employeeCount > 0) {
-      return fail(route, 422, 'EMPLOYEES_DEPARTMENT_IN_USE');
+      return fail(route, 422, 'ADMINISTRATION_DEPARTMENT_IN_USE');
     }
     this.departments.splice(this.departments.indexOf(department), 1);
     return route.fulfill({ status: 204, headers: CORS });
@@ -559,7 +622,7 @@ export class FakeApi {
       return ok(route, position);
     }
     if (position.employeeCount > 0) {
-      return fail(route, 422, 'EMPLOYEES_POSITION_IN_USE');
+      return fail(route, 422, 'ADMINISTRATION_POSITION_IN_USE');
     }
     this.positions.splice(this.positions.indexOf(position), 1);
     return route.fulfill({ status: 204, headers: CORS });
@@ -615,9 +678,6 @@ export class FakeApi {
         },
         201,
       );
-    }
-    if (action === 'leave-balances') {
-      return ok(route, { ...this.leaveBalance, year: Number(subId) });
     }
     if (action === 'shift-assignments') {
       return this.handleShiftAssignments(route, method, employee.id, subId, body);
@@ -1156,7 +1216,7 @@ export class FakeApi {
       return ok(route, shift);
     }
     if (this.shiftAssignments.some((item) => item.shiftId === shift.id)) {
-      return fail(route, 422, 'EMPLOYEES_SHIFT_IN_USE');
+      return fail(route, 422, 'ADMINISTRATION_SHIFT_IN_USE');
     }
     this.shifts.splice(this.shifts.indexOf(shift), 1);
     return route.fulfill({ status: 204, headers: CORS });

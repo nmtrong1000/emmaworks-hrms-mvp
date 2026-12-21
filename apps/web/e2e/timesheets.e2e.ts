@@ -102,7 +102,7 @@ test.describe('AC-10.06 HR exports a month', () => {
       await page.getByRole('button', { name: 'Xuất Excel' }).click();
 
       expect((await download).url()).toBe(`${S3}/exports/2027-03`);
-      expect(api.calls).toContain('POST /timesheet-months/2027-03/export');
+      expect(api.calls).toContain('POST /reports/timesheet-months/2027-03/export');
     });
   });
 });
@@ -360,7 +360,7 @@ test.describe('AC-10.05 an employee sees their own timesheet', () => {
       await page.goto('/timesheets');
 
       await expect(page).toHaveURL('/');
-      expect(api.calls).not.toContain('GET /timesheets');
+      expect(api.calls).not.toContain('GET /attendance/timesheets');
     });
   });
 });

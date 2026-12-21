@@ -19,7 +19,7 @@ import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { required } from '@app/shared/validators';
-import { type SaveShift, TIME_PATTERN } from '@app/features/employees/models/shift';
+import { type SaveShift, TIME_PATTERN } from '@app/shared/models/shift';
 
 export interface ShiftDialogData {
   readonly title: string;
@@ -59,7 +59,7 @@ function endsAfterStart(group: AbstractControl): ValidationErrors | null {
       <h2 mat-dialog-title>{{ data.title | translate }}</h2>
       <mat-dialog-content>
         <mat-form-field class="field" appearance="outline">
-          <mat-label>{{ 'employees.shifts.name' | translate }}</mat-label>
+          <mat-label>{{ 'administration.shifts.name' | translate }}</mat-label>
           <input matInput formControlName="name" maxlength="100" cdkFocusInitial />
           @if (form.controls.name.hasError('required')) {
             <mat-error>{{ 'validation.required' | translate }}</mat-error>
@@ -68,7 +68,7 @@ function endsAfterStart(group: AbstractControl): ValidationErrors | null {
         </mat-form-field>
         <div class="times">
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'employees.shifts.startTime' | translate }}</mat-label>
+            <mat-label>{{ 'administration.shifts.startTime' | translate }}</mat-label>
             <input
               matInput
               [appTimeInput]="startPicker"
@@ -81,12 +81,12 @@ function endsAfterStart(group: AbstractControl): ValidationErrors | null {
             } @else if (form.controls.startTime.hasError('time')) {
               <mat-error>{{ 'validation.time' | translate }}</mat-error>
             } @else if (form.hasError('endsBeforeStart')) {
-              <mat-error>{{ 'employees.shifts.endsBeforeStart' | translate }}</mat-error>
+              <mat-error>{{ 'administration.shifts.endsBeforeStart' | translate }}</mat-error>
             }
             <mat-error [appServerError]="form.controls.startTime" />
           </mat-form-field>
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'employees.shifts.endTime' | translate }}</mat-label>
+            <mat-label>{{ 'administration.shifts.endTime' | translate }}</mat-label>
             <input
               matInput
               [appTimeInput]="endPicker"
@@ -156,7 +156,7 @@ export class ShiftDialog {
         },
         error: (error: unknown) => {
           this.busy.set(false);
-          this.errorToast.show(error, { form: this.form, labelPrefix: 'employees.shifts.' });
+          this.errorToast.show(error, { form: this.form, labelPrefix: 'administration.shifts.' });
         },
       });
   }

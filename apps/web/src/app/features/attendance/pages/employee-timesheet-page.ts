@@ -90,7 +90,7 @@ export class EmployeeTimesheetPage {
     ).pipe(
       switchMap(({ path }) =>
         loadValue<EmployeeTimesheet>(
-          this.api.get('/employees/{employeeId}/timesheets/{month}', { path }),
+          this.api.get('/attendance/timesheets/{employeeId}/{month}', { path }),
         ),
       ),
       keepValueWhileLoading<EmployeeTimesheet>(),

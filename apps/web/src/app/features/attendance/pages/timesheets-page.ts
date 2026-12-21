@@ -75,17 +75,21 @@ export class TimesheetsPage {
   private readonly monthVersion = signal(0);
   // Without departments the filter has nothing to pick; the list itself still loads.
   private readonly departments = toSignal(
-    this.api.getPage('/departments', { query: { pageSize: DEPARTMENT_PAGE_SIZE } }).pipe(
-      map((page) => toRecordOptions(page.items)),
-      catchError(() => of([])),
-    ),
+    this.api
+      .getPage('/administration/departments', { query: { pageSize: DEPARTMENT_PAGE_SIZE } })
+      .pipe(
+        map((page) => toRecordOptions(page.items)),
+        catchError(() => of([])),
+      ),
     { initialValue: [] },
   );
 
   protected readonly monthState = toSignal(
     toObservable(computed(() => ({ month: this.month(), version: this.monthVersion() }))).pipe(
       switchMap(({ month }) =>
-        loadValue<TimesheetMonth>(this.api.get('/timesheet-months/{month}', { path: { month } })),
+        loadValue<TimesheetMonth>(
+          this.api.get('/attendance/timesheet-months/{month}', { path: { month } }),
+        ),
       ),
       keepValueWhileLoading<TimesheetMonth>(),
     ),
@@ -119,9 +123,9 @@ export class TimesheetsPage {
       },
     ],
     reloadOn: this.month,
-    load: (query: Omit<QueryParams<'/timesheets'>, 'month'>) =>
+    load: (query: Omit<QueryParams<'/attendance/timesheets'>, 'month'>) =>
       this.api
-        .getPage('/timesheets', { query: { ...query, month: this.month() } })
+        .getPage('/attendance/timesheets', { query: { ...query, month: this.month() } })
         .pipe(map((page) => ({ ...page, items: page.items.map(toTimesheetRow) }))),
   });
 
@@ -135,7 +139,7 @@ export class TimesheetsPage {
   protected exportMonth(): void {
     this.exporting.set(true);
     this.api
-      .post('/timesheet-months/{month}/export', null, { path: { month: this.month() } })
+      .post('/reports/timesheet-months/{month}/export', null, { path: { month: this.month() } })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ url }) => {

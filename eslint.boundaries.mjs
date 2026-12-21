@@ -55,6 +55,7 @@ const moduleArrows = {
   attendance: ['administration', 'employees', 'leave'],
   leave: ['administration', 'employees'],
   reports: ['attendance'],
+  me: ['employees', 'attendance', 'leave'],
 };
 
 const anything = [{ element: { type: '*' } }, { file: { path: '**' } }];
@@ -127,7 +128,13 @@ export default {
             allow: {
               to: {
                 element: { type: 'api-module', captured: targets.map((name) => ({ name })) },
-                file: { path: '**/*.{module,service}.ts' },
+                // Me takes the requests of the modules it calls, so it also uses their DTOs.
+                file: {
+                  path:
+                    from === 'me'
+                      ? ['**/*.{module,service}.ts', '**/dto/*.ts']
+                      : '**/*.{module,service}.ts',
+                },
               },
             },
           })),

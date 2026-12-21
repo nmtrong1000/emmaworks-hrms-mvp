@@ -55,11 +55,11 @@ import {
   PHONE_PATTERN,
   type SaveEmployee,
 } from '@app/features/employees/models/employee';
-import { DepartmentsStore } from '@app/features/employees/services/departments-store';
+import { DepartmentsStore } from '@app/shared/services/departments-store';
 import { DocumentsSection } from '@app/features/employees/services/documents-section';
-import { PositionsStore } from '@app/features/employees/services/positions-store';
+import { PositionsStore } from '@app/shared/services/positions-store';
 import { ShiftSection } from '@app/features/employees/services/shift-section';
-import { ShiftsStore } from '@app/features/employees/services/shifts-store';
+import { ShiftsStore } from '@app/shared/services/shifts-store';
 
 /** The same rule as CreateEmployeeDto in the API. */
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;

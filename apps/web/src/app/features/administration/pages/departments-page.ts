@@ -21,9 +21,12 @@ import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
-import { NameDialog, type NameDialogData } from '@app/features/employees/components/name-dialog';
-import type { Department } from '@app/features/employees/models/department';
-import { DepartmentsStore } from '@app/features/employees/services/departments-store';
+import {
+  NameDialog,
+  type NameDialogData,
+} from '@app/features/administration/components/name-dialog';
+import type { Department } from '@app/shared/models/department';
+import { DepartmentsStore } from '@app/shared/services/departments-store';
 
 @Component({
   selector: 'app-departments-page',
@@ -46,10 +49,10 @@ export class DepartmentsPage {
   protected readonly table = createTable({
     name: 'departments',
     columns: [
-      { key: 'name', label: 'employees.departments.name', sort: 'name' },
+      { key: 'name', label: 'administration.departments.name', sort: 'name' },
       {
         key: 'employeeCount',
-        label: 'employees.departments.employeeCountHeader',
+        label: 'administration.departments.employeeCountHeader',
         sort: 'employeeCount',
         numeric: true,
         text: ({ employeeCount }: Department) => employeeCount,
@@ -57,18 +60,19 @@ export class DepartmentsPage {
       ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
     ],
     search: 'common.table.search.name',
-    load: (query: QueryParams<'/departments'>) => this.api.getPage('/departments', { query }),
+    load: (query: QueryParams<'/administration/departments'>) =>
+      this.api.getPage('/administration/departments', { query }),
   });
 
   protected add(): void {
-    this.askName('employees.departments.add', '', (name) =>
-      this.api.post('/departments', { name }),
+    this.askName('administration.departments.add', '', (name) =>
+      this.api.post('/administration/departments', { name }),
     );
   }
 
   protected rename(department: Department): void {
-    this.askName('employees.departments.rename', department.name, (name) =>
-      this.api.patch('/departments/{id}', { name }, { path: { id: department.id } }),
+    this.askName('administration.departments.rename', department.name, (name) =>
+      this.api.patch('/administration/departments/{id}', { name }, { path: { id: department.id } }),
     );
   }
 
@@ -78,8 +82,8 @@ export class DepartmentsPage {
         ConfirmDialog,
         createDialogConfig(
           {
-            title: 'employees.departments.delete',
-            message: 'employees.departments.deleteConfirm',
+            title: 'administration.departments.delete',
+            message: 'administration.departments.deleteConfirm',
             confirm: 'common.actions.delete',
             parameters: { name: department.name },
           },
@@ -91,11 +95,13 @@ export class DepartmentsPage {
         filter((confirmed) => confirmed === true),
         switchMap(() => {
           this.busy.set(true);
-          return this.api.delete('/departments/{id}', { path: { id: department.id } });
+          return this.api.delete('/administration/departments/{id}', {
+            path: { id: department.id },
+          });
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.departments.deleted'));
+      .subscribe(this.handle('administration.departments.deleted'));
   }
 
   private askName(title: string, name: string, save: NameDialogData['save']): void {
@@ -103,7 +109,7 @@ export class DepartmentsPage {
       .open<NameDialog, NameDialogData, true>(
         NameDialog,
         createDialogConfig(
-          { title, label: 'employees.departments.name', name, save },
+          { title, label: 'administration.departments.name', name, save },
           this.injector,
         ),
       )
@@ -112,7 +118,7 @@ export class DepartmentsPage {
         filter((saved) => saved === true),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(this.handle('employees.departments.saved'));
+      .subscribe(this.handle('administration.departments.saved'));
   }
 
   private handle(successKey: string) {

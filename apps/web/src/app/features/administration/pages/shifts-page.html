@@ -1,9 +1,9 @@
 <div class="page-head">
   @if (canEdit) {
-    <h1>{{ 'employees.positions.title' | translate }}</h1>
+    <h1>{{ 'administration.shifts.title' | translate }}</h1>
     <button mat-flat-button type="button" (click)="add()">
       <mat-icon>add</mat-icon>
-      {{ 'employees.positions.add' | translate }}
+      {{ 'administration.shifts.add' | translate }}
     </button>
   } @else {
     <h1>{{ 'shell.menu.policies' | translate }}</h1>
@@ -17,30 +17,30 @@
 <app-data-table
   [table]="table"
   [isClickable]="canEdit"
-  emptyIcon="account_tree"
-  [emptyTitle]="'employees.positions.empty' | translate"
-  [emptyMessage]="canEdit ? ('employees.positions.emptyAll' | translate) : null"
+  emptyIcon="event_repeat"
+  [emptyTitle]="'administration.shifts.empty' | translate"
+  [emptyMessage]="canEdit ? ('administration.shifts.emptyAll' | translate) : null"
 >
-  <span *appCell="'name' of table; let position" class="row-name">
+  <span *appCell="'name' of table; let shift" class="row-name">
     @if (canEdit) {
       <button
         type="button"
         class="row-link"
-        (click)="rename(position)"
-        [attr.aria-label]="('common.actions.rename' | translate) + ': ' + position.name"
+        (click)="edit(shift)"
+        [attr.aria-label]="('common.actions.edit' | translate) + ': ' + shift.name"
       >
-        {{ position.name }}
+        {{ shift.name }}
       </button>
     } @else {
-      {{ position.name }}
+      {{ shift.name }}
     }
   </span>
   <button
-    *appCell="'actions' of table; let position"
+    *appCell="'actions' of table; let shift"
     mat-button
     type="button"
     [disabled]="busy()"
-    (click)="remove(position)"
+    (click)="remove(shift)"
   >
     {{ 'common.actions.delete' | translate }}
   </button>

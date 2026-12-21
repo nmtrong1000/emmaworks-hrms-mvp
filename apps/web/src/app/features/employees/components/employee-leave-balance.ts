@@ -217,7 +217,7 @@ export class EmployeeLeaveBalance {
     this.busy.set(true);
     this.api
       .patch(
-        '/employees/{employeeId}/leave-balances/{year}',
+        '/leave/balances/{employeeId}/{year}',
         { openingDays: this.form.controls.openingDays.value.trim().replace(',', '.') },
         { path: { employeeId: this.employee().id, year: this.year } },
       )
@@ -241,7 +241,7 @@ export class EmployeeLeaveBalance {
 
   private load(employeeId: string): Observable<BalanceState> {
     return this.api
-      .get('/employees/{employeeId}/leave-balances/{year}', {
+      .get('/leave/balances/{employeeId}/{year}', {
         path: { employeeId, year: this.year },
       })
       .pipe(

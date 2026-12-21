@@ -67,7 +67,7 @@ function post(actor: Actor, path: string) {
 function correctDay(actor: Actor, employeeId: string, date = '2027-03-10') {
   return world
     .http()
-    .put(`/employees/${employeeId}/attendance-days/${date}`)
+    .patch(`/attendance/days/${employeeId}/${date}`)
     .set('Authorization', actor.token);
 }
 
@@ -185,7 +185,7 @@ describe('AC-6.02 HR approves or rejects a correction request', () => {
     });
 
     it('when HR approves it, then it is approved by HR', async () => {
-      const response = await post(hr, `/correction-requests/${created.id}/approve`)
+      const response = await post(hr, `/attendance/correction-requests/${created.id}/approve`)
         .send({})
         .expect(200);
 
@@ -196,7 +196,7 @@ describe('AC-6.02 HR approves or rejects a correction request', () => {
     });
 
     it('when HR approves it, then the day uses the corrected check-in', async () => {
-      await post(hr, `/correction-requests/${created.id}/approve`).send({}).expect(200);
+      await post(hr, `/attendance/correction-requests/${created.id}/approve`).send({}).expect(200);
 
       const record = await world.prisma.attendanceRecord.findUniqueOrThrow({
         where: {
@@ -207,7 +207,7 @@ describe('AC-6.02 HR approves or rejects a correction request', () => {
     });
 
     it('when HR approves it, then the audit log keeps the original check-in and the reason', async () => {
-      await post(hr, `/correction-requests/${created.id}/approve`).send({}).expect(200);
+      await post(hr, `/attendance/correction-requests/${created.id}/approve`).send({}).expect(200);
 
       const changes = JSON.stringify(await findAuditChanges({ entityType: 'ATTENDANCE_RECORD' }));
       expect(changes).toContain('2027-03-10T01:10:00.000Z');
@@ -215,11 +215,11 @@ describe('AC-6.02 HR approves or rejects a correction request', () => {
     });
 
     it('when HR rejects it without a reason, then it is refused', async () => {
-      await post(hr, `/correction-requests/${created.id}/reject`).send({}).expect(400);
+      await post(hr, `/attendance/correction-requests/${created.id}/reject`).send({}).expect(400);
     });
 
     it('when HR rejects it with a reason, then it is rejected with that reason', async () => {
-      const response = await post(hr, `/correction-requests/${created.id}/reject`)
+      const response = await post(hr, `/attendance/correction-requests/${created.id}/reject`)
         .send({ reason: 'Không có xác nhận' })
         .expect(200);
 
@@ -232,7 +232,11 @@ describe('AC-6.02 HR approves or rejects a correction request', () => {
 
   describe('given Admin is logged in', () => {
     it('when Admin lists the correction requests, then it is forbidden', async () => {
-      await world.http().get('/correction-requests').set('Authorization', admin.token).expect(403);
+      await world
+        .http()
+        .get('/attendance/correction-requests')
+        .set('Authorization', admin.token)
+        .expect(403);
     });
   });
 });
@@ -276,7 +280,7 @@ describe('AC-6.03 HR corrects attendance directly with a note', () => {
     it('when HR views the daily list, then they can correct An’s day but not their own', async () => {
       const response = await world
         .http()
-        .get('/attendance-days?date=2027-03-10')
+        .get('/attendance/days?date=2027-03-10')
         .set('Authorization', hr.token)
         .expect(200);
 
@@ -358,7 +362,7 @@ describe('AC-6.05 only approved overtime that overlaps attendance counts', () =>
     });
 
     it('when HR approves it, then 1 weekday hour counts', async () => {
-      const response = await post(hr, `/overtime-requests/${created.id}/approve`)
+      const response = await post(hr, `/attendance/overtime-requests/${created.id}/approve`)
         .send({})
         .expect(200);
 
@@ -391,7 +395,7 @@ describe('AC-6.05 only approved overtime that overlaps attendance counts', () =>
     it('when HR approves 09:00 to 13:00, then 210 whole minutes count', async () => {
       const created = await submitOvertime(an, saturday);
 
-      const response = await post(hr, `/overtime-requests/${created.id}/approve`)
+      const response = await post(hr, `/attendance/overtime-requests/${created.id}/approve`)
         .send({})
         .expect(200);
 
@@ -413,7 +417,7 @@ describe('AC-6.06 an HR request is decided by another active HR user', () => {
     it('when HR lists the correction requests, then they cannot decide on their own', async () => {
       const response = await world
         .http()
-        .get('/correction-requests')
+        .get('/attendance/correction-requests')
         .set('Authorization', hr.token)
         .expect(200);
 
@@ -421,7 +425,7 @@ describe('AC-6.06 an HR request is decided by another active HR user', () => {
     });
 
     it('when HR approves their own request, then it is refused', async () => {
-      const response = await post(hr, `/correction-requests/${created.id}/approve`)
+      const response = await post(hr, `/attendance/correction-requests/${created.id}/approve`)
         .send({})
         .expect(422);
 
@@ -429,7 +433,7 @@ describe('AC-6.06 an HR request is decided by another active HR user', () => {
     });
 
     it('when Mai rejects it, then it is rejected', async () => {
-      const response = await post(mai, `/correction-requests/${created.id}/reject`)
+      const response = await post(mai, `/attendance/correction-requests/${created.id}/reject`)
         .send({ reason: 'Sai giờ' })
         .expect(200);
 
@@ -458,7 +462,7 @@ describe('AC-6.06 an HR request is decided by another active HR user', () => {
     it('when HR approves their own overtime, then it is self-approved and the audit log says so', async () => {
       const created = await submitOvertime(hr, overtime);
 
-      const response = await post(hr, `/overtime-requests/${created.id}/approve`)
+      const response = await post(hr, `/attendance/overtime-requests/${created.id}/approve`)
         .send({})
         .expect(200);
 
@@ -524,7 +528,7 @@ describe('correction request times', () => {
     });
 
     it('when HR approves his correction, then it is refused', async () => {
-      const response = await post(hr, `/correction-requests/${created.id}/approve`)
+      const response = await post(hr, `/attendance/correction-requests/${created.id}/approve`)
         .send({})
         .expect(422);
 

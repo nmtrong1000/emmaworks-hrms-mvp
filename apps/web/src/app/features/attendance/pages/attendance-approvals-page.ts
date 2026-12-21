@@ -34,7 +34,7 @@ import {
   fromOvertime,
 } from '@app/features/attendance/models/attendance-requests';
 
-type RequestQuery = QueryParams<'/correction-requests'>;
+type RequestQuery = QueryParams<'/attendance/correction-requests'>;
 
 @Component({
   selector: 'app-attendance-approvals-page',
@@ -104,8 +104,10 @@ export class AttendanceApprovalsPage {
       this.confirm(row, 'common.approvals.approveTitle', 'common.approvals.approve').pipe(
         switchMap(() =>
           this.kind === 'overtime'
-            ? this.api.post('/overtime-requests/{id}/approve', null, { path: { id: row.id } })
-            : this.api.post('/correction-requests/{id}/approve', null, {
+            ? this.api.post('/attendance/overtime-requests/{id}/approve', null, {
+                path: { id: row.id },
+              })
+            : this.api.post('/attendance/correction-requests/{id}/approve', null, {
                 path: { id: row.id },
               }),
         ),
@@ -119,8 +121,16 @@ export class AttendanceApprovalsPage {
       name: row.employeeName,
       save: (reason) =>
         this.kind === 'overtime'
-          ? this.api.post('/overtime-requests/{id}/reject', { reason }, { path: { id: row.id } })
-          : this.api.post('/correction-requests/{id}/reject', { reason }, { path: { id: row.id } }),
+          ? this.api.post(
+              '/attendance/overtime-requests/{id}/reject',
+              { reason },
+              { path: { id: row.id } },
+            )
+          : this.api.post(
+              '/attendance/correction-requests/{id}/reject',
+              { reason },
+              { path: { id: row.id } },
+            ),
     };
     this.run(
       this.dialog
@@ -137,10 +147,10 @@ export class AttendanceApprovalsPage {
   private loadPage(query: RequestQuery): Observable<Page<readonly RequestRow[]>> {
     return this.kind === 'overtime'
       ? this.api
-          .getPage('/overtime-requests', { query })
+          .getPage('/attendance/overtime-requests', { query })
           .pipe(map((page) => ({ ...page, items: page.items.map(fromOvertime) })))
       : this.api
-          .getPage('/correction-requests', { query })
+          .getPage('/attendance/correction-requests', { query })
           .pipe(map((page) => ({ ...page, items: page.items.map(fromCorrection) })));
   }
 

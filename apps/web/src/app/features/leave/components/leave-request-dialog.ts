@@ -409,7 +409,7 @@ export class LeaveRequestDialog {
     if (this.loadingMonths.has(month)) return;
     this.loadingMonths.add(month);
     this.api
-      .get('/calendar-months/{month}', { path: { month } })
+      .get('/administration/calendar-months/{month}', { path: { month } })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (calendar) => {

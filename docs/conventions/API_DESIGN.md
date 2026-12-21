@@ -4,11 +4,13 @@ Rules for writing an API route and its DTOs.
 
 ## URLs
 
-- Resources are plural kebab-case nouns: `/employees`, `/leave-requests`, `/public-holidays`.
-- One item: `/<resource>/{id}`, with a UUID id.
-- Nest only a resource that cannot exist without its parent, one level deep: `/employees/{id}/contracts`.
-- An action other than create, update or delete is a `POST` to a verb: `POST /leave-requests/{id}/approve`.
-- The current user's own data is under `/me`: `/me/leave-requests`.
+- A URL starts with the name of its module, set once on the module's controller: `/<module>/<resource>`, such as `/attendance/timesheets`. Only `/health` has no module.
+- A route belongs to the module that owns the data it reads or changes: an employee's leave balance is `/leave/balances/{employeeId}/{year}`, not under `/employees`.
+- Resources are plural kebab-case nouns, without the module's name in them: `/leave/requests`, not `/leave/leave-requests`. The main resource of the Employees module is the module itself: `/employees/{id}`.
+- One item: `/<module>/<resource>/{id}`, with a UUID id.
+- Nest only a resource of the same module that cannot exist without its parent, one level deep: `/employees/{id}/documents`.
+- An action other than create, update or delete is a `POST` to a verb: `POST /leave/requests/{id}/approve`.
+- The current user's own data is under `/me`, in the Me module: `/me/leave-requests`. Its controllers call the services of the modules that own the data; the Me module holds no business rules.
 - No version in the URL.
 
 ## Methods and status codes

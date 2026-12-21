@@ -53,7 +53,7 @@ async function submitted(actor: Actor, body: Record<string, unknown>): Promise<C
 function decide(actor: Actor, id: string, action: 'approve' | 'reject', body = {}) {
   return world
     .http()
-    .post(`/profile-change-requests/${id}/${action}`)
+    .post(`/employees/profile-change-requests/${id}/${action}`)
     .set('Authorization', actor.token)
     .send(body);
 }
@@ -61,7 +61,7 @@ function decide(actor: Actor, id: string, action: 'approve' | 'reject', body = {
 async function listPending(actor: Actor): Promise<ChangeRequest[]> {
   const response = await world
     .http()
-    .get('/profile-change-requests?status=PENDING')
+    .get('/employees/profile-change-requests?status=PENDING')
     .set('Authorization', actor.token)
     .expect(200);
   return readData<ChangeRequest[]>(response);

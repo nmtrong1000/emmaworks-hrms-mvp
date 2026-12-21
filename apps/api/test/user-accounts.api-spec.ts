@@ -29,7 +29,7 @@ async function inviteAn(language: 'VI' | 'EN' = 'VI'): Promise<string> {
 function inviteAdmin(email: string, language: 'VI' | 'EN') {
   return world
     .http()
-    .post('/user-accounts')
+    .post('/administration/user-accounts')
     .set('Authorization', admin.token)
     .send({ email, language });
 }
@@ -37,7 +37,7 @@ function inviteAdmin(email: string, language: 'VI' | 'EN') {
 function changeRole(accountId: string, role: string) {
   return world
     .http()
-    .patch(`/user-accounts/${accountId}`)
+    .patch(`/administration/user-accounts/${accountId}`)
     .set('Authorization', admin.token)
     .send({ role });
 }
@@ -45,7 +45,7 @@ function changeRole(accountId: string, role: string) {
 function postAccountAction(accountId: string, action: string) {
   return world
     .http()
-    .post(`/user-accounts/${accountId}/${action}`)
+    .post(`/administration/user-accounts/${accountId}/${action}`)
     .set('Authorization', admin.token);
 }
 
@@ -131,7 +131,11 @@ describe('AC-3.03 Admin invites an employee by email', () => {
     });
 
     it('when HR lists the accounts, then it is forbidden', async () => {
-      await world.http().get('/user-accounts').set('Authorization', hr.token).expect(403);
+      await world
+        .http()
+        .get('/administration/user-accounts')
+        .set('Authorization', hr.token)
+        .expect(403);
     });
 
     it('when HR invites An, then it is forbidden', async () => {

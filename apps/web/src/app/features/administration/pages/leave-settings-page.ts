@@ -104,18 +104,18 @@ export class LeaveSettingsPage {
         ],
       },
     ],
-    load: (query: QueryParams<'/leave-types'>) => this.api.getPage('/leave-types', { query }),
+    load: (query: QueryParams<'/leave/types'>) => this.api.getPage('/leave/types', { query }),
   });
 
   protected add(): void {
     this.openDialog('administration.leave.addTitle', null, (type) =>
-      this.api.post('/leave-types', type),
+      this.api.post('/leave/types', type),
     );
   }
 
   protected edit(type: LeaveType): void {
     this.openDialog('administration.leave.editTitle', type, (changes) =>
-      this.api.patch('/leave-types/{id}', changes, { path: { id: type.id } }),
+      this.api.patch('/leave/types/{id}', changes, { path: { id: type.id } }),
     );
   }
 
@@ -124,8 +124,8 @@ export class LeaveSettingsPage {
     this.run(
       type.id,
       active
-        ? this.api.post('/leave-types/{id}/activate', null, { path })
-        : this.api.post('/leave-types/{id}/deactivate', null, { path }),
+        ? this.api.post('/leave/types/{id}/activate', null, { path })
+        : this.api.post('/leave/types/{id}/deactivate', null, { path }),
       active ? 'administration.leave.activated' : 'administration.leave.deactivated',
     );
   }

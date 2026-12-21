@@ -60,7 +60,7 @@ export class LeaveCalendarPage {
   protected readonly state = toSignal(
     toObservable(this.month).pipe(
       switchMap((month) =>
-        this.api.get('/leave-calendar-months/{month}', { path: { month } }).pipe(
+        this.api.get('/leave/calendar-months/{month}', { path: { month } }).pipe(
           map((value): MonthState => ({ kind: 'loaded', value, isLoading: false })),
           catchError((error: unknown) =>
             of<MonthState>({ kind: 'failed', errorKey: getErrorKey(error) }),

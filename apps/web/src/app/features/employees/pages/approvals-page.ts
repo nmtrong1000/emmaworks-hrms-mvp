@@ -79,8 +79,8 @@ export class ApprovalsPage {
         default: ['PENDING'],
       },
     ],
-    load: (query: QueryParams<'/profile-change-requests'>) =>
-      this.api.getPage('/profile-change-requests', { query }),
+    load: (query: QueryParams<'/employees/profile-change-requests'>) =>
+      this.api.getPage('/employees/profile-change-requests', { query }),
   });
 
   protected approve(request: ProfileChangeRequest): void {
@@ -103,7 +103,7 @@ export class ApprovalsPage {
           filter((confirmed) => confirmed === true),
           switchMap(() => {
             this.busy.set(true);
-            return this.api.post('/profile-change-requests/{id}/approve', null, {
+            return this.api.post('/employees/profile-change-requests/{id}/approve', null, {
               path: { id: request.id },
             });
           }),
@@ -123,7 +123,7 @@ export class ApprovalsPage {
               hint: 'employees.approvals.reasonHint',
               save: (reason) =>
                 this.api.post(
-                  '/profile-change-requests/{id}/reject',
+                  '/employees/profile-change-requests/{id}/reject',
                   { reason },
                   { path: { id: request.id } },
                 ),

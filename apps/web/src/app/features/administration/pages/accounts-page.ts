@@ -115,7 +115,8 @@ export class AccountsPage {
         options: toEnumOptions('AccountStatus', ACCOUNT_STATUSES),
       },
     ],
-    load: (query: QueryParams<'/user-accounts'>) => this.api.getPage('/user-accounts', { query }),
+    load: (query: QueryParams<'/administration/user-accounts'>) =>
+      this.api.getPage('/administration/user-accounts', { query }),
   });
 
   protected getName(account: UserAccount): string {
@@ -133,7 +134,7 @@ export class AccountsPage {
 
   protected changeRole(account: UserAccount, role: StaffRole): void {
     this.run(
-      this.api.patch('/user-accounts/{id}', { role }, { path: { id: account.id } }),
+      this.api.patch('/administration/user-accounts/{id}', { role }, { path: { id: account.id } }),
       'administration.accounts.roleChanged',
     );
   }
@@ -143,11 +144,15 @@ export class AccountsPage {
       const options = { path: { id: account.id } };
       switch (action) {
         case 'deactivate':
-          return this.api.post('/user-accounts/{id}/deactivate', null, options);
+          return this.api.post('/administration/user-accounts/{id}/deactivate', null, options);
         case 'activate':
-          return this.api.post('/user-accounts/{id}/activate', null, options);
+          return this.api.post('/administration/user-accounts/{id}/activate', null, options);
         case 'resendInvitation':
-          return this.api.post('/user-accounts/{id}/resend-invitation', null, options);
+          return this.api.post(
+            '/administration/user-accounts/{id}/resend-invitation',
+            null,
+            options,
+          );
       }
     };
     this.dialog

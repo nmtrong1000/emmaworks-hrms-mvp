@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, defer, map, of, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
-import type { Shift } from '@app/features/employees/models/shift';
+import type { Shift } from '@app/shared/models/shift';
 
 const PAGE_SIZE = 100;
 
@@ -16,7 +16,7 @@ export class ShiftsStore {
     return defer(() =>
       this.isLoaded
         ? of(undefined)
-        : this.api.getPage('/shifts', { query: { pageSize: PAGE_SIZE } }).pipe(
+        : this.api.getPage('/administration/shifts', { query: { pageSize: PAGE_SIZE } }).pipe(
             tap((page) => {
               this.items.set(page.items);
               this.isLoaded = true;

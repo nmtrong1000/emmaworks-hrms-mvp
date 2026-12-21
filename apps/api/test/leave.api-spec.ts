@@ -69,7 +69,7 @@ beforeEach(async () => {
     officialStartDate: '2024-03-01',
   });
   hr = await world.addActor('mai@emmaworks.store', 'HR', hrEmployeeId);
-  const response = await world.http().get('/leave-types').set('Authorization', admin.token);
+  const response = await world.http().get('/leave/types').set('Authorization', admin.token);
   types = new Map(readData<LeaveType[]>(response).map((type) => [type.code ?? type.id, type]));
 });
 
@@ -147,16 +147,13 @@ async function getBalance(actor: Actor, year?: number): Promise<Balance> {
 }
 
 function getEmployeeBalance(employeeId: string, year: number) {
-  return world
-    .http()
-    .get(`/employees/${employeeId}/leave-balances/${year}`)
-    .set('Authorization', hr.token);
+  return world.http().get(`/leave/balances/${employeeId}/${year}`).set('Authorization', hr.token);
 }
 
 function setOpeningBalance(employeeId: string, days: string) {
   return world
     .http()
-    .patch(`/employees/${employeeId}/leave-balances/2027`)
+    .patch(`/leave/balances/${employeeId}/2027`)
     .set('Authorization', hr.token)
     .send({ openingDays: days });
 }
@@ -176,7 +173,7 @@ async function submitOk(actor: Actor, body: Record<string, unknown>): Promise<Le
 function decide(id: string, action: 'approve' | 'reject' | 'cancel', body = {}, by = hr) {
   return world
     .http()
-    .post(`/leave-requests/${id}/${action}`)
+    .post(`/leave/requests/${id}/${action}`)
     .set('Authorization', by.token)
     .send(body);
 }
@@ -188,7 +185,7 @@ function cancelOwn(actor: Actor, id: string) {
 function changeBalanceRule(code: string, yearlyRules: readonly Record<string, unknown>[]) {
   return world
     .http()
-    .patch(`/leave-types/${typeId(code)}`)
+    .patch(`/leave/types/${typeId(code)}`)
     .set('Authorization', admin.token)
     .send({ balanceRule: { daysPerMonth: '1', carryOverCap: '6', yearlyRules } });
 }
@@ -196,7 +193,7 @@ function changeBalanceRule(code: string, yearlyRules: readonly Record<string, un
 async function addHoliday(date: string): Promise<void> {
   await world
     .http()
-    .post('/working-calendar-entries')
+    .post('/administration/working-calendar-entries')
     .set('Authorization', admin.token)
     .send({ name: 'Nghỉ lễ', type: 'DAY_OFF', startDate: date, endDate: date })
     .expect(201);
@@ -228,7 +225,7 @@ describe('AC-7.01 Admin manages leave types and the annual balance rule', () => 
     it('when Admin adds a leave type, then it has no balance rule', async () => {
       const response = await world
         .http()
-        .post('/leave-types')
+        .post('/leave/types')
         .set('Authorization', admin.token)
         .send({
           name: 'Nghỉ hiếu hỷ',
@@ -260,7 +257,7 @@ describe('AC-7.01 Admin manages leave types and the annual balance rule', () => 
     it('when Admin deactivates annual leave, then it is refused', async () => {
       const response = await world
         .http()
-        .post(`/leave-types/${typeId('ANNUAL')}/deactivate`)
+        .post(`/leave/types/${typeId('ANNUAL')}/deactivate`)
         .set('Authorization', admin.token)
         .expect(422);
 
@@ -939,7 +936,7 @@ describe('AC-7.10 HR sees the approved leave of a day', () => {
     it('when HR views that day, then An is on leave in the morning', async () => {
       const response = await world
         .http()
-        .get('/leave-days')
+        .get('/leave/days')
         .query({ date: '2027-09-10' })
         .set('Authorization', hr.token)
         .expect(200);
@@ -1003,7 +1000,7 @@ describe('leave attachments', () => {
 
       const response = await world
         .http()
-        .get(`/leave-requests/${sick.id}/attachment/download-url`)
+        .get(`/leave/requests/${sick.id}/attachment/download-url`)
         .set('Authorization', hr.token)
         .expect(200);
 

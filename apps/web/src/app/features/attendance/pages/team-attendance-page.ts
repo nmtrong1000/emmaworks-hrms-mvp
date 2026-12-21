@@ -37,14 +37,16 @@ export class TeamAttendancePage {
 
   // Without them the filters have nothing to pick; the list itself still loads.
   private readonly departments = toSignal(
-    this.api.getPage('/departments', { query: { pageSize: OPTIONS_PAGE_SIZE } }).pipe(
-      map((page) => toRecordOptions(page.items)),
-      catchError(() => of([])),
-    ),
+    this.api
+      .getPage('/administration/departments', { query: { pageSize: OPTIONS_PAGE_SIZE } })
+      .pipe(
+        map((page) => toRecordOptions(page.items)),
+        catchError(() => of([])),
+      ),
     { initialValue: [] },
   );
   private readonly shifts = toSignal(
-    this.api.getPage('/shifts', { query: { pageSize: OPTIONS_PAGE_SIZE } }).pipe(
+    this.api.getPage('/administration/shifts', { query: { pageSize: OPTIONS_PAGE_SIZE } }).pipe(
       map((page) => toRecordOptions(page.items)),
       catchError(() => of([])),
     ),
@@ -109,8 +111,8 @@ export class TeamAttendancePage {
         options: ATTENDANCE_STATUS_OPTIONS,
       },
     ],
-    load: (query: QueryParams<'/attendance-days'>) =>
-      this.api.getPage('/attendance-days', { query }),
+    load: (query: QueryParams<'/attendance/days'>) =>
+      this.api.getPage('/attendance/days', { query }),
   });
 
   protected readonly day = computed(() => this.table.getFilterValues('date')[0]);
@@ -119,7 +121,7 @@ export class TeamAttendancePage {
   protected readonly leaveByEmployee = toSignal(
     toObservable(this.day).pipe(
       switchMap((date) =>
-        this.api.get('/leave-days', { query: { date } }).pipe(
+        this.api.get('/leave/days', { query: { date } }).pipe(
           map((list) => new Map(list.items.map((item) => [item.employeeId, item]))),
           catchError(() => of(new Map<string, LeaveDay>())),
         ),

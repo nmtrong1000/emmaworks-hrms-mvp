@@ -22,6 +22,11 @@ import {
   ApiPagedEnvelope,
 } from '@api/common/openapi/api-envelope.decorators';
 import { AdministrationService } from './administration.service';
+import { DepartmentService } from './department.service';
+import { DepartmentDto, SaveDepartmentDto } from './dto/department.dto';
+import { ListUnitsQueryDto } from './dto/list-units.dto';
+import { PositionDto, SavePositionDto } from './dto/position.dto';
+import { ListShiftsQueryDto, SaveShiftDto, ShiftDto } from './dto/shift.dto';
 import { AuditLogEntryDto, ListAuditLogQueryDto } from './dto/audit-log-entry.dto';
 import {
   ChangeRoleDto,
@@ -36,17 +41,148 @@ import {
   SaveWorkingCalendarEntryDto,
   WorkingCalendarEntryDto,
 } from './dto/working-calendar-entry.dto';
+import { PositionService } from './position.service';
+import { ShiftService } from './shift.service';
 import { WorkingCalendarService } from './working-calendar.service';
 
 @ApiTags('administration')
 @ApiBearerAuth()
 @Roles(Role.ADMIN)
-@Controller()
+@Controller('administration')
 export class AdministrationController {
   constructor(
     private readonly administration: AdministrationService,
     private readonly calendar: WorkingCalendarService,
+    private readonly departments: DepartmentService,
+    private readonly positions: PositionService,
+    private readonly shifts: ShiftService,
   ) {}
+
+  @Get('departments')
+  @Roles(Role.HR, Role.ADMIN)
+  @ApiOperation({ summary: 'List departments' })
+  @ApiPagedEnvelope(DepartmentDto)
+  listDepartments(@Query() query: ListUnitsQueryDto): Promise<Paged<DepartmentDto>> {
+    return this.departments.list(query);
+  }
+
+  @Post('departments')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Add a department' })
+  @ApiCreatedEnvelope(DepartmentDto)
+  createDepartment(
+    @Body() body: SaveDepartmentDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<DepartmentDto> {
+    return this.departments.create(body.name, user);
+  }
+
+  @Patch('departments/:id')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Rename a department' })
+  @ApiOkEnvelope(DepartmentDto)
+  renameDepartment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: SaveDepartmentDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<DepartmentDto> {
+    return this.departments.rename(id, body.name, user);
+  }
+
+  @Delete('departments/:id')
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a department that no employee belongs to' })
+  @ApiNoContentResponse()
+  deleteDepartment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<void> {
+    return this.departments.delete(id, user);
+  }
+
+  @Get('positions')
+  @Roles(Role.HR, Role.ADMIN)
+  @ApiOperation({ summary: 'List positions' })
+  @ApiPagedEnvelope(PositionDto)
+  listPositions(@Query() query: ListUnitsQueryDto): Promise<Paged<PositionDto>> {
+    return this.positions.list(query);
+  }
+
+  @Post('positions')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Add a position' })
+  @ApiCreatedEnvelope(PositionDto)
+  createPosition(
+    @Body() body: SavePositionDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<PositionDto> {
+    return this.positions.create(body.name, user);
+  }
+
+  @Patch('positions/:id')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Rename a position' })
+  @ApiOkEnvelope(PositionDto)
+  renamePosition(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: SavePositionDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<PositionDto> {
+    return this.positions.rename(id, body.name, user);
+  }
+
+  @Delete('positions/:id')
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a position that no employee holds' })
+  @ApiNoContentResponse()
+  deletePosition(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<void> {
+    return this.positions.delete(id, user);
+  }
+
+  @Get('shifts')
+  @Roles(Role.HR, Role.ADMIN)
+  @ApiOperation({ summary: 'List shifts' })
+  @ApiPagedEnvelope(ShiftDto)
+  listShifts(@Query() query: ListShiftsQueryDto): Promise<Paged<ShiftDto>> {
+    return this.shifts.list(query);
+  }
+
+  @Post('shifts')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Add a shift; employees without a shift get it from their start date' })
+  @ApiCreatedEnvelope(ShiftDto)
+  createShift(@Body() body: SaveShiftDto, @LoggedInUser() user: CurrentUser): Promise<ShiftDto> {
+    return this.shifts.create(body, user);
+  }
+
+  @Patch('shifts/:id')
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Change a shift; past days keep the times they had' })
+  @ApiOkEnvelope(ShiftDto)
+  updateShift(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: SaveShiftDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ShiftDto> {
+    return this.shifts.update(id, body, user);
+  }
+
+  @Delete('shifts/:id')
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a shift that no employee has or had' })
+  @ApiNoContentResponse()
+  deleteShift(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<void> {
+    return this.shifts.delete(id, user);
+  }
 
   @Get('user-accounts')
   @ApiOperation({ summary: 'List user accounts' })

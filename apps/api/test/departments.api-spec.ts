@@ -14,11 +14,15 @@ beforeEach(async () => {
 });
 
 function postDepartment(actor: Actor, name: string) {
-  return world.http().post('/departments').set('Authorization', actor.token).send({ name });
+  return world
+    .http()
+    .post('/administration/departments')
+    .set('Authorization', actor.token)
+    .send({ name });
 }
 
 function deleteDepartment(id: string) {
-  return world.http().delete(`/departments/${id}`).set('Authorization', admin.token);
+  return world.http().delete(`/administration/departments/${id}`).set('Authorization', admin.token);
 }
 
 describe('AC-3.01 Admin manages departments', () => {
@@ -40,7 +44,11 @@ describe('AC-3.01 Admin manages departments', () => {
     it('when an employee lists them, then it is forbidden', async () => {
       const employee = await world.addActor('an@emmaworks.store', 'EMPLOYEE');
 
-      await world.http().get('/departments').set('Authorization', employee.token).expect(403);
+      await world
+        .http()
+        .get('/administration/departments')
+        .set('Authorization', employee.token)
+        .expect(403);
     });
   });
 
@@ -54,13 +62,13 @@ describe('AC-3.01 Admin manages departments', () => {
     it('when Admin renames it to “Tài chính”, then HR sees the new name', async () => {
       await world
         .http()
-        .patch(`/departments/${id}`)
+        .patch(`/administration/departments/${id}`)
         .set('Authorization', admin.token)
         .send({ name: 'Tài chính' })
         .expect(200);
       const response = await world
         .http()
-        .get('/departments')
+        .get('/administration/departments')
         .set('Authorization', hr.token)
         .expect(200);
 
@@ -97,7 +105,7 @@ describe('AC-3.01 Admin manages departments', () => {
     it('when Admin deletes it, then it is refused', async () => {
       const response = await deleteDepartment(departmentId).expect(422);
 
-      expect(readError(response).code).toBe('EMPLOYEES_DEPARTMENT_IN_USE');
+      expect(readError(response).code).toBe('ADMINISTRATION_DEPARTMENT_IN_USE');
     });
   });
 });

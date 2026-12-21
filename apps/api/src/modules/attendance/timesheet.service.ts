@@ -23,7 +23,10 @@ import {
   CalendarDayType,
   WorkingCalendarService,
 } from '@api/modules/administration/working-calendar.service';
-import { ShiftService, type StaffHistory } from '@api/modules/employees/shift.service';
+import {
+  ShiftAssignmentService,
+  type StaffHistory,
+} from '@api/modules/employees/shift-assignment.service';
 import {
   type ApprovedLeaveDay,
   LeaveRequestService,
@@ -211,7 +214,7 @@ export class TimesheetService {
     private readonly administration: AdministrationService,
     private readonly attendance: AttendanceService,
     private readonly calendar: WorkingCalendarService,
-    private readonly shifts: ShiftService,
+    private readonly shifts: ShiftAssignmentService,
     private readonly leave: LeaveRequestService,
   ) {}
 

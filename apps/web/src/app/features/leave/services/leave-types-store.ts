@@ -15,7 +15,7 @@ export class LeaveTypesStore {
     return defer(() =>
       this.isLoaded
         ? of(undefined)
-        : this.api.get('/leave-types').pipe(
+        : this.api.get('/leave/types').pipe(
             tap((types) => {
               this.items.set(types);
               this.isLoaded = true;

@@ -1,6 +1,6 @@
 ---
 phase: 11
-status: planned
+status: pending
 ---
 
 # Phase 11: Initial data import
