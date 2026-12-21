@@ -8,7 +8,7 @@ date: 2026-12-04
 
 ## Context
 
-The web app keeps its tokens in cookies that its own code reads (ADR 0011), so a script injected through XSS could read a refresh token and use it for up to 30 days. The Content Security Policy of the web app makes such a script unlikely; refresh token rotation limits what a stolen token is worth. Cognito rotates refresh tokens only on the Essentials and Plus feature plans; the user pool was on Lite (ADR 0006). Lite and Essentials are both free up to 10,000 monthly active users per account, and this company has fewer than 100.
+The web app keeps its tokens in cookies that its own code reads, so a script injected through XSS could read a refresh token and use it for up to 30 days. The Content Security Policy of the web app makes such a script unlikely; refresh token rotation limits what a stolen token is worth. Cognito rotates refresh tokens only on the Essentials and Plus feature plans; the user pool was on Lite. Lite and Essentials are both free up to 10,000 monthly active users per account, and this company has fewer than 100.
 
 ## Decision
 

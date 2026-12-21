@@ -16,7 +16,7 @@ Run every AWS service in Asia Pacific (Singapore), `ap-southeast-1`, and the Sup
 
 ## Alternatives
 
-- **Hosting inside Vietnam:** rejected; AWS has no full region in Vietnam and Supabase has no Vietnamese region, so the architecture in ADR 0001–0004 would have to be replaced by self-managed servers.
+- **Hosting inside Vietnam:** rejected; AWS has no full region in Vietnam and Supabase has no Vietnamese region, so the serverless AWS and Supabase architecture would have to be replaced by self-managed servers.
 - **Another AWS region (Tokyo, Sydney, Mumbai):** rejected; farther from users, and the data still leaves Vietnam.
 
 ## Consequences

@@ -8,7 +8,7 @@ date: 2026-12-02
 
 ## Context
 
-API Gateway checks the JWT of every request with its Cognito JWT authorizer before it reaches Lambda (ADR 0006). The API's Role Guard reads the role from the token claims. On a developer machine and in the API tests there is no API Gateway: the API runs as a plain NestJS server, and tests must not call Cognito or need secrets in CI.
+API Gateway checks the JWT of every request with its Cognito JWT authorizer before it reaches Lambda. The API's Role Guard reads the role from the token claims. On a developer machine and in the API tests there is no API Gateway: the API runs as a plain NestJS server, and tests must not call Cognito or need secrets in CI.
 
 ## Decision
 

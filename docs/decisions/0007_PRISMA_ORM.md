@@ -8,7 +8,7 @@ date: 2026-11-29
 
 ## Context
 
-The API is one NestJS application on Lambda (ADR 0002) that talks to PostgreSQL on Supabase through the Supavisor pooler in transaction mode (ADR 0003). The data model is relational: employees, departments, positions, contracts, attendance, leave, holidays and the audit log. The schema will change often during development, and every change must reach staging and production through CI as a migration. Each module adds to the Lambda bundle and to start-up time, and the first request after a quiet period must answer in 2 s or less.
+The API is one NestJS application on Lambda that talks to PostgreSQL on Supabase through the Supavisor pooler in transaction mode. The data model is relational: employees, departments, positions, contracts, attendance, leave, holidays and the audit log. The schema will change often during development, and every change must reach staging and production through CI as a migration. Each module adds to the Lambda bundle and to start-up time, and the first request after a quiet period must answer in 2 s or less.
 
 ## Decision
 

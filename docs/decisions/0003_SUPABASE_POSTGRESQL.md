@@ -25,5 +25,5 @@ Use managed PostgreSQL on Supabase, Singapore region. Only the database is used 
 - About 25 USD / month for the Pro plan, about 80% of the production bill. The spend cap stays on, so the bill cannot go above the plan price.
 - Daily backups kept for 7 days; point-in-time recovery is a paid add-on and is not included. A backup restore is tested before go-live.
 - The staging project stays on the Free plan, has no backups and pauses after 7 days without activity.
-- The database is outside AWS and reached over the internet (see ADR 0004).
-- Supabase becomes a processor of employee personal data; its data processing agreement must be accepted before go-live (see ADR 0005).
+- The database is outside AWS and reached over the internet.
+- Supabase becomes a processor of employee personal data; its data processing agreement must be accepted before go-live.

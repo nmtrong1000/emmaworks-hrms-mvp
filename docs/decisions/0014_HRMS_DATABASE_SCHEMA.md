@@ -8,7 +8,7 @@ date: 2026-12-04
 
 ## Context
 
-Supabase serves a REST and GraphQL Data API next to PostgreSQL. It exposes the `public` schema and grants the `anon` and `authenticated` roles access to its tables; the anon key that reaches it is public by design. Prisma creates tables in `public` unless told otherwise, so in phase 3 every table of the app was readable and writable through the Data API ("Unrestricted" in Supabase). The app does not use the Data API: the API Function connects to PostgreSQL through Prisma as the owner of the tables (ADR 0003, ADR 0007).
+Supabase serves a REST and GraphQL Data API next to PostgreSQL. It exposes the `public` schema and grants the `anon` and `authenticated` roles access to its tables; the anon key that reaches it is public by design. Prisma creates tables in `public` unless told otherwise, so in phase 3 every table of the app was readable and writable through the Data API ("Unrestricted" in Supabase). The app does not use the Data API: the API Function connects to PostgreSQL through Prisma as the owner of the tables.
 
 ## Decision
 

@@ -8,7 +8,7 @@ date: 2026-12-02
 
 ## Context
 
-Users log in to a Cognito user pool (ADR 0006) from our own login screens in the Angular web app (ADR 0008). The web app has to log in with email and password, make a user with a temporary password set a new one, reset a forgotten password with a code sent by email, renew tokens before they expire, keep them between page loads and sign out. The web app sends the access token to the API with every request.
+Users log in to a Cognito user pool from our own login screens in the Angular web app. The web app has to log in with email and password, make a user with a temporary password set a new one, reset a forgotten password with a code sent by email, renew tokens before they expire, keep them between page loads and sign out. The web app sends the access token to the API with every request.
 
 ## Decision
 

@@ -8,7 +8,7 @@ date: 2026-12-04
 
 ## Context
 
-The Mail Service sends every email of the app through SES (ADR 0006): the invitation in phase 3, then leave notifications and reminders. An email is in the recipient's language (NFR-23), and its texts follow the translation rules (docs/conventions/I18N.md). Email clients show HTML with limited CSS: no style blocks they can rely on, no CSS variables. An email can carry an HTML part and a plain text part (`multipart/alternative`); the client shows one of them, and clients or filters that do not use HTML read the text part.
+The Mail Service sends every email of the app through SES: the invitation in phase 3, then leave notifications and reminders. An email is in the recipient's language (NFR-23), and its texts follow the translation rules (docs/conventions/I18N.md). Email clients show HTML with limited CSS: no style blocks they can rely on, no CSS variables. An email can carry an HTML part and a plain text part (`multipart/alternative`); the client shows one of them, and clients or filters that do not use HTML read the text part.
 
 ## Decision
 
