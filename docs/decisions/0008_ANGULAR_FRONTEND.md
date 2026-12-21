@@ -8,7 +8,7 @@ date: 2026-11-29
 
 ## Context
 
-The web app is a single-page app for three roles (Admin, HR, Employee). Most screens are forms and tables: employee records, contracts, attendance, leave requests, approvals and reports. The menu and routes depend on the role. The UI is in Vietnamese and English, must work on phones from 360 px wide, and must load in 3 s or less on 4G. The API is built with NestJS (ADR 0002), and the same small team builds both sides.
+The web app is a single-page app for three roles (Admin, HR, Employee). Most screens are forms and tables: employee records, contracts, attendance, leave requests, approvals and reports. The menu and routes depend on the role. The UI is in Vietnamese and English, must work on phones from 360 px wide, and must load in 3 s or less on 4G. The API is built with NestJS, and the same small team builds both sides.
 
 ## Decision
 
@@ -16,7 +16,7 @@ Build the web app with Angular and TypeScript, using Angular Material for compon
 
 ## Alternatives
 
-- **React (with Vite or Next.js):** rejected. Routing, forms, state and component libraries each have to be chosen and kept compatible, which is a set of decisions and upgrades to maintain for a small team. Next.js server rendering adds a server, which conflicts with static hosting and ADR 0001.
+- **React (with Vite or Next.js):** rejected. Routing, forms, state and component libraries each have to be chosen and kept compatible, which is a set of decisions and upgrades to maintain for a small team. Next.js server rendering adds a server, which conflicts with static hosting and the serverless setup.
 - **Vue:** rejected. Smaller choice of form and table component libraries at the level of Angular Material, and the same "choose each piece" cost as React, only less of it.
 
 ## Consequences

@@ -1,45 +1,30 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { findIdsByText } from '@api/common/database/text-search';
-import { toMomentFilter } from '@api/common/datetime/date';
-import { FileService, LINK_VALID_SECONDS } from '@api/common/files/file.service';
+import { FileService } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
-import { Paged, getPageWindow } from '@api/common/http/paged';
-import type { EmployeeDocument, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
-import {
-  AdministrationService,
-  canApprove,
-} from '@api/modules/administration/administration.service';
+import { canApprove } from '@api/modules/administration/administration.queries';
 import {
   type CreateDocumentDto,
   type CreateDocumentUploadDto,
   DOCUMENT_CONTENT_TYPES,
   DOCUMENT_MAX_BYTES,
   type DocumentContentType,
-  type DocumentSortField,
   type DocumentUploadDto,
-  type DownloadLinkDto,
   type EmployeeDocumentDto,
-  type ListDocumentsQueryDto,
 } from './dto/employee-document.dto';
 import { EmployeesErrorCode } from './employees.errors';
-
-export function getDocumentKey(employeeId: string, documentId: string): string {
-  return `${getDocumentFolder(employeeId)}${documentId}`;
-}
-
-export function getDocumentFolder(employeeId: string): string {
-  return `employees/${employeeId}/`;
-}
-
-function getExpiry(): string {
-  return new Date(Date.now() + LINK_VALID_SECONDS * 1000).toISOString();
-}
+import { AdministrationQueries } from '@api/modules/administration/administration.queries';
+import {
+  EmployeeDocumentQueries,
+  getDocumentKey,
+  getDocumentFolder,
+  getExpiry,
+  toDocumentDto,
+} from './employee-document.queries';
 
 function isAllowedContentType(value: string): value is DocumentContentType {
   return Object.hasOwn(DOCUMENT_CONTENT_TYPES, value);
@@ -50,34 +35,14 @@ function isOfContentType(fileName: string, contentType: DocumentContentType): bo
   return DOCUMENT_CONTENT_TYPES[contentType].some((allowed) => allowed === extension);
 }
 
-function toDocumentDto(document: EmployeeDocument): EmployeeDocumentDto {
-  return {
-    id: document.id,
-    employeeId: document.employeeId,
-    type: document.type,
-    fileName: document.fileName,
-    contentType: document.contentType,
-    sizeBytes: document.sizeBytes,
-    createdAt: document.createdAt.toISOString(),
-  };
-}
-
-const SORT_COLUMNS: SortColumns<
-  DocumentSortField,
-  Prisma.EmployeeDocumentOrderByWithRelationInput
-> = {
-  fileName: (direction) => ({ fileName: direction }),
-  type: (direction) => ({ type: direction }),
-  createdAt: (direction) => ({ createdAt: direction }),
-};
-
 @Injectable()
 export class EmployeeDocumentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FileService,
     private readonly auditLog: AuditLogService,
-    private readonly administration: AdministrationService,
+    private readonly administrationQueries: AdministrationQueries,
+    private readonly employeeDocumentQueries: EmployeeDocumentQueries,
   ) {}
 
   async createUpload(
@@ -85,7 +50,7 @@ export class EmployeeDocumentService {
     input: CreateDocumentUploadDto,
     actor: CurrentUser,
   ): Promise<DocumentUploadDto> {
-    await this.findEmployeeId(employeeId);
+    await this.employeeDocumentQueries.findEmployeeId(employeeId);
     await this.refuseOwnDocuments(employeeId, actor);
     if (!isOfContentType(input.fileName, input.contentType)) {
       throw new BusinessException(
@@ -107,7 +72,7 @@ export class EmployeeDocumentService {
     input: CreateDocumentDto,
     actor: CurrentUser,
   ): Promise<EmployeeDocumentDto> {
-    await this.findEmployeeId(employeeId);
+    await this.employeeDocumentQueries.findEmployeeId(employeeId);
     await this.refuseOwnDocuments(employeeId, actor);
     const file = await this.files.findFile(input.uploadKey);
     if (file === null) {
@@ -131,7 +96,7 @@ export class EmployeeDocumentService {
     const id = randomUUID();
     const key = getDocumentKey(employeeId, id);
     await this.files.moveFile(input.uploadKey, key);
-    const actorAccountId = await this.administration.getActorAccountId(actor);
+    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
     try {
       const document = await this.prisma.$transaction(async (client) => {
         const created = await client.employeeDocument.create({
@@ -166,55 +131,10 @@ export class EmployeeDocumentService {
     }
   }
 
-  async listDocuments(
-    employeeId: string,
-    query: ListDocumentsQueryDto,
-  ): Promise<Paged<EmployeeDocumentDto>> {
-    await this.findEmployeeId(employeeId);
-    const where: Prisma.EmployeeDocumentWhereInput = {
-      employeeId,
-      type: { in: query.type },
-      createdAt: toMomentFilter(query),
-      id:
-        query.q === undefined
-          ? undefined
-          : { in: await findIdsByText(this.prisma, 'employee_documents', ['file_name'], query.q) },
-    };
-    const [documents, total] = await Promise.all([
-      this.prisma.employeeDocument.findMany({
-        where,
-        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [{ createdAt: 'desc' }, { id: 'asc' }]),
-        ...getPageWindow(query),
-      }),
-      this.prisma.employeeDocument.count({ where }),
-    ]);
-    return Paged.of(documents.map(toDocumentDto), total, query);
-  }
-
-  async listOwnDocuments(
-    user: CurrentUser,
-    query: ListDocumentsQueryDto,
-  ): Promise<Paged<EmployeeDocumentDto>> {
-    return this.listDocuments(await this.requireOwnEmployeeId(user), query);
-  }
-
-  async createOwnDownloadLink(user: CurrentUser, documentId: string): Promise<DownloadLinkDto> {
-    return this.createDownloadLink(await this.requireOwnEmployeeId(user), documentId);
-  }
-
-  async createDownloadLink(employeeId: string, documentId: string): Promise<DownloadLinkDto> {
-    const document = await this.findDocument(employeeId, documentId);
-    const url = await this.files.createDownloadUrl(
-      getDocumentKey(employeeId, document.id),
-      document.fileName,
-    );
-    return { url, expiresAt: getExpiry() };
-  }
-
   async deleteDocument(employeeId: string, documentId: string, actor: CurrentUser): Promise<void> {
-    const document = await this.findDocument(employeeId, documentId);
+    const document = await this.employeeDocumentQueries.findDocument(employeeId, documentId);
     await this.refuseOwnDocuments(employeeId, actor);
-    const actorAccountId = await this.administration.getActorAccountId(actor);
+    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
     // The file first: if S3 fails, the document stays and HR tries again. So a profile has a file
     // only while it has its row, which deleteFilesOf relies on.
     await this.files.deleteFile(getDocumentKey(employeeId, document.id));
@@ -248,39 +168,11 @@ export class EmployeeDocumentService {
   }
 
   private async refuseOwnDocuments(employeeId: string, actor: CurrentUser): Promise<void> {
-    if (!canApprove(await this.administration.getApprover(actor), employeeId)) {
+    if (!canApprove(await this.administrationQueries.getApprover(actor), employeeId)) {
       throw new BusinessException(
         EmployeesErrorCode.OWN_DOCUMENTS,
         'Another active HR user manages your documents',
       );
     }
-  }
-
-  private async requireOwnEmployeeId(user: CurrentUser): Promise<string> {
-    const employeeId = await this.administration.getEmployeeIdOf(user);
-    if (employeeId === null) {
-      throw new NotFoundException('You have no employee profile');
-    }
-    return employeeId;
-  }
-
-  private async findEmployeeId(employeeId: string): Promise<void> {
-    const employee = await this.prisma.employee.findUnique({
-      where: { id: employeeId },
-      select: { id: true },
-    });
-    if (employee === null) {
-      throw new NotFoundException('No such employee');
-    }
-  }
-
-  private async findDocument(employeeId: string, documentId: string): Promise<EmployeeDocument> {
-    const document = await this.prisma.employeeDocument.findFirst({
-      where: { id: documentId, employeeId },
-    });
-    if (document === null) {
-      throw new NotFoundException('No such document');
-    }
-    return document;
   }
 }

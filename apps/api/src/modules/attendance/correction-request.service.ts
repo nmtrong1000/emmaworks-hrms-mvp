@@ -2,92 +2,45 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { findIdsByText } from '@api/common/database/text-search';
 import { isUniqueViolation } from '@api/common/database/prisma-errors';
-import { formatDay, parseDay, toDayFilter } from '@api/common/datetime/date';
+import { formatDay, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
-import { Paged, getPageWindow } from '@api/common/http/paged';
-import { Prisma } from '@api/generated/prisma/client';
+import { type CorrectionRequest, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, CorrectionRequestStatus } from '@api/generated/prisma/enums';
-import {
-  AdministrationService,
-  type Approver,
-  canApprove,
-  isSelfApproval,
-} from '@api/modules/administration/administration.service';
-import { EmployeesService } from '@api/modules/employees/employees.service';
+import { isSelfApproval } from '@api/modules/administration/administration.queries';
 import { AttendanceErrorCode } from './attendance.errors';
 import { AttendanceService } from './attendance.service';
 import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
 import type {
-  AttendanceRequestSortField,
   CorrectionRequestDto,
   CreateCorrectionRequestDto,
-  ListCorrectionRequestsQueryDto,
   RejectRequestDto,
 } from './dto/requests.dto';
-
-const WITH_EMPLOYEE = { employee: { select: { code: true, fullName: true } } } as const;
-const SORT_COLUMNS: SortColumns<
-  AttendanceRequestSortField,
-  Prisma.CorrectionRequestOrderByWithRelationInput
-> = {
-  employeeName: (direction) => ({ employee: { fullName: direction } }),
-  workDate: (direction) => ({ workDate: direction }),
-  reason: (direction) => ({ reason: direction }),
-  status: (direction) => ({ status: direction }),
-  createdAt: (direction) => ({ createdAt: direction }),
-};
-
-type RequestWithEmployee = Prisma.CorrectionRequestGetPayload<{
-  include: typeof WITH_EMPLOYEE;
-}>;
-
-function toCorrectionRequestDto(
-  request: RequestWithEmployee,
-  approver: Approver,
-): CorrectionRequestDto {
-  return {
-    id: request.id,
-    employeeId: request.employeeId,
-    employeeCode: request.employee.code,
-    employeeName: request.employee.fullName,
-    workDate: formatDay(request.workDate),
-    proposedCheckInAt: request.proposedCheckInAt.toISOString(),
-    proposedCheckOutAt: request.proposedCheckOutAt?.toISOString() ?? null,
-    reason: request.reason,
-    status: request.status,
-    rejectionReason: request.rejectionReason,
-    createdAt: request.createdAt.toISOString(),
-    decidedAt: request.decidedAt?.toISOString() ?? null,
-    selfApproved: request.selfApproved,
-    canDecide:
-      request.status === CorrectionRequestStatus.PENDING &&
-      canApprove(approver, request.employeeId),
-  };
-}
+import { AdministrationQueries } from '@api/modules/administration/administration.queries';
+import { CorrectionRequestQueries } from './correction-request.queries';
+import { AttendanceQueries } from './attendance.queries';
 
 @Injectable()
 export class CorrectionRequestService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly employees: EmployeesService,
-    private readonly administration: AdministrationService,
     private readonly attendance: AttendanceService,
+    private readonly administrationQueries: AdministrationQueries,
+    private readonly attendanceQueries: AttendanceQueries,
+    private readonly correctionRequestQueries: CorrectionRequestQueries,
   ) {}
 
   async submit(
     input: CreateCorrectionRequestDto,
     user: CurrentUser,
   ): Promise<CorrectionRequestDto> {
-    const employeeId = await this.attendance.requireOwnEmployeeId(user);
+    const employeeId = await this.attendanceQueries.requireOwnEmployeeId(user);
     const checkInAt = new Date(input.proposedCheckInAt);
     const checkOutAt = input.proposedCheckOutAt ? new Date(input.proposedCheckOutAt) : null;
     refuseInvalidTimes(input.workDate, checkInAt, checkOutAt);
-    await this.attendance.refuseOutsideEmployment(employeeId, input.workDate);
-    const approver = await this.administration.getApprover(user);
+    await this.attendanceQueries.refuseOutsideEmployment(employeeId, input.workDate);
+    const approver = await this.administrationQueries.getApprover(user);
     try {
       const request = await this.prisma.$transaction(async (client) => {
         const created = await client.correctionRequest.create({
@@ -98,7 +51,6 @@ export class CorrectionRequestService {
             proposedCheckOutAt: checkOutAt,
             reason: input.reason,
           },
-          include: WITH_EMPLOYEE,
         });
         await this.auditLog.record(client, {
           actorAccountId: approver.accountId,
@@ -116,7 +68,7 @@ export class CorrectionRequestService {
         });
         return created;
       });
-      return toCorrectionRequestDto(request, approver);
+      return await this.correctionRequestQueries.get(request.id, approver);
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new BusinessException(
@@ -128,34 +80,11 @@ export class CorrectionRequestService {
     }
   }
 
-  async listOwn(
-    query: ListCorrectionRequestsQueryDto,
-    user: CurrentUser,
-  ): Promise<Paged<CorrectionRequestDto>> {
-    const employeeId = await this.attendance.requireOwnEmployeeId(user);
-    return this.list(
-      { employeeId, ...(await this.getSearch(query, true)) },
-      query,
-      await this.administration.getApprover(user),
-    );
-  }
-
-  async listAll(
-    query: ListCorrectionRequestsQueryDto,
-    user: CurrentUser,
-  ): Promise<Paged<CorrectionRequestDto>> {
-    return this.list(
-      await this.getSearch(query, false),
-      query,
-      await this.administration.getApprover(user),
-    );
-  }
-
   async cancel(id: string, user: CurrentUser): Promise<CorrectionRequestDto> {
-    const employeeId = await this.attendance.requireOwnEmployeeId(user);
+    const employeeId = await this.attendanceQueries.requireOwnEmployeeId(user);
     const request = await this.find(id);
     if (request.employeeId !== employeeId) throw new NotFoundException('No such request');
-    const approver = await this.administration.getApprover(user);
+    const approver = await this.administrationQueries.getApprover(user);
     const cancelled = await this.prisma.$transaction(async (client) => {
       const saved = await this.close(client, request, {
         status: CorrectionRequestStatus.CANCELLED,
@@ -163,11 +92,11 @@ export class CorrectionRequestService {
       await this.recordStatus(client, request, saved, approver.accountId);
       return saved;
     });
-    return toCorrectionRequestDto(cancelled, approver);
+    return this.correctionRequestQueries.get(cancelled.id, approver);
   }
 
   async approve(id: string, user: CurrentUser): Promise<CorrectionRequestDto> {
-    const approver = await this.administration.getApprover(user);
+    const approver = await this.administrationQueries.getApprover(user);
     const request = await this.find(id);
     if (request.status !== CorrectionRequestStatus.PENDING)
       throw new BusinessException(
@@ -176,7 +105,7 @@ export class CorrectionRequestService {
       );
     refuseOwnRequest(approver, request.employeeId);
     const workDate = formatDay(request.workDate);
-    await this.attendance.refuseOutsideEmployment(request.employeeId, workDate);
+    await this.attendanceQueries.refuseOutsideEmployment(request.employeeId, workDate);
     const selfApproved = isSelfApproval(approver, request.employeeId);
     const approved = await this.prisma.$transaction(async (client) => {
       const saved = await this.close(client, request, {
@@ -201,7 +130,7 @@ export class CorrectionRequestService {
       ]);
       return saved;
     });
-    return toCorrectionRequestDto(approved, approver);
+    return this.correctionRequestQueries.get(approved.id, approver);
   }
 
   async reject(
@@ -209,7 +138,7 @@ export class CorrectionRequestService {
     input: RejectRequestDto,
     user: CurrentUser,
   ): Promise<CorrectionRequestDto> {
-    const approver = await this.administration.getApprover(user);
+    const approver = await this.administrationQueries.getApprover(user);
     const request = await this.find(id);
     if (request.status !== CorrectionRequestStatus.PENDING)
       throw new BusinessException(
@@ -229,68 +158,20 @@ export class CorrectionRequestService {
       ]);
       return saved;
     });
-    return toCorrectionRequestDto(rejected, approver);
+    return this.correctionRequestQueries.get(rejected.id, approver);
   }
 
-  private async list(
-    scope: Prisma.CorrectionRequestWhereInput,
-    query: ListCorrectionRequestsQueryDto,
-    approver: Approver,
-  ): Promise<Paged<CorrectionRequestDto>> {
-    const where: Prisma.CorrectionRequestWhereInput = {
-      ...scope,
-      status: { in: query.status },
-      workDate: toDayFilter(query),
-    };
-    const [requests, total] = await Promise.all([
-      this.prisma.correctionRequest.findMany({
-        where,
-        include: WITH_EMPLOYEE,
-        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [
-          { status: 'asc' },
-          { createdAt: 'desc' },
-          { id: 'asc' },
-        ]),
-        ...getPageWindow(query),
-      }),
-      this.prisma.correctionRequest.count({ where }),
-    ]);
-    return Paged.of(
-      requests.map((request) => toCorrectionRequestDto(request, approver)),
-      total,
-      query,
-    );
-  }
-
-  private async getSearch(
-    query: ListCorrectionRequestsQueryDto,
-    own: boolean,
-  ): Promise<Prisma.CorrectionRequestWhereInput> {
-    if (query.q === undefined) {
-      return {};
-    }
-    // Every own request has the same name, so a match in it says nothing.
-    const [employeeIds, ids] = await Promise.all([
-      own ? [] : this.employees.findIdsByPerson(query.q),
-      findIdsByText(this.prisma, 'correction_requests', ['reason'], query.q),
-    ]);
-    return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
-  }
-
-  private async find(id: string): Promise<RequestWithEmployee> {
-    const request = await this.prisma.correctionRequest.findUnique({
-      where: { id },
-      include: WITH_EMPLOYEE,
-    });
+  private async find(id: string): Promise<CorrectionRequest> {
+    const request = await this.prisma.correctionRequest.findUnique({ where: { id } });
     if (request === null) throw new NotFoundException('No such request');
     return request;
   }
 
   private async close(
     client: Prisma.TransactionClient,
-    request: RequestWithEmployee,
+    request: CorrectionRequest,
     data: Prisma.CorrectionRequestUncheckedUpdateManyInput,
-  ): Promise<RequestWithEmployee> {
+  ): Promise<CorrectionRequest> {
     const result = await client.correctionRequest.updateMany({
       where: { id: request.id, status: CorrectionRequestStatus.PENDING },
       data,
@@ -300,16 +181,13 @@ export class CorrectionRequestService {
         AttendanceErrorCode.REQUEST_NOT_PENDING,
         'The request is no longer pending',
       );
-    return client.correctionRequest.findUniqueOrThrow({
-      where: { id: request.id },
-      include: WITH_EMPLOYEE,
-    });
+    return client.correctionRequest.findUniqueOrThrow({ where: { id: request.id } });
   }
 
   private async recordStatus(
     client: Prisma.TransactionClient,
-    before: RequestWithEmployee,
-    after: RequestWithEmployee,
+    before: CorrectionRequest,
+    after: CorrectionRequest,
     actorAccountId: string | null,
     extra: readonly AuditChange[] = [],
   ): Promise<void> {

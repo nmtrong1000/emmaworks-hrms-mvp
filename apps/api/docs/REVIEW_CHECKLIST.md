@@ -24,7 +24,9 @@
 - DON'T log names, emails, phone numbers, ID numbers or document contents.
 - DON'T log secrets or tokens.
 - DON'T put file contents in a request or response body.
-- DON'T query another module's data directly.
+- DON'T write another module's tables.
+- DON'T read another module's tables outside `*.queries.ts`.
+- DON'T check a rule against saved rows and then write without `takeLock` first in the same transaction, unless a unique constraint or a conditional update enforces the rule.
 
 ## TypeScript
 

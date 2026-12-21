@@ -1,5 +1,5 @@
 import { Gender } from '@api/generated/prisma/enums';
-import type { LeavePolicyValues } from '@api/modules/leave/leave-type.service';
+import type { LeavePolicyValues } from '@api/modules/leave/leave-type.queries';
 import { HALF_DAYS_PATTERN, toHalfDays } from './leave-days';
 
 // Type aliases, not interfaces: Prisma takes them as JSON input.

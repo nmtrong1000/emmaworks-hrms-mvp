@@ -191,7 +191,7 @@ unset DB_URL
 
 ### A4a. Create the column encryption key
 
-The API encrypts national ID and bank account numbers with this key ([ADR 0017](decisions/0017_COLUMN_ENCRYPTION.md)). An environment deployed before phase 4 needs this step once, before its next deploy. The key is generated straight into the parameter, so it never shows on the screen:
+The API encrypts national ID and bank account numbers with this key. An environment deployed before phase 4 needs this step once, before its next deploy. The key is generated straight into the parameter, so it never shows on the screen:
 
 ```sh
 aws ssm put-parameter --profile <profile name> --region ap-southeast-1 \

@@ -26,4 +26,4 @@ Run the API and the scheduled jobs on AWS Lambda, called through Amazon API Gate
 - Ten times more requests would add only about 2–3 USD / month.
 - After a quiet period the first request can take 1–2 s while Lambda starts NestJS. The bundle is kept small with esbuild.
 - Hard limits shape the design: API Gateway times out after 30 s and Lambda accepts up to 6 MB per request, so files go straight to S3 and the monthly Excel export is built once and downloaded from S3.
-- Lambda instances are short-lived and many, so database connections must go through a pooler (see ADR 0003).
+- Lambda instances are short-lived and many, so database connections must go through a pooler.

@@ -1,4 +1,4 @@
-import { CalendarDayType } from '@api/modules/administration/working-calendar.service';
+import { CalendarDayType } from '@api/modules/administration/working-calendar.queries';
 
 export interface TimeSpan {
   readonly startAt: Date;

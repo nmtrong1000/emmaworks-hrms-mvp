@@ -52,6 +52,10 @@ import { EmployeeDocumentService } from './employee-document.service';
 import { EmployeesService } from './employees.service';
 import { ProfileChangeRequestService } from './profile-change-request.service';
 import { ShiftAssignmentService } from './shift-assignment.service';
+import { EmployeesQueries } from './employees.queries';
+import { EmployeeDocumentQueries } from './employee-document.queries';
+import { ProfileChangeRequestQueries } from './profile-change-request.queries';
+import { ShiftAssignmentQueries } from './shift-assignment.queries';
 
 @ApiTags('employees')
 @ApiBearerAuth()
@@ -62,6 +66,10 @@ export class EmployeesController {
     private readonly documents: EmployeeDocumentService,
     private readonly requests: ProfileChangeRequestService,
     private readonly shiftAssignments: ShiftAssignmentService,
+    private readonly employeesQueries: EmployeesQueries,
+    private readonly employeeDocumentQueries: EmployeeDocumentQueries,
+    private readonly profileChangeRequestQueries: ProfileChangeRequestQueries,
+    private readonly shiftAssignmentQueries: ShiftAssignmentQueries,
   ) {}
 
   // Before the :id routes, so the path is not read as an employee id.
@@ -73,7 +81,7 @@ export class EmployeesController {
     @Query() query: ListProfileChangeRequestsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<ProfileChangeRequestDto>> {
-    return this.requests.listAllRequests(query, user);
+    return this.profileChangeRequestQueries.listAllRequests(query, user);
   }
 
   @Post('profile-change-requests/:id/approve')
@@ -109,7 +117,7 @@ export class EmployeesController {
     @Query() query: ListEmployeesQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<EmployeeListItemDto>> {
-    return this.employees.listEmployees(query, user);
+    return this.employeesQueries.listEmployees(query, user);
   }
 
   @Get(':id')
@@ -120,7 +128,7 @@ export class EmployeesController {
     @Param('id', ParseUUIDPipe) id: string,
     @LoggedInUser() user: CurrentUser,
   ): Promise<EmployeeDto> {
-    return this.employees.getEmployee(id, user);
+    return this.employeesQueries.getEmployee(id, user);
   }
 
   @Post()
@@ -191,7 +199,7 @@ export class EmployeesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: ListShiftAssignmentsQueryDto,
   ): Promise<Paged<ShiftAssignmentDto>> {
-    return this.shiftAssignments.listAssignments(id, query);
+    return this.shiftAssignmentQueries.listAssignments(id, query);
   }
 
   @Post(':id/shift-assignments')
@@ -251,7 +259,7 @@ export class EmployeesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: ListDocumentsQueryDto,
   ): Promise<Paged<EmployeeDocumentDto>> {
-    return this.documents.listDocuments(id, query);
+    return this.employeeDocumentQueries.listDocuments(id, query);
   }
 
   @Get(':id/documents/:documentId/download-url')
@@ -262,7 +270,7 @@ export class EmployeesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('documentId', ParseUUIDPipe) documentId: string,
   ): Promise<DownloadLinkDto> {
-    return this.documents.createDownloadLink(id, documentId);
+    return this.employeeDocumentQueries.createDownloadLink(id, documentId);
   }
 
   @Delete(':id/documents/:documentId')

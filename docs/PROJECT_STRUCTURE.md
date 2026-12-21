@@ -35,8 +35,8 @@ emmaworks-hrms/
 │           │   └── <module-name>/          # employees, attendance, leave, administration, reports, me
 │           │       ├── <module-name>.module.ts
 │           │       ├── <module-name>.controller.ts   # the module's only controller: routes, roles allowed per route
-│           │       ├── <module-name>.service.ts      # business logic, queries through Prisma
-│           │       ├── <topic>.service.ts            # more services when the module grows, one per topic
+│           │       ├── <topic>.service.ts            # changes: writes only this module's tables
+│           │       ├── <topic>.queries.ts            # reads, never writes: may join any module's tables
 │           │       ├── <module-name>.errors.ts       # business error codes of the module
 │           │       ├── dto/                # request and response shapes, validation
 │           │       ├── adapter/            # wrappers around an outside service the module calls

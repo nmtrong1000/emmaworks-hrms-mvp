@@ -5,18 +5,18 @@ import { PrismaService } from '@api/common/database/prisma.service';
 import { formatDay, getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { EmployeeStatus, LeaveRequestStatus } from '@api/generated/prisma/enums';
-import { WorkingCalendarService } from '@api/modules/administration/working-calendar.service';
-import { EmployeesService } from '@api/modules/employees/employees.service';
 import type { LeaveCalendarItemDto, LeaveCalendarMonthDto } from './dto/leave-calendar.dto';
 import { isCalendarMonth, listMonthWeekDays } from './helpers/leave-calendar';
 import { LeaveErrorCode } from './leave.errors';
+import { WorkingCalendarQueries } from '@api/modules/administration/working-calendar.queries';
+import { EmployeesQueries } from '@api/modules/employees/employees.queries';
 
 @Injectable()
-export class LeaveCalendarService {
+export class LeaveCalendarQueries {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly workingCalendar: WorkingCalendarService,
-    private readonly employees: EmployeesService,
+    private readonly workingCalendarQueries: WorkingCalendarQueries,
+    private readonly employeesQueries: EmployeesQueries,
   ) {}
 
   async getMonth(month: string, user: CurrentUser): Promise<LeaveCalendarMonthDto> {
@@ -30,9 +30,9 @@ export class LeaveCalendarService {
     const from = dates[0];
     const to = dates[dates.length - 1];
     const [days, leaves, birthdays] = await Promise.all([
-      this.workingCalendar.getDays(from, to),
+      this.workingCalendarQueries.getDays(from, to),
       this.listLeaves(from, to, user.role === Role.HR),
-      this.employees.listActiveBirthdays(from, to),
+      this.employeesQueries.listActiveBirthdays(from, to),
     ]);
     return { month, days, leaves, birthdays };
   }

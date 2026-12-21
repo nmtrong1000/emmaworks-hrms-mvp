@@ -8,7 +8,7 @@ date: 2026-11-29
 
 ## Context
 
-The web app (Angular, ADR 0008) and the API (NestJS, ADR 0002) live in the same pnpm workspace and exchange JSON: request bodies, response bodies, enums such as roles and request statuses, and error codes. Both are written in TypeScript. API request and response shapes are NestJS DTO classes with `class-validator` and `@nestjs/swagger` decorators. In the web app, features call one API Client in `core/`, and the HTTP Interceptor adds the JWT.
+The web app (Angular) and the API (NestJS) live in the same pnpm workspace and exchange JSON: request bodies, response bodies, enums such as roles and request statuses, and error codes. Both are written in TypeScript. API request and response shapes are NestJS DTO classes with `class-validator` and `@nestjs/swagger` decorators. In the web app, features call one API Client in `core/`, and the HTTP Interceptor adds the JWT.
 
 ## Decision
 

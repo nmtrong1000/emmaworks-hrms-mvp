@@ -3,78 +3,48 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { Role } from '@api/common/auth/role';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
-import { formatDay, formatOptionalDay, parseDay, toMomentFilter } from '@api/common/datetime/date';
+import { parseDay } from '@api/common/datetime/date';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { isUniqueViolation, isUniqueViolationOn } from '@api/common/database/prisma-errors';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
-import { Paged, getPageWindow } from '@api/common/http/paged';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
 import { Prisma } from '@api/generated/prisma/client';
-import type { Employee, ProfileChangeRequest } from '@api/generated/prisma/client';
+import type { ProfileChangeRequest } from '@api/generated/prisma/client';
 import {
   AuditAction,
   AuditEntityType,
-  ContractType,
-  Gender,
   ProfileChangeRequestStatus,
 } from '@api/generated/prisma/enums';
 import {
   type AccountContact,
-  AdministrationService,
   type Approver,
   canApprove,
   isSelfApproval,
-} from '@api/modules/administration/administration.service';
+} from '@api/modules/administration/administration.queries';
 import type {
   CreateProfileChangeRequestDto,
-  ListProfileChangeRequestsQueryDto,
-  ProfileChangeDto,
   ProfileChangeRequestDto,
-  ProfileChangeSortField,
   RejectProfileChangeRequestDto,
 } from './dto/profile-change-request.dto';
 import { EmployeesErrorCode } from './employees.errors';
-import { EmployeesService } from './employees.service';
 import { resolveOfficialStart } from '@api/modules/employees/helpers/contract';
 import {
   ENCRYPTED_FIELDS,
   type ProfileChange,
-  type ProfileChangeField,
   type ProfileChangeValues,
   keepChangedDetails,
   listGivenFields,
   maskAuditChanges,
-  pickPersonalDetails,
-  readPersonalDetails,
   toEmployeeColumns,
 } from '@api/modules/employees/helpers/personal-details';
-
-const WITH_EMPLOYEE = {
-  employee: true,
-} as const satisfies Prisma.ProfileChangeRequestInclude;
-
-const SORT_COLUMNS: SortColumns<
-  ProfileChangeSortField,
-  Prisma.ProfileChangeRequestOrderByWithRelationInput
-> = {
-  employeeName: (direction) => ({ employee: { fullName: direction } }),
-  createdAt: (direction) => ({ createdAt: direction }),
-  status: (direction) => ({ status: direction }),
-};
-
-type RequestWithEmployee = Prisma.ProfileChangeRequestGetPayload<{
-  include: typeof WITH_EMPLOYEE;
-}>;
-
-function isGender(value: string): value is Gender {
-  return Object.values<string>(Gender).includes(value);
-}
-
-function isContractType(value: string): value is ContractType {
-  return Object.values<string>(ContractType).includes(value);
-}
+import { AdministrationQueries } from '@api/modules/administration/administration.queries';
+import {
+  ProfileChangeRequestQueries,
+  WITH_EMPLOYEE,
+  RequestWithEmployee,
+} from './profile-change-request.queries';
+import { EmployeesQueries } from './employees.queries';
 
 @Injectable()
 export class ProfileChangeRequestService {
@@ -82,19 +52,20 @@ export class ProfileChangeRequestService {
     private readonly prisma: PrismaService,
     private readonly cipher: ColumnCipher,
     private readonly auditLog: AuditLogService,
-    private readonly administration: AdministrationService,
-    private readonly employees: EmployeesService,
     private readonly mail: MailService,
     private readonly logger: JsonLogger,
+    private readonly administrationQueries: AdministrationQueries,
+    private readonly profileChangeRequestQueries: ProfileChangeRequestQueries,
+    private readonly employeesQueries: EmployeesQueries,
   ) {}
 
   async submitRequest(
     input: CreateProfileChangeRequestDto,
     user: CurrentUser,
   ): Promise<ProfileChangeRequestDto> {
-    const employeeId = await this.requireOwnEmployeeId(user);
+    const employeeId = await this.profileChangeRequestQueries.requireOwnEmployeeId(user);
     const employee = await this.prisma.employee.findUniqueOrThrow({ where: { id: employeeId } });
-    const current = this.readCurrent(employee);
+    const current = this.profileChangeRequestQueries.readCurrent(employee);
     const change = keepChangedDetails(current, input);
     if (
       change.startDate !== undefined ||
@@ -126,8 +97,8 @@ export class ProfileChangeRequestService {
         'You already have a pending profile change request',
       );
     }
-    await this.employees.checkNationalId(employeeId, current, { ...current, ...change });
-    const actorAccountId = await this.administration.getActorAccountId(user);
+    await this.employeesQueries.checkNationalId(employeeId, current, { ...current, ...change });
+    const actorAccountId = await this.administrationQueries.getActorAccountId(user);
     const request = await this.prisma
       .$transaction(async (client) => {
         const created = await client.profileChangeRequest.create({
@@ -158,24 +129,16 @@ export class ProfileChangeRequestService {
         throw error;
       });
     await this.notifyApprovers(request, Object.keys(change));
-    return this.toProfileChangeRequestDto(request, current, false);
-  }
-
-  async listOwnRequests(
-    query: ListProfileChangeRequestsQueryDto,
-    user: CurrentUser,
-  ): Promise<Paged<ProfileChangeRequestDto>> {
-    const employeeId = await this.requireOwnEmployeeId(user);
-    return this.listRequests({ employeeId }, query, false);
+    return this.profileChangeRequestQueries.toProfileChangeRequestDto(request, current, false);
   }
 
   async cancelRequest(id: string, user: CurrentUser): Promise<ProfileChangeRequestDto> {
-    const employeeId = await this.requireOwnEmployeeId(user);
+    const employeeId = await this.profileChangeRequestQueries.requireOwnEmployeeId(user);
     const request = await this.findRequest(id);
     if (request.employeeId !== employeeId) {
       throw new NotFoundException('No such request');
     }
-    const actorAccountId = await this.administration.getActorAccountId(user);
+    const actorAccountId = await this.administrationQueries.getActorAccountId(user);
     const cancelled = await this.prisma.$transaction(async (client) => {
       const updated = await this.closeRequest(client, request, {
         status: ProfileChangeRequestStatus.CANCELLED,
@@ -183,29 +146,18 @@ export class ProfileChangeRequestService {
       await this.recordStatusChange(client, request, updated, actorAccountId, []);
       return updated;
     });
-    return this.toProfileChangeRequestDto(cancelled, null, false);
-  }
-
-  async listAllRequests(
-    query: ListProfileChangeRequestsQueryDto,
-    user: CurrentUser,
-  ): Promise<Paged<ProfileChangeRequestDto>> {
-    const where: Prisma.ProfileChangeRequestWhereInput = {
-      employeeId:
-        query.q === undefined ? undefined : { in: await this.employees.findIdsByPerson(query.q) },
-    };
-    return this.listRequests(where, query, await this.administration.getApprover(user));
+    return this.profileChangeRequestQueries.toProfileChangeRequestDto(cancelled, null, false);
   }
 
   async approveRequest(id: string, user: CurrentUser): Promise<ProfileChangeRequestDto> {
-    const approver = await this.administration.getApprover(user);
+    const approver = await this.administrationQueries.getApprover(user);
     const request = await this.findRequest(id);
     this.refuseUndecidable(request, approver);
-    const current = this.readCurrent(request.employee);
-    const change = this.readStoredValues(request.proposedValues);
+    const current = this.profileChangeRequestQueries.readCurrent(request.employee);
+    const change = this.profileChangeRequestQueries.readStoredValues(request.proposedValues);
     const after = { ...current, ...change };
     // The profile may have changed since the request was sent.
-    await this.employees.checkNationalId(request.employeeId, current, after);
+    await this.employeesQueries.checkNationalId(request.employeeId, current, after);
     const selfApproved = isSelfApproval(approver, request.employeeId);
     const approved = await this.prisma
       .$transaction(async (client) => {
@@ -248,7 +200,7 @@ export class ProfileChangeRequestService {
     if (!selfApproved) {
       await this.notifyRequester(approved, null);
     }
-    return this.toProfileChangeRequestDto(approved, null, approver);
+    return this.profileChangeRequestQueries.toProfileChangeRequestDto(approved, null, approver);
   }
 
   async rejectRequest(
@@ -256,7 +208,7 @@ export class ProfileChangeRequestService {
     input: RejectProfileChangeRequestDto,
     user: CurrentUser,
   ): Promise<ProfileChangeRequestDto> {
-    const approver = await this.administration.getApprover(user);
+    const approver = await this.administrationQueries.getApprover(user);
     const request = await this.findRequest(id);
     this.refuseUndecidable(request, approver);
     const rejected = await this.prisma.$transaction(async (client) => {
@@ -274,43 +226,7 @@ export class ProfileChangeRequestService {
     if (!isSelfApproval(approver, request.employeeId)) {
       await this.notifyRequester(rejected, input.reason);
     }
-    return this.toProfileChangeRequestDto(rejected, null, approver);
-  }
-
-  private async listRequests(
-    scope: Prisma.ProfileChangeRequestWhereInput,
-    query: ListProfileChangeRequestsQueryDto,
-    approver: Approver | false,
-  ): Promise<Paged<ProfileChangeRequestDto>> {
-    const where: Prisma.ProfileChangeRequestWhereInput = {
-      ...scope,
-      status: { in: query.status },
-      createdAt: toMomentFilter(query),
-    };
-    const [requests, total] = await Promise.all([
-      this.prisma.profileChangeRequest.findMany({
-        where,
-        include: WITH_EMPLOYEE,
-        // PENDING sorts first in the enum.
-        orderBy: buildOrderBy(query.sort, SORT_COLUMNS, [
-          { status: 'asc' },
-          { createdAt: 'desc' },
-          { id: 'asc' },
-        ]),
-        ...getPageWindow(query),
-      }),
-      this.prisma.profileChangeRequest.count({ where }),
-    ]);
-    const items = requests.map((request) =>
-      this.toProfileChangeRequestDto(
-        request,
-        request.status === ProfileChangeRequestStatus.PENDING
-          ? this.readCurrent(request.employee)
-          : null,
-        approver,
-      ),
-    );
-    return Paged.of(items, total, query);
+    return this.profileChangeRequestQueries.toProfileChangeRequestDto(rejected, null, approver);
   }
 
   /** Sets the status, only if the request is still pending: two HR users may decide at once. */
@@ -367,14 +283,6 @@ export class ProfileChangeRequestService {
     }
   }
 
-  private async requireOwnEmployeeId(user: CurrentUser): Promise<string> {
-    const employeeId = await this.administration.getEmployeeIdOf(user);
-    if (employeeId === null) {
-      throw new NotFoundException('You have no employee profile');
-    }
-    return employeeId;
-  }
-
   private async findRequest(id: string): Promise<RequestWithEmployee> {
     const request = await this.prisma.profileChangeRequest.findUnique({
       where: { id },
@@ -384,15 +292,6 @@ export class ProfileChangeRequestService {
       throw new NotFoundException('No such request');
     }
     return request;
-  }
-
-  private readCurrent(employee: Employee): ProfileChangeValues {
-    return {
-      ...readPersonalDetails(employee, this.cipher),
-      startDate: formatDay(employee.startDate),
-      contractType: employee.contractType,
-      officialStartDate: formatOptionalDay(employee.officialStartDate),
-    };
   }
 
   private toContractColumns(
@@ -430,47 +329,6 @@ export class ProfileChangeRequestService {
     return stored;
   }
 
-  private readStoredValues(stored: Prisma.JsonValue): ProfileChange {
-    if (typeof stored !== 'object' || stored === null || Array.isArray(stored)) {
-      return {};
-    }
-    // undefined: not in the request; null: cleared.
-    const read = (field: ProfileChangeField): string | null | undefined => {
-      const value = stored[field];
-      if (value === undefined) {
-        return undefined;
-      }
-      if (typeof value !== 'string') {
-        return null;
-      }
-      return ENCRYPTED_FIELDS.has(field) ? this.cipher.decrypt(value) : value;
-    };
-    const gender = read('gender');
-    const startDate = read('startDate');
-    const contractType = read('contractType');
-    const officialStartDate = read('officialStartDate');
-    const personal = pickPersonalDetails({
-      dateOfBirth: read('dateOfBirth'),
-      gender: gender !== undefined && gender !== null && isGender(gender) ? gender : undefined,
-      phone: read('phone'),
-      address: read('address'),
-      nationalIdNumber: read('nationalIdNumber'),
-      nationalIdIssueDate: read('nationalIdIssueDate'),
-      nationalIdIssuePlace: read('nationalIdIssuePlace'),
-      bankName: read('bankName'),
-      bankAccountNumber: read('bankAccountNumber'),
-      bankAccountHolder: read('bankAccountHolder'),
-    });
-    return {
-      ...personal,
-      ...(startDate === undefined || startDate === null ? {} : { startDate }),
-      ...(contractType === undefined || contractType === null || !isContractType(contractType)
-        ? {}
-        : { contractType }),
-      ...(officialStartDate === undefined ? {} : { officialStartDate }),
-    };
-  }
-
   private listProposedChanges(current: ProfileChangeValues, change: ProfileChange): AuditChange[] {
     return maskAuditChanges(
       listGivenFields(change).map((field) => ({
@@ -481,39 +339,12 @@ export class ProfileChangeRequestService {
     );
   }
 
-  private toProfileChangeRequestDto(
-    request: RequestWithEmployee,
-    current: ProfileChangeValues | null,
-    approver: Approver | false,
-  ): ProfileChangeRequestDto {
-    const proposed = this.readStoredValues(request.proposedValues);
-    const changes = listGivenFields(proposed).map((field): ProfileChangeDto => ({
-      field,
-      currentValue: current === null ? null : current[field],
-      proposedValue: proposed[field] ?? null,
-    }));
-    const isPending = request.status === ProfileChangeRequestStatus.PENDING;
-    return {
-      id: request.id,
-      employeeId: request.employeeId,
-      employeeCode: request.employee.code,
-      employeeName: request.employee.fullName,
-      status: request.status,
-      changes,
-      rejectionReason: request.rejectionReason,
-      createdAt: request.createdAt.toISOString(),
-      decidedAt: request.decidedAt?.toISOString() ?? null,
-      selfApproved: request.selfApproved,
-      canDecide: approver !== false && isPending && canApprove(approver, request.employeeId),
-    };
-  }
-
   /** A failed email is logged; the request stays. */
   private async notifyApprovers(
     request: RequestWithEmployee,
     fields: readonly string[],
   ): Promise<void> {
-    const approvers = await this.administration.listApproverContacts(request.employeeId);
+    const approvers = await this.administrationQueries.listApproverContacts(request.employeeId);
     for (const approver of approvers) {
       await this.sendSafely(approver, 'profile_change.submitted_mail_failed', () =>
         this.mail.sendProfileChangeSubmitted({
@@ -531,7 +362,7 @@ export class ProfileChangeRequestService {
     request: ProfileChangeRequest,
     rejectionReason: string | null,
   ): Promise<void> {
-    const requester = await this.administration.findContactOfEmployee(request.employeeId);
+    const requester = await this.administrationQueries.findContactOfEmployee(request.employeeId);
     if (requester === null) {
       return;
     }

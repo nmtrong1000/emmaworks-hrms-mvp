@@ -19,7 +19,7 @@ import { ApiOkEnvelope, ApiPagedEnvelope } from '@api/common/openapi/api-envelop
 import { AttendanceService } from './attendance.service';
 import { CorrectionRequestService } from './correction-request.service';
 import { OvertimeRequestService } from './overtime-request.service';
-import { TimesheetService } from './timesheet.service';
+import { TimesheetQueries } from './timesheet.queries';
 import {
   AttendanceDayDto,
   AttendanceDayParamDto,
@@ -42,6 +42,9 @@ import {
   TimesheetMonthDto,
   TimesheetParamDto,
 } from './dto/timesheet.dto';
+import { AttendanceQueries } from './attendance.queries';
+import { CorrectionRequestQueries } from './correction-request.queries';
+import { OvertimeRequestQueries } from './overtime-request.queries';
 
 @ApiTags('attendance')
 @ApiBearerAuth()
@@ -51,7 +54,10 @@ export class AttendanceController {
     private readonly attendance: AttendanceService,
     private readonly corrections: CorrectionRequestService,
     private readonly overtime: OvertimeRequestService,
-    private readonly timesheets: TimesheetService,
+    private readonly timesheetQueries: TimesheetQueries,
+    private readonly attendanceQueries: AttendanceQueries,
+    private readonly correctionRequestQueries: CorrectionRequestQueries,
+    private readonly overtimeRequestQueries: OvertimeRequestQueries,
   ) {}
 
   @Get('days')
@@ -62,7 +68,7 @@ export class AttendanceController {
     @Query() query: ListDailyAttendanceQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<DailyAttendanceItemDto>> {
-    return this.attendance.listDay(query, user);
+    return this.attendanceQueries.listDay(query, user);
   }
 
   @Patch('days/:employeeId/:date')
@@ -87,7 +93,7 @@ export class AttendanceController {
     @Query() query: ListCorrectionRequestsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<CorrectionRequestDto>> {
-    return this.corrections.listAll(query, user);
+    return this.correctionRequestQueries.listAll(query, user);
   }
 
   @Post('correction-requests/:id/approve')
@@ -123,7 +129,7 @@ export class AttendanceController {
     @Query() query: ListOvertimeRequestsQueryDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<Paged<OvertimeRequestDto>> {
-    return this.overtime.listAll(query, user);
+    return this.overtimeRequestQueries.listAll(query, user);
   }
 
   @Post('overtime-requests/:id/approve')
@@ -156,7 +162,7 @@ export class AttendanceController {
   @ApiOperation({ summary: 'List the timesheet of every employee for a month' })
   @ApiPagedEnvelope(TimesheetDto)
   listTimesheets(@Query() query: ListTimesheetsQueryDto): Promise<Paged<TimesheetDto>> {
-    return this.timesheets.list(query);
+    return this.timesheetQueries.list(query);
   }
 
   @Get('timesheet-months/:month')
@@ -164,7 +170,7 @@ export class AttendanceController {
   @ApiOperation({ summary: 'Get what is left to settle before a month can be exported' })
   @ApiOkEnvelope(TimesheetMonthDto)
   getTimesheetMonth(@Param() params: MonthParamDto): Promise<TimesheetMonthDto> {
-    return this.timesheets.getMonth(params.month);
+    return this.timesheetQueries.getMonth(params.month);
   }
 
   @Get('timesheets/:employeeId/:month')
@@ -175,6 +181,6 @@ export class AttendanceController {
     @Param() params: TimesheetParamDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<EmployeeTimesheetDto> {
-    return this.timesheets.getOfEmployee(params.employeeId, params.month, user);
+    return this.timesheetQueries.getOfEmployee(params.employeeId, params.month, user);
   }
 }

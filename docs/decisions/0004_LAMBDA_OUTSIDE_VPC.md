@@ -8,7 +8,7 @@ date: 2026-11-28
 
 ## Context
 
-The database is on Supabase, outside AWS (ADR 0003). The Lambda functions also call S3, SES, Cognito and Parameter Store. Putting Lambda in a VPC would only add cost here: there is no private AWS resource to reach.
+The database is on Supabase, outside AWS. The Lambda functions also call S3, SES, Cognito and Parameter Store. Putting Lambda in a VPC would only add cost here: there is no private AWS resource to reach.
 
 ## Decision
 

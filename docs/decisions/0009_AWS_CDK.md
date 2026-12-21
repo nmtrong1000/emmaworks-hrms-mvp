@@ -8,7 +8,7 @@ date: 2026-11-29
 
 ## Context
 
-The AWS part of the system is API Gateway, two Lambda functions, Cognito, S3, CloudFront, SES, EventBridge Scheduler, Parameter Store and CloudWatch alarms, in two environments (staging and production) in Singapore (ADR 0005). CI deploys staging first, then production. The web app and the API are written in TypeScript. The Supabase projects are outside AWS.
+The AWS part of the system is API Gateway, two Lambda functions, Cognito, S3, CloudFront, SES, EventBridge Scheduler, Parameter Store and CloudWatch alarms, in two environments (staging and production) in Singapore. CI deploys staging first, then production. The web app and the API are written in TypeScript. The Supabase projects are outside AWS.
 
 ## Decision
 

@@ -44,6 +44,11 @@ import {
 import { PositionService } from './position.service';
 import { ShiftService } from './shift.service';
 import { WorkingCalendarService } from './working-calendar.service';
+import { AdministrationQueries } from './administration.queries';
+import { ShiftQueries } from './shift.queries';
+import { DepartmentQueries } from './department.queries';
+import { PositionQueries } from './position.queries';
+import { WorkingCalendarQueries } from './working-calendar.queries';
 
 @ApiTags('administration')
 @ApiBearerAuth()
@@ -56,6 +61,11 @@ export class AdministrationController {
     private readonly departments: DepartmentService,
     private readonly positions: PositionService,
     private readonly shifts: ShiftService,
+    private readonly administrationQueries: AdministrationQueries,
+    private readonly shiftQueries: ShiftQueries,
+    private readonly departmentQueries: DepartmentQueries,
+    private readonly positionQueries: PositionQueries,
+    private readonly workingCalendarQueries: WorkingCalendarQueries,
   ) {}
 
   @Get('departments')
@@ -63,7 +73,7 @@ export class AdministrationController {
   @ApiOperation({ summary: 'List departments' })
   @ApiPagedEnvelope(DepartmentDto)
   listDepartments(@Query() query: ListUnitsQueryDto): Promise<Paged<DepartmentDto>> {
-    return this.departments.list(query);
+    return this.departmentQueries.list(query);
   }
 
   @Post('departments')
@@ -106,7 +116,7 @@ export class AdministrationController {
   @ApiOperation({ summary: 'List positions' })
   @ApiPagedEnvelope(PositionDto)
   listPositions(@Query() query: ListUnitsQueryDto): Promise<Paged<PositionDto>> {
-    return this.positions.list(query);
+    return this.positionQueries.list(query);
   }
 
   @Post('positions')
@@ -149,7 +159,7 @@ export class AdministrationController {
   @ApiOperation({ summary: 'List shifts' })
   @ApiPagedEnvelope(ShiftDto)
   listShifts(@Query() query: ListShiftsQueryDto): Promise<Paged<ShiftDto>> {
-    return this.shifts.list(query);
+    return this.shiftQueries.list(query);
   }
 
   @Post('shifts')
@@ -188,7 +198,7 @@ export class AdministrationController {
   @ApiOperation({ summary: 'List user accounts' })
   @ApiPagedEnvelope(UserAccountDto)
   listAccounts(@Query() query: ListUserAccountsQueryDto): Promise<Paged<UserAccountDto>> {
-    return this.administration.list(query);
+    return this.administrationQueries.list(query);
   }
 
   @Post('user-accounts')
@@ -255,7 +265,7 @@ export class AdministrationController {
   listCalendarEntries(
     @Query() query: ListWorkingCalendarEntriesQueryDto,
   ): Promise<Paged<WorkingCalendarEntryDto>> {
-    return this.calendar.list(query);
+    return this.workingCalendarQueries.list(query);
   }
 
   @Post('working-calendar-entries')
@@ -295,13 +305,13 @@ export class AdministrationController {
   @ApiOperation({ summary: 'Get each day of a month: working day or not' })
   @ApiOkEnvelope(CalendarMonthDto)
   getCalendarMonth(@Param() params: CalendarMonthParamDto): Promise<CalendarMonthDto> {
-    return this.calendar.getMonth(params.month);
+    return this.workingCalendarQueries.getMonth(params.month);
   }
 
   @Get('audit-log')
   @ApiOperation({ summary: 'List audit log entries, newest first' })
   @ApiPagedEnvelope(AuditLogEntryDto)
   listAuditLog(@Query() query: ListAuditLogQueryDto): Promise<Paged<AuditLogEntryDto>> {
-    return this.administration.listAuditLog(query);
+    return this.administrationQueries.listAuditLog(query);
   }
 }

@@ -25,7 +25,7 @@
 ### Anti-patterns
 
 - DON'T rename the construct id of a resource that holds data; CloudFormation replaces it.
-- DON'T put a Lambda function in a VPC (ADR 0004).
+- DON'T put a Lambda function in a VPC.
 - DON'T hard-code account ids or ARNs.
 - DON'T put secret values in code, `cdk.json` or Lambda environment variables.
 - DON'T use `*` for IAM actions or resources.
