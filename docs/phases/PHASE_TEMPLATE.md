@@ -26,7 +26,7 @@ Example: Employees request leave and see their real balance; HR approves or reje
 <!--
 Filled at PLANNING.
 - **In:** what this phase builds, in the BRD's words, comma-separated.
-- **Out:** related work that belongs to another phase, each with the phase in brackets: "leave calendar (phase 8)".
+- **Out:** related work this phase does not build, comma-separated. Never cite another phase by number, here or in any other section: "leave calendar", not "leave calendar (phase 8)".
 -->
 
 **In:**
@@ -76,6 +76,7 @@ A criterion changed after approval is listed under Deviations.
 <!--
 Filled when the user answers at ASK QUESTIONS or decides at HUMAN REVIEW.
 Format: - <decision>. Reason: <why>. (<ASK QUESTIONS round n | HUMAN REVIEW round n>)
+A decision the user made before PLANNING, when the requirement left the backlog, has no source in brackets.
 An architecture decision also gets an ADR; link it here.
 -->
 

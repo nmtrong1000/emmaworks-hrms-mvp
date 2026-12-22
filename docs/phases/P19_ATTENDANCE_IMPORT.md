@@ -26,15 +26,15 @@ None.
 
 ## Decisions
 
-- HR picks one date-time column or a date column and a time column, and the system remembers the choice. Reason: vendors export either form. (Decided by the user before PLANNING, 2026-12-22)
-- A single punch is a check-in and the day is incomplete. Reason: same as a missing web check-out. (Decided by the user before PLANNING, 2026-12-22)
-- Machine data replaces a day already corrected by HR or by an approved correction request. Reason: the user's choice; the machine is the source of truth. (Decided by the user before PLANNING, 2026-12-22)
-- Days in a locked pay period are imported and the locked payroll stays as it is. Reason: same as a correction. (Decided by the user before PLANNING, 2026-12-22)
-- An HR user's own rows are imported. Reason: machine data is not a direct change by HR; the audit log records the import. (Decided by the user before PLANNING, 2026-12-22)
-- The file is at most 5 MB and is not stored. Reason: the audit log is enough. (Decided by the user before PLANNING, 2026-12-22)
-- A row with an invalid date or time refuses the whole file, while a row with an unknown employee code is only skipped. Reason: the user's choice; a bad date means a bad export, an unknown code means data to fix in Emmaworks. (Decided by the user before PLANNING, 2026-12-22)
-- HR sees a preview and confirms before anything is saved. Reason: the import can replace corrected days. (Decided by the user before PLANNING, 2026-12-22)
-- A library reads the Excel and CSV files, at no noticeable cost; the library needs an ADR at DESIGN. (Decided by the user before PLANNING, 2026-12-22)
+- HR picks one date-time column or a date column and a time column, and the system remembers the choice. Reason: vendors export either form.
+- A single punch is a check-in and the day is incomplete. Reason: same as a missing web check-out.
+- Machine data replaces a day already corrected by HR or by an approved correction request. Reason: the user's choice; the machine is the source of truth.
+- Days in a locked pay period are imported and the locked payroll stays as it is. Reason: same as a correction.
+- An HR user's own rows are imported. Reason: machine data is not a direct change by HR; the audit log records the import.
+- The file is at most 5 MB and is not stored. Reason: the audit log is enough.
+- A row with an invalid date or time refuses the whole file, while a row with an unknown employee code is only skipped. Reason: the user's choice; a bad date means a bad export, an unknown code means data to fix in Emmaworks.
+- HR sees a preview and confirms before anything is saved. Reason: the import can replace corrected days.
+- A library reads the Excel and CSV files, at no noticeable cost; the library needs an ADR at DESIGN.
 
 ## Deviations
 

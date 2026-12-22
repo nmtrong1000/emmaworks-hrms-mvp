@@ -152,15 +152,15 @@ The 95 routes of the API. 53 change their URL or method, 42 keep them. 38 move t
 
 ## Decisions
 
-- Every misplaced route moves, not only the `/me` routes. Reason: the user's choice. (Decided by the user before PLANNING, 2026-12-20)
+- Every misplaced route moves, not only the `/me` routes. Reason: the user's choice.
 - The Me module holds routes only and calls the services of the modules that own the rules. Reason: HR uses the same rules, so moving them would copy them. (Plan approval, 2026-12-20)
-- Every URL starts with the name of its module: `/leave/requests`, `/attendance/timesheets`, `/administration/departments`. A `/me` route keeps `/me` as its prefix. Reason: the URL shows which module a route belongs to. (Decided by the user before PLANNING, 2026-12-20)
-- The four routes under `/employees` that read or change leave balances, attendance days and timesheets stay in the Leave and Attendance modules and take their prefix, instead of moving to the Employees module. Reason: the Employees module would otherwise depend on modules that depend on it. (Decided by the user before PLANNING, 2026-12-20)
-- The code of departments, positions and shifts moves to the Administration module; giving a shift to an employee stays in the Employees module. Reason: the BRD lists them under Administration. (Decided by the user before PLANNING, 2026-12-20)
-- The route list under Acceptance criteria is the evidence for accepting this phase. Reason: the user's choice. (Decided by the user before PLANNING, 2026-12-20)
-- `POST /employees/:id/account` stays in the Employees module. Reason: it starts from an employee profile, and the Employees module already calls the Administration module. (Decided by the user before PLANNING, 2026-12-20)
-- The route that corrects an attendance day becomes `PATCH`. Reason: the API design does not use `PUT`. (Decided by the user before PLANNING, 2026-12-20)
-- The timesheet export stays in the Reports module. Reason: that module makes the file. (Decided by the user before PLANNING, 2026-12-20)
+- Every URL starts with the name of its module: `/leave/requests`, `/attendance/timesheets`, `/administration/departments`. A `/me` route keeps `/me` as its prefix. Reason: the URL shows which module a route belongs to.
+- The four routes under `/employees` that read or change leave balances, attendance days and timesheets stay in the Leave and Attendance modules and take their prefix, instead of moving to the Employees module. Reason: the Employees module would otherwise depend on modules that depend on it.
+- The code of departments, positions and shifts moves to the Administration module; giving a shift to an employee stays in the Employees module. Reason: the BRD lists them under Administration.
+- The route list under Acceptance criteria is the evidence for accepting this phase. Reason: the user's choice.
+- `POST /employees/:id/account` stays in the Employees module. Reason: it starts from an employee profile, and the Employees module already calls the Administration module.
+- The route that corrects an attendance day becomes `PATCH`. Reason: the API design does not use `PUT`.
+- The timesheet export stays in the Reports module. Reason: that module makes the file.
 - The error codes of departments, positions and shifts are renamed from `EMPLOYEES_` to `ADMINISTRATION_`: `DEPARTMENT_IN_USE`, `POSITION_IN_USE`, `SHIFT_IN_USE`, `SHIFT_ENDS_BEFORE_START`. Reason: a code starts with its module. This is a one-time exception to the rule that a released code is never renamed. (Plan approval, 2026-12-20)
 - The department, position and shift screens of the web app move to the Administration feature too. Reason: the web app and the API have the same modules. (Plan approval, 2026-12-20)
 - The old URLs stop at the deploy, so the API and the web app are deployed together; a page open since before the deploy fails until it is reloaded. Reason: only this web app calls the API. (Plan approval, 2026-12-20)

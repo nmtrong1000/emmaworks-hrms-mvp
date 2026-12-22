@@ -13,7 +13,7 @@ Employees see their own profile and documents and ask HR to change their details
 
 **In:** Document upload and download, encrypted national ID and bank account, masked values in the audit log, own profile page, profile change requests, approval by HR including self-approval by the only active HR user, deleting the documents of resigned employees after 5 years.
 
-**Out:** Shifts (phase 5), approval of overtime and corrections (phase 6), approval of leave (phase 7), go-live import of documents, national IDs and bank accounts (phase 11).
+**Out:** Shifts, approval of overtime and corrections, approval of leave, go-live import of documents, national IDs and bank accounts.
 
 ## Tasks
 

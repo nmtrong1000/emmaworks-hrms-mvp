@@ -26,11 +26,11 @@ None.
 
 ## Decisions
 
-- An HR user does not change their own contracts, appendices, opening leave balance, number of dependants, insurance salary, added items or other deductions, nor cancel their own approved leave after its start date; a Manager does it. A Manager changes these on their own data directly, and the audit log records it. Reason: an HR user must not set their own pay. (Decided by the user before PLANNING, 2026-12-22)
-- After the start date, an HR user or a Manager cancels an approved leave; only a Manager cancels an HR user's own. Reason: the user's choice. (Decided by the user before PLANNING, 2026-12-22)
-- The deploy runbook creates three required first accounts by hand: one Admin, one Manager and one HR user, the last two with an employee record. The Manager and the HR user then complete each other's data in the app. No migration gives the role. Reason: without a Manager, nobody approves an HR user's request. (Decided by the user before PLANNING, 2026-12-22)
-- A Manager has exactly the HR permissions, no Admin permission such as the audit log or user accounts. Reason: the user's choice. (Decided by the user before PLANNING, 2026-12-22)
-- The role is shown as "Quản lý" in Vietnamese and "Manager" in English. Reason: the user's choice. (Decided by the user before PLANNING, 2026-12-22)
+- An HR user does not change their own contracts, appendices, opening leave balance, number of dependants, insurance salary, added items or other deductions, nor cancel their own approved leave after its start date; a Manager does it. A Manager changes these on their own data directly, and the audit log records it. Reason: an HR user must not set their own pay.
+- After the start date, an HR user or a Manager cancels an approved leave; only a Manager cancels an HR user's own. Reason: the user's choice.
+- The deploy runbook creates three required first accounts by hand: one Admin, one Manager and one HR user, the last two with an employee record. The Manager and the HR user then complete each other's data in the app. No migration gives the role. Reason: without a Manager, nobody approves an HR user's request.
+- A Manager has exactly the HR permissions, no Admin permission such as the audit log or user accounts. Reason: the user's choice.
+- The role is shown as "Quản lý" in Vietnamese and "Manager" in English. Reason: the user's choice.
 
 ## Deviations
 

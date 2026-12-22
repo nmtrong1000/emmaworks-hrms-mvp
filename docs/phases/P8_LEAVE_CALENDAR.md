@@ -13,7 +13,7 @@ Everyone sees who is off, the public holidays, the make-up working days and the 
 
 **In:** Leave calendar by month (a grid, one cell per day), the public holidays and make-up working days Admin sets, birthdays of active employees, moving through the months from last year to next year, the full list of a day, a phone layout, the leave type for HR, a color per leave type set by Admin.
 
-**Out:** A week view, a department filter, leave days in the monthly timesheet (phase 10).
+**Out:** A week view, a department filter, leave days in the monthly timesheet.
 
 ## Tasks
 

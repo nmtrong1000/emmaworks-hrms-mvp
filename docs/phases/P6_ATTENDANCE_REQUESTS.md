@@ -13,7 +13,7 @@ Employees ask HR to correct their attendance and register overtime; HR approves 
 
 **In:** Employee attendance correction requests, HR approval or rejection, direct attendance correction by HR with the original values retained, employee overtime registration and HR approval or rejection, counted overtime, daily email reminder for a missing check-out.
 
-**Out:** Overtime hours in the monthly timesheet (phase 10).
+**Out:** Overtime hours in the monthly timesheet.
 
 ## Tasks
 

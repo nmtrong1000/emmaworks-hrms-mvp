@@ -13,7 +13,7 @@ HR keeps employee profiles, departments and positions; Admin invites each person
 
 **In:** Departments, positions, employee profiles, user invitation by email, roles, deactivation, resignation that deactivates the account, audit log and its Admin view, clean-up job for resigned employees after 5 years and audit log entries after 2 years.
 
-**Out:** Documents, national ID and bank account, profile change requests (phase 4), shifts (phase 5), go-live import (phase 11).
+**Out:** Documents, national ID and bank account, profile change requests, shifts, go-live import.
 
 ## Tasks
 
@@ -70,7 +70,7 @@ HR keeps employee profiles, departments and positions; Admin invites each person
 
 ## Decisions
 
-- Cognito keeps sending its own emails, such as the forgotten password code, but through our SES, set in CDK; every email of the app goes through one SES identity. Reason: least work; SES is needed for the other emails anyway. (Decided by the user before PLANNING, 2026-12-03)
+- Cognito keeps sending its own emails, such as the forgotten password code, but through our SES, set in CDK; every email of the app goes through one SES identity. Reason: least work; SES is needed for the other emails anyway.
 - Invitations are sent by the Mail Service through SES; the API creates the Cognito user with a temporary password it generates and turns off Cognito's own invitation email. Reason: [ADR 0006](../decisions/0006_COGNITO_FOR_AUTH.md).
 - To invite an HR or Employee user, Admin picks an employee profile that has no account, then the role and the email language; the invitation goes to the profile's work email. HR creates the profile first. Reason: the login email cannot differ from the profile's work email. (Open question 1)
 - Besides full name and work email, the profile has a unique employee code entered by HR, date of birth, gender, phone and address; no personal email. Reason: the user's choice. (Open question 2)
