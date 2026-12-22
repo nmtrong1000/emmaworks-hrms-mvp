@@ -13,7 +13,7 @@ Employees request leave and see their real balance; HR approves or rejects reque
 
 **In:** Leave types, the Leave → Employees arrow, the balance rule of annual leave (days per month under 1 year, carry-over cap, yearly steps by gender and service) stored on the annual leave type, official contract start date and required gender on the profile, annual entitlement (1 day per full month under 1 year of service, then the yearly step that fits: 14 or 16.5 days from 1 year at go-live), the 1 January recalculation and carry-over job, opening balances entered by HR, probation rule, half-day requests, balance limit, reason and submission time checks, approval, cancellation, request history, one attachment per request, emails on submit and on decision, approved leave in the daily attendance list, balance on the last working day.
 
-**Out:** Leave calendar (phase 8), leave days in the monthly timesheet (phase 10).
+**Out:** Leave calendar, leave days in the monthly timesheet.
 
 ## Tasks
 

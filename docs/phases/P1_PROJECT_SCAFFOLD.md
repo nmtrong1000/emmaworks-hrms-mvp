@@ -13,7 +13,7 @@ The team opens the staging home page, sees "Hello", and sees that the web app, t
 
 **In:** pnpm workspace, web app, API, ESLint and Prettier, CDK staging stacks (API Gateway, Lambda, S3, CloudFront, Parameter Store, ACM certificates), staging subdomains of `emmaworks.store`, Supabase staging project, Prisma setup with an empty schema, OpenAPI-generated types, health route, CI checks, manual staging deployment, log retention, request rate limit, database-backed staging display.
 
-**Out:** Login (phase 2).
+**Out:** Login.
 
 ## Tasks
 

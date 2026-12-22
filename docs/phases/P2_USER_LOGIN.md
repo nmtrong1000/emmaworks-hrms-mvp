@@ -13,7 +13,7 @@ Users log in with email and password, see the menu for their role and switch bet
 
 **In:** Cognito user pool, seeded Admin and HR users, login, logout, password rules, first-login password change, forgotten password, sign-out after 30 minutes without activity, app layout and menu by role, language switch, role checks on routes and API.
 
-**Out:** Inviting users, changing roles, deactivating users (phase 3), screens behind the menu items (phases 3 to 10).
+**Out:** Inviting users, changing roles, deactivating users, screens behind the menu items.
 
 ## Tasks
 

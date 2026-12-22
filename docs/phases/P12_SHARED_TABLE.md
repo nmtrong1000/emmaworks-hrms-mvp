@@ -13,7 +13,7 @@ Every list in the app works the same way: users search, filter, sort, choose the
 
 **In:** One table component for every table in the app, for the profile change requests HR decides and for an employee's own leave, correction and overtime requests, with each function switched on or off per screen; search in all search fields at once; filter popup with "Apply" and "Clear"; filters with several values; search without accents; column settings (show, hide, reorder, reset), sorting and page size kept in the browser; sorting by column; paging; search, filters, sorting and page in the page address; the same functions on a phone except reordering columns; sorting and search in every list route; the API design and web design rules for lists.
 
-**Out:** Changes to what a row of today's tables shows and its actions, the month navigation of a page, the initial data import (phase 11).
+**Out:** Changes to what a row of today's tables shows and its actions, the month navigation of a page, the initial data import.
 
 ## Tasks
 

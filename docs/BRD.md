@@ -1,7 +1,7 @@
 ---
-version: 5
+version: 11
 status: active
-date: 2026-12-17
+date: 2026-12-22
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -31,41 +31,55 @@ Emmaworks does only these jobs, and does them simply.
 | UI language | Vietnamese and English; the user can switch. Vietnamese is the default |
 | Time zone | All day boundaries (attendance day, month close, yearly reset) use **Asia/Ho_Chi_Minh** |
 
-**Not included:** payroll (including salary data), recruitment, performance reviews, training, mobile app, check-in location or IP restriction. The monthly timesheet export is enough for the accountant to run payroll in their own tool.
+**Not included:** paying salaries through a bank, filing tax or insurance, recruitment, performance reviews, training, mobile app, check-in location or IP restriction.
 
-## 3. Users — 3 roles
+## 3. Users — 4 roles
 
 | Role | Who | What they do |
 | --- | --- | --- |
-| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (departments, positions, shifts, public holidays, leave types). System administrator, not an employee |
-| **HR** | HR staff (1–3 people) | Manages employee records and assigns their shifts, reviews attendance, approves requests, exports monthly reports |
-| **Employee** | Every staff member | Views own profile and documents, checks in and out, views own timesheet, requests leave, overtime and corrections |
+| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (company details, departments, positions, shifts, public holidays, leave types, allowance types). System administrator, not an employee |
+| **HR** | HR staff (1–3 people) | Manages employee records and contracts, assigns shifts, reviews attendance, approves requests, exports monthly reports, runs payroll |
+| **Manager** | Director or head of the company (1–2 people) | Everything HR does, for the whole company. Approves the requests of HR users and makes the changes an HR user cannot make on their own data |
+| **Employee** | Every staff member | Views own profile, contracts and documents, checks in and out, views own timesheet and payslips, requests leave, overtime and corrections |
 
 Rules:
 
 - Each user has exactly **one role**. Changing a role or deactivating a user takes effect within **1 hour**, when the user's login token is renewed.
-- Every **HR** and **Employee** account is linked to exactly one employee record. An HR person is also an employee: they check in, request leave and have a balance.
+- Every **HR**, **Manager** and **Employee** account is linked to exactly one employee record. An HR person or a Manager is also an employee: they check in, request leave and have a balance.
+- **A Manager has every HR permission**, sensitive and payroll data included. Wherever this document says HR, a Manager can do it too, unless a rule says otherwise. A Manager has no Admin permission.
 - **Admin accounts have no employee record.** They do not check in, have no attendance, do not request leave and do not see attendance or leave. A person who is both an owner and a working employee uses two accounts.
 - Login is by **email and password** only (no Google/Microsoft SSO, no mandatory MFA).
-- **Only HR approves requests.** A request from an HR user is approved by another active HR user. When they are the only active HR user, they approve it themselves and the audit log marks it as self-approved. This applies to leave, overtime, attendance corrections and profile changes.
+- **Approval** of leave, overtime, attendance corrections and profile changes:
+  - An Employee's request is approved by an HR user or a Manager.
+  - An HR user's request is approved by a Manager only. No HR user approves a request of their own or of another HR user.
+  - A Manager approves any request, their own included. The audit log marks a Manager's approval of their own request as self-approved.
+  - The approver sees the same request details whatever their role.
+- **Own data:** an HR user does not change their own data directly: employee record, documents, attendance, contracts and appendices, opening leave balance, number of dependants, insurance salary, added items and other deductions, or the cancellation of their own approved leave after its start date. A Manager does it, or approves their request. An HR user can change the data of another HR user or of a Manager directly.
+  - A Manager changes their own record and attendance only through a request they approve themselves. They change the rest of their own data directly, and the audit log records it.
+- **Last Manager:** the system always has at least one active Manager. It refuses to deactivate the last active Manager or change their role.
 
 ## 4. Modules
 
 | Module | Problem it solves | Why it cannot be left out |
 | --- | --- | --- |
 | **Employees** | Employee information is spread over several spreadsheets and is often out of date | It is the base of the system: attendance and leave records must belong to an employee |
-| **Attendance** | Attendance is tracked by hand and checked only at the end of the month | The monthly timesheet is what the accountant uses to pay salaries |
+| **Attendance** | Attendance is tracked by hand and checked only at the end of the month | The monthly timesheet is what payroll and the accountant use to pay salaries |
 | **Leave** | Leave requests come through chat or email, and nobody knows the real remaining balance | Approved leave changes the timesheet: a day on leave is not an absence |
-| **Administration** | — (supports the other three) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays to count days; sensitive HR data needs an audit log |
+| **Contracts** | Contracts are Word files made by hand, and nobody is warned before one ends | The contract decides whether an employee can use annual leave and from when it is counted |
+| **Payroll** | Only the accountant can calculate pay, and nobody in the company can check the result | It turns contracts, attendance and leave into pay, and gives each employee a payslip |
+| **Administration** | — (supports the other five) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays to count days; sensitive HR data needs an audit log |
 
 ### 4.1 Employees
-- Employee profile: personal info, contact, gender (male or female, as on the national ID), department, position, shift, start date, official contract start date, contract type (probation / official / …), status (active / resigned), last working day.
+- Employee profile: personal info, contact, gender (male or female, as on the national ID), national ID with its issue date and issue place, place of birth registration and place of residence as on the national ID, degrees, department, position, shift, start date, status (active / resigned), last working day.
+- **Degrees:** an employee can have several, each with its name, school and graduation year. HR edits them; the employee sees their own and asks to change them through a profile change request.
+- **Scan from file:** HR fills the employee form from the national ID card or a degree instead of typing each field (5.10).
 - Departments and positions, set by Admin.
-- Upload documents to the profile (contract, ID copy). The employee can view and download their own documents but cannot change them.
-- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date, contract type and official contract start date.
+- Upload documents to the profile (ID copy, degrees). Contract scans belong to Contracts. The employee can view and download their own documents but cannot change them.
+- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date.
 
 ### 4.2 Attendance
 - Check in / check out from the web, from any location.
+- **Attendance machine import:** HR uploads the file the attendance machine's software exports. People at a site without a machine keep using the web.
 - Daily attendance list for HR.
 - **Attendance correction:** the employee submits a correction request (date, times, reason) and HR approves it. HR can also correct directly with a note.
 - **Overtime (OT):** the employee registers OT (date, start, end, reason) and HR approves it.
@@ -79,35 +93,60 @@ Rules:
 - The leave balance updates automatically. An email is sent on submit and on decision.
 - Leave calendar: a month with who is off, the public holidays, the make-up working days and the birthdays of employees.
 
-### 4.4 Administration
-- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Employee) and deactivates.
-- Company settings: departments, positions, shifts, public holidays and make-up working days.
+### 4.4 Contracts
+- Contracts of each employee: probation, definite term, indefinite term, each with its salary, allowances, appendices and signed scans. HR manages them; the employee views their own and downloads the signed scans but cannot change them.
+- Allowance types, set by Admin.
+- Word templates, uploaded by HR. The system fills one in and makes the contract or appendix file (`.docx`).
+- **Scan from file:** HR fills the contract and appendix forms from the signed paper (5.10).
+- Reminders on the dashboard for HR: contracts about to end or already ended, and active employees without a contract.
+- The module gives the contract type and the official contract start date of an employee to the other modules. The profile only shows them.
+
+### 4.5 Payroll
+- Payroll of each pay period for every employee: gross pay, deductions, net pay and the employer's share. HR compares it with the accountant's result, fixes it and locks the period.
+- Payroll settings, set by HR: the cut-off day, and the rates and limits that change with the law.
+- Payslip: after the lock, each employee sees their own in the app and gets it by email as a PDF.
+
+### 4.6 Administration
+- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Manager / Employee) and deactivates.
+- Company settings: company details (name, tax code, address, legal representative and their title), departments, positions, shifts, public holidays and make-up working days.
 - Audit log: who changed what and when.
 
-### 4.5 Permissions
+### 4.7 Permissions
 
-| Feature | Admin | HR | Employee |
-| --- | :---: | :---: | :---: |
-| Manage user accounts and roles | ✓ | – | – |
-| Manage company settings (departments, positions, shifts, holidays, leave types, leave policy) | ✓ | – | – |
-| View company settings | ✓ | ✓ | – |
-| Assign shifts to employees | – | ✓ | – |
-| View audit log | ✓ | – | – |
-| Create / edit employee profiles, documents | – | ✓ | – |
-| View all employees | ✓ (name and email only) | ✓ | – |
-| View own profile and documents | – | ✓ | ✓ |
-| Request profile change | – | ✓ | ✓ |
-| Check in / check out | – | ✓ | ✓ |
-| Request attendance correction, register OT | – | ✓ | ✓ |
-| View all attendance and leave | – | ✓ | – |
-| Correct attendance | – | ✓ | – |
-| Enter opening leave balances | – | ✓ | – |
-| Request leave | – | ✓ | ✓ |
-| Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | – |
-| View leave calendar | – | ✓ | ✓ (names, dates and birthdays, no leave type) |
-| Export monthly reports | – | ✓ | – |
+| Feature | Admin | HR | Manager | Employee |
+| --- | :---: | :---: | :---: | :---: |
+| Manage user accounts and roles | ✓ | – | – | – |
+| Manage company settings (company details, departments, positions, shifts, holidays, leave types, leave policy, allowance types) | ✓ | – | – | – |
+| View company settings | ✓ | ✓ | ✓ | – |
+| Assign shifts to employees | – | ✓ | ✓ | – |
+| View audit log | ✓ | – | – | – |
+| Create / edit employee profiles, documents | – | ✓² | ✓³ | – |
+| Create / edit contracts and appendices, contract templates | – | ✓² | ✓ | – |
+| View own contracts | – | ✓ | ✓ | ✓ |
+| View all employees | ✓ (name and email only) | ✓ | ✓ | – |
+| View own profile and documents | – | ✓ | ✓ | ✓ |
+| Request profile change | – | ✓ | ✓ | ✓ |
+| Check in / check out | – | ✓ | ✓ | ✓ |
+| Request attendance correction, register OT | – | ✓ | ✓ | ✓ |
+| View all attendance and leave | – | ✓ | ✓ | – |
+| Correct attendance | – | ✓² | ✓³ | – |
+| Import attendance machine files | – | ✓ | ✓ | – |
+| Enter opening leave balances | – | ✓² | ✓ | – |
+| Request leave | – | ✓ | ✓ | ✓ |
+| Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | ✓ | – |
+| View leave calendar | – | ✓ | ✓ | ✓ (names, dates and birthdays, no leave type) |
+| Export monthly reports | – | ✓ | ✓ | – |
+| Manage payroll settings, calculate, lock and reopen payroll | – | ✓² | ✓ | – |
+| View all payroll and payslips | – | ✓ | ✓ | – |
+| View own payslips | – | ✓ | ✓ | ✓ |
+| Ask the AI assistant | – | ✓ | ✓ | ✓ |
 
-¹ Their own requests only when they are the only active HR user.
+¹ Not their own requests, nor those of another HR user (3).
+² Not on their own data (3).
+³ Their own record and attendance only through a request they approve themselves (3).
+
+### 4.8 AI assistant
+- Employees, HR users and Managers connect Emmaworks to their AI app, such as ChatGPT or Claude, and ask questions about Emmaworks data in plain language. It only answers; it changes nothing (5.11).
 
 ## 5. Business rules
 
@@ -125,13 +164,13 @@ Rules:
 - **Absence:** a working day with no check-in and no approved leave. With an approved half-day leave, only the other half counts as worked or absent.
 - **Leave and check-in:** a day with approved full-day leave and a check-in counts as leave, not as worked, and the timesheet flags it. HR cancels the leave if the employee really worked.
 - **Rest days and public holidays:** work on them counts only as overtime, never as a day worked.
-- **Monthly timesheet:** the employee's working days run from their start date to their last working day. The current month counts up to yesterday and is marked provisional. A month is not locked: later corrections change it.
+- **Monthly timesheet:** the employee's working days run from their start date to their last working day. It covers the pay period (5.9), not the calendar month. The current period counts up to yesterday and is marked provisional. A timesheet is not locked: later corrections change it, but not a locked payroll.
 - Every correction keeps the original values, who corrected it and the note (audit log).
 
 ### 5.3 Overtime
 - OT must be registered and approved by HR. Unapproved time after the shift does not count.
 - **Counted OT** is the overlap between the approved OT window and the employee's actual check-in to check-out time.
-- OT is reported in three groups: **weekday**, **rest day** and **public holiday**. The monthly total of each group is in hours with two decimals. The accountant applies the legal rates (150% / 200% / 300%). Emmaworks does not calculate pay.
+- OT is reported in three groups: **weekday**, **rest day** and **public holiday**. The monthly total of each group is in hours with two decimals. Payroll applies the legal rates to them.
 
 ### 5.4 Leave
 - **Unit:** half day (morning or afternoon). Leave is counted in working days only; weekends and public holidays inside a request are not deducted. For example, Friday to Monday is 2 days.
@@ -143,14 +182,14 @@ Rules:
 - **Rehire:** an employee who resigns and comes back gets a new profile and is counted from zero, as a new employee.
 - **Rounding:** a pro-rata amount is rounded down to the nearest half day.
 - **Policy:** Admin can change the days per month, the two yearly amounts and the carry-over cap.
-- **Probation:** annual leave cannot be used while the contract type is *probation*. The employee can still take unpaid or sick leave.
+- **Probation:** annual leave cannot be used while the contract type is *probation* or the employee has no contract. The employee can still take unpaid or sick leave.
 - **Within the balance:** an annual leave request cannot be larger than the remaining balance; pending requests count as used. A half day counts as 0.5 day. The employee sends the extra days as a separate unpaid leave request.
 - **Carry-over:** on 1 January, up to **6 days** of unused annual leave move to the new year; the rest is lost. Carried-over days **do not expire**, and the total carried never exceeds the cap. A request still pending on 1 January counts as used; if it is later rejected or cancelled, the carry-over is recalculated.
 - **Next year:** a request for next year sent before 1 January uses next year's entitlement calculated ahead; the 1 January recalculation confirms it.
 - **Submission time:** a request is sent on its start date at the latest. For sudden leave, it can be sent during the leave day. A request is never accepted after the leave day.
 - **Validation:** the dates of a request are checked before it is accepted: it starts and ends on a working day, does not overlap another pending or approved request and, for annual leave, stays within one calendar year.
 - **Public holiday added later:** the days of a request are recalculated, and a new holiday inside it returns to the balance.
-- **Resignation:** the remaining balance is settled as the Labour Code requires. Emmaworks shows HR the balance on the last working day, from the full months worked that year, and does not calculate pay.
+- **Resignation:** the remaining balance is settled as the Labour Code requires. Emmaworks shows HR the balance on the last working day, from the full months worked that year. HR works out the pay for it and enters it as an added item of the last payroll.
 - **Policy change:** a change applies to entitlements calculated afterwards (new joiners, the next 1 January); entitlements already granted stay. A change to an employee's official contract start date or gender recalculates the current year's entitlement at once.
 - **Changes:** a pending request cannot be edited; the employee cancels it and sends a new one. The requester can attach one file, and replace it, until the last day of the request.
 - **Cancellation:** the employee can cancel a pending request at any time. They can cancel an approved request **before its start date**, and the days are refunded. After the start date, only HR can cancel.
@@ -160,31 +199,143 @@ Rules:
 
 ### 5.5 Notifications (email)
 - Invitation to a new user.
-- Leave request submitted → the HR users who can approve it. Decision → the requester.
-- Profile change request submitted → the HR users who can approve it. Decision → the requester.
+- Leave request submitted → everyone who can approve it. Decision → the requester.
+- Profile change request submitted → everyone who can approve it. Decision → the requester.
 - Daily reminder for a missing check-out.
+- Payslip, as a PDF with a password → the employee, after HR locks the pay period.
 
 ### 5.6 Employee data and privacy
-- **Sensitive fields:** national ID (CCCD) number and bank account are **encrypted at column level**. Only HR and the employee can see them. The audit log records changes to these fields with masked values (only the last 4 digits visible). Salary is not stored.
-- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated at once**, when HR saves the status. Leave requests after the last working day are cancelled.
+- **Sensitive fields:** national ID (CCCD) number, bank account, the salary and allowances of a contract, and payroll data are **encrypted at column level**. Only HR and the employee can see them. The audit log records changes to the national ID and bank account with masked values (only the last 4 digits visible), and changes to salary, allowances and payroll without the amounts.
+- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated at once**, when HR saves the status. Leave requests after the last working day are cancelled, and the contract in effect ends on that day.
 - **Retention:** data of a resigned employee is kept for **5 years** after the last working day, then deleted by a scheduled job.
 - **Audit log** entries are kept for **2 years**.
 
 ### 5.7 Reports and import
-- **Monthly Excel export** (format designed by us), always in Vietnamese and for the whole company, with two sheets:
-  - Summary, one row per employee: working days of the month and of the employee, public holidays, days worked, late arrivals, absences, incomplete days, leave days by type (paid / unpaid), OT hours by group.
+- **Monthly Excel export** (format designed by us), always in Vietnamese and for the whole company, with two sheets that cover the pay period:
+  - Summary, one row per employee: working days of the period and of the employee, public holidays, days worked, late arrivals, absences, incomplete days, leave days by type (paid / unpaid), OT hours by group.
   - Days, one row per employee and one column per day, without the days that are empty for every employee: the status with the check-in and check-out times.
-- HR cannot export a month while a counted day has a pending correction, overtime or leave request, or a missing check-out.
+- HR cannot export a period while a counted day has a pending correction, overtime or leave request, or a missing check-out.
+- **Attendance machine import:**
+  - **File:** the Excel (`.xlsx`) or CSV file that the machine vendor's software exports, at most 5 MB. The first sheet is read and its first row holds the column names. Any brand works this way; there is no real-time link to the machine. The file is not stored; the audit log records who imported it, the file name and the number of rows.
+  - **Columns:** HR picks the employee code column, then either one date-time column or a date column and a time column. The system remembers the choice for the next import. Times are in Asia/Ho_Chi_Minh.
+  - **Employee code:** the code on the machine is the employee code in Emmaworks. Rows whose code matches no employee are skipped and listed with their codes; HR fixes the data and imports again.
+  - **Invalid rows:** a row whose date or time cannot be read, or whose date is before the employee's start date, after their last working day or in the future, refuses the whole file. HR sees the list of those rows.
+  - **Punches:** the first punch of a day is the check-in, the last is the check-out. A single punch is a check-in, and the day is incomplete (5.2). Status comes from the shifts and the working calendar (5.1, 5.2).
+  - **Machine wins:** for each employee and day in the file, its punches replace what the day had: web check-ins, a direct correction by HR, an approved correction request or an earlier import. Importing the same file twice changes nothing. The audit log keeps the replaced values.
+  - **Preview:** before saving, HR sees the number of employees and days, the days whose data will be replaced and the skipped rows, then confirms.
+  - **Own data:** an HR user's own rows are imported like the others; machine data is not a direct change (3).
+  - **Locked payroll:** days in a locked pay period are imported; like a correction, they change the timesheet but not the locked payroll (5.2).
 - **Go-live import** from one Excel template defined by us: departments, positions, employees. The development team runs it once with a script; there is no import screen.
 - **Opening leave balances:** at go-live, HR enters each employee's remaining annual leave on a screen, carry-over included. HR can change it until the employee's first request. An employee on probation has none.
+
+### 5.8 Contracts
+- **Steps:** an employee moves through probation, then definite term, then indefinite term (Labour Code 2019, Art. 20 and 24). Each step has its own contract.
+- **Contract:** contract number, type, start date, end date (none for indefinite term), salary and allowances. An allowance is a type from the list Admin sets, with a monthly amount.
+- **Contract number:** made from a pattern, such as `012/2027/HĐLĐ`; HR can change it.
+- **Profile:** the contract in effect sets the employee's contract type. The first contract that is not probation sets the official contract start date. Nobody edits these two on the profile.
+- **No contract yet:** a new profile has no contract type until HR enters a contract. The employee can check in.
+- **Existing employees:** HR enters only the contract now in effect, with the official contract start date (filled in from the profile) and the number of definite-term contracts signed before it. Until then the profile keeps its contract type and official contract start date.
+- **Legal limits:** the system refuses a contract that breaks them:
+  - A definite-term contract lasts at most 36 months (Art. 20).
+  - After one definite-term contract, only one more may be signed; the next one is indefinite term (Art. 20).
+  - Probation happens once per job and lasts at most 180, 60, 30 or 6 days, depending on the job group HR picks on the contract (Art. 24 and 25).
+- **Legal exception:** HR can mark a contract as an exception to the definite-term limits, with its reason: older worker, foreign worker or union officer (Art. 149, 151 and 177). The system then does not refuse it.
+- **No overlap:** a new contract that starts before the current one ends closes the current one on the day before. For example, probation runs to 30 April and a definite-term contract starts on 15 April: probation ends on 14 April.
+- **Signed scan:** after both sides sign on paper, HR uploads the scan to the contract or appendix. HR can edit or delete it only until then; after that, terms change through an appendix. Deleting a wrong scan unlocks it again, and the audit log records it.
+- **Appendix:** HR enters the changed terms, such as a new salary, and the date they apply from. An appendix does not change the dates of the contract (Art. 22).
+- **Templates:** HR uploads one Word template with placeholders per contract type and one for appendices, and can replace them at any time. The system fills in the company, employee and contract data; HR may edit the `.docx` before printing.
+- **Reminder:** the dashboard reminds HR of a contract 60, 30 and 7 days before its end date, and keeps reminding after it until a new contract is entered. The system never changes the contract type on its own, even though the law does after 30 days of work without a new contract (Art. 20).
+
+### 5.9 Payroll
+- **Pay period:** HR sets the cut-off day; the end of the month is the default. Cut-off day 25 means the 26th of last month to the 25th of this month.
+- **Who is paid:** every employee with a contract in effect during the period. HR sees a list of the active employees without one.
+- **Standard days:** the working days of the period, plus the public holidays on a Monday to Friday.
+- **Paid days:** days worked, public holidays on a Monday to Friday, and leave of a type marked as paid, sick leave included. A type marked as unpaid is not paid.
+- **Gross pay:** contract salary × paid days / standard days, plus allowances, overtime pay, night pay and added items.
+- **Salary change inside a period:** the old salary pays the days before the change and the new salary the days from it.
+- **Allowances:** always paid in full, also with unpaid leave or when the employee joins or leaves inside the period. Admin marks each allowance type as taxable or tax-free, with its tax-free limit if any, and as part of the insurance salary or not.
+- **Overtime pay:** counted OT (5.3) at 150% on weekdays, 200% on rest days and 300% on public holidays (Labour Code 2019, Art. 98). Hourly pay is the contract salary / standard days / 8 hours.
+- **Night pay:** hours worked between 22:00 and 06:00 get 30% more; overtime in those hours gets a further 20% of the daytime rate (Art. 98).
+- **Added items and other deductions:** HR enters them for an employee in a period, with a name and an amount: for example a bonus, a 13th-month salary, unused annual leave or a salary advance. HR marks an added item as taxable or tax-free.
+- **Insurance:** the employee pays social, health and unemployment insurance (8%, 1.5% and 1%) on the insurance salary, each up to its legal cap. The insurance salary is the contract salary plus the allowances marked as part of it; HR can enter another amount for an employee.
+- **No insurance:** an employee on a probation contract, or without pay for 14 or more working days in the period, pays none (Social Insurance Law 2024, Art. 33).
+- **Personal income tax:** the progressive scale on taxable pay after insurance, the personal deduction and the deduction for each dependant. HR enters the number of dependants of each employee. A probation contract under 3 months pays a flat 10% instead, without deductions, when the payment reaches the legal threshold. Overtime pay and night pay within the legal hours are tax-free (Personal Income Tax Law 2025, Art. 4).
+- **Net pay:** gross pay minus insurance, personal income tax and other deductions.
+- **Employer's share:** the payroll report also shows the employer's insurance and the union fee.
+- **Rates and limits:** insurance rates and caps, the union fee, tax brackets, the flat rate and its threshold, and the deductions change with the law. HR sets them with the date they apply from; they are not fixed in code.
+- **Fixing a result:** HR corrects the source (attendance, leave, contract, settings) and calculates again, or enters an added item or a deduction. Nobody types over a calculated amount.
+- **Lock:** HR locks a period after it ends. The system refuses while a day of the period has a pending correction, overtime or leave request, or a missing check-out, and lists them.
+- **Reopen:** HR can reopen a locked period to fix an error and lock it again. The audit log records it, and the corrected payslips are sent again.
+- **Payslip:** shows paid days and the pay for them, each allowance, overtime pay, night pay, each added item, each insurance, personal income tax, each other deduction and net pay. The PDF password is the last 6 digits of the employee's national ID.
+- **Accountant:** the monthly timesheet export stays, so the accountant can still run payroll and HR can compare the two results.
+
+### 5.10 Scan from file
+- **Forms:** create employee and edit employee have two actions, "Scan national ID" and "Scan degree". The contract form and the appendix form have one, "Scan from file". HR picks the action, so the system knows the kind of document.
+- **Files:** a national ID card takes two files, its front and its back, each an image or a one-page PDF. Any other document takes one file, at most 20 pages. Each file is JPG, PNG or PDF, at most 10 MB; other formats such as HEIC are refused, and HR converts them first.
+- **National ID card:** only the Căn cước card issued from 1 July 2024 is read. An older card is refused, and HR types its fields.
+- **What each document fills:**
+  - National ID card: national ID number, full name, date of birth, gender, place of birth registration, place of residence, issue date, issue place.
+  - Degree: one degree with its name, school and graduation year.
+  - Labour contract: contract number, type, start date, end date, salary, and the allowances whose name matches an allowance type.
+  - Contract appendix: the changed terms and the date they apply from.
+- **HR still fills** what is not on the documents: employee code, email, department, position, shift, role, and an allowance that matches no type.
+- **Check before saving:** the form fills itself, and nothing is saved until HR checks it and saves it; the usual validation and audit log apply. A field the system is unsure of is highlighted; a field it cannot read stays blank. A file of the wrong kind fills nothing and shows a message.
+- **Edit form:** when the document differs from a saved value, the form shows both and HR keeps or replaces each.
+- **Not stored:** the file only fills the form. To keep a document on the profile, HR uploads it as in 4.1; a signed scan goes on the contract as in 5.8.
+
+### 5.11 AI assistant
+- **Connection:** the user connects Emmaworks to the AI app they use, such as ChatGPT or Claude; any AI app that can connect to an outside service works. It is always on; there is no company setting for it.
+- **Sign-in:** the user signs in with their Emmaworks account. Admin cannot. An answer holds only what the user sees on the web (4.7). A deactivated account or a changed role takes effect as on the web (3).
+- **Read only:** the assistant changes no data and does not read uploaded documents or signed scans.
+- **Never returned:** the national ID and the bank account.
+- **Examples of questions:**
+  - An employee: their days worked in the current pay period, their leave balance, the status of their requests, and their estimated pay for the current period: the payroll calculation (5.9) on the days so far.
+  - HR and Managers: the requests waiting for their approval (profile changes, attendance corrections, overtime, leave), who is on leave today, and the pay of any employee.
+- **Audit log:** every question is recorded: who asked, what they asked for (such as a leave balance or pay), about which employee, and when. The answer and its amounts are not recorded.
 
 ## 6. Compliance (before go-live)
 
 - Prepare the **impact assessment for transferring personal data abroad**, because the database is hosted by Supabase in Singapore (Decree 13/2023, PDP Law 2026).
+- The impact assessment also covers the **AI service that reads scanned documents** (5.10) and the **AI apps** employees connect to the AI assistant, through which its answers pass (5.11).
 - Accept the Supabase **data processing agreement**.
-- Inform employees how their personal data is processed.
+- Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 11 — 2026-12-22
+
+- **AI assistant:** employees, HR users and Managers ask questions about Emmaworks data from an AI app such as ChatGPT or Claude. It answers only what the user sees on the web, changes nothing, and every question is in the audit log.
+- **Compliance:** the impact assessment and the notice to employees cover the AI service that reads scanned documents and the AI apps.
+
+### Version 10 — 2026-12-22
+
+- **Scan from file:** HR fills the employee, contract and appendix forms from the national ID card, a degree, a contract or an appendix, then checks and saves.
+- **Profile:** new fields from the Căn cước card: place of birth registration and place of residence. The national ID issue date and issue place are listed. Degrees are a list on the profile.
+
+### Version 9 — 2026-12-22
+
+- **Attendance machine import:** HR uploads the file exported by the attendance machine's software. For each employee and day in the file, the machine's punches replace the web check-ins and earlier corrections. The web check-in stays.
+
+### Version 8 — 2026-12-22
+
+- **Manager:** a fourth role with every HR permission, given by Admin. The system always has at least one active Manager.
+- **Approval:** an HR user's request is approved by a Manager, no longer by another HR user or by themselves. A Manager approves their own requests, marked as self-approved.
+- **Own data:** an HR user does not change their own record, attendance, contracts or payroll data; a Manager does.
+- **Emails:** a new request goes to everyone who can approve it, Managers included.
+
+### Version 7 — 2026-12-20
+
+- **Payroll:** a new module. The system calculates gross pay, insurance, personal income tax and net pay for each pay period; HR checks, fixes and locks it.
+- **Payslips:** each employee sees their own in the app and gets it by email as a PDF with a password.
+- **Pay period:** HR sets the cut-off day. The monthly timesheet and its Excel export now cover the pay period instead of the calendar month.
+- **Allowance types:** Admin also marks each as taxable or tax-free and as part of the insurance salary or not.
+
+### Version 6 — 2026-12-20
+
+- **Contracts:** a new module. HR keeps each employee's contracts and appendices with salary, allowances and signed scans, within the limits of the Labour Code, and is reminded before a contract ends.
+- **Contract files:** made as `.docx` from the Word templates HR uploads, with the company details Admin sets.
+- **Profile:** the contract type and the official contract start date come from the contracts; nobody edits them, and an HR user no longer asks to change their own. An employee without a contract cannot use annual leave.
+- **Salary and allowances:** now stored, encrypted. Payroll calculation stays out of scope.
 
 ### Version 5 — 2026-12-17
 

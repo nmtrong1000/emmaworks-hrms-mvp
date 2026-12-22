@@ -13,7 +13,7 @@ Employees check in and out from the web; HR sees each day who was late, absent o
 
 **In:** Public holidays and make-up working days, shifts and their assignment from a date, check-in and check-out, daily attendance list with late, incomplete and absent days.
 
-**Out:** Corrections, overtime, missing check-out reminder (phase 6), approved leave in the daily list (phase 7), monthly timesheet (phase 10).
+**Out:** Corrections, overtime, missing check-out reminder, approved leave in the daily list, monthly timesheet.
 
 ## Tasks
 

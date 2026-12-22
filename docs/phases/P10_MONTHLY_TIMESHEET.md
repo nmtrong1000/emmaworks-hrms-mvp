@@ -13,7 +13,7 @@ HR sees each employee's monthly timesheet and exports it to Excel for the accoun
 
 **In:** Monthly timesheet per employee (working days, days worked, late arrivals, absences, incomplete days, leave days by type, overtime by group), working days of the month next to those of the employee, provisional numbers for the current month, a flag on days with both full-day leave and a check-in, employee view of their own timesheet, the days behind an employee's totals for HR, monthly Excel export with a summary sheet and a daily sheet, public holidays of the month, no export while counted days have pending requests or a missing check-out, no late arrival in the daily attendance list on approved morning leave.
 
-**Out:** Locking a month, go-live import (phase 11).
+**Out:** Locking a month, go-live import.
 
 ## Tasks
 
