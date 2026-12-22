@@ -1,6 +1,6 @@
 import { ExecutionContext, createParamDecorator } from '@nestjs/common';
 import { Request } from 'express';
-import { Role } from './role';
+import type { Role } from './role';
 
 export interface CurrentUser {
   /** Cognito user id (`sub`). */

@@ -1,19 +1,30 @@
-export const Role = { ADMIN: 'ADMIN', HR: 'HR', EMPLOYEE: 'EMPLOYEE' } as const;
-export type Role = (typeof Role)[keyof typeof Role];
+export const ROLES = {
+  ADMIN: 'ADMIN',
+  HR: 'HR',
+  MANAGER: 'MANAGER',
+  EMPLOYEE: 'EMPLOYEE',
+} as const;
+export type Role = (typeof ROLES)[keyof typeof ROLES];
 
-export const STAFF_ROLES = [Role.HR, Role.EMPLOYEE] as const;
-export type StaffRole = (typeof STAFF_ROLES)[number];
+export type StaffRole = Exclude<Role, 'ADMIN'>;
+
+/** A Manager has every HR permission. */
+export function hasHrPermissions(role: Role): boolean {
+  return role === ROLES.HR || role === ROLES.MANAGER;
+}
 
 export const GROUP_BY_ROLE: Readonly<Record<Role, string>> = {
   ADMIN: 'Admin',
   HR: 'HR',
+  MANAGER: 'Manager',
   EMPLOYEE: 'Employee',
 };
 
 const ROLE_BY_GROUP: Readonly<Record<string, Role>> = {
-  [GROUP_BY_ROLE.ADMIN]: Role.ADMIN,
-  [GROUP_BY_ROLE.HR]: Role.HR,
-  [GROUP_BY_ROLE.EMPLOYEE]: Role.EMPLOYEE,
+  [GROUP_BY_ROLE.ADMIN]: ROLES.ADMIN,
+  [GROUP_BY_ROLE.HR]: ROLES.HR,
+  [GROUP_BY_ROLE.MANAGER]: ROLES.MANAGER,
+  [GROUP_BY_ROLE.EMPLOYEE]: ROLES.EMPLOYEE,
 };
 
 export function getRoleFromGroups(groups: readonly string[]): Role | null {
