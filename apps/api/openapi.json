@@ -1051,7 +1051,7 @@
             "bearer": []
           }
         ],
-        "summary": "Change the role of a user between HR and Employee",
+        "summary": "Change the role of a user to Employee, HR or Manager",
         "tags": [
           "administration"
         ]
@@ -1858,6 +1858,72 @@
         ]
       }
     },
+    "/employees/profile-change-requests/{id}/documents/{documentId}/download-url": {
+      "get": {
+        "operationId": "EmployeesController_getRequestDocumentLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to a document of a pending request",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
     "/employees/profile-change-requests/{id}/approve": {
       "post": {
         "operationId": "EmployeesController_approveRequest",
@@ -2484,7 +2550,7 @@
             "bearer": []
           }
         ],
-        "summary": "Invite the employee with an HR or Employee account",
+        "summary": "Invite the employee as Employee, HR or Manager",
         "tags": [
           "employees"
         ]
@@ -5274,7 +5340,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/OwnProfileDto"
+                      "$ref": "#/components/schemas/EmployeeDto"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/ResponseMetaDto"
@@ -5493,6 +5559,65 @@
         ]
       }
     },
+    "/me/document-uploads": {
+      "post": {
+        "operationId": "MeController_createOwnUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDocumentUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DocumentUploadDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute form to upload a document for your change request",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/me/profile-change-requests": {
       "get": {
         "operationId": "MeController_listOwnRequests",
@@ -5673,7 +5798,73 @@
             "bearer": []
           }
         ],
-        "summary": "Ask HR to change some of your personal details",
+        "summary": "Ask to change your profile; HR and Managers also their shift and documents",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/profile-change-requests/{id}/documents/{documentId}/download-url": {
+      "get": {
+        "operationId": "MeController_getOwnRequestDocumentLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to a document of your pending request",
         "tags": [
           "me"
         ]
@@ -7373,6 +7564,7 @@
         "enum": [
           "ADMIN",
           "HR",
+          "MANAGER",
           "EMPLOYEE"
         ]
       },
@@ -7470,6 +7662,7 @@
         "type": "string",
         "enum": [
           "HR",
+          "MANAGER",
           "EMPLOYEE"
         ]
       },
@@ -7748,6 +7941,11 @@
       "ProfileChangeField": {
         "type": "string",
         "enum": [
+          "code",
+          "fullName",
+          "workEmail",
+          "departmentId",
+          "positionId",
           "dateOfBirth",
           "gender",
           "phone",
@@ -7760,7 +7958,9 @@
           "bankAccountHolder",
           "startDate",
           "contractType",
-          "officialStartDate"
+          "officialStartDate",
+          "shiftId",
+          "shiftEffectiveFrom"
         ]
       },
       "ProfileChangeDto": {
@@ -7776,7 +7976,7 @@
           "currentValue": {
             "type": "string",
             "nullable": true,
-            "description": "The value on the profile now; null when the request is no longer pending."
+            "description": "The value on the profile now, by name for a department, position or shift; null when the request is no longer pending."
           },
           "proposedValue": {
             "type": "string",
@@ -7788,6 +7988,59 @@
           "field",
           "currentValue",
           "proposedValue"
+        ]
+      },
+      "ProfileChangeDocumentAction": {
+        "type": "string",
+        "enum": [
+          "ADD",
+          "DELETE"
+        ]
+      },
+      "DocumentType": {
+        "type": "string",
+        "enum": [
+          "LABOUR_CONTRACT",
+          "CONTRACT_APPENDIX",
+          "ID_CARD_COPY",
+          "DEGREE_OR_CERTIFICATE",
+          "OTHER"
+        ]
+      },
+      "ProfileChangeDocumentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileChangeDocumentAction"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DocumentType"
+              }
+            ]
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "type",
+          "fileName",
+          "sizeBytes"
         ]
       },
       "ProfileChangeRequestDto": {
@@ -7820,6 +8073,12 @@
               "$ref": "#/components/schemas/ProfileChangeDto"
             }
           },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileChangeDocumentDto"
+            }
+          },
           "rejectionReason": {
             "type": "string",
             "nullable": true
@@ -7835,11 +8094,11 @@
           },
           "selfApproved": {
             "type": "boolean",
-            "description": "The only active HR user approved their own request."
+            "description": "A Manager approved their own request."
           },
           "canDecide": {
             "type": "boolean",
-            "description": "True when the logged-in HR user may approve or reject it now."
+            "description": "True when the logged-in user may approve or reject it now."
           }
         },
         "required": [
@@ -7849,11 +8108,29 @@
           "employeeName",
           "status",
           "changes",
+          "documents",
           "rejectionReason",
           "createdAt",
           "decidedAt",
           "selfApproved",
           "canDecide"
+        ]
+      },
+      "DownloadLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
         ]
       },
       "RejectProfileChangeRequestDto": {
@@ -8109,11 +8386,15 @@
           },
           "isOwnProfile": {
             "type": "boolean",
-            "description": "True for the logged-in HR user, who cannot edit it."
+            "description": "True for the logged-in user, who changes it only through a request."
           },
-          "canChangeShift": {
+          "canEdit": {
             "type": "boolean",
-            "description": "True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user."
+            "description": "True when the logged-in user may change the profile, shift, documents, attendance and opening leave balance directly."
+          },
+          "canResign": {
+            "type": "boolean",
+            "description": "True when the logged-in user may set the employee to resigned."
           }
         },
         "required": [
@@ -8142,7 +8423,8 @@
           "bankAccountHolder",
           "account",
           "isOwnProfile",
-          "canChangeShift"
+          "canEdit",
+          "canResign"
         ]
       },
       "CreateEmployeeDto": {
@@ -8507,16 +8789,6 @@
           "contentType"
         ]
       },
-      "DocumentType": {
-        "type": "string",
-        "enum": [
-          "LABOUR_CONTRACT",
-          "CONTRACT_APPENDIX",
-          "ID_CARD_COPY",
-          "DEGREE_OR_CERTIFICATE",
-          "OTHER"
-        ]
-      },
       "EmployeeDocumentDto": {
         "type": "object",
         "properties": {
@@ -8582,23 +8854,6 @@
           "uploadKey",
           "type",
           "fileName"
-        ]
-      },
-      "DownloadLinkDto": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "url",
-          "expiresAt"
         ]
       },
       "CalendarDayType": {
@@ -8693,7 +8948,7 @@
           },
           "canCorrect": {
             "type": "boolean",
-            "description": "True when the logged-in HR user may correct the day: not their own, unless they are the only active HR user."
+            "description": "True when the logged-in user may correct the day directly: never their own."
           }
         },
         "required": [
@@ -9211,7 +9466,7 @@
           },
           "pendingLeave": {
             "type": "number",
-            "description": "Pending leave requests that touch a counted day."
+            "description": "Pending leave requests, and pending requests to cancel leave, that touch a counted day."
           },
           "missingCheckOuts": {
             "type": "array",
@@ -9361,7 +9616,7 @@
           },
           "canCorrect": {
             "type": "boolean",
-            "description": "True when the logged-in HR user may correct the days: not their own, unless they are the only active HR user."
+            "description": "True when the logged-in user may correct the days directly: never their own."
           },
           "days": {
             "description": "The counted days, oldest first.",
@@ -9763,7 +10018,7 @@
           },
           "canDecide": {
             "type": "boolean",
-            "description": "True when the logged-in HR user may approve or reject it."
+            "description": "True when the logged-in user may approve or reject it."
           },
           "canCancel": {
             "type": "boolean",
@@ -10037,7 +10292,7 @@
           },
           "openingBalanceEditable": {
             "type": "boolean",
-            "description": "True while HR may still enter or change the opening balance."
+            "description": "True while the logged-in HR user or Manager may enter or change the opening balance."
           },
           "entitledDays": {
             "type": "string",
@@ -10141,167 +10396,6 @@
           "role"
         ]
       },
-      "OwnProfileDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "code": {
-            "type": "string"
-          },
-          "fullName": {
-            "type": "string"
-          },
-          "workEmail": {
-            "type": "string",
-            "format": "email"
-          },
-          "dateOfBirth": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "gender": {
-            "nullable": true,
-            "description": "Null only on profiles made before it was required.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Gender"
-              }
-            ]
-          },
-          "phone": {
-            "type": "string",
-            "nullable": true
-          },
-          "address": {
-            "type": "string",
-            "nullable": true
-          },
-          "departmentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "departmentName": {
-            "type": "string"
-          },
-          "positionId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "positionName": {
-            "type": "string"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "officialStartDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true,
-            "description": "Start of the official contract; null while on probation or not yet entered."
-          },
-          "contractType": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ContractType"
-              }
-            ]
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmployeeStatus"
-              }
-            ]
-          },
-          "lastWorkingDay": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "nationalIdNumber": {
-            "type": "string",
-            "nullable": true,
-            "description": "12 digits. HR and the employee only."
-          },
-          "nationalIdIssueDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
-          },
-          "nationalIdIssuePlace": {
-            "type": "string",
-            "nullable": true
-          },
-          "bankName": {
-            "type": "string",
-            "nullable": true
-          },
-          "bankAccountNumber": {
-            "type": "string",
-            "nullable": true,
-            "description": "HR and the employee only."
-          },
-          "bankAccountHolder": {
-            "type": "string",
-            "nullable": true
-          },
-          "account": {
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmployeeAccountDto"
-              }
-            ]
-          },
-          "isOwnProfile": {
-            "type": "boolean",
-            "description": "True for the logged-in HR user, who cannot edit it."
-          },
-          "canChangeShift": {
-            "type": "boolean",
-            "description": "True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user."
-          },
-          "canManageDocuments": {
-            "type": "boolean",
-            "description": "True when the user uploads and deletes their own documents: the only active HR user."
-          }
-        },
-        "required": [
-          "id",
-          "code",
-          "fullName",
-          "workEmail",
-          "dateOfBirth",
-          "gender",
-          "phone",
-          "address",
-          "departmentId",
-          "departmentName",
-          "positionId",
-          "positionName",
-          "startDate",
-          "officialStartDate",
-          "contractType",
-          "status",
-          "lastWorkingDay",
-          "nationalIdNumber",
-          "nationalIdIssueDate",
-          "nationalIdIssuePlace",
-          "bankName",
-          "bankAccountNumber",
-          "bankAccountHolder",
-          "account",
-          "isOwnProfile",
-          "canChangeShift",
-          "canManageDocuments"
-        ]
-      },
       "CreateProfileChangeRequestDto": {
         "type": "object",
         "properties": {
@@ -10363,6 +10457,27 @@
             "maxLength": 100,
             "nullable": true
           },
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "NV001"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "workEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "positionId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "startDate": {
             "type": "string",
             "format": "date"
@@ -10379,6 +10494,24 @@
             "format": "date",
             "nullable": true,
             "description": "Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation."
+          },
+          "shift": {
+            "$ref": "#/components/schemas/AssignShiftDto"
+          },
+          "addDocuments": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateDocumentDto"
+            }
+          },
+          "deleteDocumentIds": {
+            "description": "Your own documents.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },

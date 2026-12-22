@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { LoggedInUser, type CurrentUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { ROLES } from '@api/common/auth/role';
 import { Roles } from '@api/common/auth/roles.decorator';
 import type { Paged } from '@api/common/http/paged';
 import {
@@ -38,11 +38,14 @@ import { TimesheetDto } from '@api/modules/attendance/dto/timesheet.dto';
 import { OvertimeRequestService } from '@api/modules/attendance/overtime-request.service';
 import { TimesheetQueries } from '@api/modules/attendance/timesheet.queries';
 import {
+  CreateDocumentUploadDto,
+  DocumentUploadDto,
   DownloadLinkDto,
   EmployeeDocumentDto,
   ListDocumentsQueryDto,
 } from '@api/modules/employees/dto/employee-document.dto';
-import { OwnProfileDto } from '@api/modules/employees/dto/employee.dto';
+import { EmployeeDocumentService } from '@api/modules/employees/employee-document.service';
+import { EmployeeDto } from '@api/modules/employees/dto/employee.dto';
 import {
   CreateProfileChangeRequestDto,
   ListProfileChangeRequestsQueryDto,
@@ -81,6 +84,7 @@ import { EntitlementQueries } from '@api/modules/leave/entitlement.queries';
 export class MeController {
   constructor(
     private readonly profileChanges: ProfileChangeRequestService,
+    private readonly employeeDocuments: EmployeeDocumentService,
     private readonly attendance: AttendanceService,
     private readonly corrections: CorrectionRequestService,
     private readonly overtime: OvertimeRequestService,
@@ -97,7 +101,7 @@ export class MeController {
   ) {}
 
   @Get()
-  @Roles(Role.ADMIN, Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.ADMIN, ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: "Get the logged-in user's id and role" })
   @ApiOkEnvelope(MeDto)
   get(@LoggedInUser() user: CurrentUser): MeDto {
@@ -105,15 +109,15 @@ export class MeController {
   }
 
   @Get('profile')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get your own employee profile' })
-  @ApiOkEnvelope(OwnProfileDto)
-  getOwnProfile(@LoggedInUser() user: CurrentUser): Promise<OwnProfileDto> {
+  @ApiOkEnvelope(EmployeeDto)
+  getOwnProfile(@LoggedInUser() user: CurrentUser): Promise<EmployeeDto> {
     return this.employeesQueries.getOwnProfile(user);
   }
 
   @Get('documents')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'List the documents on your own profile' })
   @ApiPagedEnvelope(EmployeeDocumentDto)
   listOwnDocuments(
@@ -124,7 +128,7 @@ export class MeController {
   }
 
   @Get('documents/:documentId/download-url')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get a 5-minute link to download one of your documents' })
   @ApiOkEnvelope(DownloadLinkDto)
   getOwnDownloadLink(
@@ -134,8 +138,19 @@ export class MeController {
     return this.employeeDocumentQueries.createOwnDownloadLink(user, documentId);
   }
 
+  @Post('document-uploads')
+  @Roles(ROLES.HR, ROLES.MANAGER)
+  @ApiOperation({ summary: 'Get a 5-minute form to upload a document for your change request' })
+  @ApiCreatedEnvelope(DocumentUploadDto)
+  createOwnUpload(
+    @Body() body: CreateDocumentUploadDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<DocumentUploadDto> {
+    return this.employeeDocuments.createOwnUpload(body, user);
+  }
+
   @Get('profile-change-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'List your own profile change requests' })
   @ApiPagedEnvelope(ProfileChangeRequestDto)
   listOwnRequests(
@@ -146,8 +161,10 @@ export class MeController {
   }
 
   @Post('profile-change-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
-  @ApiOperation({ summary: 'Ask HR to change some of your personal details' })
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
+  @ApiOperation({
+    summary: 'Ask to change your profile; HR and Managers also their shift and documents',
+  })
   @ApiCreatedEnvelope(ProfileChangeRequestDto)
   submitRequest(
     @Body() body: CreateProfileChangeRequestDto,
@@ -156,8 +173,20 @@ export class MeController {
     return this.profileChanges.submitRequest(body, user);
   }
 
+  @Get('profile-change-requests/:id/documents/:documentId/download-url')
+  @Roles(ROLES.HR, ROLES.MANAGER)
+  @ApiOperation({ summary: 'Get a 5-minute link to a document of your pending request' })
+  @ApiOkEnvelope(DownloadLinkDto)
+  getOwnRequestDocumentLink(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('documentId', ParseUUIDPipe) documentId: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<DownloadLinkDto> {
+    return this.profileChangeRequestQueries.createOwnDownloadLink(id, documentId, user);
+  }
+
   @Post('profile-change-requests/:id/cancel')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancel your pending profile change request' })
   @ApiOkEnvelope(ProfileChangeRequestDto)
@@ -169,7 +198,7 @@ export class MeController {
   }
 
   @Post('attendance/check-in')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Check in now; the first check-in of the day counts' })
   @ApiOkEnvelope(AttendanceDayDto)
@@ -178,7 +207,7 @@ export class MeController {
   }
 
   @Post('attendance/check-out')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Check out now; the last check-out of the day counts' })
   @ApiOkEnvelope(AttendanceDayDto)
@@ -187,7 +216,7 @@ export class MeController {
   }
 
   @Get('attendance/today')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get your attendance today' })
   @ApiOkEnvelope(AttendanceDayDto)
   getOwnToday(@LoggedInUser() user: CurrentUser): Promise<AttendanceDayDto> {
@@ -195,7 +224,7 @@ export class MeController {
   }
 
   @Get('attendance-months/:month')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get your attendance for each day of a month, up to today' })
   @ApiOkEnvelope(AttendanceMonthDto)
   getOwnMonth(
@@ -206,7 +235,7 @@ export class MeController {
   }
 
   @Post('correction-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Ask HR to correct your attendance' })
   @ApiCreatedEnvelope(CorrectionRequestDto)
   submitCorrection(
@@ -217,7 +246,7 @@ export class MeController {
   }
 
   @Get('correction-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'List your attendance correction requests' })
   @ApiPagedEnvelope(CorrectionRequestDto)
   listOwnCorrections(
@@ -228,7 +257,7 @@ export class MeController {
   }
 
   @Post('correction-requests/:id/cancel')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancel your pending attendance correction request' })
   @ApiOkEnvelope(CorrectionRequestDto)
@@ -240,7 +269,7 @@ export class MeController {
   }
 
   @Post('overtime-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Register overtime for HR approval' })
   @ApiCreatedEnvelope(OvertimeRequestDto)
   submitOvertime(
@@ -251,7 +280,7 @@ export class MeController {
   }
 
   @Get('overtime-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'List your overtime requests' })
   @ApiPagedEnvelope(OvertimeRequestDto)
   listOwnOvertime(
@@ -262,7 +291,7 @@ export class MeController {
   }
 
   @Post('overtime-requests/:id/cancel')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Cancel your pending overtime request' })
   @ApiOkEnvelope(OvertimeRequestDto)
@@ -274,7 +303,7 @@ export class MeController {
   }
 
   @Get('timesheets/:month')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get your timesheet for a month' })
   @ApiOkEnvelope(TimesheetDto)
   getOwnTimesheet(
@@ -285,7 +314,7 @@ export class MeController {
   }
 
   @Get('leave-balance')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get your annual leave of a year' })
   @ApiOkEnvelope(LeaveBalanceDto)
   getOwnBalance(
@@ -296,7 +325,7 @@ export class MeController {
   }
 
   @Post('leave-day-count')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Count the working days of a request before sending it' })
   @ApiOkEnvelope(LeaveDayCountDto)
@@ -308,7 +337,7 @@ export class MeController {
   }
 
   @Post('leave-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Ask HR for leave' })
   @ApiCreatedEnvelope(LeaveRequestDto)
   submit(
@@ -319,7 +348,7 @@ export class MeController {
   }
 
   @Get('leave-requests')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'List your leave requests' })
   @ApiPagedEnvelope(LeaveRequestDto)
   listOwn(
@@ -330,7 +359,7 @@ export class MeController {
   }
 
   @Post('leave-requests/:id/cancel')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Cancel your pending leave request, or an approved one before its start date',
@@ -344,7 +373,7 @@ export class MeController {
   }
 
   @Post('leave-requests/:id/attachment-uploads')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get a form to upload a file for your leave request to S3' })
   @ApiCreatedEnvelope(AttachmentUploadDto)
   createAttachmentUpload(
@@ -357,7 +386,7 @@ export class MeController {
 
   @Post('leave-requests/:id/attach')
   @HttpCode(HttpStatus.OK)
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({
     summary: 'Attach an uploaded file to your leave request; it replaces the file there',
   })
@@ -371,7 +400,7 @@ export class MeController {
   }
 
   @Get('leave-requests/:id/attachment/download-url')
-  @Roles(Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get a 5-minute link to the file of your leave request' })
   @ApiOkEnvelope(AttachmentDownloadLinkDto)
   createOwnDownloadLink(
