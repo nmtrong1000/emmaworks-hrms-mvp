@@ -1,3 +1,4 @@
+import { CALENDAR_ENTRY_TYPES } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,7 +23,6 @@ import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { required } from '@app/shared/validators';
 import {
-  ENTRY_TYPES,
   type SaveWorkingCalendarEntry,
   type WorkingCalendarEntryType,
 } from '@app/features/administration/models/working-calendar';
@@ -144,12 +144,14 @@ export class CalendarEntryDialog {
   private readonly destroyRef = inject(DestroyRef);
   private readonly errorToast = inject(FormErrorToast);
   protected readonly busy = signal(false);
-  protected readonly types = ENTRY_TYPES;
+  protected readonly types = Object.values(CALENDAR_ENTRY_TYPES);
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly form = this.formBuilder.group({
     name: [this.data.entry?.name ?? '', [required, Validators.maxLength(100)]],
-    type: this.formBuilder.control<WorkingCalendarEntryType>(this.data.entry?.type ?? 'DAY_OFF'),
+    type: this.formBuilder.control<WorkingCalendarEntryType>(
+      this.data.entry?.type ?? CALENDAR_ENTRY_TYPES.DAY_OFF,
+    ),
     startDate: this.formBuilder.control<Date | null>(
       this.data.entry === null ? null : fromDay(this.data.entry.startDate),
       required,
@@ -163,7 +165,9 @@ export class CalendarEntryDialog {
   private readonly value = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
   });
-  protected readonly isWorkingDay = computed(() => this.value().type === 'WORKING_DAY');
+  protected readonly isWorkingDay = computed(
+    () => this.value().type === CALENDAR_ENTRY_TYPES.WORKING_DAY,
+  );
   protected readonly isWeekendDay = computed(() => isWeekend(this.value().startDate ?? null));
 
   protected save(): void {

@@ -1,3 +1,4 @@
+import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@app/core/api/enums';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -8,12 +9,7 @@ import { DataTable } from '@app/shared/components/data-table';
 import { TableCell } from '@app/shared/components/table-cell';
 import { toEnumOptions } from '@app/shared/table-config';
 import { createTable } from '@app/shared/table-state';
-import {
-  AUDIT_ACTIONS,
-  AUDIT_ENTITY_TYPES,
-  type AuditLogEntry,
-  type UserAccount,
-} from '@app/features/administration/models/account';
+import { type AuditLogEntry, type UserAccount } from '@app/features/administration/models/account';
 
 interface Lookups {
   readonly accounts: readonly UserAccount[];
@@ -77,13 +73,13 @@ export class AuditLogPage {
         kind: 'values',
         key: 'action',
         label: 'administration.auditLog.action',
-        options: toEnumOptions('AuditAction', AUDIT_ACTIONS),
+        options: toEnumOptions('AuditAction', Object.values(AUDIT_ACTIONS)),
       },
       {
         kind: 'values',
         key: 'entityType',
         label: 'administration.auditLog.entityType',
-        options: toEnumOptions('AuditEntityType', AUDIT_ENTITY_TYPES),
+        options: toEnumOptions('AuditEntityType', Object.values(AUDIT_ENTITY_TYPES)),
       },
     ],
     load: (query: QueryParams<'/administration/audit-log'>) =>

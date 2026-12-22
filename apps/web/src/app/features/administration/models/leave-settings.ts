@@ -32,5 +32,3 @@ export const LEAVE_TYPE_COLORS = [
   { name: 'lightBrown', code: '#9a6b4f' },
   { name: 'gray', code: '#5f6368' },
 ] as const;
-
-export const HALF_DAYS_PATTERN = /^\d{1,3}([.,][05])?$/;

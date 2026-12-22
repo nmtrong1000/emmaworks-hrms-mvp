@@ -15,8 +15,6 @@
       "notInvited": "Chưa mời",
       "invited": "Đã gửi lời mời.",
       "roleChanged": "Đã đổi vai trò. Người dùng thấy vai trò mới trong vòng 1 giờ.",
-      "makeHr": "Đổi thành Nhân sự",
-      "makeEmployee": "Đổi thành Nhân viên",
       "deactivate": {
         "action": "Khoá tài khoản",
         "title": "Khoá tài khoản {email}?",
@@ -42,7 +40,12 @@
       "tabs": {
         "accounts": "Tài khoản"
       },
-      "emptyUninvited": "Mọi nhân viên đang làm đều đã được mời."
+      "emptyUninvited": "Mọi nhân viên đang làm đều đã được mời.",
+      "makeRole": {
+        "EMPLOYEE": "Đổi thành Nhân viên",
+        "HR": "Đổi thành Nhân sự",
+        "MANAGER": "Đổi thành Quản lý"
+      }
     },
     "invite": {
       "employeeTitle": "Mời nhân viên",
@@ -109,7 +112,7 @@
         "reason": "Lý do",
         "rejectionReason": "Lý do từ chối",
         "role": "Vai trò",
-        "selfApproved": "Tự duyệt (nhân sự duy nhất)",
+        "selfApproved": "Tự duyệt",
         "shiftId": "Ca làm việc",
         "sortOrder": "Thứ tự",
         "source": "Nguồn",
@@ -121,7 +124,12 @@
         "type": "Loại tài liệu",
         "workDate": "Ngày công",
         "workEmail": "Email công việc",
-        "year": "Năm"
+        "year": "Năm",
+        "document": "Tài liệu",
+        "shiftEffectiveFrom": "Áp dụng ca từ ngày",
+        "kind": "Loại yêu cầu",
+        "openingDays": "Số dư đầu kỳ (ngày)",
+        "leaveRequestId": "Yêu cầu nghỉ phép"
       },
       "entityType": "Loại bản ghi"
     },

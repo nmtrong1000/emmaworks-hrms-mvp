@@ -15,8 +15,6 @@
       "notInvited": "Not invited",
       "invited": "Invitation sent.",
       "roleChanged": "Role changed. The user has the new role within 1 hour.",
-      "makeHr": "Make HR",
-      "makeEmployee": "Make Employee",
       "deactivate": {
         "action": "Deactivate",
         "title": "Deactivate {email}?",
@@ -42,7 +40,12 @@
       "tabs": {
         "accounts": "Accounts"
       },
-      "emptyUninvited": "Every current employee has been invited."
+      "emptyUninvited": "Every current employee has been invited.",
+      "makeRole": {
+        "EMPLOYEE": "Make Employee",
+        "HR": "Make HR",
+        "MANAGER": "Make Manager"
+      }
     },
     "invite": {
       "employeeTitle": "Invite an employee",
@@ -109,7 +112,7 @@
         "reason": "Reason",
         "rejectionReason": "Rejection reason",
         "role": "Role",
-        "selfApproved": "Self-approved (only HR user)",
+        "selfApproved": "Self-approved",
         "shiftId": "Shift",
         "sortOrder": "Order",
         "source": "Source",
@@ -121,7 +124,12 @@
         "type": "Document type",
         "workDate": "Work date",
         "workEmail": "Work email",
-        "year": "Year"
+        "year": "Year",
+        "document": "Document",
+        "shiftEffectiveFrom": "Shift from",
+        "kind": "Kind of request",
+        "openingDays": "Opening balance (days)",
+        "leaveRequestId": "Leave request"
       },
       "entityType": "Kind of record"
     },
