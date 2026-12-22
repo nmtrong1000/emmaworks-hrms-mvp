@@ -22,7 +22,7 @@
     {{ row.startAt | date: 'HH:mm' }}–<span [class.muted]="row.endAt === null">{{
       row.endAt === null ? ('common.none' | translate) : (row.endAt | date: 'HH:mm')
     }}</span>
-    @if (row.status === 'APPROVED' && row.countedMinutes !== null) {
+    @if (row.status === statuses.APPROVED && row.countedMinutes !== null) {
       <p class="cell-note">
         {{ 'attendance.requests.counted' | translate: { minutes: row.countedMinutes } }}
       </p>
@@ -44,7 +44,7 @@
     @if (row.selfApproved) {
       <p class="cell-note">{{ 'common.approvals.selfApproved' | translate }}</p>
     }
-    @if (row.status === 'PENDING' && !row.canDecide) {
+    @if (row.status === statuses.PENDING && !row.canDecide) {
       <p class="cell-note">{{ 'common.approvals.waitingOther' | translate }}</p>
     }
   </ng-container>

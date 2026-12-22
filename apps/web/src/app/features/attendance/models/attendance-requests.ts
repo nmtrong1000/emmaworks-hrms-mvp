@@ -10,13 +10,6 @@ export type OvertimeGroup = Schemas['OvertimeGroup'];
 
 export type RequestKind = 'corrections' | 'overtime';
 
-export const REQUEST_STATUSES: readonly RequestStatus[] = [
-  'PENDING',
-  'APPROVED',
-  'REJECTED',
-  'CANCELLED',
-];
-
 export const REQUEST_STATUS_TONE: Readonly<Record<RequestStatus, StatusTone>> = {
   PENDING: 'pending',
   APPROVED: 'approved',

@@ -1,3 +1,4 @@
+import { CALENDAR_DAY_TYPES } from '@app/core/api/enums';
 import type { components } from '@app/core/api/schema';
 import { getCompanyToday } from '@app/core/i18n/date-format';
 
@@ -36,7 +37,9 @@ export const TOTAL_GROUPS = [
 
 /** A weekend says something only when the employee worked on it. */
 export function isWorthShowing(day: TimesheetDay): boolean {
-  return day.dayType !== 'REST_DAY' || day.checkInAt !== null || day.overtimeMinutes > 0;
+  return (
+    day.dayType !== CALENDAR_DAY_TYPES.REST_DAY || day.checkInAt !== null || day.overtimeMinutes > 0
+  );
 }
 
 /** What HR compares between employees; the page of one employee shows every total. */

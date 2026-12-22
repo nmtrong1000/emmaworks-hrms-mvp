@@ -1,3 +1,4 @@
+import { REQUEST_STATUSES } from '@app/core/api/enums';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -25,7 +26,6 @@ import { type TableState, createTable } from '@app/shared/table-state';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
 import { StatusChip } from '@app/shared/components/status-chip';
 import {
-  REQUEST_STATUSES,
   REQUEST_STATUS_TONE,
   type RequestKind,
   type RequestRow,
@@ -66,6 +66,7 @@ export class OwnRequests {
 
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
+  protected readonly statuses = REQUEST_STATUSES;
   protected readonly statusTone = REQUEST_STATUS_TONE;
 
   /** From the address, so a link opens the same tab. */
@@ -162,7 +163,7 @@ export class OwnRequests {
           kind: 'values',
           key: 'status',
           label: 'attendance.fields.status',
-          options: toEnumOptions('CorrectionRequestStatus', REQUEST_STATUSES),
+          options: toEnumOptions('CorrectionRequestStatus', Object.values(REQUEST_STATUSES)),
         },
       ],
       reloadOn: this.version,

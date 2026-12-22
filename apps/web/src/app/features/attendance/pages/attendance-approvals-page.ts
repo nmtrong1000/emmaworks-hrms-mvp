@@ -1,3 +1,4 @@
+import { REQUEST_STATUSES } from '@app/core/api/enums';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -26,7 +27,6 @@ import { Person } from '@app/shared/components/person';
 import { RejectDialog, type RejectDialogData } from '@app/shared/components/reject-dialog';
 import { StatusChip } from '@app/shared/components/status-chip';
 import {
-  REQUEST_STATUSES,
   REQUEST_STATUS_TONE,
   type RequestKind,
   type RequestRow,
@@ -62,6 +62,7 @@ export class AttendanceApprovalsPage {
   /** Read once: the address of the other kind opens a page of its own. */
   private readonly kind: RequestKind =
     inject(ActivatedRoute).snapshot.data['kind'] === 'overtime' ? 'overtime' : 'corrections';
+  protected readonly statuses = REQUEST_STATUSES;
   protected readonly statusTone = REQUEST_STATUS_TONE;
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
@@ -92,8 +93,8 @@ export class AttendanceApprovalsPage {
         kind: 'values',
         key: 'status',
         label: 'attendance.fields.status',
-        options: toEnumOptions('CorrectionRequestStatus', REQUEST_STATUSES),
-        default: ['PENDING'],
+        options: toEnumOptions('CorrectionRequestStatus', Object.values(REQUEST_STATUSES)),
+        default: [REQUEST_STATUSES.PENDING],
       },
     ],
     load: (query: RequestQuery) => this.loadPage(query),
