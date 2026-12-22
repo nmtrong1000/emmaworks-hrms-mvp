@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { type CurrentUser, LoggedInUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { ROLES } from '@api/common/auth/role';
 import { Roles } from '@api/common/auth/roles.decorator';
 import type { Paged } from '@api/common/http/paged';
 import {
@@ -74,7 +74,7 @@ export class EmployeesController {
 
   // Before the :id routes, so the path is not read as an employee id.
   @Get('profile-change-requests')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'List profile change requests, the pending ones first' })
   @ApiPagedEnvelope(ProfileChangeRequestDto)
   listAllRequests(
@@ -84,8 +84,19 @@ export class EmployeesController {
     return this.profileChangeRequestQueries.listAllRequests(query, user);
   }
 
+  @Get('profile-change-requests/:id/documents/:documentId/download-url')
+  @Roles(ROLES.HR, ROLES.MANAGER)
+  @ApiOperation({ summary: 'Get a 5-minute link to a document of a pending request' })
+  @ApiOkEnvelope(DownloadLinkDto)
+  getRequestDocumentLink(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('documentId', ParseUUIDPipe) documentId: string,
+  ): Promise<DownloadLinkDto> {
+    return this.profileChangeRequestQueries.createDownloadLink(id, documentId);
+  }
+
   @Post('profile-change-requests/:id/approve')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Approve a request: the new values go on the profile at once' })
   @ApiOkEnvelope(ProfileChangeRequestDto)
@@ -97,7 +108,7 @@ export class EmployeesController {
   }
 
   @Post('profile-change-requests/:id/reject')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Reject a request with a reason' })
   @ApiOkEnvelope(ProfileChangeRequestDto)
@@ -110,7 +121,7 @@ export class EmployeesController {
   }
 
   @Get()
-  @Roles(Role.HR, Role.ADMIN)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.ADMIN)
   @ApiOperation({ summary: 'List employees; Admin gets only names, work emails and accounts' })
   @ApiPagedEnvelope(EmployeeListItemDto)
   listEmployees(
@@ -121,7 +132,7 @@ export class EmployeesController {
   }
 
   @Get(':id')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Get an employee profile' })
   @ApiOkEnvelope(EmployeeDto)
   getEmployee(
@@ -132,7 +143,7 @@ export class EmployeesController {
   }
 
   @Post()
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Create an employee profile' })
   @ApiCreatedEnvelope(EmployeeDto)
   createEmployee(
@@ -143,7 +154,7 @@ export class EmployeesController {
   }
 
   @Patch(':id')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Edit an employee profile other than your own' })
   @ApiOkEnvelope(EmployeeDto)
   updateEmployee(
@@ -155,7 +166,7 @@ export class EmployeesController {
   }
 
   @Delete(':id')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete an employee profile that has no account' })
   @ApiNoContentResponse()
@@ -167,7 +178,7 @@ export class EmployeesController {
   }
 
   @Post(':id/resign')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Set the employee to resigned and deactivate the account' })
   @ApiOkEnvelope(EmployeeDto)
@@ -180,8 +191,8 @@ export class EmployeesController {
   }
 
   @Post(':id/account')
-  @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Invite the employee with an HR or Employee account' })
+  @Roles(ROLES.ADMIN)
+  @ApiOperation({ summary: 'Invite the employee as Employee, HR or Manager' })
   @ApiCreatedEnvelope(EmployeeListItemDto)
   inviteEmployee(
     @Param('id', ParseUUIDPipe) id: string,
@@ -192,7 +203,7 @@ export class EmployeesController {
   }
 
   @Get(':id/shift-assignments')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: "List an employee's shifts, newest first" })
   @ApiPagedEnvelope(ShiftAssignmentDto)
   listShiftAssignments(
@@ -203,7 +214,7 @@ export class EmployeesController {
   }
 
   @Post(':id/shift-assignments')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Give an employee a shift from today or a later date' })
   @ApiCreatedEnvelope(ShiftAssignmentDto)
   assignShift(
@@ -215,7 +226,7 @@ export class EmployeesController {
   }
 
   @Delete(':id/shift-assignments/:assignmentId')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a shift of an employee that has not started yet' })
   @ApiNoContentResponse()
@@ -228,7 +239,7 @@ export class EmployeesController {
   }
 
   @Post(':id/document-uploads')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Get a 5-minute form to upload a file to S3 (step 1 of 2)' })
   @ApiCreatedEnvelope(DocumentUploadDto)
   createUpload(
@@ -240,7 +251,7 @@ export class EmployeesController {
   }
 
   @Post(':id/documents')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Add an uploaded file to the profile (step 2 of 2)' })
   @ApiCreatedEnvelope(EmployeeDocumentDto)
   createDocument(
@@ -252,7 +263,7 @@ export class EmployeesController {
   }
 
   @Get(':id/documents')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'List the documents on a profile' })
   @ApiPagedEnvelope(EmployeeDocumentDto)
   listDocuments(
@@ -263,7 +274,7 @@ export class EmployeesController {
   }
 
   @Get(':id/documents/:documentId/download-url')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Get a 5-minute link to download a document' })
   @ApiOkEnvelope(DownloadLinkDto)
   getDownloadLink(
@@ -274,7 +285,7 @@ export class EmployeesController {
   }
 
   @Delete(':id/documents/:documentId')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a document and its file' })
   @ApiNoContentResponse()

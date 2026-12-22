@@ -12,7 +12,7 @@ import {
   MaxLength,
   ValidateIf,
 } from 'class-validator';
-import { Role, STAFF_ROLES, type StaffRole } from '@api/common/auth/role';
+import { ROLES, type Role, type StaffRole } from '@api/common/auth/role';
 import { FilterFlag, FilterIds, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import {
   AccountStatus,
@@ -45,7 +45,7 @@ export class EmployeeAccountDto {
   @ApiProperty({ format: 'uuid' })
   readonly id!: string;
 
-  @ApiProperty({ enum: Role, enumName: 'Role' })
+  @ApiProperty({ enum: ROLES, enumName: 'Role' })
   readonly role!: Role;
 
   @ApiProperty({ enum: AccountStatus, enumName: 'AccountStatus' })
@@ -170,14 +170,19 @@ export class EmployeeDto {
   @ApiProperty({ type: EmployeeAccountDto, nullable: true })
   readonly account!: EmployeeAccountDto | null;
 
-  @ApiProperty({ description: 'True for the logged-in HR user, who cannot edit it.' })
+  @ApiProperty({
+    description: 'True for the logged-in user, who changes it only through a request.',
+  })
   readonly isOwnProfile!: boolean;
 
   @ApiProperty({
     description:
-      'True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user.',
+      'True when the logged-in user may change the profile, shift, documents, attendance and opening leave balance directly.',
   })
-  readonly canChangeShift!: boolean;
+  readonly canEdit!: boolean;
+
+  @ApiProperty({ description: 'True when the logged-in user may set the employee to resigned.' })
+  readonly canResign!: boolean;
 }
 
 export class ListEmployeesQueryDto extends buildSearchQuery(SORT_FIELDS) {
@@ -357,19 +362,11 @@ export class ResignEmployeeDto {
 }
 
 export class InviteEmployeeDto {
-  @ApiProperty({ enum: STAFF_ROLES, enumName: 'StaffRole' })
-  @IsIn(STAFF_ROLES)
+  @ApiProperty({ enum: [ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE], enumName: 'StaffRole' })
+  @IsIn([ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE])
   readonly role!: StaffRole;
 
   @ApiProperty({ enum: Language, enumName: 'Language' })
   @IsIn(Object.values(Language))
   readonly language!: Language;
-}
-
-export class OwnProfileDto extends EmployeeDto {
-  @ApiProperty({
-    description:
-      'True when the user uploads and deletes their own documents: the only active HR user.',
-  })
-  readonly canManageDocuments!: boolean;
 }

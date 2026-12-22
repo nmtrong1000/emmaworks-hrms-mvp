@@ -26,10 +26,10 @@ import { ShiftAssignmentService } from './shift-assignment.service';
   exports: [
     EmployeesService,
     EmployeesQueries,
+    EmployeeDocumentService,
     EmployeeDocumentQueries,
     ProfileChangeRequestService,
     ProfileChangeRequestQueries,
-    ShiftAssignmentQueries,
   ],
 })
 export class EmployeesModule {}
