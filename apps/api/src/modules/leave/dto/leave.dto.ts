@@ -15,7 +15,8 @@ import {
 } from 'class-validator';
 import { FilterDay, FilterIds, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { DayHalf, LeaveCancelCause, LeaveRequestStatus } from '@api/generated/prisma/enums';
-import { HALF_DAYS_PATTERN, LeaveDayPart } from '@api/modules/leave/helpers/leave-days';
+import { LeaveDayPart } from '@api/common/datetime/leave-period';
+import { HALF_DAYS_PATTERN } from '@api/modules/leave/helpers/leave-days';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
@@ -49,7 +50,8 @@ export class LeaveBalanceDto {
   readonly openingBalance!: boolean;
 
   @ApiProperty({
-    description: 'True while HR may still enter or change the opening balance.',
+    description:
+      'True while the logged-in HR user or Manager may enter or change the opening balance.',
   })
   readonly openingBalanceEditable!: boolean;
 
@@ -265,7 +267,7 @@ export class LeaveRequestDto {
   @ApiProperty({ format: 'date-time' })
   readonly createdAt!: string;
 
-  @ApiProperty({ description: 'True when the logged-in HR user may approve or reject it.' })
+  @ApiProperty({ description: 'True when the logged-in user may approve or reject it.' })
   readonly canDecide!: boolean;
 
   @ApiProperty({ description: 'True when the logged-in user may cancel it.' })

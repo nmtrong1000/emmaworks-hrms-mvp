@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
@@ -13,13 +14,12 @@ import {
   EmployeeStatus,
   LeaveEntitlementSource,
 } from '@api/generated/prisma/enums';
-import { canApprove } from '@api/modules/administration/administration.queries';
+import { refuseUndecidable } from '@api/modules/leave/helpers/leader-rules';
 import { toHalfDays } from './helpers/leave-days';
 import { type LeavePolicyValues, LeaveTypeQueries } from './leave-type.queries';
-import { type LeaveProfile, EmployeesQueries } from '@api/modules/employees/employees.queries';
+import { type LeaveProfile, LeaveProfileQueries } from './leave-profile.queries';
 import { type LeaveBalanceDto, type UpdateLeaveBalanceDto } from './dto/leave.dto';
 import { LeaveErrorCode } from './leave.errors';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 import { EntitlementQueries, keepsRow, calculateRow } from './entitlement.queries';
 import { LockArea, takeLock } from '@api/common/database/advisory-lock';
 
@@ -39,8 +39,7 @@ export class EntitlementService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly administrationQueries: AdministrationQueries,
-    private readonly employeesQueries: EmployeesQueries,
+    private readonly leaveProfileQueries: LeaveProfileQueries,
     private readonly entitlementQueries: EntitlementQueries,
     private readonly leaveTypeQueries: LeaveTypeQueries,
   ) {}
@@ -52,13 +51,8 @@ export class EntitlementService {
     user: CurrentUser,
   ): Promise<LeaveBalanceDto> {
     const profile = await this.entitlementQueries.requireProfile(employeeId);
-    const approver = await this.administrationQueries.getApprover(user);
-    if (!canApprove(approver, employeeId)) {
-      throw new BusinessException(
-        LeaveErrorCode.OWN_REQUEST,
-        'Another active HR user enters your opening balance',
-      );
-    }
+    const approver = await getApprover(this.prisma, user);
+    refuseUndecidable(approver, employeeId);
     await this.setOpeningBalance(profile, year, input.openingDays, approver.accountId);
     return this.entitlementQueries.getBalanceDto(profile, year, true);
   }
@@ -74,7 +68,7 @@ export class EntitlementService {
     actorAccountId: string | null,
   ): Promise<void> {
     const policy = await this.leaveTypeQueries.getPolicyValues();
-    const profiles = await this.employeesQueries.listLeaveProfiles(EmployeeStatus.ACTIVE);
+    const profiles = await this.leaveProfileQueries.list(EmployeeStatus.ACTIVE);
     // An opening balance saved meanwhile is not overwritten. Ids in order, so two freezes cannot
     // deadlock.
     for (const id of profiles.map((profile) => profile.id).sort()) {
@@ -98,7 +92,7 @@ export class EntitlementService {
   async grantYear(year: number): Promise<{ granted: number; notCalculated: number }> {
     await this.prisma.$transaction((client) => this.freezeYear(client, year - 1, null));
     const policy = await this.leaveTypeQueries.getPolicyValues();
-    const profiles = await this.employeesQueries.listLeaveProfiles(EmployeeStatus.ACTIVE);
+    const profiles = await this.leaveProfileQueries.list(EmployeeStatus.ACTIVE);
     let granted = 0;
     let notCalculated = 0;
     for (const profile of profiles) {

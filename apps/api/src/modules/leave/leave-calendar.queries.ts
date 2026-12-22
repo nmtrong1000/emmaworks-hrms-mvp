@@ -1,23 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { hasHrPermissions } from '@api/common/auth/role';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { formatDay, getToday, parseDay } from '@api/common/datetime/date';
+import { buildOverlapFilter, toCalendarDays } from '@api/common/datetime/calendar-day';
+import { formatDay, getToday } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { EmployeeStatus, LeaveRequestStatus } from '@api/generated/prisma/enums';
 import type { LeaveCalendarItemDto, LeaveCalendarMonthDto } from './dto/leave-calendar.dto';
+import { listBirthdays } from './helpers/birthday';
 import { isCalendarMonth, listMonthWeekDays } from './helpers/leave-calendar';
 import { LeaveErrorCode } from './leave.errors';
-import { WorkingCalendarQueries } from '@api/modules/administration/working-calendar.queries';
-import { EmployeesQueries } from '@api/modules/employees/employees.queries';
 
 @Injectable()
 export class LeaveCalendarQueries {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly workingCalendarQueries: WorkingCalendarQueries,
-    private readonly employeesQueries: EmployeesQueries,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async getMonth(month: string, user: CurrentUser): Promise<LeaveCalendarMonthDto> {
     if (!isCalendarMonth(month, getToday())) {
@@ -29,12 +25,12 @@ export class LeaveCalendarQueries {
     const dates = listMonthWeekDays(month);
     const from = dates[0];
     const to = dates[dates.length - 1];
-    const [days, leaves, birthdays] = await Promise.all([
-      this.workingCalendarQueries.getDays(from, to),
-      this.listLeaves(from, to, user.role === Role.HR),
-      this.employeesQueries.listActiveBirthdays(from, to),
+    const [entries, leaves, birthdays] = await Promise.all([
+      this.prisma.workingCalendarEntry.findMany({ where: buildOverlapFilter(from, to) }),
+      this.listLeaves(from, to, hasHrPermissions(user.role)),
+      this.listBirthdays(from, to),
     ]);
-    return { month, days, leaves, birthdays };
+    return { month, days: toCalendarDays(entries, from, to), leaves, birthdays };
   }
 
   private async listLeaves(
@@ -45,8 +41,7 @@ export class LeaveCalendarQueries {
     const requests = await this.prisma.leaveRequest.findMany({
       where: {
         status: LeaveRequestStatus.APPROVED,
-        startDate: { lte: parseDay(to) },
-        endDate: { gte: parseDay(from) },
+        ...buildOverlapFilter(from, to),
         employee: { status: EmployeeStatus.ACTIVE },
       },
       select: {
@@ -65,5 +60,26 @@ export class LeaveCalendarQueries {
       endDate: formatDay(request.endDate),
       leaveType: withType ? request.leaveType : null,
     }));
+  }
+
+  private async listBirthdays(
+    from: string,
+    to: string,
+  ): Promise<LeaveCalendarMonthDto['birthdays']> {
+    const employees = await this.prisma.employee.findMany({
+      where: { status: EmployeeStatus.ACTIVE, dateOfBirth: { not: null } },
+      select: { fullName: true, dateOfBirth: true },
+      orderBy: { fullName: 'asc' },
+    });
+    return employees
+      .flatMap(({ fullName, dateOfBirth }) =>
+        dateOfBirth === null
+          ? []
+          : listBirthdays(formatDay(dateOfBirth), from, to).map((date) => ({
+              date,
+              employeeName: fullName,
+            })),
+      )
+      .sort((a, b) => a.date.localeCompare(b.date));
   }
 }

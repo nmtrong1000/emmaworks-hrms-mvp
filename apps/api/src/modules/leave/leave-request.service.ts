@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { type Approver, isSelfApproval } from '@api/common/auth/approver';
+import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
@@ -20,13 +22,17 @@ import {
 } from '@api/generated/prisma/enums';
 import {
   type AccountContact,
-  type Approver,
-  canApprove,
-  isSelfApproval,
+  AdministrationQueries,
 } from '@api/modules/administration/administration.queries';
-import { LeaveDayPart, type LeavePeriod, countHalfDays, getDayPart } from './helpers/leave-days';
+import { countHalfDays } from './helpers/leave-days';
+import {
+  LeaveDayPart,
+  type LeavePeriod,
+  getDayPart,
+  toPeriod,
+} from '@api/common/datetime/leave-period';
 import { type LeaveTypeInfo } from './leave-type.queries';
-import { type LeaveProfile, EmployeesQueries } from '@api/modules/employees/employees.queries';
+import { type LeaveProfile, LeaveProfileQueries } from './leave-profile.queries';
 import {
   ATTACHMENT_CONTENT_TYPES,
   ATTACHMENT_MAX_BYTES,
@@ -39,14 +45,13 @@ import {
   type LeaveRequestDto,
   type RejectLeaveRequestDto,
 } from './dto/leave.dto';
+import { refuseUndecidable } from './helpers/leader-rules';
 import { LeaveErrorCode } from './leave.errors';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 import {
   LeaveRequestQueries,
   RequestWithDetails,
   OPEN_STATUSES,
   getYear,
-  toPeriod,
   getExpiry,
   getAttachmentFolder,
   getAttachmentKey,
@@ -89,7 +94,7 @@ export class LeaveRequestService {
     private readonly mail: MailService,
     private readonly logger: JsonLogger,
     private readonly administrationQueries: AdministrationQueries,
-    private readonly employeesQueries: EmployeesQueries,
+    private readonly leaveProfileQueries: LeaveProfileQueries,
     private readonly leaveRequestQueries: LeaveRequestQueries,
     private readonly entitlementQueries: EntitlementQueries,
   ) {}
@@ -117,7 +122,7 @@ export class LeaveRequestService {
         'The request is longer than its type allows',
       );
     }
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const saved = await this.prisma.$transaction(async (client) => {
       // One leave change per employee at a time, so two cannot both pass the balance check.
       await takeLock(client, LockArea.LEAVE, profile.id);
@@ -188,7 +193,7 @@ export class LeaveRequestService {
         'Only a pending request, or an approved one before its start date, can be cancelled',
       );
     }
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const cancelled = await this.close(
       request,
       {
@@ -204,7 +209,7 @@ export class LeaveRequestService {
   }
 
   async approve(id: string, user: CurrentUser): Promise<LeaveRequestDto> {
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const request = await this.findPendingToDecide(id, approver);
     const selfApproved = isSelfApproval(approver, request.employeeId);
     const approved = await this.close(
@@ -233,7 +238,7 @@ export class LeaveRequestService {
     input: RejectLeaveRequestDto,
     user: CurrentUser,
   ): Promise<LeaveRequestDto> {
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const request = await this.findPendingToDecide(id, approver);
     const rejected = await this.close(
       request,
@@ -257,9 +262,9 @@ export class LeaveRequestService {
   }
 
   async cancelByHr(id: string, user: CurrentUser): Promise<LeaveRequestDto> {
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const request = await this.leaveRequestQueries.find(id);
-    this.refuseOwnRequest(approver, request.employeeId);
+    refuseUndecidable(approver, request.employeeId);
     if (request.status !== LeaveRequestStatus.APPROVED) {
       throw new BusinessException(
         LeaveErrorCode.NOT_CANCELLABLE,
@@ -328,7 +333,7 @@ export class LeaveRequestService {
         'The file is too large or of a type that is not allowed',
       );
     }
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     await this.prisma.$transaction(async (client) => {
       await takeLock(client, LockArea.LEAVE, request.employeeId);
       const before = await client.leaveRequest.findUniqueOrThrow({
@@ -369,7 +374,7 @@ export class LeaveRequestService {
 
   async cancelAllAfterResignation(): Promise<number> {
     const lastDays = new Map(
-      (await this.employeesQueries.listLeaveProfiles(EmployeeStatus.RESIGNED)).flatMap((profile) =>
+      (await this.leaveProfileQueries.list(EmployeeStatus.RESIGNED)).flatMap((profile) =>
         profile.lastWorkingDay === null ? [] : [[profile.id, profile.lastWorkingDay] as const],
       ),
     );
@@ -480,21 +485,12 @@ export class LeaveRequestService {
     }
   }
 
-  private refuseOwnRequest(approver: Approver, employeeId: string): void {
-    if (!canApprove(approver, employeeId)) {
-      throw new BusinessException(
-        LeaveErrorCode.OWN_REQUEST,
-        'Another active HR user decides on your leave',
-      );
-    }
-  }
-
   private async findPendingToDecide(id: string, approver: Approver): Promise<RequestWithDetails> {
     const request = await this.leaveRequestQueries.find(id);
     if (request.status !== LeaveRequestStatus.PENDING) {
       throw new BusinessException(LeaveErrorCode.NOT_PENDING, 'The request is no longer pending');
     }
-    this.refuseOwnRequest(approver, request.employeeId);
+    refuseUndecidable(approver, request.employeeId);
     return request;
   }
 
