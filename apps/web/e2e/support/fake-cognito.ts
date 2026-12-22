@@ -8,7 +8,7 @@ import type { Page, Route } from '@playwright/test';
 export interface FakeUser {
   readonly email: string;
   readonly groups: readonly string[];
-  readonly login?: 'ok' | 'newPasswordRequired' | 'wrongPassword';
+  readonly login?: 'ok' | 'newPasswordRequired' | 'wrongPassword' | 'deactivated';
 }
 
 export const RESET_CODE = '123456';
@@ -50,7 +50,7 @@ function createTokens(user: FakeUser, sub: string) {
   };
 }
 
-function reply(route: Route, body: object, errorType?: string): Promise<void> {
+function reply(route: Route, body: object, errorType?: string, message = errorType): Promise<void> {
   return route.fulfill({
     status: errorType === undefined ? 200 : 400,
     contentType: 'application/x-amz-json-1.1',
@@ -59,9 +59,7 @@ function reply(route: Route, body: object, errorType?: string): Promise<void> {
       'access-control-expose-headers': 'x-amzn-errortype, x-amzn-requestid',
       ...(errorType === undefined ? {} : { 'x-amzn-errortype': `${errorType}:` }),
     },
-    body: JSON.stringify(
-      errorType === undefined ? body : { __type: errorType, message: errorType },
-    ),
+    body: JSON.stringify(errorType === undefined ? body : { __type: errorType, message }),
   });
 }
 
@@ -86,6 +84,7 @@ export const USERS = {
     login: 'newPasswordRequired',
   },
   wrongPassword: { email: 'wrong@emmaworks.store', groups: ['HR'], login: 'wrongPassword' },
+  deactivated: { email: 'locked@emmaworks.store', groups: ['HR'], login: 'deactivated' },
 } as const satisfies Record<string, FakeUser>;
 
 export async function logIn(page: Page, user: FakeUser, password = 'Abc12345'): Promise<void> {
@@ -149,6 +148,9 @@ export class FakeCognito {
       case 'RespondToAuthChallenge':
         if (user === undefined || user.login === 'wrongPassword') {
           return reply(route, {}, 'NotAuthorizedException');
+        }
+        if (user.login === 'deactivated') {
+          return reply(route, {}, 'NotAuthorizedException', 'User is disabled.');
         }
         if (body['ChallengeName'] === 'PASSWORD_VERIFIER' && user.login === 'newPasswordRequired') {
           return reply(route, {

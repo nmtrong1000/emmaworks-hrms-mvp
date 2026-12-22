@@ -33,6 +33,7 @@
     },
     "errors": {
       "INVALID_CREDENTIALS": "The email or password is wrong.",
+      "ACCOUNT_DEACTIVATED": "Your account is deactivated. Contact your administrator.",
       "PASSWORD_RESET_REQUIRED": "Your password must be reset. Use Forgot password.",
       "INVALID_PASSWORD": "The password does not meet the rules: at least 8 characters, with upper case, lower case and a number.",
       "INVALID_CODE": "The code is wrong.",

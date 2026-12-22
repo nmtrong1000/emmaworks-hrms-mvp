@@ -40,6 +40,17 @@ test.describe('AC-2.01 a user logs in with email and password', () => {
         await expect(page).toHaveURL('/login');
       });
     }
+
+    test('when a deactivated user logs in, then the page says the account is locked', async ({
+      page,
+    }) => {
+      await logIn(page, USERS.deactivated);
+
+      await expect(page.getByRole('alert')).toContainText(
+        'Tài khoản đã bị khoá. Hãy liên hệ quản trị viên.',
+      );
+      await expect(page).toHaveURL('/login');
+    });
   });
 });
 
