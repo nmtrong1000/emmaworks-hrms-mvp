@@ -135,6 +135,15 @@ export class TableState<Row> {
     this.version.update((version) => version + 1);
   }
 
+  /** The user asks for the data again; the search, the filters and the page stay. */
+  refresh(): void {
+    if (this.config.refresh === undefined) {
+      this.reload();
+    } else {
+      this.config.refresh();
+    }
+  }
+
   getFilterValues(key: string): readonly string[] {
     return this.current().filters[key] ?? [];
   }

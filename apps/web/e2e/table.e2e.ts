@@ -389,3 +389,42 @@ test.describe('AC-12.11 columns with fixed values and dates have a filter', () =
     });
   });
 });
+
+test.describe('a user reloads a list', () => {
+  test.describe('given HR searched the employees for “Trần” and Trần Mới was added since', () => {
+    test('when HR reloads, then Trần Mới is listed and the search stays', async ({
+      page,
+      isMobile,
+    }) => {
+      await page.goto('/employees?q=Tr%E1%BA%A7n');
+      await expect(getRecord(page, isMobile, 'Trần Yến')).toBeVisible();
+      api.addEmployee({
+        code: 'KT003',
+        fullName: 'Trần Mới',
+        workEmail: 'moi@emmaworks.store',
+      });
+
+      await page.getByRole('button', { name: 'Tải lại' }).click();
+
+      await expect(getRecord(page, isMobile, 'Trần Mới')).toBeVisible();
+      await expect(getRecord(page, isMobile, 'NV001')).toHaveCount(0);
+      await expect(page.getByRole('searchbox')).toHaveValue('Trần');
+    });
+  });
+
+  test.describe('given the employees could not be loaded', () => {
+    test('when HR reloads and the API answers, then they are listed', async ({
+      page,
+      isMobile,
+    }) => {
+      await page.route('**/employees?*', (route) => route.abort(), { times: 1 });
+      await page.goto('/employees');
+      await expect(page.getByRole('alert')).toBeVisible();
+
+      await page.getByRole('button', { name: 'Tải lại' }).click();
+
+      await expect(getRecord(page, isMobile, 'NV001')).toBeVisible();
+      await expect(page.getByRole('alert')).toHaveCount(0);
+    });
+  });
+});

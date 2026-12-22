@@ -339,6 +339,23 @@ test.describe('AC-10.10 leave with a check-in is flagged for HR', () => {
   });
 });
 
+test.describe('HR reloads the days of an employee', () => {
+  test.describe('given HR opened March 2027 of An and a day was added since', () => {
+    test('when HR reloads, then the new day is listed', async ({ page, isMobile }) => {
+      await start(page, USERS.hr, 'HR');
+      addAn();
+      addDay('2027-03-01', {});
+      await page.goto(`/timesheets/${anId}?month=2027-03`);
+      await expect(getRecord(page, isMobile, '2027-03-01')).toBeVisible();
+      addDay('2027-03-02', {});
+
+      await page.getByRole('button', { name: 'Tải lại' }).click();
+
+      await expect(getRecord(page, isMobile, '2027-03-02')).toBeVisible();
+    });
+  });
+});
+
 test.describe('AC-10.05 an employee sees their own timesheet', () => {
   test.describe('given Mai worked 19.5 days in March 2027', () => {
     test.beforeEach(async ({ page }) => {
