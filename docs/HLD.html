@@ -142,7 +142,8 @@
       <h2>Overview</h2>
       <p>
         Emmaworks is a small HRMS for companies with <strong>fewer than 100 employees</strong>:
-        three roles (<strong>Admin</strong>, <strong>HR</strong>, <strong>Employee</strong>) and
+        four roles (<strong>Admin</strong>, <strong>HR</strong>, <strong>Manager</strong>,
+        <strong>Employee</strong>) and
         four modules (<strong>Employees</strong>, <strong>Attendance</strong>,
         <strong>Leave</strong>, <strong>Administration</strong>). It runs
         <strong>serverless</strong>: the API runs on AWS Lambda behind Amazon API Gateway, and the
@@ -243,9 +244,9 @@
       <!-- ============================ C1 ============================ -->
       <h2>C1 · System context</h2>
       <svg
-        viewBox="0 0 1000 420"
+        viewBox="0 0 1000 552"
         role="img"
-        aria-label="Admin manages accounts, roles and company settings; HR manages employees, attendance, approves requests and exports reports; Employee checks in and out, sends requests and views own data. Emmaworks sends emails through the Email Service."
+        aria-label="Admin manages accounts, roles and company settings; HR manages employees, attendance, approves requests and exports reports; Manager does everything HR does and approves the requests of HR users; Employee checks in and out, sends requests and views own data. Emmaworks sends emails through the Email Service."
       >
         <rect class="b" x="30" y="42" width="190" height="72" rx="8" />
         <text class="t" x="44" y="72">Admin</text>
@@ -256,10 +257,14 @@
         <text class="k" x="44" y="224">[Person]</text>
 
         <rect class="b" x="30" y="306" width="190" height="72" rx="8" />
-        <text class="t" x="44" y="336">Employee</text>
+        <text class="t" x="44" y="336">Manager</text>
         <text class="k" x="44" y="356">[Person]</text>
 
-        <rect class="b acc" x="470" y="30" width="230" height="360" rx="8" />
+        <rect class="b" x="30" y="438" width="190" height="72" rx="8" />
+        <text class="t" x="44" y="468">Employee</text>
+        <text class="k" x="44" y="488">[Person]</text>
+
+        <rect class="b acc" x="470" y="30" width="230" height="492" rx="8" />
         <text class="t" x="484" y="186">Emmaworks HRMS</text>
         <text class="k" x="484" y="204">[Software System]</text>
         <text class="s" x="484" y="224">Keeps employee records,</text>
@@ -280,8 +285,12 @@
         <text class="l" x="344" y="201" text-anchor="middle">approves requests, exports reports</text>
 
         <line class="e" x1="220" y1="342" x2="468" y2="342" />
-        <text class="l" x="344" y="318" text-anchor="middle">Checks in/out, sends requests,</text>
-        <text class="l" x="344" y="333" text-anchor="middle">views own data</text>
+        <text class="l" x="344" y="318" text-anchor="middle">Does everything HR does,</text>
+        <text class="l" x="344" y="333" text-anchor="middle">approves requests of HR users</text>
+
+        <line class="e" x1="220" y1="474" x2="468" y2="474" />
+        <text class="l" x="344" y="450" text-anchor="middle">Checks in/out, sends requests,</text>
+        <text class="l" x="344" y="465" text-anchor="middle">views own data</text>
 
         <line class="e" x1="700" y1="210" x2="788" y2="210" />
         <text class="l" x="744" y="186" text-anchor="middle">Sends emails</text>
@@ -303,7 +312,7 @@
         <text class="t" x="34" y="356">Users</text>
         <text class="k" x="34" y="374">[Person]</text>
         <text class="s" x="34" y="394">Admin, HR,</text>
-        <text class="s" x="34" y="412">Employee</text>
+        <text class="s" x="34" y="412">Manager, Employee</text>
 
         <rect class="x" x="1560" y="570" width="180" height="96" rx="8" />
         <text class="t" x="1574" y="596">Amazon SES</text>
@@ -463,12 +472,12 @@
           <tr>
             <td>Web App</td>
             <td>Angular SPA, hosted on S3 + CloudFront</td>
-            <td>Shows each user the screens and menu their role (Admin, HR, Employee) may use</td>
+            <td>Shows each user the screens and menu their role (Admin, HR, Manager, Employee) may use</td>
           </tr>
           <tr>
             <td>Amazon Cognito</td>
             <td>Amazon Cognito</td>
-            <td>Logs users in and resets passwords; keeps user accounts and role groups (Admin, HR, Employee)</td>
+            <td>Logs users in and resets passwords; keeps user accounts and role groups (Admin, HR, Manager, Employee)</td>
           </tr>
           <tr>
             <td>API Gateway</td>
@@ -536,7 +545,7 @@
         <rect class="b" x="20" y="80" width="170" height="96" rx="8" />
         <text class="t" x="34" y="106">User</text>
         <text class="k" x="34" y="124">[Person]</text>
-        <text class="s" x="34" y="144">Admin, HR or Employee;</text>
+        <text class="s" x="34" y="144">Admin, HR, Manager, Employee;</text>
         <text class="s" x="34" y="162">opens the app</text>
 
         <rect class="b acc" x="280" y="80" width="200" height="96" rx="8" />
@@ -773,7 +782,7 @@
       <svg
         viewBox="0 0 1575 1040"
         role="img"
-        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Me, Employees, Attendance, Reports, Leave and Administration modules. Me holds the routes of the user's own data and calls Attendance, Leave and Employees. Reports uses Attendance; Leave reads working days and holidays from Administration, and employees from Employees; Attendance reads working days from Administration, employees with their shifts from Employees and leave days from Leave; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports and Me uses the database. Audit Log writes to the database, File Service to S3, Mail Service to SES."
+        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Me, Employees, Attendance, Reports, Leave and Administration modules. Me holds the routes of the user's own data and calls Attendance, Leave and Employees. Reports uses Attendance; Leave gets the email addresses of approvers and employees from Administration; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports and Me uses the database, where it reads the data of other modules directly. Audit Log writes to the database, File Service to S3, Mail Service to SES."
       >
         <rect class="bd" x="230" y="30" width="1095" height="830" rx="12" />
         <text class="bl" x="248" y="54">API Function [AWS Lambda, Node.js / NestJS]</text>
@@ -846,25 +855,16 @@
         <text class="s" x="1084" y="560">and documents; handles</text>
         <text class="s" x="1084" y="576">change requests</text>
 
-        <path class="e" d="M395,300 V270 H1160 V298" />
-        <text class="l" x="700" y="264" text-anchor="middle">Reads working days from</text>
         <line class="e" x1="560" y1="355" x2="487" y2="355" />
         <text class="l" x="523" y="333" text-anchor="middle">Reads</text>
         <text class="l" x="523" y="347" text-anchor="middle">timesheets</text>
-        <path class="e" d="M440,410 V430 H840 V412" />
-        <text class="l" x="640" y="424" text-anchor="middle">Reads leave days from</text>
         <line class="e" x1="995" y1="355" x2="1068" y2="355" />
-        <text class="l" x="1032" y="333" text-anchor="middle">Reads</text>
-        <text class="l" x="1032" y="347" text-anchor="middle">holidays</text>
-        <path class="e" d="M340,410 V625 H1160 V592" />
-        <text class="l" x="750" y="617" text-anchor="middle">Reads employees and their shifts from</text>
+        <text class="l" x="1032" y="333" text-anchor="middle">Gets email</text>
+        <text class="l" x="1032" y="347" text-anchor="middle">addresses</text>
         <line class="e" x1="1160" y1="480" x2="1160" y2="412" />
         <text class="l" x="1168" y="434">Asks to disable the</text>
         <text class="l" x="1168" y="448">account of a resigned</text>
         <text class="l" x="1168" y="462">employee</text>
-        <path class="e" d="M960,410 V500 H1068" />
-        <text class="l" x="968" y="476">Reads</text>
-        <text class="l" x="968" y="490">employees from</text>
 
         <rect class="b" x="560" y="480" width="180" height="110" rx="8" />
         <text class="t" x="574" y="506">Me</text>
@@ -975,12 +975,12 @@
           <tr>
             <td>Attendance</td>
             <td>NestJS module, Prisma</td>
-            <td>Keeps check-ins and check-outs; handles correction requests and overtime; builds the monthly timesheet; reads public holidays and make-up working days from the Administration module, employees with their shifts from the Employees module, and leave days from the Leave module</td>
+            <td>Keeps check-ins and check-outs; handles correction requests and overtime; builds the monthly timesheet from check-ins, shifts, leave and the working calendar</td>
           </tr>
           <tr>
             <td>Leave</td>
             <td>NestJS module, Prisma</td>
-            <td>Handles leave requests and approval; keeps leave types, balances and the calendar; counts days with public holidays and make-up working days from the Administration module</td>
+            <td>Handles leave requests and approval; keeps leave types, balances and the calendar; counts days by the working calendar; gets the email addresses of approvers and employees from the Administration module</td>
           </tr>
           <tr>
             <td>Administration</td>

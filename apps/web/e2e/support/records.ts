@@ -5,9 +5,12 @@ export function getRecord(page: Page, isMobile: boolean, text: string): Locator 
   return (isMobile ? page.getByRole('listitem') : page.getByRole('row')).filter({ hasText: text });
 }
 
-/** Sets one filter of the table and applies it; no value leaves the filter empty. */
+/** Sets one filter of the first table and applies it; no value leaves the filter empty. */
 export async function applyFilter(page: Page, label: string, values: string[]): Promise<void> {
-  await page.getByRole('button', { name: /^Bộ lọc/ }).click();
+  await page
+    .getByRole('button', { name: /^Bộ lọc/ })
+    .first()
+    .click();
   const panel = page.getByRole('dialog', { name: 'Bộ lọc' });
   await panel.getByRole('combobox', { name: label }).click();
   const options = page.getByRole('listbox').getByRole('option');

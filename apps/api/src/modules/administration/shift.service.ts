@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { findAccountId } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
@@ -8,7 +9,6 @@ import { BusinessException } from '@api/common/http/http-exception.filter';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import { AdministrationErrorCode } from './administration.errors';
 import type { SaveShiftDto, ShiftDto } from './dto/shift.dto';
-import { AdministrationQueries } from './administration.queries';
 import { ShiftQueries, toShiftDto } from './shift.queries';
 
 function toShiftSnapshot(shift: Pick<SaveShiftDto, 'name' | 'startTime' | 'endTime'>) {
@@ -29,13 +29,12 @@ export class ShiftService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly administrationQueries: AdministrationQueries,
     private readonly shiftQueries: ShiftQueries,
   ) {}
 
   async create(input: SaveShiftDto, actor: CurrentUser): Promise<ShiftDto> {
     checkTimes(input);
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       return await this.prisma.$transaction(async (client) => {
         const created = await client.shift.create({
@@ -65,7 +64,7 @@ export class ShiftService {
   /** Past days keep the times they had: attendance records copy them. */
   async update(id: string, input: SaveShiftDto, actor: CurrentUser): Promise<ShiftDto> {
     checkTimes(input);
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       await this.prisma.$transaction(async (client) => {
         const before = await client.shift.findUnique({ where: { id } });
@@ -98,7 +97,7 @@ export class ShiftService {
   }
 
   async delete(id: string, actor: CurrentUser): Promise<void> {
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       await this.prisma.$transaction(async (client) => {
         const shift = await client.shift.findUnique({ where: { id } });

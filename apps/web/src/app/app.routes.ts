@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { allowRoles, authGuard, roleGuard } from './core/auth/auth.guards';
+import { ROLES } from './core/auth/role';
 
 /** Each feature's routes carry their own role guards. */
 const FEATURE_ROUTES: Routes = [
@@ -93,7 +94,7 @@ const FEATURE_ROUTES: Routes = [
     path: 'policies',
     title: 'shell.menu.policies',
     canActivate: [roleGuard],
-    data: allowRoles('HR'),
+    data: allowRoles(ROLES.HR, ROLES.MANAGER),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'departments' },
       {

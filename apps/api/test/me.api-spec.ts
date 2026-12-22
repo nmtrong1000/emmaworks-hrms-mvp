@@ -17,6 +17,7 @@ describe('AC-2.04 the API knows who is logged in and with which role', () => {
     it.each([
       ['Admin', 'ADMIN'],
       ['HR', 'HR'],
+      ['Manager', 'MANAGER'],
       ['Employee', 'EMPLOYEE'],
     ])(
       'when a logged-in %s calls GET /me, then it answers their id and role',
@@ -60,7 +61,7 @@ describe('AC-2.04 the API knows who is logged in and with which role', () => {
     it.each([
       ['no group', []],
       ['two roles', ['HR', 'Employee']],
-      ['an unknown group', ['Manager']],
+      ['an unknown group', ['Director']],
     ])('when a user with %s calls GET /me, then it is forbidden', async (_case, groups) => {
       const response = await request(app.getHttpServer())
         .get('/me')

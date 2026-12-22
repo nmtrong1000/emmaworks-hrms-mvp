@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { findOwnEmployeeId } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
@@ -13,7 +14,6 @@ import {
   type EmployeeDocumentDto,
   type ListDocumentsQueryDto,
 } from './dto/employee-document.dto';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 
 export function getDocumentKey(employeeId: string, documentId: string): string {
   return `${getDocumentFolder(employeeId)}${documentId}`;
@@ -53,7 +53,6 @@ export class EmployeeDocumentQueries {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FileService,
-    private readonly administrationQueries: AdministrationQueries,
   ) {}
 
   async listDocuments(
@@ -101,8 +100,8 @@ export class EmployeeDocumentQueries {
     return { url, expiresAt: getExpiry() };
   }
 
-  private async requireOwnEmployeeId(user: CurrentUser): Promise<string> {
-    const employeeId = await this.administrationQueries.getEmployeeIdOf(user);
+  async requireOwnEmployeeId(user: CurrentUser): Promise<string> {
+    const employeeId = await findOwnEmployeeId(this.prisma, user);
     if (employeeId === null) {
       throw new NotFoundException('You have no employee profile');
     }

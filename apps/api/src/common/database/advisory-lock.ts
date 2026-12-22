@@ -5,6 +5,7 @@ export const LockArea = {
   WORKING_CALENDAR: 5_010_001,
   LEAVE: 5_010_002,
   OVERTIME: 5_010_003,
+  MANAGERS: 5_010_004,
 } as const;
 
 export type LockArea = (typeof LockArea)[keyof typeof LockArea];

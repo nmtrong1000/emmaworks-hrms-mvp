@@ -94,7 +94,8 @@ describe('AC-3.02 HR manages employee profiles', () => {
         bankAccountHolder: null,
         account: null,
         isOwnProfile: false,
-        canChangeShift: true,
+        canEdit: true,
+        canResign: true,
       });
     });
 

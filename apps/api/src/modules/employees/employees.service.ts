@@ -1,4 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { type Approver, canEdit, canResign, isSelfApproval } from '@api/common/auth/approver';
+import { findAccountId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import {
   AuditLogService,
@@ -36,7 +38,6 @@ import {
   toEmployeeColumns,
 } from '@api/modules/employees/helpers/personal-details';
 import { resolveOfficialStart } from '@api/modules/employees/helpers/contract';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 import { EmployeesQueries } from './employees.queries';
 
 const NO_PERSONAL_DETAILS: PersonalDetails = {
@@ -81,12 +82,11 @@ export class EmployeesService {
     private readonly cipher: ColumnCipher,
     private readonly documents: EmployeeDocumentService,
     private readonly shifts: ShiftAssignmentService,
-    private readonly administrationQueries: AdministrationQueries,
     private readonly employeesQueries: EmployeesQueries,
   ) {}
 
   async createEmployee(input: CreateEmployeeDto, actor: CurrentUser): Promise<EmployeeDto> {
-    if (await this.administrationQueries.isEmailTaken(input.workEmail)) {
+    if (await this.employeesQueries.isLoginEmailTaken(input.workEmail)) {
       throw new ConflictException('An account already uses this email');
     }
     const details = { ...NO_PERSONAL_DETAILS, ...pickPersonalDetails(input) };
@@ -98,7 +98,7 @@ export class EmployeesService {
       before: null,
     });
     await this.employeesQueries.refuseTakenNationalId(details.nationalIdNumber, null);
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       const employee = await this.prisma.$transaction(async (client) => {
         const created = await client.employee.create({
@@ -125,7 +125,7 @@ export class EmployeesService {
         });
         return created;
       });
-      return await this.employeesQueries.getForHr(employee.id);
+      return await this.employeesQueries.getEmployee(employee.id, actor);
     } catch (error) {
       // Another save took the number between the check and the write.
       if (isUniqueViolationOn(error, 'national_id_index')) {
@@ -151,7 +151,7 @@ export class EmployeesService {
     actor: CurrentUser,
   ): Promise<EmployeeDto> {
     const before = await this.employeesQueries.findEmployee(id);
-    await this.refuseOwnProfile(id, actor);
+    await this.refuseNotAllowed(id, actor, canEdit);
     const detailsBefore = readPersonalDetails(before, this.cipher);
     const change = pickPersonalDetails(input);
     const detailsAfter = { ...detailsBefore, ...change };
@@ -163,9 +163,9 @@ export class EmployeesService {
       officialStartDate: input.officialStartDate,
       before: { contractType: before.contractType, officialStartDate: officialStartBefore },
     });
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     if (input.workEmail !== undefined && input.workEmail !== before.workEmail) {
-      if (await this.administrationQueries.isEmailTaken(input.workEmail, id)) {
+      if (await this.employeesQueries.isLoginEmailTaken(input.workEmail, id)) {
         throw new ConflictException('An account already uses this email');
       }
       await this.administration.changeEmailForEmployee(id, input.workEmail, actorAccountId);
@@ -201,7 +201,7 @@ export class EmployeesService {
         });
         return updated;
       });
-      return await this.employeesQueries.getForHr(employee.id);
+      return await this.employeesQueries.getEmployee(employee.id, actor);
     } catch (error) {
       // Another save took the number between the check and the write.
       if (isUniqueViolationOn(error, 'national_id_index')) {
@@ -226,11 +226,11 @@ export class EmployeesService {
     actor: CurrentUser,
   ): Promise<EmployeeDto> {
     const before = await this.employeesQueries.findEmployee(id);
-    await this.refuseOwnProfile(id, actor);
+    await this.refuseNotAllowed(id, actor, canResign);
     if (before.status === EmployeeStatus.RESIGNED) {
       throw new BusinessException(EmployeesErrorCode.RESIGNED, 'The employee has resigned');
     }
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     await this.administration.closeForEmployee(id, actorAccountId);
     const employee = await this.prisma.$transaction(async (client) => {
       const updated = await client.employee.update({
@@ -250,19 +250,19 @@ export class EmployeesService {
       });
       return updated;
     });
-    return this.employeesQueries.getForHr(employee.id);
+    return this.employeesQueries.getEmployee(employee.id, actor);
   }
 
   async deleteEmployee(id: string, actor: CurrentUser): Promise<void> {
     const employee = await this.employeesQueries.findEmployee(id);
-    const accounts = await this.administrationQueries.findByEmployeeIds([id]);
+    const accounts = await this.employeesQueries.findAccounts([id]);
     if (accounts.has(id)) {
       throw new BusinessException(
         EmployeesErrorCode.HAS_ACCOUNT,
         'A profile with an account cannot be deleted',
       );
     }
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     // Files first: if this fails, the profile stays and the delete can be tried again.
     await this.documents.deleteFilesOf([id]);
     await this.prisma.$transaction(async (client) => {
@@ -289,14 +289,14 @@ export class EmployeesService {
     if (employee.status === EmployeeStatus.RESIGNED) {
       throw new BusinessException(EmployeesErrorCode.RESIGNED, 'The employee has resigned');
     }
-    if ((await this.administrationQueries.findByEmployeeIds([id])).has(id)) {
+    if ((await this.employeesQueries.findAccounts([id])).has(id)) {
       throw new ConflictException('The employee already has an account');
     }
     await this.administration.invite(
       { email: employee.workEmail, role: input.role, language: input.language, employeeId: id },
       actor,
     );
-    const accounts = await this.administrationQueries.findByEmployeeIds([id]);
+    const accounts = await this.employeesQueries.findAccounts([id]);
     return {
       id: employee.id,
       fullName: employee.fullName,
@@ -334,11 +334,18 @@ export class EmployeesService {
     return ids.length;
   }
 
-  private async refuseOwnProfile(id: string, actor: CurrentUser): Promise<void> {
-    if ((await this.administrationQueries.getEmployeeIdOf(actor)) === id) {
+  private async refuseNotAllowed(
+    id: string,
+    actor: CurrentUser,
+    isAllowed: (approver: Approver, employeeId: string) => boolean,
+  ): Promise<void> {
+    const approver = await getApprover(this.prisma, actor);
+    if (!isAllowed(approver, id)) {
       throw new BusinessException(
-        EmployeesErrorCode.OWN_PROFILE,
-        'HR changes their own profile through a request',
+        isSelfApproval(approver, id)
+          ? EmployeesErrorCode.OWN_PROFILE
+          : EmployeesErrorCode.NOT_EDITABLE,
+        'The data of this person is not changed directly by you',
       );
     }
   }

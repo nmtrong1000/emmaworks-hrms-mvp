@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { type Actor, TestWorld, readData, readError } from './support/world';
 
 interface ChangeRequest {
@@ -7,6 +8,7 @@ interface ChangeRequest {
   rejectionReason: string | null;
   selfApproved: boolean;
   canDecide: boolean;
+  documents: { id: string; action: string; type: string; fileName: string; sizeBytes: number }[];
 }
 
 const world = new TestWorld();
@@ -249,29 +251,12 @@ describe('AC-4.06 HR approves or rejects a profile change', () => {
   });
 });
 
-describe('AC-4.07 an HR request is decided by another active HR user', () => {
-  describe('given Chi is the only active HR user', () => {
-    it('when Chi asks to change her phone, then no email is sent', async () => {
-      await submitted(hr, { phone: '0907777777' });
+describe('AC-4.07 an HR request is decided by a Manager', () => {
+  describe('given Hùng is the Manager', () => {
+    let hung: Actor;
 
-      expect(world.mail.sent).toEqual([]);
-    });
-
-    it('when Chi approves her own request, then it is self-approved and the audit log says so', async () => {
-      const own = await submitted(hr, { phone: '0907777777' });
-
-      const response = await decide(hr, own.id, 'approve').expect(200);
-
-      expect(readData<ChangeRequest>(response)).toMatchObject({
-        status: 'APPROVED',
-        selfApproved: true,
-      });
-      const audit = await world.prisma.auditLogEntry.findFirstOrThrow({
-        where: { entityType: 'PROFILE_CHANGE_REQUEST', entityId: own.id, action: 'UPDATE' },
-      });
-      expect(audit.changes).toEqual(
-        expect.arrayContaining([{ field: 'selfApproved', old: false, new: true }]),
-      );
+    beforeEach(async () => {
+      hung = await world.addActor('hung@emmaworks.store', 'MANAGER');
     });
 
     it('when Chi asks to change her contract, then the request lists each change', async () => {
@@ -288,14 +273,14 @@ describe('AC-4.07 an HR request is decided by another active HR user', () => {
       ]);
     });
 
-    it('when Chi approves her contract change, then her profile has the new contract', async () => {
+    it('when Hùng approves her contract change, then her profile has the new contract', async () => {
       const own = await submitted(hr, {
         startDate: '2027-02-01',
         contractType: 'INDEFINITE_TERM',
         officialStartDate: '2027-04-01',
       });
 
-      await decide(hr, own.id, 'approve').expect(200);
+      await decide(hung, own.id, 'approve').expect(200);
 
       const profile = await world.prisma.employee.findUniqueOrThrow({
         where: { id: hrEmployeeId },
@@ -308,7 +293,7 @@ describe('AC-4.07 an HR request is decided by another active HR user', () => {
     });
   });
 
-  describe('given Chi is the only active HR user and has an official start', () => {
+  describe('given Chi has an official start', () => {
     beforeEach(async () => {
       await world.prisma.employee.update({
         where: { id: hrEmployeeId },
@@ -326,41 +311,11 @@ describe('AC-4.07 an HR request is decided by another active HR user', () => {
     });
   });
 
-  describe('given Dũng is another active HR user and Chi asked to change her phone', () => {
-    let dung: Actor;
-    let own: ChangeRequest;
-
-    beforeEach(async () => {
-      dung = await world.addActor('dung@emmaworks.store', 'HR');
-      own = await submitted(hr, { phone: '0908888888' });
-    });
-
-    it('when Chi’s request is sent, then only Dũng gets an email', () => {
-      expect(world.mail.sent.map(({ to }) => to)).toEqual(['dung@emmaworks.store']);
-    });
-
-    it('when Chi approves her own request, then it is refused', async () => {
-      const response = await decide(hr, own.id, 'approve').expect(422);
-
-      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_OWN');
-    });
-
-    it('when Chi lists pending requests, then she cannot decide on her own', async () => {
-      const pending = await listPending(hr);
-
-      expect(pending[0].canDecide).toBe(false);
-    });
-
-    it('when Dũng approves it, then it is approved', async () => {
-      await decide(dung, own.id, 'approve').expect(200);
-    });
-  });
-
   describe('given An has no pending request', () => {
     it('when An asks to change his contract, then it is refused', async () => {
       const response = await submit(an, { contractType: 'INDEFINITE_TERM' }).expect(422);
 
-      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY');
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED');
     });
   });
 });
@@ -422,6 +377,411 @@ describe('AC-4.09 HR users and the requester get emails in their own language', 
       await submit(an, { phone: '0901234567' }).expect(201);
 
       expect(await world.prisma.profileChangeRequest.count()).toBe(1);
+    });
+  });
+});
+
+describe('AC-18.10 an HR user or a Manager changes their own profile and shift by a request', () => {
+  let hung: Actor;
+  let departmentId: string;
+  let lateShiftId: string;
+
+  beforeEach(async () => {
+    world.setNow('2027-02-01T09:00:00+07:00');
+    hung = await world.addActor('hung@emmaworks.store', 'MANAGER');
+    departmentId = await world.addDepartment('Hành chính');
+    const shiftId = await world.addShift('Ca sáng');
+    lateShiftId = await world.addShift('Ca 9 giờ', '09:00', '18:00');
+    await world.prisma.shiftAssignment.create({
+      data: {
+        employeeId: hrEmployeeId,
+        shiftId,
+        effectiveFrom: new Date('2026-01-05T00:00:00.000Z'),
+      },
+    });
+  });
+
+  function readProfile() {
+    return world.prisma.employee.findUniqueOrThrow({
+      where: { id: hrEmployeeId },
+      include: { shiftAssignments: { orderBy: { effectiveFrom: 'asc' } } },
+    });
+  }
+
+  describe('given Chi has no pending request', () => {
+    it('when she asks for a department and a shift, then the request names the old and new ones', async () => {
+      const own = await submitted(hr, {
+        departmentId,
+        shift: { shiftId: lateShiftId, effectiveFrom: '2027-03-01' },
+      });
+
+      expect(own.changes).toEqual([
+        { field: 'departmentId', currentValue: 'D-NV100', proposedValue: 'Hành chính' },
+        { field: 'shiftId', currentValue: 'Ca sáng', proposedValue: 'Ca 9 giờ' },
+        { field: 'shiftEffectiveFrom', currentValue: null, proposedValue: '2027-03-01' },
+      ]);
+    });
+
+    it('when she asks for a department and a shift, then her profile stays the same', async () => {
+      const before = await readProfile();
+
+      await submitted(hr, {
+        departmentId,
+        shift: { shiftId: lateShiftId, effectiveFrom: '2027-03-01' },
+      });
+
+      expect(await readProfile()).toEqual(before);
+    });
+
+    it('when she asks for the shift she has, then the request is empty', async () => {
+      const shift = (await readProfile()).shiftAssignments[0];
+
+      const response = await submit(hr, {
+        shift: { shiftId: shift.shiftId, effectiveFrom: '2027-03-01' },
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_EMPTY');
+    });
+
+    it('when she asks for a shift from yesterday, then it is refused', async () => {
+      const response = await submit(hr, {
+        shift: { shiftId: lateShiftId, effectiveFrom: '2027-01-31' },
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_SHIFT_DATE_IN_PAST');
+    });
+
+    it.each([
+      ['the code of An', { code: 'NV001' }, 409],
+      ['the email of An', { workEmail: 'an@emmaworks.store' }, 409],
+      ['a department that does not exist', { departmentId: randomUUID() }, 404],
+      ['a position that does not exist', { positionId: randomUUID() }, 404],
+      [
+        'a shift that does not exist',
+        { shift: { shiftId: randomUUID(), effectiveFrom: '2027-03-01' } },
+        404,
+      ],
+      ['no name', { fullName: null }, 400],
+    ])('when she asks for %s, then it is refused', async (_case, body, status) => {
+      await submit(hr, body).expect(status);
+
+      expect(await world.prisma.profileChangeRequest.count()).toBe(0);
+    });
+
+    it('when she asks for a new name, then Hùng gets an email that says so', async () => {
+      await submitted(hr, { fullName: 'Trần Thị Kim Chi' });
+
+      expect(world.mail.sent.map(({ to }) => to)).toEqual(['hung@emmaworks.store']);
+      expect(world.mail.sent[0].text).toContain('Họ và tên');
+    });
+  });
+
+  describe('given Chi asked for a department and the 09:00 shift from 2027-03-01', () => {
+    let own: ChangeRequest;
+
+    beforeEach(async () => {
+      own = await submitted(hr, {
+        departmentId,
+        shift: { shiftId: lateShiftId, effectiveFrom: '2027-03-01' },
+      });
+    });
+
+    it('when Hùng approves, then she has the department and the shift from 2027-03-01', async () => {
+      await decide(hung, own.id, 'approve').expect(200);
+
+      const profile = await readProfile();
+      expect(profile.departmentId).toBe(departmentId);
+      expect(profile.shiftAssignments.at(-1)).toMatchObject({
+        shiftId: lateShiftId,
+        effectiveFrom: new Date('2027-03-01T00:00:00.000Z'),
+      });
+    });
+
+    it('when Hùng approves on 2027-03-04, then the shift starts on that day', async () => {
+      world.setNow('2027-03-04T09:00:00+07:00');
+
+      await decide(hung, own.id, 'approve').expect(200);
+
+      expect((await readProfile()).shiftAssignments.at(-1)).toMatchObject({
+        shiftId: lateShiftId,
+        effectiveFrom: new Date('2027-03-04T00:00:00.000Z'),
+      });
+    });
+
+    it('when Hùng rejects, then her profile stays the same', async () => {
+      const before = await readProfile();
+
+      await decide(hung, own.id, 'reject', { reason: 'Chưa có chỗ' }).expect(200);
+
+      expect(await readProfile()).toEqual(before);
+    });
+  });
+
+  describe('given Chi asked for a new code and work email', () => {
+    let own: ChangeRequest;
+
+    beforeEach(async () => {
+      own = await submitted(hr, { code: 'NV200', workEmail: 'kimchi@emmaworks.store' });
+    });
+
+    it('when Hùng approves, then she logs in with the new email', async () => {
+      await decide(hung, own.id, 'approve').expect(200);
+
+      expect(await readProfile()).toMatchObject({
+        code: 'NV200',
+        workEmail: 'kimchi@emmaworks.store',
+      });
+      expect(world.directory.findByEmail('kimchi@emmaworks.store')?.role).toBe('HR');
+    });
+
+    it('when the code was taken since, then the approval is refused and nothing changes', async () => {
+      await world.addEmployee({
+        code: 'NV200',
+        fullName: 'Lê Bình',
+        workEmail: 'b@emmaworks.store',
+      });
+
+      await decide(hung, own.id, 'approve').expect(409);
+
+      expect((await readProfile()).workEmail).toBe('chi@emmaworks.store');
+      expect(world.directory.findByEmail('chi@emmaworks.store')?.role).toBe('HR');
+    });
+  });
+
+  describe('given Chi asked for a new work email and a contract from 2027-03-01', () => {
+    it('when her start date is later since, then the approval is refused and her login stays', async () => {
+      const own = await submitted(hr, {
+        workEmail: 'kimchi@emmaworks.store',
+        contractType: 'INDEFINITE_TERM',
+        officialStartDate: '2027-03-01',
+      });
+      await world.prisma.employee.update({
+        where: { id: hrEmployeeId },
+        data: { startDate: new Date('2027-04-01T00:00:00.000Z') },
+      });
+
+      const response = await decide(hung, own.id, 'approve').expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_OFFICIAL_START_BEFORE_START');
+      expect(world.directory.findByEmail('chi@emmaworks.store')?.role).toBe('HR');
+    });
+  });
+
+  describe('given An is an Employee', () => {
+    it('when An asks for a new department, then it is refused', async () => {
+      const response = await submit(an, { departmentId }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED');
+    });
+  });
+});
+
+describe('AC-18.11 an HR user or a Manager changes their own documents by a request', () => {
+  const PDF = 'application/pdf';
+  let hung: Actor;
+  let oldCopyId: string;
+
+  beforeEach(async () => {
+    hung = await world.addActor('hung@emmaworks.store', 'MANAGER');
+    const oldCopy = await world.prisma.employeeDocument.create({
+      data: {
+        employeeId: hrEmployeeId,
+        type: 'ID_CARD_COPY',
+        fileName: 'cccd-cu.pdf',
+        contentType: PDF,
+        sizeBytes: 1000,
+      },
+    });
+    oldCopyId = oldCopy.id;
+    world.files.files.set(`employees/${hrEmployeeId}/${oldCopyId}`, {
+      sizeBytes: 1000,
+      contentType: PDF,
+    });
+  });
+
+  function requestUpload(actor: Actor) {
+    return world
+      .http()
+      .post('/me/document-uploads')
+      .set('Authorization', actor.token)
+      .send({ fileName: 'cccd-moi.pdf', contentType: PDF });
+  }
+
+  async function uploadFile(): Promise<string> {
+    const { uploadKey } = readData<{ uploadKey: string }>(await requestUpload(hr).expect(201));
+    world.files.upload(uploadKey, { sizeBytes: 2000, contentType: PDF });
+    return uploadKey;
+  }
+
+  async function listDocumentNames(): Promise<string[]> {
+    const documents = await world.prisma.employeeDocument.findMany({
+      where: { employeeId: hrEmployeeId },
+    });
+    return documents.map(({ fileName }) => fileName);
+  }
+
+  async function replaceCopy(): Promise<ChangeRequest> {
+    return submitted(hr, {
+      addDocuments: [
+        { uploadKey: await uploadFile(), type: 'ID_CARD_COPY', fileName: 'cccd-moi.pdf' },
+      ],
+      deleteDocumentIds: [oldCopyId],
+    });
+  }
+
+  function getLink(actor: Actor, base: string, request: ChangeRequest, index = 0) {
+    return world
+      .http()
+      .get(`${base}/${request.id}/documents/${request.documents[index].id}/download-url`)
+      .set('Authorization', actor.token);
+  }
+
+  describe('given Chi has an old ID copy and no pending request', () => {
+    it('when she asks to replace it, then the request lists both and her profile keeps the old one', async () => {
+      const own = await replaceCopy();
+
+      expect(own.documents.map(({ action, fileName }) => [action, fileName])).toEqual([
+        ['ADD', 'cccd-moi.pdf'],
+        ['DELETE', 'cccd-cu.pdf'],
+      ]);
+      expect(await listDocumentNames()).toEqual(['cccd-cu.pdf']);
+    });
+
+    it('when she sends a key without a file, then it is refused', async () => {
+      const response = await submit(hr, {
+        addDocuments: [
+          { uploadKey: `uploads/${randomUUID()}`, type: 'OTHER', fileName: 'khac.pdf' },
+        ],
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_DOCUMENT_INVALID');
+    });
+
+    it('when the second file is missing, then the first is not kept', async () => {
+      await submit(hr, {
+        addDocuments: [
+          { uploadKey: await uploadFile(), type: 'OTHER', fileName: 'mot.pdf' },
+          { uploadKey: `uploads/${randomUUID()}`, type: 'OTHER', fileName: 'hai.pdf' },
+        ],
+      }).expect(422);
+
+      expect([...world.files.files.keys()]).toEqual([`employees/${hrEmployeeId}/${oldCopyId}`]);
+    });
+
+    it('when she asks to delete a document of An, then it is not found', async () => {
+      const other = await world.prisma.employeeDocument.create({
+        data: {
+          employeeId: anEmployeeId,
+          type: 'OTHER',
+          fileName: 'an.pdf',
+          contentType: PDF,
+          sizeBytes: 1000,
+        },
+      });
+
+      await submit(hr, { deleteDocumentIds: [other.id] }).expect(404);
+    });
+  });
+
+  describe('given Chi asked to replace her ID copy', () => {
+    let own: ChangeRequest;
+
+    beforeEach(async () => {
+      own = await replaceCopy();
+    });
+
+    it('when Hùng approves, then her profile has only the new copy and its file', async () => {
+      await decide(hung, own.id, 'approve').expect(200);
+
+      expect(await listDocumentNames()).toEqual(['cccd-moi.pdf']);
+      const document = await world.prisma.employeeDocument.findFirstOrThrow();
+      expect([...world.files.files.keys()]).toEqual([`employees/${hrEmployeeId}/${document.id}`]);
+    });
+
+    it('when Hùng approves, then the audit log has the added and the deleted document', async () => {
+      await decide(hung, own.id, 'approve').expect(200);
+
+      const entries = await world.prisma.auditLogEntry.findMany({
+        where: { entityType: 'EMPLOYEE_DOCUMENT', actorAccountId: hung.accountId },
+      });
+      expect(entries.map(({ action }) => action).sort()).toEqual(['CREATE', 'DELETE']);
+    });
+
+    it('when Hùng rejects, then her profile and the files have only the old copy', async () => {
+      await decide(hung, own.id, 'reject', { reason: 'Ảnh mờ' }).expect(200);
+
+      expect(await listDocumentNames()).toEqual(['cccd-cu.pdf']);
+      expect([...world.files.files.keys()]).toEqual([`employees/${hrEmployeeId}/${oldCopyId}`]);
+    });
+
+    it('when Chi cancels it, then the new file is deleted', async () => {
+      await world
+        .http()
+        .post(`/me/profile-change-requests/${own.id}/cancel`)
+        .set('Authorization', hr.token)
+        .expect(200);
+
+      expect([...world.files.files.keys()]).toEqual([`employees/${hrEmployeeId}/${oldCopyId}`]);
+    });
+
+    it('when the old copy was deleted since, then the approval is refused', async () => {
+      await world.prisma.employeeDocument.delete({ where: { id: oldCopyId } });
+
+      const response = await decide(hung, own.id, 'approve').expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE');
+      expect(await listDocumentNames()).toEqual([]);
+    });
+
+    it.each([
+      ['the new file', 0],
+      ['the old file', 1],
+    ])('when Hùng opens %s, then the link points to it', async (_case, index) => {
+      const response = await getLink(hung, '/employees/profile-change-requests', own, index).expect(
+        200,
+      );
+
+      const key = index === 0 ? own.documents[0].id : oldCopyId;
+      expect(readData<{ url: string }>(response).url).toContain(`employees/${hrEmployeeId}/${key}`);
+    });
+
+    it('when Chi opens the new file, then the link points to it', async () => {
+      const response = await getLink(hr, '/me/profile-change-requests', own).expect(200);
+
+      expect(readData<{ url: string }>(response).url).toContain(own.documents[0].id);
+    });
+
+    it('when another HR user opens it as their own, then it is not found', async () => {
+      const lanId = await world.addEmployee({
+        code: 'NV102',
+        fullName: 'Lê Thị Lan',
+        workEmail: 'lan@emmaworks.store',
+      });
+      const lan = await world.addActor('lan@emmaworks.store', 'HR', lanId);
+
+      await getLink(lan, '/me/profile-change-requests', own).expect(404);
+    });
+
+    it('when the request was rejected, then the new file has no link', async () => {
+      await decide(hung, own.id, 'reject', { reason: 'Ảnh mờ' }).expect(200);
+
+      await getLink(hung, '/employees/profile-change-requests', own).expect(404);
+    });
+  });
+
+  describe('given An is an Employee', () => {
+    it('when An asks to add a document, then it is refused', async () => {
+      const response = await submit(an, {
+        addDocuments: [
+          { uploadKey: `uploads/${randomUUID()}`, type: 'OTHER', fileName: 'khac.pdf' },
+        ],
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED');
+    });
+
+    it('when An asks for an upload form, then it is forbidden', async () => {
+      await requestUpload(an).expect(403);
     });
   });
 });

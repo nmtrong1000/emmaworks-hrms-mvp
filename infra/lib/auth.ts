@@ -9,7 +9,7 @@ import {
 import { Construct } from 'constructs';
 import { EnvironmentSettings } from './config';
 
-export const ROLE_GROUPS = ['Admin', 'HR', 'Employee'] as const;
+export const ROLE_GROUPS = ['Admin', 'HR', 'Manager', 'Employee'] as const;
 
 export interface AuthProps {
   readonly settings: EnvironmentSettings;

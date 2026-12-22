@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "hrms"."role" ADD VALUE 'MANAGER' BEFORE 'EMPLOYEE';

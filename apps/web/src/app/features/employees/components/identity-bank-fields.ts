@@ -9,7 +9,7 @@ import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
 import {
   BANK_ACCOUNT_PATTERN,
   NATIONAL_ID_PATTERN,
-  type PersonalDetails,
+  type ProfileChangeInput,
 } from '@app/features/employees/models/employee';
 
 export function createIdentityBankGroup(formBuilder: NonNullableFormBuilder) {
@@ -27,7 +27,7 @@ export type IdentityBankGroup = ReturnType<typeof createIdentityBankGroup>;
 type IdentityBankValue = ReturnType<IdentityBankGroup['getRawValue']>;
 type IdentityBankDetails = Required<
   Pick<
-    PersonalDetails,
+    ProfileChangeInput,
     | 'nationalIdNumber'
     | 'nationalIdIssueDate'
     | 'nationalIdIssuePlace'

@@ -1,25 +1,21 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { type Approver, canApprove } from '@api/common/auth/approver';
+import { findOwnEmployeeId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { ROLES } from '@api/common/auth/role';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
-import { formatDay, formatHalfDays, getToday, listDays, parseDay } from '@api/common/datetime/date';
+import { formatDay, formatHalfDays, getToday, parseDay } from '@api/common/datetime/date';
+import { type LeavePeriod, getDayPart, toPeriod } from '@api/common/datetime/leave-period';
 import { FileService, LINK_VALID_SECONDS } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import type { Prisma } from '@api/generated/prisma/client';
 import { LeaveRequestStatus } from '@api/generated/prisma/enums';
-import { type Approver, canApprove } from '@api/modules/administration/administration.queries';
-import {
-  LeaveDayPart,
-  type LeavePeriod,
-  countHalfDays,
-  getDayPart,
-  isValidPeriod,
-} from './helpers/leave-days';
+import { countHalfDays, isValidPeriod } from './helpers/leave-days';
 import { type LeaveTypeInfo, toLeaveTypeInfo, LeaveTypeQueries } from './leave-type.queries';
-import { type LeaveProfile, EmployeesQueries } from '@api/modules/employees/employees.queries';
+import { type LeaveProfile, LeaveProfileQueries } from './leave-profile.queries';
 import {
   type AttachmentDownloadLinkDto,
   EntitlementStatus,
@@ -32,7 +28,6 @@ import {
   type ListLeaveRequestsQueryDto,
 } from './dto/leave.dto';
 import { LeaveErrorCode } from './leave.errors';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 import { EntitlementQueries } from './entitlement.queries';
 
 export const WITH_DETAILS = {
@@ -55,15 +50,6 @@ const SORT_COLUMNS: SortColumns<
 
 export const OPEN_STATUSES = [LeaveRequestStatus.PENDING, LeaveRequestStatus.APPROVED];
 
-export interface ApprovedLeaveDay {
-  readonly employeeId: string;
-  readonly date: string;
-  readonly part: LeaveDayPart;
-  readonly leaveTypeId: string;
-  readonly leaveTypeName: string;
-  readonly paid: boolean;
-}
-
 interface Viewer {
   readonly approver: Approver;
   readonly own: boolean;
@@ -72,20 +58,6 @@ interface Viewer {
 
 export function getYear(day: string): number {
   return Number(day.slice(0, 4));
-}
-
-export function toPeriod(request: {
-  readonly startDate: Date;
-  readonly startHalf: LeavePeriod['startHalf'];
-  readonly endDate: Date;
-  readonly endHalf: LeavePeriod['endHalf'];
-}): LeavePeriod {
-  return {
-    startDate: formatDay(request.startDate),
-    startHalf: request.startHalf,
-    endDate: formatDay(request.endDate),
-    endHalf: request.endHalf,
-  };
 }
 
 export function getExpiry(): string {
@@ -105,8 +77,7 @@ export class LeaveRequestQueries {
   constructor(
     private readonly prisma: PrismaService,
     private readonly files: FileService,
-    private readonly administrationQueries: AdministrationQueries,
-    private readonly employeesQueries: EmployeesQueries,
+    private readonly leaveProfileQueries: LeaveProfileQueries,
     private readonly leaveTypeQueries: LeaveTypeQueries,
     private readonly entitlementQueries: EntitlementQueries,
   ) {}
@@ -143,7 +114,7 @@ export class LeaveRequestQueries {
   ): Promise<Paged<LeaveRequestDto>> {
     const profile = await this.requireOwnProfile(user);
     const viewer = {
-      approver: await this.administrationQueries.getApprover(user),
+      approver: await getApprover(this.prisma, user),
       own: true,
       today: getToday(),
     };
@@ -159,7 +130,7 @@ export class LeaveRequestQueries {
     user: CurrentUser,
   ): Promise<Paged<LeaveRequestDto>> {
     const viewer = {
-      approver: await this.administrationQueries.getApprover(user),
+      approver: await getApprover(this.prisma, user),
       own: false,
       today: getToday(),
     };
@@ -199,61 +170,6 @@ export class LeaveRequestQueries {
           ];
     });
     return { date, items };
-  }
-
-  /** One item per employee, day and request, weekends and public holidays included. */
-  async listApprovedLeaveDays(
-    from: string,
-    to: string,
-    employeeId?: string,
-  ): Promise<ApprovedLeaveDay[]> {
-    const requests = await this.prisma.leaveRequest.findMany({
-      where: {
-        employeeId,
-        status: LeaveRequestStatus.APPROVED,
-        startDate: { lte: parseDay(to) },
-        endDate: { gte: parseDay(from) },
-      },
-      select: {
-        employeeId: true,
-        startDate: true,
-        startHalf: true,
-        endDate: true,
-        endHalf: true,
-        leaveType: { select: { id: true, name: true, paid: true } },
-      },
-      orderBy: [{ leaveType: { sortOrder: 'asc' } }, { startDate: 'asc' }, { id: 'asc' }],
-    });
-    return requests.flatMap((request) => {
-      const period = toPeriod(request);
-      const first = period.startDate > from ? period.startDate : from;
-      const last = period.endDate < to ? period.endDate : to;
-      return listDays(first, last).flatMap((date) => {
-        const part = getDayPart(period, date);
-        return part === null
-          ? []
-          : [
-              {
-                employeeId: request.employeeId,
-                date,
-                part,
-                leaveTypeId: request.leaveType.id,
-                leaveTypeName: request.leaveType.name,
-                paid: request.leaveType.paid,
-              },
-            ];
-      });
-    });
-  }
-
-  countPendingBetween(from: string, to: string): Promise<number> {
-    return this.prisma.leaveRequest.count({
-      where: {
-        status: LeaveRequestStatus.PENDING,
-        startDate: { lte: parseDay(to) },
-        endDate: { gte: parseDay(from) },
-      },
-    });
   }
 
   async createOwnDownloadLink(id: string, user: CurrentUser): Promise<AttachmentDownloadLinkDto> {
@@ -309,7 +225,7 @@ export class LeaveRequestQueries {
     }
     // Every own request has the same name, so a match in it says nothing.
     const [employeeIds, ids] = await Promise.all([
-      own ? [] : this.employeesQueries.findIdsByPerson(query.q),
+      own ? [] : findIdsByText(this.prisma, 'employees', ['full_name', 'code'], query.q),
       findIdsByText(this.prisma, 'leave_requests', ['reason'], query.q),
     ]);
     return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
@@ -423,14 +339,19 @@ export class LeaveRequestQueries {
     if (accountIds.length === 0) {
       return new Map();
     }
-    const owners = await this.administrationQueries.findAccountOwners(accountIds);
-    const employeeIds = [...owners.values()].flatMap(({ employeeId }) => employeeId ?? []);
-    const employeeNames = await this.employeesQueries.findNames(employeeIds);
+    const accounts = await this.prisma.userAccount.findMany({
+      where: { id: { in: accountIds } },
+      select: { id: true, employeeId: true, email: true },
+    });
+    const employees = await this.prisma.employee.findMany({
+      where: { id: { in: accounts.flatMap(({ employeeId }) => employeeId ?? []) } },
+      select: { id: true, fullName: true },
+    });
+    const nameByEmployee = new Map(employees.map(({ id, fullName }) => [id, fullName]));
     return new Map(
-      [...owners].map(([accountId, owner]) => [
-        accountId,
-        (owner.employeeId === null ? undefined : employeeNames.get(owner.employeeId)) ??
-          owner.email,
+      accounts.map(({ id, employeeId, email }) => [
+        id,
+        (employeeId === null ? undefined : nameByEmployee.get(employeeId)) ?? email,
       ]),
     );
   }
@@ -485,9 +406,8 @@ export class LeaveRequestQueries {
 
   async requireOwnProfile(user: CurrentUser): Promise<LeaveProfile> {
     const employeeId =
-      user.role === Role.ADMIN ? null : await this.administrationQueries.getEmployeeIdOf(user);
-    const profile =
-      employeeId === null ? null : await this.employeesQueries.findLeaveProfile(employeeId);
+      user.role === ROLES.ADMIN ? null : await findOwnEmployeeId(this.prisma, user);
+    const profile = employeeId === null ? null : await this.leaveProfileQueries.find(employeeId);
     if (profile === null) {
       throw new NotFoundException('You have no employee profile');
     }

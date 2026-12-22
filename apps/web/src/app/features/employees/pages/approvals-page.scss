@@ -1,6 +1,9 @@
 :host {
   display: block;
 }
+.changes:not(:empty) + .documents {
+  margin-top: 4px;
+}
 .changes {
   display: grid;
   gap: 4px;

@@ -1,11 +1,9 @@
-import type { Role } from '@api/common/auth/role';
+import { ROLES, type Role } from '@api/common/auth/role';
 import { API_ROUTES, fillParams } from './support/api-routes';
 import { TestWorld } from './support/world';
 
-const ROLES: readonly Role[] = ['ADMIN', 'HR', 'EMPLOYEE'];
-
 const CASES = API_ROUTES.filter(({ roles }) => roles.length > 0).flatMap((route) =>
-  ROLES.map((role) => ({
+  Object.values(ROLES).map((role) => ({
     name: `${route.method} ${route.path}`,
     role,
     route,

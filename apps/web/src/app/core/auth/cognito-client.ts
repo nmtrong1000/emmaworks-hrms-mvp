@@ -6,7 +6,12 @@ type AmplifyAuth = typeof import('aws-amplify/auth');
 /** Days the token cookies live; the refresh token lasts 30 days. */
 const COOKIE_DAYS = 30;
 
-export type SignInStep = 'DONE' | 'NEW_PASSWORD_REQUIRED' | 'OTHER';
+export const SIGN_IN_STEPS = {
+  DONE: 'DONE',
+  NEW_PASSWORD_REQUIRED: 'NEW_PASSWORD_REQUIRED',
+  OTHER: 'OTHER',
+} as const;
+export type SignInStep = keyof typeof SIGN_IN_STEPS;
 
 export interface IdTokenClaims {
   readonly email: unknown;
@@ -20,9 +25,11 @@ export interface Session {
 
 function toStep(step: string): SignInStep {
   if (step === 'DONE') {
-    return 'DONE';
+    return SIGN_IN_STEPS.DONE;
   }
-  return step === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED' ? 'NEW_PASSWORD_REQUIRED' : 'OTHER';
+  return step === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED'
+    ? SIGN_IN_STEPS.NEW_PASSWORD_REQUIRED
+    : SIGN_IN_STEPS.OTHER;
 }
 
 async function loadAmplify(): Promise<AmplifyAuth> {

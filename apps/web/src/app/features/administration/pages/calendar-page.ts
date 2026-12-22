@@ -1,3 +1,4 @@
+import { CALENDAR_ENTRY_TYPES } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@app/core/auth/auth.service';
+import { ROLES } from '@app/core/auth/role';
 import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { filter, switchMap } from 'rxjs';
 import { ApiClient, type QueryParams } from '@app/core/api/api-client';
@@ -28,7 +30,6 @@ import {
   type CalendarEntryDialogData,
 } from '@app/features/administration/components/calendar-entry-dialog';
 import {
-  ENTRY_TYPES,
   ENTRY_TYPE_TONE,
   type WorkingCalendarEntry,
   countDays,
@@ -56,7 +57,7 @@ export class CalendarPage {
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
+  protected readonly canEdit = inject(AuthService).user()?.role === ROLES.ADMIN;
   protected readonly policyTabs = POLICY_TABS;
   protected readonly deletingId = signal<string | null>(null);
   protected readonly year = signal(Number(getCompanyToday().slice(0, 4)));
@@ -89,7 +90,7 @@ export class CalendarPage {
         kind: 'values',
         key: 'type',
         label: 'administration.calendar.type',
-        options: ENTRY_TYPES.map((value) => ({
+        options: Object.values(CALENDAR_ENTRY_TYPES).map((value) => ({
           value,
           label: `administration.calendar.types.${value}`,
         })),

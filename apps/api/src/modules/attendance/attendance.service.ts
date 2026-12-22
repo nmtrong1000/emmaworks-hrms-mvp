@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { type Approver, isSelfApproval } from '@api/common/auth/approver';
+import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
@@ -7,12 +9,10 @@ import { getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import type { AttendanceRecord, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
-import { type Approver, isSelfApproval } from '@api/modules/administration/administration.queries';
 import { AttendanceErrorCode } from './attendance.errors';
 import type { AttendanceDayDto, CorrectAttendanceDayDto } from './dto/attendance.dto';
-import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
-import { ShiftAssignmentQueries } from '@api/modules/employees/shift-assignment.queries';
+import { refuseInvalidTimes, refuseNotEditable } from './helpers/request-rules';
+import { WorkScheduleQueries } from './work-schedule.queries';
 import { AttendanceQueries } from './attendance.queries';
 
 export interface Correction {
@@ -28,8 +28,7 @@ export class AttendanceService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly administrationQueries: AdministrationQueries,
-    private readonly shiftAssignmentQueries: ShiftAssignmentQueries,
+    private readonly workScheduleQueries: WorkScheduleQueries,
     private readonly attendanceQueries: AttendanceQueries,
   ) {}
 
@@ -39,7 +38,7 @@ export class AttendanceService {
     const now = new Date();
     const today = getToday(now);
     await this.attendanceQueries.refuseOutsideEmployment(employeeId, today);
-    const shift = await this.shiftAssignmentQueries.getShiftOn(employeeId, today);
+    const shift = await this.workScheduleQueries.getShiftOn(employeeId, today);
     if (shift === null) {
       throw new BusinessException(AttendanceErrorCode.NO_SHIFT, 'You have no shift yet');
     }
@@ -96,8 +95,8 @@ export class AttendanceService {
     input: CorrectAttendanceDayDto,
     user: CurrentUser,
   ): Promise<AttendanceDayDto> {
-    const approver = await this.administrationQueries.getApprover(user);
-    refuseOwnRequest(approver, employeeId);
+    const approver = await getApprover(this.prisma, user);
+    refuseNotEditable(approver, employeeId);
     const checkInAt = new Date(input.checkInAt);
     const checkOutAt = input.checkOutAt ? new Date(input.checkOutAt) : null;
     refuseInvalidTimes(date, checkInAt, checkOutAt);
@@ -122,7 +121,7 @@ export class AttendanceService {
     const times = { checkInAt: correction.checkInAt, checkOutAt: correction.checkOutAt };
     let saved: AttendanceRecord;
     if (current === null) {
-      const shift = await this.shiftAssignmentQueries.getShiftOn(
+      const shift = await this.workScheduleQueries.getShiftOn(
         correction.employeeId,
         correction.workDate,
       );

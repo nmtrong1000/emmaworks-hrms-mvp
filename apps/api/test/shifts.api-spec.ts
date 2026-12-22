@@ -237,64 +237,6 @@ describe('AC-5.03 HR assigns shifts by date', () => {
   });
 });
 
-describe('AC-5.03 an HR user changes their own shift only as the only active HR user', () => {
-  let chi: Actor;
-  let chiId: string;
-  let office: Shift;
-
-  beforeEach(async () => {
-    office = await createShift('Ca hành chính', '08:00', '17:00');
-    chiId = await world.addEmployee({
-      code: 'HR01',
-      fullName: 'Trần Thị Chi',
-      workEmail: 'chi@emmaworks.store',
-    });
-    chi = await world.addActor('chi@emmaworks.store', 'HR', chiId);
-  });
-
-  async function canChangeShift(): Promise<unknown> {
-    const response = await world
-      .http()
-      .get(`/employees/${chiId}`)
-      .set('Authorization', chi.token)
-      .expect(200);
-    return readData<{ canChangeShift: unknown }>(response).canChangeShift;
-  }
-
-  describe('given Chi is the only active HR user', () => {
-    beforeEach(async () => {
-      await world.prisma.userAccount.updateMany({
-        where: { email: 'hr@emmaworks.store' },
-        data: { status: 'DEACTIVATED' },
-      });
-    });
-
-    it('when Chi opens her profile, then she can change her shift', async () => {
-      const canChange = await canChangeShift();
-
-      expect(canChange).toBe(true);
-    });
-
-    it('when Chi assigns herself a shift, then it is saved', async () => {
-      await assignShift(chi, chiId, office.id, '2027-03-10').expect(201);
-    });
-  });
-
-  describe('given another HR user is active', () => {
-    it('when Chi opens her profile, then she cannot change her shift', async () => {
-      const canChange = await canChangeShift();
-
-      expect(canChange).toBe(false);
-    });
-
-    it('when Chi assigns herself a shift, then it is refused', async () => {
-      const response = await assignShift(chi, chiId, office.id, '2027-03-11').expect(422);
-
-      expect(readError(response).code).toBe('EMPLOYEES_OWN_PROFILE');
-    });
-  });
-});
-
 describe('AC-13.05 creating a shift gives it to nobody', () => {
   describe('given An has no shift', () => {
     let anId: string;

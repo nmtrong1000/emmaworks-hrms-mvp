@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { CurrentUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { canResign } from '@api/common/auth/approver';
+import { listLeaders } from '@api/common/auth/current-account';
+import { ROLES } from '@api/common/auth/role';
 import { type AuditChange } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
@@ -21,29 +22,11 @@ import type {
   UserAccountDto,
 } from './dto/user-account.dto';
 
-export interface EmployeeAccount {
-  readonly id: string;
-  readonly role: Role;
-  readonly status: AccountStatus;
-}
-
 export interface AccountContact {
   readonly accountId: string;
   readonly email: string;
   readonly language: Language;
   readonly employeeId: string | null;
-}
-
-const ACCOUNT_OF_EMPLOYEE = { id: true, role: true, status: true, employeeId: true } as const;
-
-function toAccountsByEmployee(
-  accounts: readonly Prisma.UserAccountGetPayload<{ select: typeof ACCOUNT_OF_EMPLOYEE }>[],
-): Map<string, EmployeeAccount> {
-  return new Map(
-    accounts.flatMap(({ employeeId, ...account }) =>
-      employeeId === null ? [] : [[employeeId, account]],
-    ),
-  );
 }
 
 const SORT_COLUMNS: SortColumns<AccountSortField, Prisma.UserAccountOrderByWithRelationInput> = {
@@ -91,39 +74,9 @@ function readChanges(value: Prisma.JsonValue): AuditChange[] {
   });
 }
 
-export interface Approver {
-  readonly accountId: string | null;
-  readonly employeeId: string | null;
-  readonly isOnlyActiveHr: boolean;
-}
-
-export function canApprove(approver: Approver, employeeId: string): boolean {
-  return !isSelfApproval(approver, employeeId) || approver.isOnlyActiveHr;
-}
-
-export function isSelfApproval(approver: Approver, employeeId: string): boolean {
-  return employeeId === approver.employeeId;
-}
-
 @Injectable()
 export class AdministrationQueries {
   constructor(private readonly prisma: PrismaService) {}
-
-  async getActorAccountId(user: CurrentUser): Promise<string | null> {
-    const account = await this.prisma.userAccount.findUnique({
-      where: { cognitoSub: user.id },
-      select: { id: true },
-    });
-    return account?.id ?? null;
-  }
-
-  async getEmployeeIdOf(user: CurrentUser): Promise<string | null> {
-    const account = await this.prisma.userAccount.findUnique({
-      where: { cognitoSub: user.id },
-      select: { employeeId: true },
-    });
-    return account?.employeeId ?? null;
-  }
 
   async list(query: ListUserAccountsQueryDto): Promise<Paged<UserAccountDto>> {
     const where: Prisma.UserAccountWhereInput = {
@@ -146,53 +99,24 @@ export class AdministrationQueries {
     return Paged.of(accounts.map(toUserAccountDto), total, query);
   }
 
-  async findByEmployeeIds(employeeIds: readonly string[]): Promise<Map<string, EmployeeAccount>> {
-    const accounts = await this.prisma.userAccount.findMany({
-      where: { employeeId: { in: [...employeeIds] } },
-      select: ACCOUNT_OF_EMPLOYEE,
-    });
-    return toAccountsByEmployee(accounts);
-  }
-
-  async listEmployeeAccounts(): Promise<Map<string, EmployeeAccount>> {
-    return toAccountsByEmployee(
-      await this.prisma.userAccount.findMany({
-        where: { employeeId: { not: null } },
-        select: ACCOUNT_OF_EMPLOYEE,
-      }),
-    );
-  }
-
+  /** The active users who can approve a request of the employee, except the employee. */
   async listApproverContacts(employeeId: string): Promise<AccountContact[]> {
+    const leaders = await listLeaders(this.prisma);
     const accounts = await this.prisma.userAccount.findMany({
-      where: { role: Role.HR, status: AccountStatus.ACTIVE },
-      select: { id: true, email: true, language: true, employeeId: true },
+      where: { role: { in: [ROLES.HR, ROLES.MANAGER] }, status: AccountStatus.ACTIVE },
+      select: { id: true, email: true, language: true, employeeId: true, role: true },
       orderBy: { email: 'asc' },
     });
     return accounts
-      .map(({ id, ...contact }) => ({ accountId: id, ...contact }))
-      .filter((contact) => {
-        const approver: Approver = { ...contact, isOnlyActiveHr: accounts.length === 1 };
-        return canApprove(approver, employeeId) && !isSelfApproval(approver, employeeId);
-      });
-  }
-
-  private async isOnlyActiveHr(user: CurrentUser): Promise<boolean> {
-    const hrUsers = await this.prisma.userAccount.findMany({
-      where: { role: Role.HR, status: AccountStatus.ACTIVE },
-      select: { cognitoSub: true },
-      take: 2,
-    });
-    return hrUsers.length === 1 && hrUsers[0]?.cognitoSub === user.id;
-  }
-
-  async getApprover(user: CurrentUser): Promise<Approver> {
-    const [accountId, employeeId, isOnlyActiveHr] = await Promise.all([
-      this.getActorAccountId(user),
-      this.getEmployeeIdOf(user),
-      this.isOnlyActiveHr(user),
-    ]);
-    return { accountId, employeeId, isOnlyActiveHr };
+      .filter(({ id, employeeId: approverEmployeeId, role }) =>
+        canResign({ accountId: id, employeeId: approverEmployeeId, role, leaders }, employeeId),
+      )
+      .map(({ id, email, language, employeeId: approverEmployeeId }) => ({
+        accountId: id,
+        email,
+        language,
+        employeeId: approverEmployeeId,
+      }));
   }
 
   async findContactOfEmployee(employeeId: string): Promise<AccountContact | null> {
@@ -222,25 +146,12 @@ export class AdministrationQueries {
     );
   }
 
-  async findAccountOwners(
-    accountIds: readonly string[],
-  ): Promise<Map<string, { employeeId: string | null; email: string }>> {
-    const accounts = await this.prisma.userAccount.findMany({
-      where: { id: { in: [...accountIds] } },
-      select: { id: true, employeeId: true, email: true },
-    });
-    return new Map(accounts.map(({ id, ...owner }) => [id, owner]));
-  }
-
-  async isEmailTaken(email: string, exceptEmployeeId?: string): Promise<boolean> {
+  async isEmailTaken(email: string): Promise<boolean> {
     const account = await this.prisma.userAccount.findUnique({
       where: { email: email.trim().toLowerCase() },
-      select: { employeeId: true },
+      select: { id: true },
     });
-    return (
-      account !== null &&
-      (exceptEmployeeId === undefined || account.employeeId !== exceptEmployeeId)
-    );
+    return account !== null;
   }
 
   async listAuditLog(query: ListAuditLogQueryDto): Promise<Paged<AuditLogEntryDto>> {

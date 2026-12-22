@@ -334,11 +334,11 @@ describe('EnvironmentStack', () => {
       });
     });
 
-    it('when the user groups are listed, then there are 3', () => {
-      staging.resourceCountIs('AWS::Cognito::UserPoolGroup', 3);
+    it('when the user groups are listed, then there are 4', () => {
+      staging.resourceCountIs('AWS::Cognito::UserPoolGroup', 4);
     });
 
-    it.each(['Admin', 'HR', 'Employee'])(
+    it.each(['Admin', 'HR', 'Manager', 'Employee'])(
       'when the user groups are listed, then %s is one of them',
       (groupName) => {
         staging.hasResourceProperties('AWS::Cognito::UserPoolGroup', { GroupName: groupName });

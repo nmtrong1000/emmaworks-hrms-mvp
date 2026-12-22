@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { findAccountId } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { isForeignKeyViolation, isUniqueViolation } from '@api/common/database/prisma-errors';
@@ -6,7 +7,6 @@ import { BusinessException } from '@api/common/http/http-exception.filter';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import { AdministrationErrorCode } from './administration.errors';
-import { AdministrationQueries } from './administration.queries';
 import { DepartmentQueries } from './department.queries';
 import type { DepartmentDto } from './dto/department.dto';
 
@@ -15,12 +15,11 @@ export class DepartmentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly administrationQueries: AdministrationQueries,
     private readonly departmentQueries: DepartmentQueries,
   ) {}
 
   async create(name: string, actor: CurrentUser): Promise<DepartmentDto> {
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       return await this.prisma.$transaction(async (client) => {
         const created = await client.department.create({ data: { name } });
@@ -42,7 +41,7 @@ export class DepartmentService {
   }
 
   async rename(id: string, name: string, actor: CurrentUser): Promise<DepartmentDto> {
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       await this.prisma.$transaction(async (client) => {
         const before = await client.department.findUnique({ where: { id } });
@@ -68,7 +67,7 @@ export class DepartmentService {
   }
 
   async delete(id: string, actor: CurrentUser): Promise<void> {
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       await this.prisma.$transaction(async (client) => {
         const department = await client.department.findUnique({ where: { id } });

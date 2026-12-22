@@ -159,11 +159,41 @@ model ProfileChangeRequest {
   decidedAt          DateTime?                  @map("decided_at") @db.Timestamptz(3)
   selfApproved       Boolean                    @default(false) @map("self_approved")
   createdAt          DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  documents          ProfileChangeDocument[]
   updatedAt          DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([status, createdAt])
   @@index([employeeId, createdAt])
   @@map("profile_change_requests")
+  @@schema("hrms")
+}
+
+enum ProfileChangeDocumentAction {
+  ADD
+  DELETE
+
+  @@map("profile_change_document_action")
+  @@schema("hrms")
+}
+
+// A document to add or delete when the request is approved. The file of an ADD row waits in the
+// employee's document folder under the id of the row, which becomes the id of the document.
+model ProfileChangeDocument {
+  id          String                      @id @default(uuid()) @db.Uuid
+  request     ProfileChangeRequest        @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  requestId   String                      @map("request_id") @db.Uuid
+  action      ProfileChangeDocumentAction
+  // The document to delete; null for ADD. Not a foreign key: approval deletes the document.
+  documentId  String?                     @map("document_id") @db.Uuid
+  type        DocumentType
+  fileName    String                      @map("file_name")
+  contentType String                      @map("content_type")
+  sizeBytes   Int                         @map("size_bytes")
+  createdAt   DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([requestId])
+  @@map("profile_change_documents")
   @@schema("hrms")
 }
 
@@ -289,6 +319,7 @@ model OvertimeRequest {
 enum Role {
   ADMIN
   HR
+  MANAGER
   EMPLOYEE
 
   @@map("role")

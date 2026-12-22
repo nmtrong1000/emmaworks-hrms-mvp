@@ -6,13 +6,12 @@ export type EmployeeDocument = Schemas['EmployeeDocumentDto'];
 export type DocumentType = Schemas['DocumentType'];
 export type DocumentContentType = Schemas['CreateDocumentUploadDto']['contentType'];
 
-export const DOCUMENT_TYPES: readonly DocumentType[] = [
-  'LABOUR_CONTRACT',
-  'CONTRACT_APPENDIX',
-  'ID_CARD_COPY',
-  'DEGREE_OR_CERTIFICATE',
-  'OTHER',
-];
+/** A file the user picked, before it is uploaded. */
+export interface ChosenDocument {
+  readonly type: DocumentType;
+  readonly file: File;
+  readonly contentType: DocumentContentType;
+}
 
 export const DOCUMENT_CONTENT_TYPES: Readonly<Partial<Record<string, DocumentContentType>>> = {
   pdf: 'application/pdf',

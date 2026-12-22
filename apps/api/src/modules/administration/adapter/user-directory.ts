@@ -15,7 +15,7 @@ import {
   UsernameExistsException,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { APP_CONFIG, type AppConfig } from '@api/common/config/app-config';
-import { GROUP_BY_ROLE, type Role } from '@api/common/auth/role';
+import { type Role, GROUP_BY_ROLE } from '@api/common/auth/role';
 
 export class UserAlreadyExistsError extends Error {}
 

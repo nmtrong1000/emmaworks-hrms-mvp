@@ -33,7 +33,7 @@
       {{ row.startAt | date: 'HH:mm' }}–<span [class.muted]="row.endAt === null">{{
         row.endAt === null ? ('common.none' | translate) : (row.endAt | date: 'HH:mm')
       }}</span>
-      @if (row.status === 'APPROVED' && row.countedMinutes !== null) {
+      @if (row.status === statuses.APPROVED && row.countedMinutes !== null) {
         <p class="cell-note">
           {{ 'attendance.requests.counted' | translate: { minutes: row.countedMinutes } }}
         </p>
@@ -53,7 +53,7 @@
       [label]="'enums.CorrectionRequestStatus.' + row.status | translate"
     />
     <ng-container *appCell="'actions' of table; let row">
-      @if (row.status === 'PENDING') {
+      @if (row.status === statuses.PENDING) {
         <button mat-button type="button" [disabled]="busy()" (click)="cancel(row)">
           {{ 'attendance.requests.cancel' | translate }}
         </button>

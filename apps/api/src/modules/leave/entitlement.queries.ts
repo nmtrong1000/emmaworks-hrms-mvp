@@ -1,7 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { canApprove } from '@api/common/auth/approver';
+import { findOwnEmployeeId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
+import {
+  CalendarDayType,
+  buildOverlapFilter,
+  toCalendarDays,
+} from '@api/common/datetime/calendar-day';
 import {
   formatDay,
   formatHalfDays,
@@ -17,18 +24,13 @@ import {
 } from '@api/generated/prisma/enums';
 import { countHalfDays, toHalfDays } from './helpers/leave-days';
 import { type LeavePolicyValues, LeaveTypeQueries } from './leave-type.queries';
-import {
-  CalendarDayType,
-  WorkingCalendarQueries,
-} from '@api/modules/administration/working-calendar.queries';
-import { type LeaveProfile, EmployeesQueries } from '@api/modules/employees/employees.queries';
+import { type LeaveProfile, LeaveProfileQueries } from './leave-profile.queries';
 import { EntitlementStatus, type LeaveBalanceDto } from './dto/leave.dto';
 import {
   calculateCarryOver,
   calculateEntitlement,
   calculateEntitlementUntil,
 } from './helpers/entitlement';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 
 export interface Balance {
   readonly year: number;
@@ -123,9 +125,7 @@ function readRow(
 export class EntitlementQueries {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly administrationQueries: AdministrationQueries,
-    private readonly workingCalendarQueries: WorkingCalendarQueries,
-    private readonly employeesQueries: EmployeesQueries,
+    private readonly leaveProfileQueries: LeaveProfileQueries,
     private readonly leaveTypeQueries: LeaveTypeQueries,
   ) {}
 
@@ -133,21 +133,26 @@ export class EntitlementQueries {
     user: CurrentUser,
     year: number = getYear(getToday()),
   ): Promise<LeaveBalanceDto> {
-    const employeeId = await this.administrationQueries.getEmployeeIdOf(user);
-    const profile =
-      employeeId === null ? null : await this.employeesQueries.findLeaveProfile(employeeId);
+    const employeeId = await findOwnEmployeeId(this.prisma, user);
+    const profile = employeeId === null ? null : await this.leaveProfileQueries.find(employeeId);
     if (profile === null) {
       throw new NotFoundException('You have no employee profile');
     }
     return this.getBalanceDto(profile, year, false);
   }
 
-  async getEmployeeBalance(employeeId: string, year: number): Promise<LeaveBalanceDto> {
-    return this.getBalanceDto(await this.requireProfile(employeeId), year, true);
+  async getEmployeeBalance(
+    employeeId: string,
+    year: number,
+    user: CurrentUser,
+  ): Promise<LeaveBalanceDto> {
+    const profile = await this.requireProfile(employeeId);
+    const approver = await getApprover(this.prisma, user);
+    return this.getBalanceDto(profile, year, canApprove(approver, employeeId));
   }
 
   async requireProfile(employeeId: string): Promise<LeaveProfile> {
-    const profile = await this.employeesQueries.findLeaveProfile(employeeId);
+    const profile = await this.leaveProfileQueries.find(employeeId);
     if (profile === null) {
       throw new NotFoundException('No such employee');
     }
@@ -157,10 +162,10 @@ export class EntitlementQueries {
   async getBalanceDto(
     profile: LeaveProfile,
     year: number,
-    isHr: boolean,
+    canEnterOpening: boolean,
   ): Promise<LeaveBalanceDto> {
     const balance = await this.getBalance(this.prisma, profile, year);
-    const editable = isHr && (await this.isOpeningBalanceEditable(profile, year));
+    const editable = canEnterOpening && (await this.isOpeningBalanceEditable(profile, year));
     return {
       year,
       status: balance.status,
@@ -310,9 +315,13 @@ export class EntitlementQueries {
   }
 
   async getWorkingDates(from: string, to: string): Promise<Set<string>> {
-    const days = await this.workingCalendarQueries.getDays(from, to);
+    const entries = await this.prisma.workingCalendarEntry.findMany({
+      where: buildOverlapFilter(from, to),
+    });
     return new Set(
-      days.filter((day) => day.type === CalendarDayType.WORKING_DAY).map((day) => day.date),
+      toCalendarDays(entries, from, to)
+        .filter((day) => day.type === CalendarDayType.WORKING_DAY)
+        .map((day) => day.date),
     );
   }
 }

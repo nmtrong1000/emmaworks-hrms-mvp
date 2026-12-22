@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { CURRENT_USER_KEY, AuthenticatedRequest } from './current-user';
-import { Role, getRoleFromGroups } from './role';
+import { type Role, getRoleFromGroups } from './role';
 import { PUBLIC_KEY, ROLES_KEY } from './roles.decorator';
 import { TokenVerifier } from './token-verifier';
 

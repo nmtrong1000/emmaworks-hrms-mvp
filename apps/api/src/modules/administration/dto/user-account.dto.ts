@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsIn, MaxLength } from 'class-validator';
-import { Role, STAFF_ROLES, type StaffRole } from '@api/common/auth/role';
+import { ROLES, type Role, type StaffRole } from '@api/common/auth/role';
 import { FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { AccountStatus, Language } from '@api/generated/prisma/enums';
 
@@ -14,7 +14,7 @@ export class UserAccountDto {
   @ApiProperty({ format: 'email' })
   readonly email!: string;
 
-  @ApiProperty({ enum: Role, enumName: 'Role' })
+  @ApiProperty({ enum: ROLES, enumName: 'Role' })
   readonly role!: Role;
 
   @ApiProperty({ enum: AccountStatus, enumName: 'AccountStatus' })
@@ -31,7 +31,7 @@ export class UserAccountDto {
 }
 
 export class ListUserAccountsQueryDto extends buildSearchQuery(SORT_FIELDS) {
-  @FilterValues(Role, 'Role')
+  @FilterValues(ROLES, 'Role')
   readonly role?: Role[];
 
   @FilterValues(Language, 'Language')
@@ -53,7 +53,7 @@ export class InviteAdminDto {
 }
 
 export class ChangeRoleDto {
-  @ApiProperty({ enum: STAFF_ROLES, enumName: 'StaffRole' })
-  @IsIn(STAFF_ROLES)
+  @ApiProperty({ enum: [ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE], enumName: 'StaffRole' })
+  @IsIn([ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE])
   readonly role!: StaffRole;
 }

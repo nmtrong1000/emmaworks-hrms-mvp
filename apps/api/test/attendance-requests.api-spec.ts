@@ -115,13 +115,6 @@ async function addMai(): Promise<Actor> {
   return world.addActor('mai@emmaworks.store', 'HR');
 }
 
-async function deactivate(actor: Actor): Promise<void> {
-  await world.prisma.userAccount.update({
-    where: { id: actor.accountId },
-    data: { status: 'DEACTIVATED' },
-  });
-}
-
 async function findAuditChanges(where: object) {
   const audit = await world.prisma.auditLogEntry.findFirstOrThrow({ where });
   return audit.changes;
@@ -299,22 +292,6 @@ describe('AC-6.03 HR corrects attendance directly with a note', () => {
       expect(readError(response).code).toBe('ATTENDANCE_REQUEST_OWN');
     });
   });
-
-  describe('given Mai, the other HR user, is deactivated', () => {
-    beforeEach(async () => {
-      await deactivate(await addMai());
-    });
-
-    it('when HR corrects their own day, then the audit log marks it self-approved', async () => {
-      await correctDay(hr, hrId).send(OWN_DAY_CORRECTION).expect(200);
-
-      const changes = await findAuditChanges({
-        entityType: 'ATTENDANCE_RECORD',
-        employeeId: hrId,
-      });
-      expect(changes).toContainEqual({ field: 'selfApproved', old: false, new: true });
-    });
-  });
 });
 
 describe('AC-6.04 an employee registers overtime and sees the decision', () => {
@@ -404,14 +381,14 @@ describe('AC-6.05 only approved overtime that overlaps attendance counts', () =>
   });
 });
 
-describe('AC-6.06 an HR request is decided by another active HR user', () => {
-  describe('given Mai is another active HR user and HR asked for a correction', () => {
-    let mai: Actor;
+describe('AC-6.06 an HR request is decided by a Manager', () => {
+  describe('given Hùng is the Manager and HR asked for a correction', () => {
+    let hung: Actor;
     let created: CorrectionRequest;
 
     beforeEach(async () => {
       created = await submitCorrection(hr);
-      mai = await addMai();
+      hung = await world.addActor('hung@emmaworks.store', 'MANAGER');
     });
 
     it('when HR lists the correction requests, then they cannot decide on their own', async () => {
@@ -432,50 +409,12 @@ describe('AC-6.06 an HR request is decided by another active HR user', () => {
       expect(readError(response).code).toBe('ATTENDANCE_REQUEST_OWN');
     });
 
-    it('when Mai rejects it, then it is rejected', async () => {
-      const response = await post(mai, `/attendance/correction-requests/${created.id}/reject`)
+    it('when Hùng rejects it, then it is rejected', async () => {
+      const response = await post(hung, `/attendance/correction-requests/${created.id}/reject`)
         .send({ reason: 'Sai giờ' })
         .expect(200);
 
       expect(readData<CorrectionRequest>(response).status).toBe('REJECTED');
-    });
-  });
-
-  describe('given Mai, the other HR user, is deactivated', () => {
-    const overtime = {
-      workDate: '2027-03-10',
-      startAt: '2027-03-10T10:00:00.000Z',
-      endAt: '2027-03-10T11:00:00.000Z',
-      reason: 'Chốt bảng lương',
-    };
-
-    beforeEach(async () => {
-      await deactivate(await addMai());
-    });
-
-    it('when HR registers overtime, then they can decide on it', async () => {
-      const created = await submitOvertime(hr, overtime);
-
-      expect(created.canDecide).toBe(true);
-    });
-
-    it('when HR approves their own overtime, then it is self-approved and the audit log says so', async () => {
-      const created = await submitOvertime(hr, overtime);
-
-      const response = await post(hr, `/attendance/overtime-requests/${created.id}/approve`)
-        .send({})
-        .expect(200);
-
-      expect(readData<OvertimeRequest>(response)).toMatchObject({
-        status: 'APPROVED',
-        selfApproved: true,
-      });
-      const changes = await findAuditChanges({
-        entityType: 'OVERTIME_REQUEST',
-        entityId: created.id,
-        action: 'UPDATE',
-      });
-      expect(changes).toContainEqual({ field: 'selfApproved', old: false, new: true });
     });
   });
 });

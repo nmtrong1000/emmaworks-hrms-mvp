@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Matches } from 'class-validator';
-import { CalendarDayType } from '@api/modules/administration/working-calendar.queries';
+import { CalendarDayType } from '@api/common/datetime/calendar-day';
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 

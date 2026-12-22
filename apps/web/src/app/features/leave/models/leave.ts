@@ -1,3 +1,4 @@
+import { DAY_HALVES } from '@app/core/api/enums';
 import type { components } from '@app/core/api/schema';
 import type { Language } from '@app/core/i18n/translation-loader';
 import type { StatusTone } from '@app/shared/components/status-chip';
@@ -9,13 +10,6 @@ export type LeaveRequest = Schemas['LeaveRequestDto'];
 export type LeaveRequestStatus = Schemas['LeaveRequestStatus'];
 export type LeaveType = Schemas['LeaveTypeDto'];
 export type DayHalf = Schemas['DayHalf'];
-
-export const LEAVE_STATUSES: readonly LeaveRequestStatus[] = [
-  'PENDING',
-  'APPROVED',
-  'REJECTED',
-  'CANCELLED',
-];
 
 export const LEAVE_STATUS_TONE: Readonly<Record<LeaveRequestStatus, StatusTone>> = {
   PENDING: 'pending',
@@ -52,8 +46,9 @@ export function describePeriod(
   request: Pick<LeaveRequest, 'startDate' | 'startHalf' | 'endDate' | 'endHalf'>,
   halfLabel: (half: DayHalf) => string,
 ): string {
-  const start = request.startHalf === 'AFTERNOON' ? ` (${halfLabel('AFTERNOON')})` : '';
-  const end = request.endHalf === 'MORNING' ? ` (${halfLabel('MORNING')})` : '';
+  const start =
+    request.startHalf === DAY_HALVES.AFTERNOON ? ` (${halfLabel(DAY_HALVES.AFTERNOON)})` : '';
+  const end = request.endHalf === DAY_HALVES.MORNING ? ` (${halfLabel(DAY_HALVES.MORNING)})` : '';
   if (request.startDate === request.endDate) {
     const half = request.startHalf === request.endHalf ? ` (${halfLabel(request.startHalf)})` : '';
     return `${request.startDate}${half}`;

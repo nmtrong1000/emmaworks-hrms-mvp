@@ -1,13 +1,26 @@
+import { type Approver, canApprove, canEdit, isSelfApproval } from '@api/common/auth/approver';
 import { getToday } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import { type Approver, canApprove } from '@api/modules/administration/administration.queries';
 import { AttendanceErrorCode } from '@api/modules/attendance/attendance.errors';
 
-export function refuseOwnRequest(approver: Approver, employeeId: string): void {
+export function refuseUndecidable(approver: Approver, employeeId: string): void {
   if (!canApprove(approver, employeeId)) {
     throw new BusinessException(
-      AttendanceErrorCode.REQUEST_OWN,
-      'Another active HR user decides on your attendance',
+      isSelfApproval(approver, employeeId)
+        ? AttendanceErrorCode.REQUEST_OWN
+        : AttendanceErrorCode.NOT_EDITABLE,
+      'A Manager decides on this request',
+    );
+  }
+}
+
+export function refuseNotEditable(approver: Approver, employeeId: string): void {
+  if (!canEdit(approver, employeeId)) {
+    throw new BusinessException(
+      isSelfApproval(approver, employeeId)
+        ? AttendanceErrorCode.REQUEST_OWN
+        : AttendanceErrorCode.NOT_EDITABLE,
+      'The attendance of this person is not corrected directly by you',
     );
   }
 }

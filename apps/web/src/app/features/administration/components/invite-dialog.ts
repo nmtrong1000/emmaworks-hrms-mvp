@@ -1,3 +1,4 @@
+import { ACCOUNT_LANGUAGES } from '@app/core/api/enums';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -7,18 +8,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ROLES, type StaffRole } from '@app/core/auth/role';
 import { Busy } from '@app/shared/directives/busy';
 import type { Observable } from 'rxjs';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { Person } from '@app/shared/components/person';
 import { email, required } from '@app/shared/validators';
-import {
-  type AccountLanguage,
-  LANGUAGES,
-  STAFF_ROLES,
-  type StaffRole,
-} from '@app/features/administration/models/account';
+import { type AccountLanguage } from '@app/features/administration/models/account';
 
 export interface InviteDialogData {
   readonly employee: {
@@ -65,17 +62,17 @@ export class InviteDialog {
   protected readonly busy = signal(false);
   private readonly errorToast = inject(FormErrorToast);
 
-  protected readonly languages = LANGUAGES;
-  protected readonly roles = STAFF_ROLES;
+  protected readonly languages = Object.values(ACCOUNT_LANGUAGES);
+  protected readonly roles = [ROLES.EMPLOYEE, ROLES.HR, ROLES.MANAGER];
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly employeeForm = this.formBuilder.group({
-    role: this.formBuilder.control<StaffRole>('EMPLOYEE', required),
-    language: this.formBuilder.control<AccountLanguage>('VI', required),
+    role: this.formBuilder.control<StaffRole>(ROLES.EMPLOYEE, required),
+    language: this.formBuilder.control<AccountLanguage>(ACCOUNT_LANGUAGES.VI, required),
   });
   protected readonly adminForm = this.formBuilder.group({
     email: ['', [required, email, Validators.maxLength(254)]],
-    language: this.formBuilder.control<AccountLanguage>('VI', required),
+    language: this.formBuilder.control<AccountLanguage>(ACCOUNT_LANGUAGES.VI, required),
   });
 
   protected send(): void {

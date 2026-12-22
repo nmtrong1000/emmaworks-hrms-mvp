@@ -1,8 +1,10 @@
 import { randomInt } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { findAccountId } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
-import { Role, type StaffRole } from '@api/common/auth/role';
+import { ROLES, type Role, type StaffRole } from '@api/common/auth/role';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
+import { LockArea, takeLock } from '@api/common/database/advisory-lock';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { JsonLogger } from '@api/common/logging/json-logger';
@@ -81,13 +83,13 @@ export class AdministrationService {
 
   async invite(input: InvitationInput, actor: CurrentUser): Promise<UserAccountDto> {
     const email = input.email.trim().toLowerCase();
-    if ((input.role === Role.ADMIN) !== (input.employeeId === null)) {
+    if ((input.role === ROLES.ADMIN) !== (input.employeeId === null)) {
       throw new Error('An Admin account has no employee profile; others have exactly one');
     }
     if (await this.administrationQueries.isEmailTaken(email)) {
       throw new ConflictException('The email already has an account');
     }
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     const temporaryPassword = generateTemporaryPassword();
     const sub = await this.directory
       .createUser(email, temporaryPassword, input.role)
@@ -146,7 +148,7 @@ export class AdministrationService {
     }
     const temporaryPassword = generateTemporaryPassword();
     await this.directory.setTemporaryPassword(account.cognitoSub, temporaryPassword);
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     await this.prisma.$transaction((client) =>
       this.auditLog.record(client, {
         actorAccountId,
@@ -161,7 +163,7 @@ export class AdministrationService {
     return toUserAccountDto(account);
   }
 
-  /** Moves a user between HR and Employee; applies when their token is renewed. */
+  /** Moves a user between Employee, HR and Manager; applies when their token is renewed. */
   async changeRole(id: string, role: StaffRole, actor: CurrentUser): Promise<UserAccountDto> {
     const account = await this.findAccount(id);
     this.refuseOwnAccount(account, actor);
@@ -171,20 +173,17 @@ export class AdministrationService {
         'The account of a resigned employee cannot change',
       );
     }
-    if (account.role === Role.ADMIN) {
+    if (account.role === ROLES.ADMIN) {
       throw new BusinessException(
         AdministrationErrorCode.ROLE_CHANGE_NOT_ALLOWED,
-        'A role changes only between HR and Employee',
+        'The role of an Admin does not change',
       );
     }
     if (account.role === role) {
       return toUserAccountDto(account);
     }
-    await this.directory.changeRole(account.cognitoSub, account.role, role);
-    return this.update(
-      account,
-      { role },
-      await this.administrationQueries.getActorAccountId(actor),
+    return this.update(account, { role }, await findAccountId(this.prisma, actor), () =>
+      this.directory.changeRole(account.cognitoSub, account.role, role),
     );
   }
 
@@ -195,11 +194,11 @@ export class AdministrationService {
     if (account.status !== AccountStatus.ACTIVE) {
       return toUserAccountDto(account);
     }
-    await this.directory.disableUser(account.cognitoSub);
     return this.update(
       account,
       { status: AccountStatus.DEACTIVATED },
-      await this.administrationQueries.getActorAccountId(actor),
+      await findAccountId(this.prisma, actor),
+      () => this.directory.disableUser(account.cognitoSub),
     );
   }
 
@@ -218,7 +217,7 @@ export class AdministrationService {
     return this.update(
       account,
       { status: AccountStatus.ACTIVE },
-      await this.administrationQueries.getActorAccountId(actor),
+      await findAccountId(this.prisma, actor),
     );
   }
 
@@ -227,8 +226,9 @@ export class AdministrationService {
     if (account === null || account.status === AccountStatus.CLOSED) {
       return;
     }
-    await this.directory.disableUser(account.cognitoSub);
-    await this.update(account, { status: AccountStatus.CLOSED }, actorAccountId);
+    await this.update(account, { status: AccountStatus.CLOSED }, actorAccountId, () =>
+      this.directory.disableUser(account.cognitoSub),
+    );
   }
 
   async changeEmailForEmployee(
@@ -287,12 +287,36 @@ export class AdministrationService {
     }
   }
 
+  private async refuseLastManager(
+    client: Prisma.TransactionClient,
+    account: UserAccount,
+  ): Promise<void> {
+    if (account.role !== ROLES.MANAGER || account.status !== AccountStatus.ACTIVE) {
+      return;
+    }
+    await takeLock(client, LockArea.MANAGERS);
+    const others = await client.userAccount.count({
+      where: { role: ROLES.MANAGER, status: AccountStatus.ACTIVE, id: { not: account.id } },
+    });
+    if (others === 0) {
+      throw new BusinessException(
+        AdministrationErrorCode.LAST_MANAGER,
+        'Another user must be a Manager first',
+      );
+    }
+  }
+
   private async update(
     account: UserAccount,
     data: Partial<Pick<UserAccount, 'role' | 'status' | 'email'>>,
     actorAccountId: string | null,
+    changeDirectory?: () => Promise<void>,
   ): Promise<UserAccountDto> {
     return this.prisma.$transaction(async (client) => {
+      if (data.role !== undefined || data.status !== undefined) {
+        await this.refuseLastManager(client, account);
+      }
+      await changeDirectory?.();
       const updated = await client.userAccount.update({ where: { id: account.id }, data });
       await this.auditLog.record(client, {
         actorAccountId,

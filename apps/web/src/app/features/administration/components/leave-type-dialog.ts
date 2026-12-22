@@ -1,3 +1,4 @@
+import { GENDERS } from '@app/core/api/enums';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,18 +15,15 @@ import { ColorDot } from '@app/shared/components/color-dot';
 import { Busy } from '@app/shared/directives/busy';
 import { ServerError } from '@app/shared/directives/server-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
-import { required } from '@app/shared/validators';
+import { HALF_DAYS_PATTERN, required } from '@app/shared/validators';
 import {
   type BalanceRule,
   type Gender,
   DEFAULT_LEAVE_TYPE_COLOR,
-  HALF_DAYS_PATTERN,
   LEAVE_TYPE_COLORS,
   type LeaveType,
   type SaveLeaveType,
 } from '@app/features/administration/models/leave-settings';
-
-const GENDERS: readonly Gender[] = ['MALE', 'FEMALE'];
 
 function toApiDays(value: string): string {
   return value.trim().replace(',', '.');
@@ -230,7 +228,7 @@ export class LeaveTypeDialog {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly rule: BalanceRule | null = this.data.type?.balanceRule ?? null;
   protected readonly dayFields = ['daysPerMonth', 'carryOverCap'] as const;
-  protected readonly genders = GENDERS;
+  protected readonly genders = Object.values(GENDERS);
   protected readonly colors = LEAVE_TYPE_COLORS;
   protected readonly form = this.formBuilder.group({
     name: [this.data.type?.name ?? '', [required, Validators.maxLength(100)]],

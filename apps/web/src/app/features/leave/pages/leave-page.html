@@ -45,7 +45,7 @@
       <p class="page-notice error" role="alert">{{ balanceState.errorKey | translate }}</p>
     } @else if (balanceState.kind === 'loaded') {
       @let value = balanceState.value;
-      @if (value.status === 'NOT_CALCULATED') {
+      @if (value.status === entitlementStatuses.NOT_CALCULATED) {
         <p class="muted not-calculated">{{ 'leave.balance.notCalculated' | translate }}</p>
       } @else {
         <dl class="figures">

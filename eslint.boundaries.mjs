@@ -53,8 +53,7 @@ const elements = [
 
 const moduleArrows = {
   employees: ['administration'],
-  attendance: ['administration', 'employees', 'leave'],
-  leave: ['administration', 'employees'],
+  leave: ['administration'],
   reports: ['attendance'],
   me: ['employees', 'attendance', 'leave'],
 };
@@ -62,7 +61,13 @@ const moduleArrows = {
 // The module that writes each Prisma model; only its services do. Queries of any module read any.
 const modelOwners = {
   administration: ['department', 'position', 'shift', 'userAccount', 'workingCalendarEntry'],
-  employees: ['employee', 'employeeDocument', 'profileChangeRequest', 'shiftAssignment'],
+  employees: [
+    'employee',
+    'employeeDocument',
+    'profileChangeDocument',
+    'profileChangeRequest',
+    'shiftAssignment',
+  ],
   attendance: ['attendanceRecord', 'correctionRequest', 'overtimeRequest'],
   leave: ['leaveType', 'leaveEntitlement', 'leaveRequest'],
   common: ['auditLogEntry'],
@@ -73,6 +78,7 @@ const writeMethods = [
   'createMany',
   'update',
   'updateMany',
+  'updateManyAndReturn',
   'upsert',
   'delete',
   'deleteMany',
@@ -138,6 +144,10 @@ const prismaChecks = [
         'error',
         ...[callOn(allModels, writeMethods), ...rawWrite].map((selector) =>
           refuse(selector, 'Queries only read; a change goes through a service.'),
+        ),
+        refuse(
+          'ImportDeclaration[source.value=/^@api\\/modules\\/.+\\.(queries|service)$/]',
+          "Queries read another module's tables with Prisma, not through its code.",
         ),
       ],
     },

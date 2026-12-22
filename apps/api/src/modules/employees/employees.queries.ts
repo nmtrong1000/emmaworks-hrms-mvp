@@ -1,6 +1,13 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { type Approver, canEdit, canResign, isSelfApproval } from '@api/common/auth/approver';
+import { findOwnEmployeeId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { type Role, hasHrPermissions } from '@api/common/auth/role';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
@@ -16,28 +23,21 @@ import { type SortColumns, buildOrderBy, sortItems } from '@api/common/http/list
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
 import type { Department, Employee, Position } from '@api/generated/prisma/client';
-import { ContractType, EmployeeStatus, type Gender } from '@api/generated/prisma/enums';
-import {
-  type EmployeeAccount,
-  canApprove,
-  isSelfApproval,
-} from '@api/modules/administration/administration.queries';
-import { listBirthdays } from './helpers/birthday';
+import { type AccountStatus, EmployeeStatus } from '@api/generated/prisma/enums';
 import type {
   EmployeeDto,
   EmployeeListItemDto,
   EmployeeSortField,
   ListEmployeesQueryDto,
-  OwnProfileDto,
 } from './dto/employee.dto';
 import { AccountFilter } from './dto/employee.dto';
 import { EmployeesErrorCode } from './employees.errors';
 import {
   type PersonalDetails,
+  type ProfileChange,
   checkNationalIdFits,
   readPersonalDetails,
 } from '@api/modules/employees/helpers/personal-details';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 
 export const RESIGNED_RETENTION_YEARS = 5;
 
@@ -50,6 +50,24 @@ export const UNIT_NAMES = {
   department: { select: { name: true } },
   position: { select: { name: true } },
 } as const;
+
+export interface EmployeeAccount {
+  readonly id: string;
+  readonly role: Role;
+  readonly status: AccountStatus;
+}
+
+const ACCOUNT_OF_EMPLOYEE = { id: true, role: true, status: true, employeeId: true } as const;
+
+function toAccountsByEmployee(
+  accounts: readonly Prisma.UserAccountGetPayload<{ select: typeof ACCOUNT_OF_EMPLOYEE }>[],
+): Map<string, EmployeeAccount> {
+  return new Map(
+    accounts.flatMap(({ employeeId, ...account }) =>
+      employeeId === null ? [] : [[employeeId, account]],
+    ),
+  );
+}
 
 const HR_SEARCH_COLUMNS = ['full_name', 'code', 'work_email'] as const;
 const ADMIN_SEARCH_COLUMNS = ['full_name', 'work_email'] as const;
@@ -114,8 +132,7 @@ export function toEmployeeDto(
   employee: EmployeeWithUnits,
   details: PersonalDetails,
   account: EmployeeAccount | undefined,
-  isOwnProfile: boolean,
-  canApproveEmployee = true,
+  approver: Approver,
 ): EmployeeDto {
   return {
     id: employee.id,
@@ -133,49 +150,9 @@ export function toEmployeeDto(
     status: employee.status,
     lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
     account: account ?? null,
-    isOwnProfile,
-    // The same rule as ShiftAssignmentService.assign.
-    canChangeShift: employee.status !== EmployeeStatus.RESIGNED && canApproveEmployee,
-  };
-}
-
-export interface EmployeeBirthday {
-  readonly date: string;
-  readonly employeeName: string;
-}
-
-export interface LeaveProfile {
-  readonly id: string;
-  readonly code: string;
-  readonly fullName: string;
-  readonly status: EmployeeStatus;
-  readonly contractType: ContractType;
-  readonly gender: Gender | null;
-  readonly startDate: string;
-  readonly officialStartDate: string | null;
-  readonly lastWorkingDay: string | null;
-}
-
-const LEAVE_PROFILE_FIELDS = {
-  id: true,
-  code: true,
-  fullName: true,
-  status: true,
-  contractType: true,
-  gender: true,
-  startDate: true,
-  officialStartDate: true,
-  lastWorkingDay: true,
-} as const satisfies Prisma.EmployeeSelect;
-
-function toLeaveProfile(
-  employee: Prisma.EmployeeGetPayload<{ select: typeof LEAVE_PROFILE_FIELDS }>,
-): LeaveProfile {
-  return {
-    ...employee,
-    startDate: formatDay(employee.startDate),
-    officialStartDate: formatOptionalDay(employee.officialStartDate),
-    lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
+    isOwnProfile: isSelfApproval(approver, employee.id),
+    canEdit: canEdit(approver, employee.id),
+    canResign: employee.status === EmployeeStatus.ACTIVE && canResign(approver, employee.id),
   };
 }
 
@@ -184,62 +161,18 @@ export class EmployeesQueries {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cipher: ColumnCipher,
-    private readonly administrationQueries: AdministrationQueries,
   ) {}
-
-  async findLeaveProfile(id: string): Promise<LeaveProfile | null> {
-    const employee = await this.prisma.employee.findUnique({
-      where: { id },
-      select: LEAVE_PROFILE_FIELDS,
-    });
-    return employee === null ? null : toLeaveProfile(employee);
-  }
-
-  async findNames(ids: readonly string[]): Promise<Map<string, string>> {
-    const employees = await this.prisma.employee.findMany({
-      where: { id: { in: [...ids] } },
-      select: { id: true, fullName: true },
-    });
-    return new Map(employees.map(({ id, fullName }) => [id, fullName]));
-  }
-
-  async listActiveBirthdays(from: string, to: string): Promise<EmployeeBirthday[]> {
-    const employees = await this.prisma.employee.findMany({
-      where: { status: EmployeeStatus.ACTIVE, dateOfBirth: { not: null } },
-      select: { fullName: true, dateOfBirth: true },
-      orderBy: { fullName: 'asc' },
-    });
-    return employees
-      .flatMap(({ fullName, dateOfBirth }) =>
-        dateOfBirth === null
-          ? []
-          : listBirthdays(formatDay(dateOfBirth), from, to).map((date) => ({
-              date,
-              employeeName: fullName,
-            })),
-      )
-      .sort((a, b) => a.date.localeCompare(b.date));
-  }
-
-  async listLeaveProfiles(status: EmployeeStatus): Promise<LeaveProfile[]> {
-    const employees = await this.prisma.employee.findMany({
-      where: { status },
-      select: LEAVE_PROFILE_FIELDS,
-      orderBy: { code: 'asc' },
-    });
-    return employees.map(toLeaveProfile);
-  }
 
   async listEmployees(
     query: ListEmployeesQueryDto,
     user: CurrentUser,
   ): Promise<Paged<EmployeeListItemDto>> {
-    if (user.role !== Role.HR) {
+    if (!hasHrPermissions(user.role)) {
       refuseHiddenFields(query);
     }
-    const isHr = user.role === Role.HR;
+    const isHr = hasHrPermissions(user.role);
     const searchColumns = isHr ? HR_SEARCH_COLUMNS : ADMIN_SEARCH_COLUMNS;
-    const accounts = await this.administrationQueries.listEmployeeAccounts();
+    const accounts = await this.findAccounts();
     const where: Prisma.EmployeeWhereInput = {
       status: { in: query.status },
       departmentId: { in: query.departmentId },
@@ -266,6 +199,27 @@ export class EmployeesQueries {
 
   findIdsByPerson(text: string): Promise<string[]> {
     return findIdsByText(this.prisma, 'employees', ['full_name', 'code'], text);
+  }
+
+  /** The accounts by employee; of every employee when no ids are given. */
+  async findAccounts(employeeIds?: readonly string[]): Promise<Map<string, EmployeeAccount>> {
+    const accounts = await this.prisma.userAccount.findMany({
+      where: { employeeId: employeeIds === undefined ? { not: null } : { in: [...employeeIds] } },
+      select: ACCOUNT_OF_EMPLOYEE,
+    });
+    return toAccountsByEmployee(accounts);
+  }
+
+  /** Whether an account of someone else logs in with the email. */
+  async isLoginEmailTaken(email: string, exceptEmployeeId?: string): Promise<boolean> {
+    const account = await this.prisma.userAccount.findUnique({
+      where: { email: email.trim().toLowerCase() },
+      select: { employeeId: true },
+    });
+    return (
+      account !== null &&
+      (exceptEmployeeId === undefined || account.employeeId !== exceptEmployeeId)
+    );
   }
 
   private async listPage(
@@ -302,38 +256,34 @@ export class EmployeesQueries {
   async getEmployee(id: string, user: CurrentUser): Promise<EmployeeDto> {
     const [employee, accounts, approver] = await Promise.all([
       this.findEmployee(id),
-      this.administrationQueries.findByEmployeeIds([id]),
-      this.administrationQueries.getApprover(user),
+      this.findAccounts([id]),
+      getApprover(this.prisma, user),
     ]);
     return toEmployeeDto(
       employee,
       readPersonalDetails(employee, this.cipher),
       accounts.get(id),
-      isSelfApproval(approver, id),
-      canApprove(approver, id),
+      approver,
     );
   }
 
   /** The logged-in user's own profile; 404 for Admin, who has none. */
-  async getOwnProfile(user: CurrentUser): Promise<OwnProfileDto> {
-    const id = await this.administrationQueries.getEmployeeIdOf(user);
+  async getOwnProfile(user: CurrentUser): Promise<EmployeeDto> {
+    const id = await findOwnEmployeeId(this.prisma, user);
     if (id === null) {
       throw new NotFoundException('You have no employee profile');
     }
     const [employee, accounts, approver] = await Promise.all([
       this.findEmployee(id),
-      this.administrationQueries.findByEmployeeIds([id]),
-      this.administrationQueries.getApprover(user),
+      this.findAccounts([id]),
+      getApprover(this.prisma, user),
     ]);
-    const canManageDocuments = canApprove(approver, id);
-    const profile = toEmployeeDto(
+    return toEmployeeDto(
       employee,
       readPersonalDetails(employee, this.cipher),
       accounts.get(id),
-      true,
-      canManageDocuments,
+      approver,
     );
-    return Object.assign(profile, { canManageDocuments });
   }
 
   async listExpiredEmployeeIds(today: string = getToday()): Promise<string[]> {
@@ -362,6 +312,28 @@ export class EmployeesQueries {
     }
   }
 
+  /** Refuses a code or email of someone else, and a department, position or shift that is gone. */
+  async checkWorkFields(employeeId: string, change: ProfileChange): Promise<void> {
+    const { code, workEmail, departmentId, positionId, shiftId } = change;
+    const [codeHolder, emailHolder, isEmailTaken, department, position, shift] = await Promise.all([
+      code === undefined ? null : this.prisma.employee.findUnique({ where: { code } }),
+      workEmail === undefined ? null : this.prisma.employee.findUnique({ where: { workEmail } }),
+      workEmail !== undefined && this.isLoginEmailTaken(workEmail, employeeId),
+      departmentId && this.prisma.department.findUnique({ where: { id: departmentId } }),
+      positionId && this.prisma.position.findUnique({ where: { id: positionId } }),
+      shiftId && this.prisma.shift.findUnique({ where: { id: shiftId } }),
+    ]);
+    const isTaken = [codeHolder, emailHolder].some(
+      (holder) => holder !== null && holder.id !== employeeId,
+    );
+    if (isTaken || isEmailTaken) {
+      throw new ConflictException('The employee code or work email is taken');
+    }
+    if (department === null || position === null || (shiftId && shift === null)) {
+      throw new NotFoundException('No such department, position or shift');
+    }
+  }
+
   async refuseTakenNationalId(number: string | null, exceptId: string | null) {
     if (number === null) {
       return;
@@ -387,19 +359,5 @@ export class EmployeesQueries {
       throw new NotFoundException('No such employee');
     }
     return employee;
-  }
-
-  /** The profile as HR sees it after a change. */
-  async getForHr(id: string): Promise<EmployeeDto> {
-    const [employee, accounts] = await Promise.all([
-      this.findEmployee(id),
-      this.administrationQueries.findByEmployeeIds([id]),
-    ]);
-    return toEmployeeDto(
-      employee,
-      readPersonalDetails(employee, this.cipher),
-      accounts.get(id),
-      false,
-    );
   }
 }

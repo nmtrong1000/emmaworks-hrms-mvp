@@ -227,24 +227,6 @@ describe('AC-4.01 HR keeps documents on a profile', () => {
     });
   });
 
-  describe('given Chi is the only active HR user', () => {
-    it('when Chi opens her profile, then she can manage her own documents', async () => {
-      const response = await world
-        .http()
-        .get('/me/profile')
-        .set('Authorization', hr.token)
-        .expect(200);
-
-      expect(readData<{ canManageDocuments: boolean }>(response).canManageDocuments).toBe(true);
-    });
-
-    it('when Chi uploads her own document, then it is saved', async () => {
-      const document = await uploadDocument(hr, hrEmployeeId);
-
-      expect(document.fileName).toBe('hop-dong.pdf');
-    });
-  });
-
   describe('given Dũng is another active HR user', () => {
     beforeEach(async () => {
       await world.addActor('dung@emmaworks.store', 'HR');

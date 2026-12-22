@@ -24,13 +24,13 @@
     "profileChangeApproved": {
       "subject": "Yêu cầu thay đổi hồ sơ của bạn đã được duyệt",
       "heading": "Yêu cầu thay đổi hồ sơ đã được duyệt",
-      "intro": "Bộ phận nhân sự đã duyệt yêu cầu của bạn. Hồ sơ của bạn đã được cập nhật.",
+      "intro": "Yêu cầu của bạn đã được duyệt. Hồ sơ của bạn đã được cập nhật.",
       "action": "Xem hồ sơ của tôi"
     },
     "profileChangeRejected": {
       "subject": "Yêu cầu thay đổi hồ sơ của bạn bị từ chối",
       "heading": "Yêu cầu thay đổi hồ sơ bị từ chối",
-      "intro": "Bộ phận nhân sự đã từ chối yêu cầu của bạn. Hồ sơ của bạn giữ nguyên.",
+      "intro": "Yêu cầu của bạn bị từ chối. Hồ sơ của bạn giữ nguyên.",
       "reasonLabel": "Lý do",
       "action": "Xem hồ sơ của tôi"
     },
@@ -51,13 +51,13 @@
     "leaveApproved": {
       "subject": "Yêu cầu nghỉ phép của bạn đã được duyệt",
       "heading": "Yêu cầu nghỉ phép đã được duyệt",
-      "intro": "Bộ phận nhân sự đã duyệt yêu cầu {leave} của bạn.",
+      "intro": "Yêu cầu {leave} của bạn đã được duyệt.",
       "action": "Xem yêu cầu nghỉ phép"
     },
     "leaveRejected": {
       "subject": "Yêu cầu nghỉ phép của bạn bị từ chối",
       "heading": "Yêu cầu nghỉ phép bị từ chối",
-      "intro": "Bộ phận nhân sự đã từ chối yêu cầu {leave} của bạn.",
+      "intro": "Yêu cầu {leave} của bạn bị từ chối.",
       "reasonLabel": "Lý do",
       "action": "Xem yêu cầu nghỉ phép"
     }
@@ -66,9 +66,18 @@
     "Role": {
       "ADMIN": "Quản trị viên",
       "HR": "Nhân sự",
+      "MANAGER": "Quản lý",
       "EMPLOYEE": "Nhân viên"
     },
     "ProfileChangeField": {
+      "code": "Mã nhân viên",
+      "fullName": "Họ và tên",
+      "workEmail": "Email công việc",
+      "departmentId": "Phòng ban",
+      "positionId": "Chức danh",
+      "shiftId": "Ca làm việc",
+      "shiftEffectiveFrom": "Ngày áp dụng ca",
+      "documents": "Tài liệu",
       "dateOfBirth": "Ngày sinh",
       "gender": "Giới tính",
       "phone": "Số điện thoại",

@@ -92,3 +92,13 @@ describe('AC-10.01 HR opens the monthly timesheet from the menu', () => {
     });
   });
 });
+
+describe('AC-18.02 a Manager has every screen of HR and none of Admin', () => {
+  describe('given the screens of the whole app', () => {
+    it('when a Manager opens the menu, then it is the menu of HR', () => {
+      const labels = getLabels('MANAGER');
+
+      expect(labels).toEqual(getLabels('HR'));
+    });
+  });
+});

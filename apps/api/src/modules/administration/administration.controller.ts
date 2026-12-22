@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { type CurrentUser, LoggedInUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { ROLES } from '@api/common/auth/role';
 import { Roles } from '@api/common/auth/roles.decorator';
 import type { Paged } from '@api/common/http/paged';
 import {
@@ -52,7 +52,7 @@ import { WorkingCalendarQueries } from './working-calendar.queries';
 
 @ApiTags('administration')
 @ApiBearerAuth()
-@Roles(Role.ADMIN)
+@Roles(ROLES.ADMIN)
 @Controller('administration')
 export class AdministrationController {
   constructor(
@@ -69,7 +69,7 @@ export class AdministrationController {
   ) {}
 
   @Get('departments')
-  @Roles(Role.HR, Role.ADMIN)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.ADMIN)
   @ApiOperation({ summary: 'List departments' })
   @ApiPagedEnvelope(DepartmentDto)
   listDepartments(@Query() query: ListUnitsQueryDto): Promise<Paged<DepartmentDto>> {
@@ -77,7 +77,7 @@ export class AdministrationController {
   }
 
   @Post('departments')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Add a department' })
   @ApiCreatedEnvelope(DepartmentDto)
   createDepartment(
@@ -88,7 +88,7 @@ export class AdministrationController {
   }
 
   @Patch('departments/:id')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Rename a department' })
   @ApiOkEnvelope(DepartmentDto)
   renameDepartment(
@@ -100,7 +100,7 @@ export class AdministrationController {
   }
 
   @Delete('departments/:id')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a department that no employee belongs to' })
   @ApiNoContentResponse()
@@ -112,7 +112,7 @@ export class AdministrationController {
   }
 
   @Get('positions')
-  @Roles(Role.HR, Role.ADMIN)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.ADMIN)
   @ApiOperation({ summary: 'List positions' })
   @ApiPagedEnvelope(PositionDto)
   listPositions(@Query() query: ListUnitsQueryDto): Promise<Paged<PositionDto>> {
@@ -120,7 +120,7 @@ export class AdministrationController {
   }
 
   @Post('positions')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Add a position' })
   @ApiCreatedEnvelope(PositionDto)
   createPosition(
@@ -131,7 +131,7 @@ export class AdministrationController {
   }
 
   @Patch('positions/:id')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Rename a position' })
   @ApiOkEnvelope(PositionDto)
   renamePosition(
@@ -143,7 +143,7 @@ export class AdministrationController {
   }
 
   @Delete('positions/:id')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a position that no employee holds' })
   @ApiNoContentResponse()
@@ -155,7 +155,7 @@ export class AdministrationController {
   }
 
   @Get('shifts')
-  @Roles(Role.HR, Role.ADMIN)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.ADMIN)
   @ApiOperation({ summary: 'List shifts' })
   @ApiPagedEnvelope(ShiftDto)
   listShifts(@Query() query: ListShiftsQueryDto): Promise<Paged<ShiftDto>> {
@@ -163,7 +163,7 @@ export class AdministrationController {
   }
 
   @Post('shifts')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Add a shift; employees without a shift get it from their start date' })
   @ApiCreatedEnvelope(ShiftDto)
   createShift(@Body() body: SaveShiftDto, @LoggedInUser() user: CurrentUser): Promise<ShiftDto> {
@@ -171,7 +171,7 @@ export class AdministrationController {
   }
 
   @Patch('shifts/:id')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @ApiOperation({ summary: 'Change a shift; past days keep the times they had' })
   @ApiOkEnvelope(ShiftDto)
   updateShift(
@@ -183,7 +183,7 @@ export class AdministrationController {
   }
 
   @Delete('shifts/:id')
-  @Roles(Role.ADMIN)
+  @Roles(ROLES.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a shift that no employee has or had' })
   @ApiNoContentResponse()
@@ -209,13 +209,13 @@ export class AdministrationController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<UserAccountDto> {
     return this.administration.invite(
-      { email: body.email, role: Role.ADMIN, language: body.language, employeeId: null },
+      { email: body.email, role: ROLES.ADMIN, language: body.language, employeeId: null },
       user,
     );
   }
 
   @Patch('user-accounts/:id')
-  @ApiOperation({ summary: 'Change the role of a user between HR and Employee' })
+  @ApiOperation({ summary: 'Change the role of a user to Employee, HR or Manager' })
   @ApiOkEnvelope(UserAccountDto)
   changeRole(
     @Param('id', ParseUUIDPipe) id: string,
@@ -259,7 +259,7 @@ export class AdministrationController {
   }
 
   @Get('working-calendar-entries')
-  @Roles(Role.ADMIN, Role.HR)
+  @Roles(ROLES.ADMIN, ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'List public holidays and make-up working days in a date range' })
   @ApiPagedEnvelope(WorkingCalendarEntryDto)
   listCalendarEntries(
@@ -301,7 +301,7 @@ export class AdministrationController {
   }
 
   @Get('calendar-months/:month')
-  @Roles(Role.ADMIN, Role.HR, Role.EMPLOYEE)
+  @Roles(ROLES.ADMIN, ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get each day of a month: working day or not' })
   @ApiOkEnvelope(CalendarMonthDto)
   getCalendarMonth(@Param() params: CalendarMonthParamDto): Promise<CalendarMonthDto> {

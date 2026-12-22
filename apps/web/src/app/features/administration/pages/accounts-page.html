@@ -29,7 +29,7 @@
     [label]="'enums.AccountStatus.' + account.status | translate"
   />
   <ng-container *appCell="'actions' of table; let account">
-    @if (account.email !== ownEmail && account.status !== 'CLOSED') {
+    @if (account.email !== ownEmail && account.status !== statuses.CLOSED) {
       <button
         mat-icon-button
         type="button"
@@ -40,18 +40,13 @@
         <mat-icon>more_vert</mat-icon>
       </button>
       <mat-menu #menu="matMenu" xPosition="before">
-        @if (account.role === 'EMPLOYEE') {
-          <button mat-menu-item type="button" (click)="changeRole(account, 'HR')">
-            <mat-icon>admin_panel_settings</mat-icon>
-            <span>{{ 'administration.accounts.makeHr' | translate }}</span>
-          </button>
-        } @else if (account.role === 'HR') {
-          <button mat-menu-item type="button" (click)="changeRole(account, 'EMPLOYEE')">
-            <mat-icon>person</mat-icon>
-            <span>{{ 'administration.accounts.makeEmployee' | translate }}</span>
+        @for (role of listOtherRoles(account); track role) {
+          <button mat-menu-item type="button" (click)="changeRole(account, role)">
+            <mat-icon>{{ roleIcons[role] }}</mat-icon>
+            <span>{{ 'administration.accounts.makeRole.' + role | translate }}</span>
           </button>
         }
-        @if (account.status === 'ACTIVE') {
+        @if (account.status === statuses.ACTIVE) {
           <button mat-menu-item type="button" (click)="act(account, 'resendInvitation')">
             <mat-icon>forward_to_inbox</mat-icon>
             <span>{{ 'administration.accounts.resendInvitation.action' | translate }}</span>

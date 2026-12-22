@@ -1,3 +1,4 @@
+import { ENTITLEMENT_STATUSES, REQUEST_STATUSES } from '@app/core/api/enums';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -39,7 +40,6 @@ import {
 import {
   type LeaveBalance,
   type LeaveRequest,
-  LEAVE_STATUSES,
   LEAVE_STATUS_TONE,
   describePeriod,
   formatDays,
@@ -99,6 +99,7 @@ export class LeavePage {
     { initialValue: INITIAL_BALANCESTATE },
   );
 
+  protected readonly entitlementStatuses = ENTITLEMENT_STATUSES;
   protected readonly statusTone = LEAVE_STATUS_TONE;
 
   protected readonly table = createTable({
@@ -128,7 +129,7 @@ export class LeavePage {
         kind: 'values',
         key: 'status',
         label: 'leave.fields.status',
-        options: toEnumOptions('LeaveRequestStatus', LEAVE_STATUSES),
+        options: toEnumOptions('LeaveRequestStatus', Object.values(REQUEST_STATUSES)),
       },
     ],
     reloadOn: this.version,
@@ -292,7 +293,7 @@ export class LeavePage {
       error: (error: unknown) => {
         this.busy.set(false);
         this.errorKey.set(getErrorKey(error));
-        // HR may have decided on it meanwhile: show the list as it is now.
+        // Someone may have decided on it meanwhile: show the list as it is now.
         this.reload();
       },
     });

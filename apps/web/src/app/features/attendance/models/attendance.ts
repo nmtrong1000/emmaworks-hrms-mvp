@@ -1,3 +1,4 @@
+import { ATTENDANCE_STATUSES } from '@app/core/api/enums';
 import type { components } from '@app/core/api/schema';
 import { formatTime } from '@app/core/i18n/date-format';
 import type { StatusTone } from '@app/shared/components/status-chip';
@@ -10,15 +11,6 @@ export type AttendanceMonth = Schemas['AttendanceMonthDto'];
 export type DailyAttendanceItem = Schemas['DailyAttendanceItemDto'];
 export type AttendanceStatus = Schemas['AttendanceStatus'];
 
-export const ATTENDANCE_STATUSES: readonly AttendanceStatus[] = [
-  'PRESENT',
-  'WORKING',
-  'INCOMPLETE',
-  'NOT_CHECKED_IN',
-  'ABSENT',
-  'OFF',
-];
-
 export const ATTENDANCE_STATUS_TONE: Readonly<Record<AttendanceStatus, StatusTone>> = {
   PRESENT: 'approved',
   WORKING: 'approved',
@@ -28,9 +20,9 @@ export const ATTENDANCE_STATUS_TONE: Readonly<Record<AttendanceStatus, StatusTon
   OFF: 'cancelled',
 };
 
-export const ATTENDANCE_STATUS_OPTIONS: readonly FilterOption[] = ATTENDANCE_STATUSES.map(
-  (value) => ({ value, label: `attendance.status.${value}` }),
-);
+export const ATTENDANCE_STATUS_OPTIONS: readonly FilterOption[] = Object.values(
+  ATTENDANCE_STATUSES,
+).map((value) => ({ value, label: `attendance.status.${value}` }));
 
 export function formatShift({
   shiftStartTime,

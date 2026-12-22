@@ -5,10 +5,10 @@
   <h1>{{ title }}</h1>
 </div>
 
-@if (employee()?.isOwnProfile) {
-  <p class="page-notice" role="status">{{ 'employees.form.ownProfile' | translate }}</p>
+@if (notEditableKey(); as key) {
+  <p class="page-notice" role="status">{{ key | translate }}</p>
 }
-@if (employee()?.status === 'RESIGNED') {
+@if (isResigned()) {
   <p class="page-notice" role="status">
     {{ 'employees.form.resignedOn' | translate: { day: employee()?.lastWorkingDay } }}
   </p>
@@ -164,7 +164,7 @@
     </mat-form-field>
 
     @if (
-      form.controls.contractType.value !== 'PROBATION' && form.controls.contractType.value !== ''
+      form.controls.contractType.value !== probation && form.controls.contractType.value !== ''
     ) {
       <mat-form-field>
         <mat-label>{{ 'employees.fields.officialStartDate' | translate }}</mat-label>
@@ -204,21 +204,25 @@
 
   <app-identity-bank-fields [group]="form.controls.identityBank" />
 
-  @if (!isReadOnly()) {
+  @if (!isReadOnly() || employee()?.canResign) {
     <div class="form-actions">
       @if (employee(); as current) {
-        @if (!current.account) {
+        @if (!current.account && !isReadOnly()) {
           <button mat-button class="start" type="button" [disabled]="busy()" (click)="remove()">
             {{ 'employees.form.delete' | translate }}
           </button>
         }
-        <button mat-stroked-button type="button" [disabled]="busy()" (click)="resign()">
-          {{ 'employees.resign.action' | translate }}
+        @if (current.canResign) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="resign()">
+            {{ 'employees.resign.action' | translate }}
+          </button>
+        }
+      }
+      @if (!isReadOnly()) {
+        <button mat-flat-button type="submit" [appBusy]="saving()" [disabled]="busy()">
+          {{ 'common.actions.save' | translate }}
         </button>
       }
-      <button mat-flat-button type="submit" [appBusy]="saving()" [disabled]="busy()">
-        {{ 'common.actions.save' | translate }}
-      </button>
     </div>
   }
 </form>
@@ -228,23 +232,17 @@
     class="section-gap"
     [state]="shiftSection.state()"
     [today]="shiftSection.today()"
-    [canManage]="current.canChangeShift"
+    [canManage]="!isReadOnly()"
     [busy]="shiftSection.busy()"
     [errorKey]="shiftSection.errorKey()"
     (changeClick)="shiftSection.change()"
     (deleteClick)="shiftSection.delete($event)"
   />
-  @if (isHr()) {
-    <app-employee-leave-balance
-      class="section-gap"
-      [employee]="current"
-      [canManage]="!current.isOwnProfile"
-    />
-  }
+  <app-employee-leave-balance class="section-gap" [employee]="current" />
   <app-employee-documents
     class="section-gap"
     [state]="documents.state()"
-    [canManage]="!current.isOwnProfile"
+    [canManage]="current.canEdit"
     [busy]="documents.busy()"
     [errorKey]="documents.errorKey()"
     (uploadClick)="documents.upload()"

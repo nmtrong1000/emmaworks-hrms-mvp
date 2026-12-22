@@ -15,6 +15,7 @@ import { EMPTY, catchError, map, of, scan, startWith, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { AuthService } from '@app/core/auth/auth.service';
+import { hasHrPermissions } from '@app/core/auth/role';
 import { getCompanyToday } from '@app/core/i18n/date-format';
 import { createDialogConfig } from '@app/core/ui/notifier';
 import { ColorDot } from '@app/shared/components/color-dot';
@@ -24,6 +25,7 @@ import { MonthGrid } from '@app/features/leave/components/month-grid';
 import {
   type CalendarCell,
   type CalendarMonth,
+  CALENDAR_EVENT_KINDS,
   KIND_COLORS,
   buildWeeks,
   listLegendTypes,
@@ -47,7 +49,7 @@ export class LeaveCalendarPage {
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
   private readonly leaveTypesStore = inject(LeaveTypesStore);
-  private readonly isHr = inject(AuthService).user()?.role === 'HR';
+  private readonly isHr = hasHrPermissions(inject(AuthService).user()?.role);
 
   protected readonly today = getCompanyToday();
   private readonly currentMonth = this.today.slice(0, 7);
@@ -86,9 +88,9 @@ export class LeaveCalendarPage {
     return month === null ? [] : buildWeeks(month);
   });
   protected readonly kindColors = KIND_COLORS;
-  protected readonly legendKinds = this.isHr
-    ? (['DAY_OFF', 'MAKE_UP_DAY', 'BIRTHDAY'] as const)
-    : (['LEAVE', 'DAY_OFF', 'MAKE_UP_DAY', 'BIRTHDAY'] as const);
+  protected readonly legendKinds = Object.values(CALENDAR_EVENT_KINDS).filter(
+    (kind) => !this.isHr || kind !== CALENDAR_EVENT_KINDS.LEAVE,
+  );
   protected readonly legendTypes = computed(() =>
     this.isHr ? listLegendTypes(this.leaveTypesStore.items(), this.loadedMonth()) : [],
   );

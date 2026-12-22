@@ -1,3 +1,4 @@
+import { REQUEST_STATUSES } from '@app/core/api/enums';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -23,11 +24,13 @@ import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/co
 import { APPROVAL_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { Person } from '@app/shared/components/person';
 import { StatusChip } from '@app/shared/components/status-chip';
+import { ProposedDocuments } from '@app/features/employees/components/proposed-documents';
+import { DocumentsStore } from '@app/features/employees/services/documents-store';
 import { ChangeValue } from '@app/features/employees/components/change-value';
 import { RejectDialog, type RejectDialogData } from '@app/shared/components/reject-dialog';
 import {
   type ProfileChangeRequest,
-  REQUEST_STATUSES,
+  type ProposedDocument,
   REQUEST_STATUS_TONE,
 } from '@app/features/employees/models/profile-change-request';
 
@@ -41,6 +44,7 @@ import {
     MatButtonModule,
     PageTabs,
     Person,
+    ProposedDocuments,
     StatusChip,
     TranslatePipe,
   ],
@@ -50,12 +54,14 @@ import {
 })
 export class ApprovalsPage {
   private readonly api = inject(ApiClient);
+  private readonly documents = inject(DocumentsStore);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly approvalTabs = APPROVAL_TABS;
+  protected readonly statuses = REQUEST_STATUSES;
   protected readonly statusTone = REQUEST_STATUS_TONE;
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
@@ -75,8 +81,8 @@ export class ApprovalsPage {
         kind: 'values',
         key: 'status',
         label: 'employees.fields.status',
-        options: toEnumOptions('ProfileChangeRequestStatus', REQUEST_STATUSES),
-        default: ['PENDING'],
+        options: toEnumOptions('ProfileChangeRequestStatus', Object.values(REQUEST_STATUSES)),
+        default: [REQUEST_STATUSES.PENDING],
       },
     ],
     load: (query: QueryParams<'/employees/profile-change-requests'>) =>
@@ -137,6 +143,23 @@ export class ApprovalsPage {
     );
   }
 
+  protected download(request: ProfileChangeRequest, document: ProposedDocument): void {
+    this.busy.set(true);
+    this.errorKey.set(null);
+    this.documents
+      .downloadProposed('approver', request.id, document.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.errorKey.set(getErrorKey(error));
+        },
+      });
+  }
+
   private decide(decision: Observable<unknown>, doneKey: string): void {
     this.errorKey.set(null);
     decision.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -148,7 +171,7 @@ export class ApprovalsPage {
       error: (error: unknown) => {
         this.busy.set(false);
         this.errorKey.set(getErrorKey(error));
-        // Another HR user may have decided it: show the list as it is now.
+        // Someone else may have decided it: show the list as it is now.
         this.table.reload();
       },
     });

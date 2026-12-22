@@ -1,3 +1,4 @@
+import { DOCUMENT_TYPES } from '@app/core/api/enums';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -7,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
+import type { Observable } from 'rxjs';
 import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
@@ -14,16 +16,17 @@ import { required } from '@app/shared/validators';
 import {
   DOCUMENT_ACCEPT,
   DOCUMENT_MAX_BYTES,
-  DOCUMENT_TYPES,
+  type ChosenDocument,
   type DocumentType,
-  type EmployeeDocument,
   formatFileSize,
   getDocumentContentType,
 } from '@app/features/employees/models/employee-document';
-import { DocumentsStore } from '@app/features/employees/services/documents-store';
 
 export interface DocumentUploadDialogData {
-  readonly employeeId: string;
+  /** Translation keys. */
+  readonly title: string;
+  readonly confirm: string;
+  readonly save: (document: ChosenDocument) => Observable<unknown>;
 }
 
 @Component({
@@ -42,7 +45,7 @@ export interface DocumentUploadDialogData {
   ],
   template: `
     <form [formGroup]="form" (ngSubmit)="upload()">
-      <h2 mat-dialog-title>{{ 'employees.documents.uploadTitle' | translate }}</h2>
+      <h2 mat-dialog-title>{{ data.title | translate }}</h2>
       <mat-dialog-content>
         <mat-form-field class="field">
           <mat-label>{{ 'employees.documents.type' | translate }}</mat-label>
@@ -86,7 +89,7 @@ export interface DocumentUploadDialogData {
           {{ 'common.actions.cancel' | translate }}
         </button>
         <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
-          {{ 'common.actions.upload' | translate }}
+          {{ data.confirm | translate }}
         </button>
       </mat-dialog-actions>
     </form>
@@ -95,13 +98,11 @@ export interface DocumentUploadDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocumentUploadDialog {
-  private readonly data = inject<DocumentUploadDialogData>(MAT_DIALOG_DATA);
-  private readonly dialogRef =
-    inject<MatDialogRef<DocumentUploadDialog, EmployeeDocument>>(MatDialogRef);
-  private readonly store = inject(DocumentsStore);
+  protected readonly data = inject<DocumentUploadDialogData>(MAT_DIALOG_DATA);
+  private readonly dialogRef = inject<MatDialogRef<DocumentUploadDialog, true>>(MatDialogRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly types = DOCUMENT_TYPES;
+  protected readonly types = Object.values(DOCUMENT_TYPES);
   protected readonly accept = DOCUMENT_ACCEPT;
   protected readonly file = signal<File | null>(null);
   protected readonly fileErrorKey = signal<string | null>(null);
@@ -141,12 +142,12 @@ export class DocumentUploadDialog {
       return;
     }
     this.busy.set(true);
-    this.store
-      .upload(this.data.employeeId, type, file, contentType)
+    this.data
+      .save({ type, file, contentType })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (document) => {
-          this.dialogRef.close(document);
+        next: () => {
+          this.dialogRef.close(true);
         },
         error: (error: unknown) => {
           this.busy.set(false);

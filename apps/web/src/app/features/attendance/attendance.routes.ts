@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard } from '@app/core/auth/auth.guards';
+import { ROLES } from '@app/core/auth/role';
 
 export const ATTENDANCE_ROUTES: Routes = [
   {
     path: '',
     title: 'shell.menu.attendance',
     canActivate: [roleGuard],
-    data: allowRoles('HR', 'EMPLOYEE'),
+    data: allowRoles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE),
     loadComponent: () => import('./pages/attendance-page').then((m) => m.AttendancePage),
   },
 ];
@@ -16,7 +17,7 @@ export const TEAM_ATTENDANCE_ROUTES: Routes = [
     path: '',
     title: 'shell.menu.teamAttendance',
     canActivate: [roleGuard],
-    data: allowRoles('HR'),
+    data: allowRoles(ROLES.HR, ROLES.MANAGER),
     loadComponent: () => import('./pages/team-attendance-page').then((m) => m.TeamAttendancePage),
   },
 ];
@@ -26,14 +27,14 @@ export const TIMESHEETS_ROUTES: Routes = [
     path: '',
     title: 'shell.menu.timesheets',
     canActivate: [roleGuard],
-    data: allowRoles('HR'),
+    data: allowRoles(ROLES.HR, ROLES.MANAGER),
     loadComponent: () => import('./pages/timesheets-page').then((m) => m.TimesheetsPage),
   },
   {
     path: ':employeeId',
     title: 'shell.menu.timesheets',
     canActivate: [roleGuard],
-    data: allowRoles('HR'),
+    data: allowRoles(ROLES.HR, ROLES.MANAGER),
     loadComponent: () =>
       import('./pages/employee-timesheet-page').then((m) => m.EmployeeTimesheetPage),
   },
@@ -47,7 +48,7 @@ export const CORRECTION_APPROVALS_ROUTES: Routes = [
     path: '',
     title: 'shell.menu.approvals',
     canActivate: [roleGuard],
-    data: { ...allowRoles('HR'), kind: 'corrections' },
+    data: { ...allowRoles(ROLES.HR, ROLES.MANAGER), kind: 'corrections' },
     loadComponent: loadApprovalsPage,
   },
 ];
@@ -57,7 +58,7 @@ export const OVERTIME_APPROVALS_ROUTES: Routes = [
     path: '',
     title: 'shell.menu.approvals',
     canActivate: [roleGuard],
-    data: { ...allowRoles('HR'), kind: 'overtime' },
+    data: { ...allowRoles(ROLES.HR, ROLES.MANAGER), kind: 'overtime' },
     loadComponent: loadApprovalsPage,
   },
 ];

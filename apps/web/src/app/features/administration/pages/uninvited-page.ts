@@ -1,3 +1,4 @@
+import { EMPLOYEE_STATUSES } from '@app/core/api/enums';
 import { ChangeDetectionStrategy, Component, DestroyRef, Injector, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -37,7 +38,7 @@ export class UninvitedPage {
     search: 'common.table.search.nameOrEmail',
     load: (query: QueryParams<'/employees'>) =>
       this.api.getPage('/employees', {
-        query: { ...query, hasAccount: false, status: ['ACTIVE'] },
+        query: { ...query, hasAccount: false, status: [EMPLOYEE_STATUSES.ACTIVE] },
       }),
   });
 

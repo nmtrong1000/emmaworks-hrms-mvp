@@ -24,13 +24,13 @@
     "profileChangeApproved": {
       "subject": "Your profile change request was approved",
       "heading": "Your profile change request was approved",
-      "intro": "HR approved your request. The new values are on your profile now.",
+      "intro": "Your request was approved. The new values are on your profile now.",
       "action": "View my profile"
     },
     "profileChangeRejected": {
       "subject": "Your profile change request was rejected",
       "heading": "Your profile change request was rejected",
-      "intro": "HR rejected your request. Your profile stays as it was.",
+      "intro": "Your request was rejected. Your profile stays as it was.",
       "reasonLabel": "Reason",
       "action": "View my profile"
     },
@@ -51,13 +51,13 @@
     "leaveApproved": {
       "subject": "Your leave request was approved",
       "heading": "Leave request approved",
-      "intro": "HR approved your request for {leave}.",
+      "intro": "Your request for {leave} was approved.",
       "action": "View my leave"
     },
     "leaveRejected": {
       "subject": "Your leave request was rejected",
       "heading": "Leave request rejected",
-      "intro": "HR rejected your request for {leave}.",
+      "intro": "Your request for {leave} was rejected.",
       "reasonLabel": "Reason",
       "action": "View my leave"
     }
@@ -66,9 +66,18 @@
     "Role": {
       "ADMIN": "Admin",
       "HR": "HR",
+      "MANAGER": "Manager",
       "EMPLOYEE": "Employee"
     },
     "ProfileChangeField": {
+      "code": "Employee code",
+      "fullName": "Full name",
+      "workEmail": "Work email",
+      "departmentId": "Department",
+      "positionId": "Position",
+      "shiftId": "Shift",
+      "shiftEffectiveFrom": "Shift start date",
+      "documents": "Documents",
       "dateOfBirth": "Date of birth",
       "gender": "Gender",
       "phone": "Phone",

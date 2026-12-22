@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { CurrentUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { ROLES } from '@api/common/auth/role';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
 import { formatHalfDays } from '@api/common/datetime/date';
@@ -79,7 +79,7 @@ export class LeaveTypeQueries {
 
   async list(query: ListLeaveTypesQueryDto, user: CurrentUser): Promise<Paged<LeaveTypeDto>> {
     const where: Prisma.LeaveTypeWhereInput = {
-      AND: [user.role === Role.ADMIN ? {} : { active: true }],
+      AND: [user.role === ROLES.ADMIN ? {} : { active: true }],
       paid: query.paid,
       attachmentsAllowed: query.attachmentsAllowed,
       active: query.active,

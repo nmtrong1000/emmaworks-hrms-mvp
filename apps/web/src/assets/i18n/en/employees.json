@@ -50,7 +50,10 @@
       "bank": "Bank account",
       "noShiftYet": "No shifts yet. Create one on the Shifts page first.",
       "officialStartHint": "Leave empty if it is the start date.",
-      "contract": "Contract"
+      "notEditable": {
+        "HR": "This is the profile of an HR user. Only a Manager can edit it.",
+        "MANAGER": "This is the profile of a Manager. Only they can ask to change it."
+      }
     },
     "resign": {
       "action": "Set resigned",
@@ -64,7 +67,7 @@
       "upload": "Upload document",
       "empty": "No documents yet",
       "emptyHr": "Upload a contract, an ID card copy or a degree with Upload document.",
-      "emptyOwn": "HR will upload your documents here.",
+      "emptyOwn": "Documents of the profile appear here.",
       "type": "Document type",
       "file": "File",
       "chooseFile": "Choose file",
@@ -82,9 +85,9 @@
       "noProfile": "Your account is not linked to an employee profile.",
       "requestChange": "Request a change",
       "requestTitle": "Request a change to your details",
-      "requestHint": "Change the details that are wrong. HR approves the request before your profile changes.",
+      "requestHint": "Change the details that are wrong. Your profile changes once the request is approved.",
       "submit": "Send request",
-      "submitted": "Request sent. HR will review it soon.",
+      "submitted": "Request sent, waiting for approval.",
       "pendingNotice": "You have a change request waiting for approval.",
       "pending": "Pending",
       "cancelRequest": "Cancel request",
@@ -94,7 +97,14 @@
       "keep": "Keep it",
       "notSet": "Not set",
       "work": "Work",
-      "personal": "Personal details"
+      "personal": "Personal details",
+      "keepShift": "Keep the current shift",
+      "addDocument": "Add document",
+      "documentsHint": "Tick the documents to delete, or add new ones.",
+      "pendingDocuments": "Documents waiting for approval",
+      "shiftFrom": "{name} from {date}",
+      "removeAdded": "Remove {name}",
+      "deleteDocument": "Delete {name}"
     },
     "approvals": {
       "empty": "No requests",

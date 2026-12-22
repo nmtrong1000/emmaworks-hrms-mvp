@@ -4,16 +4,17 @@ import { ApiClient, type ResponseData } from '@app/core/api/api-client';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { FileTransfer } from '@app/core/files/file-transfer';
 import type {
-  DocumentContentType,
-  DocumentType,
+  ChosenDocument,
   EmployeeDocument,
 } from '@app/features/employees/models/employee-document';
+import type { ProfileChangeInput } from '@app/features/employees/models/employee';
 
 const PAGE_SIZE = 100;
 
 export type DocumentSource =
   { readonly kind: 'employee'; readonly employeeId: string } | { readonly kind: 'own' };
 
+type ProposedUpload = NonNullable<ProfileChangeInput['addDocuments']>[number];
 type DownloadLink = ResponseData<'/me/documents/{documentId}/download-url', 'get'>;
 
 @Injectable({ providedIn: 'root' })
@@ -48,11 +49,44 @@ export class DocumentsStore {
     });
   }
 
+  /** The file waits in S3 for the profile change request that names it. */
+  uploadProposed({ type, file, contentType }: ChosenDocument): Observable<ProposedUpload> {
+    return this.api
+      .post('/me/document-uploads', { fileName: file.name, contentType })
+      .pipe(
+        switchMap((target) =>
+          this.files
+            .upload(target, file)
+            .pipe(map(() => ({ uploadKey: target.uploadKey, type, fileName: file.name }))),
+        ),
+      );
+  }
+
+  downloadProposed(
+    viewer: 'owner' | 'approver',
+    requestId: string,
+    documentId: string,
+  ): Observable<void> {
+    const path = { id: requestId, documentId };
+    const link: Observable<DownloadLink> =
+      viewer === 'owner'
+        ? this.api.get('/me/profile-change-requests/{id}/documents/{documentId}/download-url', {
+            path,
+          })
+        : this.api.get(
+            '/employees/profile-change-requests/{id}/documents/{documentId}/download-url',
+            { path },
+          );
+    return link.pipe(
+      map(({ url }) => {
+        this.files.download(url);
+      }),
+    );
+  }
+
   upload(
     employeeId: string,
-    type: DocumentType,
-    file: File,
-    contentType: DocumentContentType,
+    { type, file, contentType }: ChosenDocument,
   ): Observable<EmployeeDocument> {
     const path = { id: employeeId };
     return this.api

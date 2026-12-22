@@ -7,8 +7,6 @@ export type WorkingCalendarEntry = Schemas['WorkingCalendarEntryDto'];
 export type SaveWorkingCalendarEntry = Schemas['SaveWorkingCalendarEntryDto'];
 export type WorkingCalendarEntryType = Schemas['WorkingCalendarEntryType'];
 
-export const ENTRY_TYPES: readonly WorkingCalendarEntryType[] = ['DAY_OFF', 'WORKING_DAY'];
-
 export const ENTRY_TYPE_TONE: Readonly<Record<WorkingCalendarEntryType, StatusTone>> = {
   DAY_OFF: 'cancelled',
   WORKING_DAY: 'approved',

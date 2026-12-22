@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { type Approver, canApprove } from '@api/common/auth/approver';
+import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
@@ -7,14 +9,11 @@ import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
 import { CorrectionRequestStatus } from '@api/generated/prisma/enums';
-import { type Approver, canApprove } from '@api/modules/administration/administration.queries';
 import type {
   AttendanceRequestSortField,
   CorrectionRequestDto,
   ListCorrectionRequestsQueryDto,
 } from './dto/requests.dto';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
-import { EmployeesQueries } from '@api/modules/employees/employees.queries';
 import { AttendanceQueries } from './attendance.queries';
 
 export const WITH_EMPLOYEE = { employee: { select: { code: true, fullName: true } } } as const;
@@ -61,8 +60,6 @@ export function toCorrectionRequestDto(
 export class CorrectionRequestQueries {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly administrationQueries: AdministrationQueries,
-    private readonly employeesQueries: EmployeesQueries,
     private readonly attendanceQueries: AttendanceQueries,
   ) {}
 
@@ -74,7 +71,7 @@ export class CorrectionRequestQueries {
     return this.list(
       { employeeId, ...(await this.getSearch(query, true)) },
       query,
-      await this.administrationQueries.getApprover(user),
+      await getApprover(this.prisma, user),
     );
   }
 
@@ -85,7 +82,7 @@ export class CorrectionRequestQueries {
     return this.list(
       await this.getSearch(query, false),
       query,
-      await this.administrationQueries.getApprover(user),
+      await getApprover(this.prisma, user),
     );
   }
 
@@ -128,7 +125,7 @@ export class CorrectionRequestQueries {
     }
     // Every own request has the same name, so a match in it says nothing.
     const [employeeIds, ids] = await Promise.all([
-      own ? [] : this.employeesQueries.findIdsByPerson(query.q),
+      own ? [] : findIdsByText(this.prisma, 'employees', ['full_name', 'code'], query.q),
       findIdsByText(this.prisma, 'correction_requests', ['reason'], query.q),
     ]);
     return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };

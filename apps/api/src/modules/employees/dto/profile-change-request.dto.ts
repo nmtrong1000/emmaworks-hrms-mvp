@@ -1,23 +1,82 @@
-import { ApiProperty, IntersectionType, PartialType, PickType } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  IntersectionType,
+  PartialType,
+  PickType,
+} from '@nestjs/swagger';
+import { Transform, Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayUnique,
+  IsArray,
+  IsNotEmpty,
+  IsString,
+  IsUUID,
+  MaxLength,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
 import { FilterDay, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
-import { ProfileChangeRequestStatus } from '@api/generated/prisma/enums';
+import {
+  DocumentType,
+  ProfileChangeDocumentAction,
+  ProfileChangeRequestStatus,
+} from '@api/generated/prisma/enums';
 import {
   PROFILE_CHANGE_FIELDS,
   type ProfileChangeField,
 } from '@api/modules/employees/helpers/personal-details';
+import { CreateDocumentDto } from './employee-document.dto';
 import { CreateEmployeeDto, PersonalDetailsDto } from './employee.dto';
+import { AssignShiftDto } from './shift-assignment.dto';
 
 const SORT_FIELDS = ['employeeName', 'createdAt', 'status'] as const;
 export type ProfileChangeSortField = (typeof SORT_FIELDS)[number];
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
+const MAX_ADDED_DOCUMENTS = 10;
+
 export class CreateProfileChangeRequestDto extends IntersectionType(
   PersonalDetailsDto,
-  PartialType(PickType(CreateEmployeeDto, ['startDate', 'contractType', 'officialStartDate'])),
-) {}
+  PartialType(
+    PickType(CreateEmployeeDto, [
+      'code',
+      'fullName',
+      'workEmail',
+      'departmentId',
+      'positionId',
+      'startDate',
+      'contractType',
+      'officialStartDate',
+    ]),
+    // Null is refused: these fields cannot be cleared.
+    { skipNullProperties: false },
+  ),
+) {
+  @ApiPropertyOptional({ type: AssignShiftDto })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsNotEmpty()
+  @ValidateNested()
+  @Type(() => AssignShiftDto)
+  readonly shift?: AssignShiftDto;
+
+  @ApiPropertyOptional({ type: [CreateDocumentDto], maxItems: MAX_ADDED_DOCUMENTS })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(MAX_ADDED_DOCUMENTS)
+  @ValidateNested({ each: true })
+  @Type(() => CreateDocumentDto)
+  readonly addDocuments?: CreateDocumentDto[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid', description: 'Your own documents.' })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsArray()
+  @ArrayUnique()
+  @IsUUID(undefined, { each: true })
+  readonly deleteDocumentIds?: string[];
+}
 
 export class RejectProfileChangeRequestDto {
   @ApiProperty({ maxLength: 500, example: 'Số CCCD sai' })
@@ -46,12 +105,30 @@ export class ProfileChangeDto {
   @ApiProperty({
     nullable: true,
     type: String,
-    description: 'The value on the profile now; null when the request is no longer pending.',
+    description:
+      'The value on the profile now, by name for a department, position or shift; null when the request is no longer pending.',
   })
   readonly currentValue!: string | null;
 
   @ApiProperty({ nullable: true, type: String, description: 'Null clears the value.' })
   readonly proposedValue!: string | null;
+}
+
+export class ProfileChangeDocumentDto {
+  @ApiProperty({ format: 'uuid' })
+  readonly id!: string;
+
+  @ApiProperty({ enum: ProfileChangeDocumentAction, enumName: 'ProfileChangeDocumentAction' })
+  readonly action!: ProfileChangeDocumentAction;
+
+  @ApiProperty({ enum: DocumentType, enumName: 'DocumentType' })
+  readonly type!: DocumentType;
+
+  @ApiProperty()
+  readonly fileName!: string;
+
+  @ApiProperty()
+  readonly sizeBytes!: number;
 }
 
 export class ProfileChangeRequestDto {
@@ -73,6 +150,9 @@ export class ProfileChangeRequestDto {
   @ApiProperty({ type: [ProfileChangeDto] })
   readonly changes!: ProfileChangeDto[];
 
+  @ApiProperty({ type: [ProfileChangeDocumentDto] })
+  readonly documents!: ProfileChangeDocumentDto[];
+
   @ApiProperty({ nullable: true, type: String })
   readonly rejectionReason!: string | null;
 
@@ -82,11 +162,11 @@ export class ProfileChangeRequestDto {
   @ApiProperty({ format: 'date-time', nullable: true, type: String })
   readonly decidedAt!: string | null;
 
-  @ApiProperty({ description: 'The only active HR user approved their own request.' })
+  @ApiProperty({ description: 'A Manager approved their own request.' })
   readonly selfApproved!: boolean;
 
   @ApiProperty({
-    description: 'True when the logged-in HR user may approve or reject it now.',
+    description: 'True when the logged-in user may approve or reject it now.',
   })
   readonly canDecide!: boolean;
 }

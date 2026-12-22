@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@app/core/auth/auth.service';
+import { ROLES } from '@app/core/auth/role';
 import { DataTable } from '@app/shared/components/data-table';
 import { TableCell } from '@app/shared/components/table-cell';
 import { createTable } from '@app/shared/table-state';
@@ -43,7 +44,7 @@ export class DepartmentsPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly store = inject(DepartmentsStore);
 
-  protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
+  protected readonly canEdit = inject(AuthService).user()?.role === ROLES.ADMIN;
   protected readonly policyTabs = POLICY_TABS;
   protected readonly busy = signal(false);
   protected readonly table = createTable({

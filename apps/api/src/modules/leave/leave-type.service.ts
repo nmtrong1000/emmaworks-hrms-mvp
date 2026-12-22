@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { findAccountId } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
@@ -10,7 +11,6 @@ import type { CreateLeaveTypeDto, LeaveTypeDto, UpdateLeaveTypeDto } from './dto
 import { LeaveErrorCode } from './leave.errors';
 import { type BalanceRule, findBalanceRuleProblem } from './helpers/entitlement';
 import { toHalfDays } from './helpers/leave-days';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 import { toLeaveTypeDto } from './leave-type.queries';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { getToday } from '@api/common/datetime/date';
@@ -77,13 +77,12 @@ export class LeaveTypeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly administrationQueries: AdministrationQueries,
     private readonly entitlements: EntitlementService,
   ) {}
 
   async create(input: CreateLeaveTypeDto, actor: CurrentUser): Promise<LeaveTypeDto> {
     checkMaxDays(input.maxDaysPerRequest, false);
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     return this.prisma.$transaction(async (client) => {
       const created = toLeaveTypeDto(
         await client.leaveType.create({
@@ -154,7 +153,7 @@ export class LeaveTypeService {
     actor: CurrentUser,
     beforeSave?: (client: DatabaseClient, actorAccountId: string | null) => Promise<void>,
   ): Promise<LeaveTypeDto> {
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     return this.prisma.$transaction(async (client) => {
       await beforeSave?.(client, actorAccountId);
       const after = toLeaveTypeDto(await client.leaveType.update({ where: { id }, data }));

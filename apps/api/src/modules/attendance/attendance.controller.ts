@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { type CurrentUser, LoggedInUser } from '@api/common/auth/current-user';
-import { Role } from '@api/common/auth/role';
+import { ROLES } from '@api/common/auth/role';
 import { Roles } from '@api/common/auth/roles.decorator';
 import type { Paged } from '@api/common/http/paged';
 import { ApiOkEnvelope, ApiPagedEnvelope } from '@api/common/openapi/api-envelope.decorators';
@@ -61,7 +61,7 @@ export class AttendanceController {
   ) {}
 
   @Get('days')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'List the attendance of every employee on one day' })
   @ApiPagedEnvelope(DailyAttendanceItemDto)
   listDay(
@@ -72,7 +72,7 @@ export class AttendanceController {
   }
 
   @Patch('days/:employeeId/:date')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({
     summary: 'Set the check-in and check-out of an employee day, with a note for the audit log',
   })
@@ -86,7 +86,7 @@ export class AttendanceController {
   }
 
   @Get('correction-requests')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'List attendance correction requests for HR' })
   @ApiPagedEnvelope(CorrectionRequestDto)
   listCorrections(
@@ -97,7 +97,7 @@ export class AttendanceController {
   }
 
   @Post('correction-requests/:id/approve')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Approve an attendance correction request' })
   @ApiOkEnvelope(CorrectionRequestDto)
@@ -109,7 +109,7 @@ export class AttendanceController {
   }
 
   @Post('correction-requests/:id/reject')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Reject an attendance correction request with a reason' })
   @ApiOkEnvelope(CorrectionRequestDto)
@@ -122,7 +122,7 @@ export class AttendanceController {
   }
 
   @Get('overtime-requests')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'List overtime requests for HR' })
   @ApiPagedEnvelope(OvertimeRequestDto)
   listOvertime(
@@ -133,7 +133,7 @@ export class AttendanceController {
   }
 
   @Post('overtime-requests/:id/approve')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Approve an overtime request' })
   @ApiOkEnvelope(OvertimeRequestDto)
@@ -145,7 +145,7 @@ export class AttendanceController {
   }
 
   @Post('overtime-requests/:id/reject')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Reject an overtime request with a reason' })
   @ApiOkEnvelope(OvertimeRequestDto)
@@ -158,7 +158,7 @@ export class AttendanceController {
   }
 
   @Get('timesheets')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'List the timesheet of every employee for a month' })
   @ApiPagedEnvelope(TimesheetDto)
   listTimesheets(@Query() query: ListTimesheetsQueryDto): Promise<Paged<TimesheetDto>> {
@@ -166,7 +166,7 @@ export class AttendanceController {
   }
 
   @Get('timesheet-months/:month')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Get what is left to settle before a month can be exported' })
   @ApiOkEnvelope(TimesheetMonthDto)
   getTimesheetMonth(@Param() params: MonthParamDto): Promise<TimesheetMonthDto> {
@@ -174,7 +174,7 @@ export class AttendanceController {
   }
 
   @Get('timesheets/:employeeId/:month')
-  @Roles(Role.HR)
+  @Roles(ROLES.HR, ROLES.MANAGER)
   @ApiOperation({ summary: 'Get the timesheet of an employee with each day of the month' })
   @ApiOkEnvelope(EmployeeTimesheetDto)
   getEmployeeTimesheet(

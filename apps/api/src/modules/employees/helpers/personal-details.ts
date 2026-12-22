@@ -21,11 +21,18 @@ export const PERSONAL_FIELDS = [
 ] as const;
 export type PersonalField = (typeof PERSONAL_FIELDS)[number];
 
+/** The fields that identify and place an employee; none can be cleared. */
+export const WORK_FIELDS = ['code', 'fullName', 'workEmail', 'departmentId', 'positionId'] as const;
+
+export const SHIFT_FIELDS = ['shiftId', 'shiftEffectiveFrom'] as const;
+
 export const PROFILE_CHANGE_FIELDS = [
+  ...WORK_FIELDS,
   ...PERSONAL_FIELDS,
   'startDate',
   'contractType',
   'officialStartDate',
+  ...SHIFT_FIELDS,
 ] as const;
 export type ProfileChangeField = (typeof PROFILE_CHANGE_FIELDS)[number];
 
@@ -50,9 +57,17 @@ export interface PersonalDetails {
 export type PersonalDetailsChange = Partial<PersonalDetails>;
 
 export interface ProfileChangeValues extends PersonalDetails {
+  readonly code: string;
+  readonly fullName: string;
+  readonly workEmail: string;
+  readonly departmentId: string;
+  readonly positionId: string;
   readonly startDate: string;
   readonly contractType: ContractType;
   readonly officialStartDate: string | null;
+  readonly shiftId: string | null;
+  /** The first day of a new shift; null for the shift the employee has now. */
+  readonly shiftEffectiveFrom: string | null;
 }
 
 export type ProfileChange = Partial<ProfileChangeValues>;
@@ -75,6 +90,10 @@ export function readPersonalDetails(employee: Employee, cipher: ColumnCipher): P
 
 function copyField(target: ProfileChange, source: ProfileChange, field: ProfileChangeField): void {
   Object.assign(target, { [field]: source[field] });
+}
+
+export function isPersonalField(field: string): field is PersonalField {
+  return PERSONAL_FIELDS.some((personal) => personal === field);
 }
 
 export function listGivenFields(change: ProfileChange): ProfileChangeField[] {

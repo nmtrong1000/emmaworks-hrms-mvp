@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '@app/core/auth/auth.service';
+import { ROLES } from '@app/core/auth/role';
 import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { type Observable, filter } from 'rxjs';
 import { ApiClient, type QueryParams } from '@app/core/api/api-client';
@@ -60,7 +61,7 @@ export class LeaveSettingsPage {
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly canEdit = inject(AuthService).user()?.role === 'ADMIN';
+  protected readonly canEdit = inject(AuthService).user()?.role === ROLES.ADMIN;
   protected readonly policyTabs = POLICY_TABS;
   protected readonly changingId = signal<string | null>(null);
   protected readonly errorKey = signal<string | null>(null);

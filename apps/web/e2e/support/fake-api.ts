@@ -22,6 +22,7 @@ type AttendanceRequest = CorrectionRequest | OvertimeRequest;
 type LeaveType = Schemas['LeaveTypeDto'];
 type LeaveBalance = Schemas['LeaveBalanceDto'];
 type LeaveRequest = Schemas['LeaveRequestDto'];
+type Role = Schemas['Role'];
 type LeaveDay = Schemas['LeaveDayDto'];
 type LeaveCalendarMonth = Schemas['LeaveCalendarMonthDto'];
 type Timesheet = Schemas['TimesheetDto'];
@@ -214,7 +215,36 @@ export class FakeApi {
   today: AttendanceDay | null = null;
   readonly uploadedFiles = new Map<string, number>();
   ownEmployeeId: string | null = null;
-  isOnlyActiveHr = false;
+  viewerRole: Role = 'HR';
+
+  private canApprove(employeeId: string): boolean {
+    return (
+      this.viewerRole === 'MANAGER' ||
+      (employeeId !== this.ownEmployeeId && this.getRoleOf(employeeId) === 'EMPLOYEE')
+    );
+  }
+
+  private canResign(employeeId: string): boolean {
+    return employeeId !== this.ownEmployeeId && this.canApprove(employeeId);
+  }
+
+  private canEdit(employeeId: string): boolean {
+    return this.canResign(employeeId) && this.getRoleOf(employeeId) !== 'MANAGER';
+  }
+
+  /** A profile without an account counts as an Employee's. */
+  private getRoleOf(employeeId: string): Role {
+    return this.employees.find(({ id }) => id === employeeId)?.account?.role ?? 'EMPLOYEE';
+  }
+
+  private withRights(employee: Employee): Employee {
+    return {
+      ...employee,
+      isOwnProfile: employee.id === this.ownEmployeeId,
+      canEdit: this.canEdit(employee.id),
+      canResign: employee.status === 'ACTIVE' && this.canResign(employee.id),
+    };
+  }
 
   addDepartment(name: string, employeeCount = 0): Department {
     const department = { id: randomUUID(), name, employeeCount };
@@ -276,7 +306,8 @@ export class FakeApi {
       bankAccountHolder: null,
       account: null,
       isOwnProfile: false,
-      canChangeShift: true,
+      canEdit: true,
+      canResign: true,
       ...fields,
     };
     this.employees.push(employee);
@@ -318,6 +349,7 @@ export class FakeApi {
   addChangeRequest(
     employee: Employee,
     changes: Partial<Record<ProfileChangeField, string | null>>,
+    documents: ChangeRequest['documents'] = [],
   ): ChangeRequest {
     const request: ChangeRequest = {
       id: randomUUID(),
@@ -327,17 +359,65 @@ export class FakeApi {
       status: 'PENDING',
       changes: Object.entries(changes).map(([field, value]) => ({
         field: field as ProfileChangeField,
-        currentValue: (employee[field as ProfileChangeField] as string | null | undefined) ?? null,
-        proposedValue: value ?? null,
+        currentValue: this.nameValue(field, read(employee, field)),
+        proposedValue: this.nameValue(field, value),
       })),
+      documents,
       rejectionReason: null,
       createdAt: new Date().toISOString(),
       decidedAt: null,
       selfApproved: false,
-      canDecide: employee.id !== this.ownEmployeeId || this.isOnlyActiveHr,
+      canDecide: this.canApprove(employee.id),
     };
     this.changeRequests.unshift(request);
     return request;
+  }
+
+  /** A department, a position and a shift are shown by name. */
+  private nameValue(field: string, value: unknown): string | null {
+    const lists: Partial<Record<string, readonly { id: string; name: string }[]>> = {
+      departmentId: this.departments,
+      positionId: this.positions,
+      shiftId: this.shifts,
+    };
+    const text = typeof value === 'string' ? value : null;
+    return lists[field]?.find(({ id }) => id === text)?.name ?? text;
+  }
+
+  private createChangeRequest(own: Employee, body: Record<string, unknown>): ChangeRequest {
+    const {
+      shift,
+      addDocuments = [],
+      deleteDocumentIds = [],
+      ...fields
+    } = body as Schemas['CreateProfileChangeRequestDto'];
+    return this.addChangeRequest(
+      own,
+      {
+        ...fields,
+        ...(shift === undefined
+          ? {}
+          : { shiftId: shift.shiftId, shiftEffectiveFrom: shift.effectiveFrom }),
+      },
+      [
+        ...addDocuments.map(({ uploadKey, type, fileName }) => ({
+          id: randomUUID(),
+          action: 'ADD' as const,
+          type,
+          fileName,
+          sizeBytes: this.uploadedFiles.get(uploadKey) ?? 0,
+        })),
+        ...this.documents
+          .filter(({ id }) => deleteDocumentIds.includes(id))
+          .map(({ id, type, fileName, sizeBytes }) => ({
+            id,
+            action: 'DELETE' as const,
+            type,
+            fileName,
+            sizeBytes,
+          })),
+      ],
+    );
   }
 
   addCorrectionRequest(
@@ -450,7 +530,7 @@ export class FakeApi {
       case 'employees':
         return this.handleEmployeesModule(route, method, url, rest, body);
       case 'administration':
-        return this.handleAdministration(route, method, rest, body);
+        return this.handleAdministration(route, method, url, rest, body);
       case 'attendance':
         return this.handleAttendance(route, method, url, rest, body);
       case 'leave':
@@ -480,6 +560,7 @@ export class FakeApi {
   private handleAdministration(
     route: Route,
     method: string,
+    url: URL,
     [resource, id, action]: string[],
     body: Record<string, unknown>,
   ): Promise<void> {
@@ -495,7 +576,7 @@ export class FakeApi {
       case 'calendar-months':
         return ok(route, getCalendarMonth(id));
       case 'user-accounts':
-        return this.handleAccounts(route, method, id, action, body);
+        return this.handleAccounts(route, method, url, id, action, body);
       case 'audit-log':
         return page(route, this.auditLog);
       default:
@@ -531,7 +612,7 @@ export class FakeApi {
         if (parts.length === 3) {
           return ok(route, {
             timesheet: { ...this.findTimesheet(id), month: action },
-            canCorrect: id !== this.ownEmployeeId || this.isOnlyActiveHr,
+            canCorrect: this.canEdit(id),
             days: this.timesheetDays,
           });
         }
@@ -560,7 +641,11 @@ export class FakeApi {
       case 'calendar-months':
         return ok(route, this.getLeaveCalendarMonth(id));
       case 'balances':
-        return ok(route, { ...this.leaveBalance, year: Number(action) });
+        return ok(route, {
+          ...this.leaveBalance,
+          year: Number(action),
+          openingBalanceEditable: this.leaveBalance.openingBalanceEditable && this.canApprove(id),
+        });
       default:
         return fail(route, 404, 'NOT_FOUND');
     }
@@ -667,17 +752,7 @@ export class FakeApi {
       return fail(route, 404, 'NOT_FOUND');
     }
     if (action === 'document-uploads') {
-      const uploadKey = `uploads/${randomUUID()}`;
-      return ok(
-        route,
-        {
-          uploadKey,
-          url: `${S3}/`,
-          fields: { key: uploadKey, 'Content-Type': String(body['contentType']) },
-          expiresAt: new Date(Date.now() + 300_000).toISOString(),
-        },
-        201,
-      );
+      return this.createUpload(route, body);
     }
     if (action === 'shift-assignments') {
       return this.handleShiftAssignments(route, method, employee.id, subId, body);
@@ -686,16 +761,11 @@ export class FakeApi {
       return this.handleDocuments(route, method, employee.id, subId, subAction, body);
     }
     if (method === 'GET') {
-      const isOwnProfile = employee.id === this.ownEmployeeId;
-      return ok(route, {
-        ...employee,
-        isOwnProfile,
-        canChangeShift: employee.status !== 'RESIGNED' && (!isOwnProfile || this.isOnlyActiveHr),
-      });
+      return ok(route, this.withRights(employee));
     }
     if (method === 'PATCH') {
       Object.assign(employee, this.toEmployeeFields(body));
-      return ok(route, employee);
+      return ok(route, this.withRights(employee));
     }
     if (method === 'DELETE') {
       this.employees.splice(this.employees.indexOf(employee), 1);
@@ -711,11 +781,10 @@ export class FakeApi {
           account.status = 'CLOSED';
         }
       }
-      return ok(route, employee);
+      return ok(route, this.withRights(employee));
     }
     if (action === 'account') {
-      const role = body['role'] === 'HR' ? 'HR' : 'EMPLOYEE';
-      this.addAccount(employee.workEmail, role, employee.id);
+      this.addAccount(employee.workEmail, body['role'] as Role, employee.id);
       return ok(
         route,
         { ...employee, code: null, departmentName: null, positionName: null, status: null },
@@ -728,12 +797,17 @@ export class FakeApi {
   private handleAccounts(
     route: Route,
     method: string,
+    url: URL,
     id: string | undefined,
     action: string | undefined,
     body: Record<string, unknown>,
   ): Promise<void> {
     if (method === 'GET') {
-      return page(route, this.accounts);
+      const roles = url.searchParams.getAll('role');
+      return page(
+        route,
+        this.accounts.filter(({ role }) => roles.length === 0 || roles.includes(role)),
+      );
     }
     if (method === 'POST' && id === undefined) {
       return ok(route, this.addAccount(String(body['email']), 'ADMIN'), 201);
@@ -743,7 +817,13 @@ export class FakeApi {
       return fail(route, 404, 'NOT_FOUND');
     }
     if (method === 'PATCH') {
-      account.role = body['role'] === 'HR' ? 'HR' : 'EMPLOYEE';
+      const managers = this.accounts.filter(
+        ({ role, status }) => role === 'MANAGER' && status === 'ACTIVE',
+      );
+      if (account.role === 'MANAGER' && managers.length === 1) {
+        return fail(route, 422, 'ADMINISTRATION_LAST_MANAGER');
+      }
+      account.role = body['role'] as Role;
     } else if (action === 'deactivate') {
       account.status = 'DEACTIVATED';
     } else if (action === 'activate') {
@@ -808,11 +888,7 @@ export class FakeApi {
       return fail(route, 404, 'NOT_FOUND');
     }
     if (resource === 'profile') {
-      return ok(route, {
-        ...own,
-        isOwnProfile: true,
-        canManageDocuments: this.isOnlyActiveHr,
-      });
+      return ok(route, this.withRights(own));
     }
     if (resource === 'documents') {
       return this.handleDocuments(route, method, own.id, id, action, body);
@@ -854,6 +930,12 @@ export class FakeApi {
     if (resource === 'attendance-months') {
       return ok(route, { month: id, days: this.today === null ? [] : [this.today] });
     }
+    if (resource === 'document-uploads') {
+      return this.createUpload(route, body);
+    }
+    if (action === 'documents') {
+      return ok(route, { url: `${S3}/${String(id)}`, expiresAt: new Date().toISOString() });
+    }
     if (method === 'GET') {
       const status = url.searchParams.get('status');
       return page(
@@ -869,7 +951,7 @@ export class FakeApi {
       ) {
         return fail(route, 422, 'EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS');
       }
-      return ok(route, this.addChangeRequest(own, body), 201);
+      return ok(route, this.createChangeRequest(own, body), 201);
     }
     const request = this.changeRequests.find((item) => item.id === id);
     if (request === undefined) {
@@ -877,6 +959,20 @@ export class FakeApi {
     }
     request.status = 'CANCELLED';
     return ok(route, request);
+  }
+
+  private createUpload(route: Route, body: Record<string, unknown>): Promise<void> {
+    const uploadKey = `uploads/${randomUUID()}`;
+    return ok(
+      route,
+      {
+        uploadKey,
+        url: `${S3}/`,
+        fields: { key: uploadKey, 'Content-Type': String(body['contentType']) },
+        expiresAt: new Date(Date.now() + 300_000).toISOString(),
+      },
+      201,
+    );
   }
 
   private findTimesheet(employeeId: string): Timesheet {
@@ -903,7 +999,7 @@ export class FakeApi {
 
   private getLeaveCalendarMonth(month: string): LeaveCalendarMonth {
     const isHr = this.accounts.some(
-      ({ employeeId, role }) => employeeId === this.ownEmployeeId && role === 'HR',
+      ({ employeeId, role }) => employeeId === this.ownEmployeeId && role !== 'EMPLOYEE',
     );
     const day = new Date(`${month}-01T00:00:00Z`);
     const next = new Date(day);
@@ -981,7 +1077,7 @@ export class FakeApi {
       ],
       attachment: null,
       createdAt,
-      canDecide: !own || this.isOnlyActiveHr,
+      canDecide: this.canApprove(employee.id),
       canCancel: own,
       canUploadAttachment: own && type.attachmentsAllowed,
       ...fields,
@@ -1026,17 +1122,7 @@ export class FakeApi {
     }
     const at = new Date().toISOString();
     if (action === 'attachment-uploads') {
-      const uploadKey = `uploads/${randomUUID()}`;
-      return ok(
-        route,
-        {
-          uploadKey,
-          url: `${S3}/`,
-          fields: { key: uploadKey, 'Content-Type': String(body['contentType']) },
-          expiresAt: new Date(Date.now() + 300_000).toISOString(),
-        },
-        201,
-      );
+      return this.createUpload(route, body);
     }
     if (action === 'attach') {
       const size = this.uploadedFiles.get(String(body['uploadKey']));
@@ -1090,7 +1176,7 @@ export class FakeApi {
     action: string | undefined,
     body: Record<string, unknown>,
   ): Promise<void> {
-    if (method === 'GET') {
+    if (method === 'GET' && id === undefined) {
       const status = url.searchParams.get('status');
       return page(
         route,
@@ -1100,6 +1186,9 @@ export class FakeApi {
     const request = this.changeRequests.find((item) => item.id === id);
     if (request === undefined) {
       return fail(route, 404, 'NOT_FOUND');
+    }
+    if (action === 'documents') {
+      return ok(route, { url: `${S3}/${request.id}`, expiresAt: new Date().toISOString() });
     }
     if (request.status !== 'PENDING') {
       return fail(route, 422, 'EMPLOYEES_CHANGE_REQUEST_NOT_PENDING');
@@ -1188,7 +1277,7 @@ export class FakeApi {
       createdAt: new Date().toISOString(),
       decidedAt: null,
       selfApproved: false,
-      canDecide: employee.id !== this.ownEmployeeId || this.isOnlyActiveHr,
+      canDecide: this.canApprove(employee.id),
     };
   }
 

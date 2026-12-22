@@ -1,3 +1,4 @@
+import { ACCOUNT_STATUSES, ACCOUNT_LANGUAGES } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +17,7 @@ import { type Observable, catchError, filter, map, of } from 'rxjs';
 import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { AuthService } from '@app/core/auth/auth.service';
+import { ROLES, type StaffRole } from '@app/core/auth/role';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
 import { DataTable } from '@app/shared/components/data-table';
@@ -26,11 +28,8 @@ import { TableCell } from '@app/shared/components/table-cell';
 import { toEnumOptions } from '@app/shared/table-config';
 import { createTable } from '@app/shared/table-state';
 import {
-  ACCOUNT_STATUSES,
   ACCOUNT_TABS,
-  LANGUAGES,
-  ROLES,
-  type StaffRole,
+  ROLE_ICONS,
   type UserAccount,
 } from '@app/features/administration/models/account';
 import { AccountInviter } from '@app/features/administration/services/account-inviter';
@@ -73,7 +72,9 @@ export class AccountsPage {
 
   protected readonly tabs = ACCOUNT_TABS;
   protected readonly ownEmail = inject(AuthService).user()?.email ?? null;
+  protected readonly statuses = ACCOUNT_STATUSES;
   protected readonly statusTone = STATUS_TONE;
+  protected readonly roleIcons = ROLE_ICONS;
   protected readonly busy = signal(false);
 
   /** Full names by employee; without them the list shows the emails. */
@@ -100,19 +101,19 @@ export class AccountsPage {
         kind: 'values',
         key: 'role',
         label: 'administration.fields.role',
-        options: toEnumOptions('Role', ROLES),
+        options: toEnumOptions('Role', Object.values(ROLES)),
       },
       {
         kind: 'values',
         key: 'language',
         label: 'administration.fields.language',
-        options: toEnumOptions('Language', LANGUAGES),
+        options: toEnumOptions('Language', Object.values(ACCOUNT_LANGUAGES)),
       },
       {
         kind: 'values',
         key: 'status',
         label: 'administration.fields.status',
-        options: toEnumOptions('AccountStatus', ACCOUNT_STATUSES),
+        options: toEnumOptions('AccountStatus', Object.values(ACCOUNT_STATUSES)),
       },
     ],
     load: (query: QueryParams<'/administration/user-accounts'>) =>
@@ -121,6 +122,13 @@ export class AccountsPage {
 
   protected getName(account: UserAccount): string {
     return (account.employeeId && this.names().get(account.employeeId)) ?? account.email;
+  }
+
+  /** Admin accounts keep their role. */
+  protected listOtherRoles(account: UserAccount): readonly StaffRole[] {
+    return account.role === ROLES.ADMIN
+      ? []
+      : [ROLES.EMPLOYEE, ROLES.HR, ROLES.MANAGER].filter((role) => role !== account.role);
   }
 
   protected invite(): void {

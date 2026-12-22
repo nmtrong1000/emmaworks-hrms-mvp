@@ -148,7 +148,10 @@ export class TimesheetMonthDto extends TimesheetPeriodDto {
   @ApiProperty({ description: 'Pending overtime requests of the counted days.' })
   readonly pendingOvertime!: number;
 
-  @ApiProperty({ description: 'Pending leave requests that touch a counted day.' })
+  @ApiProperty({
+    description:
+      'Pending leave requests, and pending requests to cancel leave, that touch a counted day.',
+  })
   readonly pendingLeave!: number;
 
   @ApiProperty({ type: [MissingCheckOutDto] })
@@ -182,8 +185,7 @@ export class EmployeeTimesheetDto {
   readonly timesheet!: TimesheetDto;
 
   @ApiProperty({
-    description:
-      'True when the logged-in HR user may correct the days: not their own, unless they are the only active HR user.',
+    description: 'True when the logged-in user may correct the days directly: never their own.',
   })
   readonly canCorrect!: boolean;
 
