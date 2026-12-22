@@ -1,5 +1,5 @@
 ---
-version: 9
+version: 10
 status: active
 date: 2026-12-22
 ---
@@ -70,7 +70,9 @@ Rules:
 | **Administration** | — (supports the other five) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays to count days; sensitive HR data needs an audit log |
 
 ### 4.1 Employees
-- Employee profile: personal info, contact, gender (male or female, as on the national ID), department, position, shift, start date, status (active / resigned), last working day.
+- Employee profile: personal info, contact, gender (male or female, as on the national ID), national ID with its issue date and issue place, place of birth registration and place of residence as on the national ID, degrees, department, position, shift, start date, status (active / resigned), last working day.
+- **Degrees:** an employee can have several, each with its name, school and graduation year. HR edits them; the employee sees their own and asks to change them through a profile change request.
+- **Scan from file:** HR fills the employee form from the national ID card or a degree instead of typing each field (5.10).
 - Departments and positions, set by Admin.
 - Upload documents to the profile (ID copy, degrees). Contract scans belong to Contracts. The employee can view and download their own documents but cannot change them.
 - Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date.
@@ -95,6 +97,7 @@ Rules:
 - Contracts of each employee: probation, definite term, indefinite term, each with its salary, allowances, appendices and signed scans. HR manages them; the employee views their own and downloads the signed scans but cannot change them.
 - Allowance types, set by Admin.
 - Word templates, uploaded by HR. The system fills one in and makes the contract or appendix file (`.docx`).
+- **Scan from file:** HR fills the contract and appendix forms from the signed paper (5.10).
 - Reminders on the dashboard for HR: contracts about to end or already ended, and active employees without a contract.
 - The module gives the contract type and the official contract start date of an employee to the other modules. The profile only shows them.
 
@@ -262,6 +265,20 @@ Rules:
 - **Payslip:** shows paid days and the pay for them, each allowance, overtime pay, night pay, each added item, each insurance, personal income tax, each other deduction and net pay. The PDF password is the last 6 digits of the employee's national ID.
 - **Accountant:** the monthly timesheet export stays, so the accountant can still run payroll and HR can compare the two results.
 
+### 5.10 Scan from file
+- **Forms:** create employee and edit employee have two actions, "Scan national ID" and "Scan degree". The contract form and the appendix form have one, "Scan from file". HR picks the action, so the system knows the kind of document.
+- **Files:** a national ID card takes two files, its front and its back, each an image or a one-page PDF. Any other document takes one file, at most 20 pages. Each file is JPG, PNG or PDF, at most 10 MB; other formats such as HEIC are refused, and HR converts them first.
+- **National ID card:** only the Căn cước card issued from 1 July 2024 is read. An older card is refused, and HR types its fields.
+- **What each document fills:**
+  - National ID card: national ID number, full name, date of birth, gender, place of birth registration, place of residence, issue date, issue place.
+  - Degree: one degree with its name, school and graduation year.
+  - Labour contract: contract number, type, start date, end date, salary, and the allowances whose name matches an allowance type.
+  - Contract appendix: the changed terms and the date they apply from.
+- **HR still fills** what is not on the documents: employee code, email, department, position, shift, role, and an allowance that matches no type.
+- **Check before saving:** the form fills itself, and nothing is saved until HR checks it and saves it; the usual validation and audit log apply. A field the system is unsure of is highlighted; a field it cannot read stays blank. A file of the wrong kind fills nothing and shows a message.
+- **Edit form:** when the document differs from a saved value, the form shows both and HR keeps or replaces each.
+- **Not stored:** the file only fills the form. To keep a document on the profile, HR uploads it as in 4.1; a signed scan goes on the contract as in 5.8.
+
 ## 6. Compliance (before go-live)
 
 - Prepare the **impact assessment for transferring personal data abroad**, because the database is hosted by Supabase in Singapore (Decree 13/2023, PDP Law 2026).
@@ -269,6 +286,11 @@ Rules:
 - Inform employees how their personal data is processed.
 
 ## Changelog
+
+### Version 10 — 2026-12-22
+
+- **Scan from file:** HR fills the employee, contract and appendix forms from the national ID card, a degree, a contract or an appendix, then checks and saves.
+- **Profile:** new fields from the Căn cước card: place of birth registration and place of residence. The national ID issue date and issue place are listed. Degrees are a list on the profile.
 
 ### Version 9 — 2026-12-22
 
