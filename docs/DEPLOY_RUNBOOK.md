@@ -10,7 +10,7 @@ How to deploy Emmaworks to staging from a developer machine. CI checks every cha
 | API (NestJS) | API Gateway + Lambda, `ap-southeast-1` | `https://api.hrms-staging.emmaworks.store` |
 | Login | Cognito user pool, `ap-southeast-1` | Used by the web app |
 | Email | SES identity of `emmaworks.store`, `ap-southeast-1` | Sends from `no-reply@emmaworks.store` |
-| Scheduled Jobs | Lambda run daily at 01:00 Asia/Ho_Chi_Minh by EventBridge Scheduler | Data clean-up |
+| Scheduled Jobs | Lambda run by EventBridge Scheduler, times in Asia/Ho_Chi_Minh | Data clean-up (01:00), approval reminder (08:00), missing check-out reminder (20:00), annual leave grant (1 January) |
 | Database | Supabase project `emmaworks-staging`, Singapore | Reached by the API only |
 
 AWS resources are in two CDK stacks:

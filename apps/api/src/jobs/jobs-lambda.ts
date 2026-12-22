@@ -3,6 +3,7 @@ import { INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { requestContext } from '@api/common/logging/request-context';
+import { ApprovalReminderJob } from './approval-reminder.job';
 import { CleanupJob } from './cleanup.job';
 import { CheckoutReminderJob } from './checkout-reminder.job';
 import { LeaveYearlyJob } from './leave-yearly.job';
@@ -16,6 +17,7 @@ const JOBS: Readonly<
   Partial<Record<string, (context: INestApplicationContext) => Promise<unknown>>>
 > = {
   cleanup: (context) => context.get(CleanupJob).run(),
+  'approval-reminder': (context) => context.get(ApprovalReminderJob).run(),
   'checkout-reminder': (context) => context.get(CheckoutReminderJob).run(),
   'leave-yearly': (context) => context.get(LeaveYearlyJob).run(),
 };

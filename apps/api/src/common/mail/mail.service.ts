@@ -5,6 +5,17 @@ import type { Role } from '@api/common/auth/role';
 import { renderMail } from './mail-templates';
 import { type MailLanguage, translate } from './mail-translations';
 
+const APPROVAL_KINDS = ['leave', 'profileChange', 'correction', 'overtime'] as const;
+
+type ApprovalKind = (typeof APPROVAL_KINDS)[number];
+
+const APPROVAL_PAGES: Readonly<Record<ApprovalKind, string>> = {
+  leave: '/approvals/leave',
+  profileChange: '/approvals',
+  correction: '/approvals/corrections',
+  overtime: '/approvals/overtime',
+};
+
 export interface Mail {
   readonly to: string;
   readonly subject: string;
@@ -20,14 +31,6 @@ export interface InvitationMail {
   readonly validDays: number;
 }
 
-export interface ProfileChangeSubmittedMail {
-  readonly to: string;
-  readonly language: MailLanguage;
-  readonly employeeName: string;
-  readonly employeeCode: string;
-  readonly fields: readonly string[];
-}
-
 export interface ProfileChangeDecidedMail {
   readonly to: string;
   readonly language: MailLanguage;
@@ -41,19 +44,20 @@ export interface MissingCheckoutReminderMail {
   readonly workDate: string;
 }
 
+/** How many requests of each kind wait for the approver. */
+export type PendingRequests = Readonly<Record<ApprovalKind, number>>;
+
+export interface PendingApprovalsMail {
+  readonly to: string;
+  readonly language: MailLanguage;
+  readonly pending: PendingRequests;
+}
+
 export interface LeaveMailRequest {
   readonly leaveTypeName: string;
   readonly startDate: string;
   readonly endDate: string;
   readonly days: string;
-}
-
-export interface LeaveSubmittedMail extends LeaveMailRequest {
-  readonly to: string;
-  readonly language: MailLanguage;
-  readonly employeeName: string;
-  readonly employeeCode: string;
-  readonly reason: string;
 }
 
 export interface LeaveDecidedMail extends LeaveMailRequest {
@@ -111,18 +115,6 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  async sendProfileChangeSubmitted(mail: ProfileChangeSubmittedMail): Promise<void> {
-    const rendered = renderMail('profile-change-submitted', mail.language, {
-      employee: mail.employeeName,
-      code: mail.employeeCode,
-      fields: mail.fields
-        .map((field) => translate(mail.language, `enums.ProfileChangeField.${field}`))
-        .join(', '),
-      url: `${this.config.webUrl}/approvals`,
-    });
-    await this.sender.send({ to: mail.to, ...rendered });
-  }
-
   async sendProfileChangeDecided(mail: ProfileChangeDecidedMail): Promise<void> {
     const url = `${this.config.webUrl}/profile`;
     const rendered =
@@ -144,13 +136,17 @@ export class MailService {
     await this.sender.send({ to: mail.to, ...rendered });
   }
 
-  async sendLeaveSubmitted(mail: LeaveSubmittedMail): Promise<void> {
-    const rendered = renderMail('leave-submitted', mail.language, {
-      employee: mail.employeeName,
-      code: mail.employeeCode,
-      leave: describeLeave(mail.language, mail),
-      reason: mail.reason,
-      url: `${this.config.webUrl}/approvals/leave`,
+  /** The button opens the page of the first kind that has a request. */
+  async sendPendingApprovals(mail: PendingApprovalsMail): Promise<void> {
+    const kinds = APPROVAL_KINDS.filter((kind) => mail.pending[kind] > 0);
+    const rendered = renderMail('pending-approvals', mail.language, {
+      count: kinds.reduce((total, kind) => total + mail.pending[kind], 0),
+      kinds: kinds
+        .map((kind) =>
+          translate(mail.language, `email.pendingApprovals.${kind}`, { count: mail.pending[kind] }),
+        )
+        .join(', '),
+      url: `${this.config.webUrl}${APPROVAL_PAGES[kinds[0]]}`,
     });
     await this.sender.send({ to: mail.to, ...rendered });
   }

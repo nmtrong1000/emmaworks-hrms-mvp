@@ -4,11 +4,10 @@ import { type MailLanguage, translate } from './mail-translations';
 
 export const MAIL_TEMPLATES = [
   'invitation',
-  'profile-change-submitted',
   'profile-change-approved',
   'profile-change-rejected',
   'missing-checkout-reminder',
-  'leave-submitted',
+  'pending-approvals',
   'leave-approved',
   'leave-rejected',
 ] as const;

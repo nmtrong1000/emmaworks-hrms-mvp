@@ -8,7 +8,8 @@ const VALUES = {
   url: 'https://hrms.example/login',
   employee: 'Nguyễn Văn An',
   code: 'NV001',
-  fields: 'Số CCCD, Ngân hàng',
+  count: 5,
+  kinds: '4 nghỉ phép, 1 sửa công',
   reason: 'Số CCCD sai',
   leave: 'Nghỉ phép năm, 10/08/2027 – 11/08/2027 (2 ngày)',
 };
@@ -62,11 +63,11 @@ describe('renderMail', () => {
       },
     );
 
-    it('when HR is told in Vietnamese that a profile change was sent, then the email is filled', () => {
-      const mail = renderMail('profile-change-submitted', 'VI', VALUES);
+    it('when HR is told in Vietnamese about pending requests, then the email is filled', () => {
+      const mail = renderMail('pending-approvals', 'VI', VALUES);
 
-      expect(mail.subject).toBe('Yêu cầu thay đổi hồ sơ của Nguyễn Văn An');
-      expect(mail.text).toContain('Thông tin cần thay đổi: Số CCCD, Ngân hàng');
+      expect(mail.subject).toBe('Bạn có 5 yêu cầu chờ duyệt');
+      expect(mail.text).toContain('Bạn có 5 yêu cầu chờ duyệt: 4 nghỉ phép, 1 sửa công.');
     });
 
     it('when the employee is told in English that a profile change was rejected, then the email is filled', () => {

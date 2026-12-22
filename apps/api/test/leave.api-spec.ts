@@ -844,7 +844,7 @@ describe('AC-7.08 a request is cancelled and its days return', () => {
   });
 });
 
-describe('AC-7.09 the approver and the requester get emails in their own language', () => {
+describe('AC-7.09 the requester gets the decision in their own language', () => {
   let an: Staff;
 
   beforeEach(async () => {
@@ -852,17 +852,6 @@ describe('AC-7.09 the approver and the requester get emails in their own languag
     await world.prisma.userAccount.update({
       where: { id: an.actor.accountId },
       data: { language: 'EN' },
-    });
-  });
-
-  describe('given An reads English and Mai reads Vietnamese', () => {
-    it('when An asks for leave, then Mai gets an email in Vietnamese', async () => {
-      await submitOk(an.actor, { startDate: '2027-09-13', endDate: '2027-09-13' });
-
-      expect(world.mail.sent.map(({ to, subject }) => ({ to, subject }))).toEqual([
-        { to: 'mai@emmaworks.store', subject: 'Yêu cầu nghỉ phép của Nguyễn Văn An' },
-      ]);
-      expect(world.mail.sent[0].text).toContain('Phép năm, 13/09/2027 (1 ngày)');
     });
   });
 

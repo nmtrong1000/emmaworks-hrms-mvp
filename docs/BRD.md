@@ -1,5 +1,5 @@
 ---
-version: 12
+version: 13
 status: active
 date: 2026-12-22
 ---
@@ -92,7 +92,7 @@ Rules:
 - Every type of leave the company grants, set by Admin (for example annual, sick, unpaid). Each type has its policy: maximum days per request (or none), a paid / unpaid flag, whether it accepts attachments and a color for the leave calendar. Only annual leave has yearly days and a balance; how they are earned (entitlement and carry-over) is set by Admin too. Paid personal leave (Labour Code Art. 115) is one type per event.
 - The employee submits a leave request for themselves only, with a reason; HR approves or rejects it. A request shows the requester, the leave type, the dates, the reason and its status.
 - Each request keeps its decision and its history: who changed its status and when.
-- The leave balance updates automatically. An email is sent on submit and on decision.
+- The leave balance updates automatically. Emails follow 5.5.
 - Leave calendar: a month with who is off, the public holidays, the make-up working days and the birthdays of employees.
 
 ### 4.4 Contracts
@@ -202,8 +202,11 @@ Rules:
 
 ### 5.5 Notifications (email)
 - Invitation to a new user.
-- Leave request submitted → everyone who can approve it. Decision → the requester.
-- Profile change request submitted → everyone who can approve it. Decision → the requester.
+- Pending requests → the approvers, at 08:00 (Asia/Ho_Chi_Minh) on every working day of the company calendar. One email per approver with the number of leave, profile change, attendance correction and overtime requests that wait, those of earlier days included. No email when nothing waits; a new request alone sends none.
+  - Requests of Employees go to the HR users, or to the Managers when no HR user is active.
+  - Requests of HR users and Managers go to the Managers, their own included.
+  - *Example:* An sends 100 requests on Friday 2027-03-05: HR users Lan and Mai get one email each on Monday 2027-03-08 at 08:00, Manager Hùng none.
+- Decision on a leave or profile change request → the requester.
 - Daily reminder for a missing check-out.
 - Payslip, as a PDF with a password → the employee, after HR locks the pay period.
 
@@ -304,6 +307,10 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 13 — 2026-12-22
+
+- **Emails:** a new request is no longer emailed. Every working day at 08:00 each approver gets one email with the number of requests that wait, attendance correction and overtime included. An Employee's requests go to the Managers only when no HR user is active. Who can approve does not change.
 
 ### Version 12 — 2026-12-22
 

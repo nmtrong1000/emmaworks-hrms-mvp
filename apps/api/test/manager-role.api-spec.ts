@@ -531,21 +531,19 @@ describe('AC-18.09 HR sets Employees to resigned, a Manager anyone else', () => 
   });
 });
 
-describe('AC-18.14 a new request is emailed to the users who can approve it, not to the sender', () => {
-  describe('given Lan and Mai are HR users and Hùng and Hoa are Managers', () => {
-    it.each<[RequestKind, Name, Name[]]>([
-      ['leave', 'an', ['hoa', 'hung', 'lan', 'mai']],
-      ['leave', 'mai', ['hoa', 'hung']],
-      ['leave', 'hung', ['hoa']],
-      ['profile change', 'an', ['hoa', 'hung', 'lan', 'mai']],
-      ['profile change', 'mai', ['hoa', 'hung']],
-      ['profile change', 'hung', ['hoa']],
-    ])('when a %s request of %s is sent, then %j get an email', async (kind, sender, names) => {
+describe('a new request waits for the daily email', () => {
+  describe('given An is an Employee and Mai is an HR user', () => {
+    it.each<[RequestKind, Name]>([
+      ['leave', 'an'],
+      ['leave', 'mai'],
+      ['profile change', 'an'],
+      ['profile change', 'mai'],
+      ['correction', 'an'],
+      ['overtime', 'an'],
+    ])('when a %s request of %s is sent, then nobody is emailed', async (kind, sender) => {
       await sendRequest(kind, sender);
 
-      expect(world.mail.sent.map(({ to }) => to).sort()).toEqual(
-        names.map((name) => `${name}@emmaworks.store`),
-      );
+      expect(world.mail.sent).toEqual([]);
     });
   });
 });

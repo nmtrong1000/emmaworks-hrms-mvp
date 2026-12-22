@@ -14,13 +14,6 @@
       "expiry": "The temporary password expires in {days} days. The first time you log in, you set your own password.",
       "action": "Log in"
     },
-    "profileChangeSubmitted": {
-      "subject": "Profile change request from {employee}",
-      "heading": "A profile change request is waiting",
-      "intro": "{employee} ({code}) asks to change their profile. Please approve or reject it.",
-      "fieldsLabel": "Fields to change",
-      "action": "Open approvals"
-    },
     "profileChangeApproved": {
       "subject": "Your profile change request was approved",
       "heading": "Your profile change request was approved",
@@ -40,13 +33,15 @@
       "intro": "Our records show that you checked in on {date} but have no check-out time.",
       "action": "Open attendance"
     },
-    "leaveSubmitted": {
-      "subject": "Leave request from {employee}",
-      "heading": "A leave request is waiting for you",
-      "intro": "{employee} ({code}) has sent a leave request. Please approve or reject it.",
-      "leaveLabel": "Leave",
-      "reasonLabel": "Reason",
-      "action": "Open approvals"
+    "pendingApprovals": {
+      "subject": "Requests waiting for your approval: {count}",
+      "heading": "Requests waiting for your approval",
+      "intro": "Requests waiting for you: {count} ({kinds}).",
+      "action": "Open approvals",
+      "leave": "{count} leave",
+      "profileChange": "{count} profile change",
+      "correction": "{count} attendance correction",
+      "overtime": "{count} overtime"
     },
     "leaveApproved": {
       "subject": "Your leave request was approved",
@@ -68,29 +63,6 @@
       "HR": "HR",
       "MANAGER": "Manager",
       "EMPLOYEE": "Employee"
-    },
-    "ProfileChangeField": {
-      "code": "Employee code",
-      "fullName": "Full name",
-      "workEmail": "Work email",
-      "departmentId": "Department",
-      "positionId": "Position",
-      "shiftId": "Shift",
-      "shiftEffectiveFrom": "Shift start date",
-      "documents": "Documents",
-      "dateOfBirth": "Date of birth",
-      "gender": "Gender",
-      "phone": "Phone",
-      "address": "Address",
-      "nationalIdNumber": "National ID number",
-      "nationalIdIssueDate": "National ID date of issue",
-      "nationalIdIssuePlace": "National ID place of issue",
-      "bankName": "Bank",
-      "bankAccountNumber": "Bank account number",
-      "bankAccountHolder": "Account holder",
-      "startDate": "Start date",
-      "contractType": "Contract type",
-      "officialStartDate": "Official contract date"
     }
   }
 }

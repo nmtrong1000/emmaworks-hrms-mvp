@@ -34,7 +34,7 @@ export class ScheduledJobs extends Construct {
 
     this.function = new Function(this, 'Function', {
       description:
-        'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler',
+        'Daily jobs: data clean-up, approval and missing check-out reminders, run by EventBridge Scheduler',
       runtime: Runtime.NODEJS_24_X,
       architecture: Architecture.ARM_64,
       handler: 'index.handler',
@@ -76,6 +76,19 @@ export class ScheduledJobs extends Construct {
       }),
       target: new LambdaInvoke(this.function, {
         input: ScheduleTargetInput.fromObject({ job: 'cleanup' }),
+        retryAttempts: 2,
+      }),
+    });
+
+    new Schedule(this, 'ApprovalReminderSchedule', {
+      description: 'Pending requests reminder; the job skips days off',
+      schedule: ScheduleExpression.cron({
+        hour: '8',
+        minute: '0',
+        timeZone: TimeZone.ASIA_HO_CHI_MINH,
+      }),
+      target: new LambdaInvoke(this.function, {
+        input: ScheduleTargetInput.fromObject({ job: 'approval-reminder' }),
         retryAttempts: 2,
       }),
     });
