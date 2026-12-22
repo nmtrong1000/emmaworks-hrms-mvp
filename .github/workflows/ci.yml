@@ -1,10 +1,10 @@
-# Checks every pull request and every push to main. It does not deploy: staging is deployed by hand.
+# Checks every pull request, merged with main, and only the parts its files touch. It does not deploy:
+# staging is deployed by hand.
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,9 +14,60 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+      api: ${{ steps.files.outputs.api }}
+      e2e: ${{ steps.files.outputs.e2e }}
+    steps:
+      # The merge commit of the pull request and its parents, to compare it with main.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      # The end-to-end tests fake the API, so only the web app changes their result.
+      - name: See which parts changed
+        id: files
+        run: |
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          code=false api=false e2e=false
+          while IFS= read -r file; do
+            case "$file" in
+              *.md | docs/*) ;;
+              apps/api/*) code=true api=true ;;
+              apps/web/*) code=true e2e=true ;;
+              infra/*) code=true ;;
+              *) code=true api=true e2e=true ;;
+            esac
+          done <<< "$files"
+          printf '%s\n' "code=$code" "api=$api" "e2e=$e2e" | tee -a "$GITHUB_OUTPUT"
+
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check
+        run: pnpm format:check
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       db:
         image: postgres:17-alpine
@@ -58,9 +109,6 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Format check
-        run: pnpm format:check
-
       - name: Type check
         run: pnpm typecheck
 
@@ -76,30 +124,67 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      # The API tests migrate their own database, emmaworks_test; this one is for the end-to-end tests.
-      - name: Apply migrations to the end-to-end tests' database
-        run: pnpm --filter @emmaworks/api exec prisma migrate deploy
-
+      # They create and migrate their own database, emmaworks_test.
       - name: API tests
+        if: needs.changes.outputs.api == 'true'
         run: pnpm --filter @emmaworks/api run test:api
 
-      # Before the end-to-end tests: they start the API with `nest start`, which empties apps/api/dist.
       - name: Synthesize the staging stack
         working-directory: infra
         env:
           CDK_DEFAULT_ACCOUNT: '000000000000'
         run: pnpm exec cdk synth --quiet
 
+  # The slowest part: a draft does not run it, and GitHub does not merge a draft.
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true' && !github.event.pull_request.draft
+    name: e2e (${{ matrix.shard }} of 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # One failed part does not hide the failures of the others.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    services:
+      # Only for the health check of the API; the tests fake its other answers.
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: emmaworks
+          POSTGRES_PASSWORD: emmaworks
+          POSTGRES_DB: emmaworks
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U emmaworks"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
       - name: Install Playwright browser
         run: pnpm --filter @emmaworks/web exec playwright install --with-deps chromium
 
       - name: End-to-end tests
-        run: pnpm --filter @emmaworks/web run e2e
+        run: pnpm --filter @emmaworks/web run e2e --shard=${{ matrix.shard }}/4
 
       - name: Keep the Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: apps/web/playwright-report/
           retention-days: 7
