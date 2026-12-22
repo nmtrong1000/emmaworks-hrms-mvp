@@ -21,7 +21,8 @@
       "download": "Download",
       "upload": "Upload",
       "close": "Close",
-      "edit": "Edit"
+      "edit": "Edit",
+      "add": "Add"
     },
     "paginator": {
       "pageSize": "Rows:",
@@ -80,8 +81,8 @@
       "rejectTitle": "Reject {name}'s request",
       "reason": "Reason for rejection",
       "approveTitle": "Approve {name}'s request?",
-      "selfApproved": "Self-approved (only HR user)",
-      "waitingOther": "Waiting for another HR user",
+      "selfApproved": "Self-approved",
+      "waitingOther": "Waiting for a Manager",
       "rejected": "Request rejected.",
       "tabs": {
         "profileChanges": "Profile changes",
@@ -99,7 +100,8 @@
     "Role": {
       "ADMIN": "Admin",
       "HR": "HR",
-      "EMPLOYEE": "Employee"
+      "EMPLOYEE": "Employee",
+      "MANAGER": "Manager"
     },
     "EmployeeStatus": {
       "ACTIVE": "Active",
@@ -183,7 +185,14 @@
       "bankAccountHolder": "Account holder",
       "startDate": "Start date",
       "contractType": "Contract type",
-      "officialStartDate": "Official contract date"
+      "officialStartDate": "Official contract date",
+      "code": "Employee code",
+      "fullName": "Full name",
+      "workEmail": "Work email",
+      "departmentId": "Department",
+      "positionId": "Position",
+      "shiftId": "Shift",
+      "shiftEffectiveFrom": "Shift from"
     },
     "LeaveRequestStatus": {
       "PENDING": "Pending",
@@ -197,13 +206,17 @@
     },
     "LeaveCancelCause": {
       "EMPLOYEE": "Cancelled by the employee",
-      "HR": "Cancelled by HR",
+      "HR": "Cancelled by HR or a Manager",
       "RESIGNATION": "Cancelled on resignation"
     },
     "LeaveDayPart": {
       "FULL_DAY": "Full day",
       "MORNING": "Morning off",
       "AFTERNOON": "Afternoon off"
+    },
+    "ProfileChangeDocumentAction": {
+      "ADD": "Add",
+      "DELETE": "Delete"
     }
   },
   "errors": {
@@ -219,24 +232,23 @@
     "RATE_LIMITED": "Too many requests. Please try again in a few minutes.",
     "ADMINISTRATION_DEPARTMENT_IN_USE": "Cannot delete: employees still belong to this department.",
     "ADMINISTRATION_POSITION_IN_USE": "Cannot delete: employees still hold this position.",
-    "EMPLOYEES_OWN_PROFILE": "You cannot edit your own profile.",
+    "EMPLOYEES_OWN_PROFILE": "You cannot edit your own profile. Send a change request.",
     "EMPLOYEES_HAS_ACCOUNT": "A profile with an account cannot be deleted. Set the employee to resigned instead.",
     "EMPLOYEES_RESIGNED": "This employee has resigned.",
     "ADMINISTRATION_OWN_ACCOUNT": "You cannot deactivate or change the role of your own account.",
     "ADMINISTRATION_ACCOUNT_CLOSED": "The account of a resigned employee cannot be activated again.",
     "ADMINISTRATION_ACCOUNT_NOT_ACTIVE": "The account is deactivated.",
-    "ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED": "A role can change only between HR and Employee.",
+    "ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED": "A role can change only between Employee, HR and Manager.",
     "ADMINISTRATION_INVITATION_ACCEPTED": "The user has logged in and set a password; no new invitation is needed.",
     "ADMINISTRATION_INVITATION_NOT_SENT": "The account was created but the invitation email was not sent. Send the invitation again.",
     "EMPLOYEES_NATIONAL_ID_MISMATCH": "The national ID number does not fit the date of birth or gender. Please check it.",
     "EMPLOYEES_NATIONAL_ID_TAKEN": "Another employee has this national ID number.",
-    "EMPLOYEES_OWN_DOCUMENTS": "Another HR user manages your documents.",
+    "EMPLOYEES_OWN_DOCUMENTS": "You cannot edit your own documents. Send a change request.",
     "EMPLOYEES_DOCUMENT_INVALID": "This file is not allowed: PDF, DOC, DOCX, JPG or PNG only, up to 10 MB.",
     "EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS": "You already have a pending request. Wait for it or cancel it first.",
     "EMPLOYEES_CHANGE_REQUEST_EMPTY": "The request does not change anything.",
     "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "This request has already been decided.",
-    "EMPLOYEES_CHANGE_REQUEST_OWN": "Another HR user decides on your request.",
-    "EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY": "Only HR asks to change their own contract.",
+    "EMPLOYEES_CHANGE_REQUEST_OWN": "A Manager decides on your request.",
     "UPLOAD_FAILED": "The file could not be uploaded. Please try again.",
     "ADMINISTRATION_SHIFT_ENDS_BEFORE_START": "A shift must end after it starts, on the same day.",
     "ADMINISTRATION_SHIFT_IN_USE": "Employees have or had this shift, so it cannot be deleted.",
@@ -249,7 +261,7 @@
     "ATTENDANCE_DATE_IN_FUTURE": "Only today and earlier days can be shown.",
     "ATTENDANCE_CORRECTION_PENDING_EXISTS": "A correction request is already pending for this date.",
     "ATTENDANCE_REQUEST_NOT_PENDING": "This request has already been decided.",
-    "ATTENDANCE_REQUEST_OWN": "Another HR user must decide on your attendance.",
+    "ATTENDANCE_REQUEST_OWN": "A Manager decides on your request.",
     "ATTENDANCE_REQUEST_INVALID_DATE": "The attendance time must be on the selected date.",
     "ATTENDANCE_REQUEST_INVALID_TIME": "The end time must follow the start time, and neither may be in the future.",
     "ATTENDANCE_REQUEST_OVERLAP": "This overtime interval overlaps another request.",
@@ -280,13 +292,19 @@
     "LEAVE_TYPE_INACTIVE": "This leave type is no longer in use.",
     "LEAVE_NOT_PENDING": "This request has already been handled.",
     "LEAVE_NOT_CANCELLABLE": "It cannot be cancelled: the request has started or been handled. Please contact HR.",
-    "LEAVE_OWN_REQUEST": "Another HR user handles your request.",
+    "LEAVE_OWN_REQUEST": "A Manager decides on your request.",
     "LEAVE_OPENING_BALANCE_LOCKED": "The employee has sent a leave request, so the opening balance cannot change.",
     "LEAVE_OPENING_BALANCE_ON_PROBATION": "The employee is on probation and has no annual leave to enter an opening balance for.",
     "LEAVE_ATTACHMENTS_NOT_ALLOWED": "This leave type does not accept attachments.",
     "LEAVE_ATTACHMENT_INVALID": "The file is not valid: PDF, JPG or PNG only, up to 10 MB.",
     "LEAVE_REQUEST_ENDED": "Files can be added until the last day of an open request.",
-    "LEAVE_CALENDAR_OUT_OF_RANGE": "The leave calendar runs from last year to next year."
+    "LEAVE_CALENDAR_OUT_OF_RANGE": "The leave calendar runs from last year to next year.",
+    "ADMINISTRATION_LAST_MANAGER": "This is the only Manager. Give another user the Manager role first.",
+    "EMPLOYEES_NOT_EDITABLE": "You may not change the data of this person.",
+    "ATTENDANCE_NOT_EDITABLE": "You may not change the attendance of this person.",
+    "LEAVE_NOT_EDITABLE": "You may not change the leave of this person.",
+    "EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED": "You can only ask to change your personal details.",
+    "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "The document to delete is no longer on the profile. Reject this request."
   },
   "validation": {
     "invalid": "Invalid value.",

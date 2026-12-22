@@ -1,5 +1,8 @@
 import { type ValidatorFn, Validators } from '@angular/forms';
 
+/** Days in steps of half a day, with a comma or a point; the API takes at most 99.5. */
+export const HALF_DAYS_PATTERN = /^\d{1,2}([.,][05])?$/;
+
 /** Plain functions, so forms do not pass unbound methods. */
 export const required: ValidatorFn = (control) => Validators.required(control);
 /** Angular's email rule plus a dot in the domain, as the API's `IsEmail` asks. */

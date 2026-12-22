@@ -160,7 +160,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change the role of a user between HR and Employee */
+        /** Change the role of a user to Employee, HR or Manager */
         patch: operations["AdministrationController_changeRole"];
         trace?: never;
     };
@@ -302,6 +302,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/profile-change-requests/{id}/documents/{documentId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to a document of a pending request */
+        get: operations["EmployeesController_getRequestDocumentLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employees/profile-change-requests/{id}/approve": {
         parameters: {
             query?: never;
@@ -399,7 +416,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Invite the employee with an HR or Employee account */
+        /** Invite the employee as Employee, HR or Manager */
         post: operations["EmployeesController_inviteEmployee"];
         delete?: never;
         options?: never;
@@ -989,6 +1006,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/document-uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a 5-minute form to upload a document for your change request */
+        post: operations["MeController_createOwnUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/profile-change-requests": {
         parameters: {
             query?: never;
@@ -999,8 +1033,25 @@ export interface paths {
         /** List your own profile change requests */
         get: operations["MeController_listOwnRequests"];
         put?: never;
-        /** Ask HR to change some of your personal details */
+        /** Ask to change your profile; HR and Managers also their shift and documents */
         post: operations["MeController_submitRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/profile-change-requests/{id}/documents/{documentId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to a document of your pending request */
+        get: operations["MeController_getOwnRequestDocumentLink"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1389,7 +1440,7 @@ export interface components {
             endTime: string;
         };
         /** @enum {string} */
-        Role: "ADMIN" | "HR" | "EMPLOYEE";
+        Role: "ADMIN" | "HR" | "MANAGER" | "EMPLOYEE";
         /** @enum {string} */
         AccountStatus: "ACTIVE" | "DEACTIVATED" | "CLOSED";
         /**
@@ -1420,7 +1471,7 @@ export interface components {
             language: components["schemas"]["Language"];
         };
         /** @enum {string} */
-        StaffRole: "HR" | "EMPLOYEE";
+        StaffRole: "HR" | "MANAGER" | "EMPLOYEE";
         ChangeRoleDto: {
             role: components["schemas"]["StaffRole"];
         };
@@ -1500,13 +1551,25 @@ export interface components {
         /** @enum {string} */
         ProfileChangeRequestStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
         /** @enum {string} */
-        ProfileChangeField: "dateOfBirth" | "gender" | "phone" | "address" | "nationalIdNumber" | "nationalIdIssueDate" | "nationalIdIssuePlace" | "bankName" | "bankAccountNumber" | "bankAccountHolder" | "startDate" | "contractType" | "officialStartDate";
+        ProfileChangeField: "code" | "fullName" | "workEmail" | "departmentId" | "positionId" | "dateOfBirth" | "gender" | "phone" | "address" | "nationalIdNumber" | "nationalIdIssueDate" | "nationalIdIssuePlace" | "bankName" | "bankAccountNumber" | "bankAccountHolder" | "startDate" | "contractType" | "officialStartDate" | "shiftId" | "shiftEffectiveFrom";
         ProfileChangeDto: {
             field: components["schemas"]["ProfileChangeField"];
-            /** @description The value on the profile now; null when the request is no longer pending. */
+            /** @description The value on the profile now, by name for a department, position or shift; null when the request is no longer pending. */
             currentValue: string | null;
             /** @description Null clears the value. */
             proposedValue: string | null;
+        };
+        /** @enum {string} */
+        ProfileChangeDocumentAction: "ADD" | "DELETE";
+        /** @enum {string} */
+        DocumentType: "LABOUR_CONTRACT" | "CONTRACT_APPENDIX" | "ID_CARD_COPY" | "DEGREE_OR_CERTIFICATE" | "OTHER";
+        ProfileChangeDocumentDto: {
+            /** Format: uuid */
+            id: string;
+            action: components["schemas"]["ProfileChangeDocumentAction"];
+            type: components["schemas"]["DocumentType"];
+            fileName: string;
+            sizeBytes: number;
         };
         ProfileChangeRequestDto: {
             /** Format: uuid */
@@ -1517,15 +1580,22 @@ export interface components {
             employeeName: string;
             status: components["schemas"]["ProfileChangeRequestStatus"];
             changes: components["schemas"]["ProfileChangeDto"][];
+            documents: components["schemas"]["ProfileChangeDocumentDto"][];
             rejectionReason: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             decidedAt: string | null;
-            /** @description The only active HR user approved their own request. */
+            /** @description A Manager approved their own request. */
             selfApproved: boolean;
-            /** @description True when the logged-in HR user may approve or reject it now. */
+            /** @description True when the logged-in user may approve or reject it now. */
             canDecide: boolean;
+        };
+        DownloadLinkDto: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         RejectProfileChangeRequestDto: {
             /** @example Số CCCD sai */
@@ -1607,10 +1677,12 @@ export interface components {
             bankAccountNumber: string | null;
             bankAccountHolder: string | null;
             account: components["schemas"]["EmployeeAccountDto"] | null;
-            /** @description True for the logged-in HR user, who cannot edit it. */
+            /** @description True for the logged-in user, who changes it only through a request. */
             isOwnProfile: boolean;
-            /** @description True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user. */
-            canChangeShift: boolean;
+            /** @description True when the logged-in user may change the profile, shift, documents, attendance and opening leave balance directly. */
+            canEdit: boolean;
+            /** @description True when the logged-in user may set the employee to resigned. */
+            canResign: boolean;
         };
         CreateEmployeeDto: {
             /** Format: date */
@@ -1746,8 +1818,6 @@ export interface components {
              */
             contentType: "application/pdf" | "application/msword" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "image/jpeg" | "image/png";
         };
-        /** @enum {string} */
-        DocumentType: "LABOUR_CONTRACT" | "CONTRACT_APPENDIX" | "ID_CARD_COPY" | "DEGREE_OR_CERTIFICATE" | "OTHER";
         EmployeeDocumentDto: {
             /** Format: uuid */
             id: string;
@@ -1764,12 +1834,6 @@ export interface components {
             uploadKey: string;
             type: components["schemas"]["DocumentType"];
             fileName: string;
-        };
-        DownloadLinkDto: {
-            /** Format: uri */
-            url: string;
-            /** Format: date-time */
-            expiresAt: string;
         };
         /** @enum {string} */
         CalendarDayType: "WORKING_DAY" | "REST_DAY" | "DAY_OFF";
@@ -1808,7 +1872,7 @@ export interface components {
             employeeCode: string;
             fullName: string;
             departmentName: string;
-            /** @description True when the logged-in HR user may correct the day: not their own, unless they are the only active HR user. */
+            /** @description True when the logged-in user may correct the day directly: never their own. */
             canCorrect: boolean;
         };
         AttendanceDayDto: {
@@ -1992,7 +2056,7 @@ export interface components {
             pendingCorrections: number;
             /** @description Pending overtime requests of the counted days. */
             pendingOvertime: number;
-            /** @description Pending leave requests that touch a counted day. */
+            /** @description Pending leave requests, and pending requests to cancel leave, that touch a counted day. */
             pendingLeave: number;
             missingCheckOuts: components["schemas"]["MissingCheckOutDto"][];
             /** @description True when nothing is pending or missing and a day is counted. */
@@ -2041,7 +2105,7 @@ export interface components {
         };
         EmployeeTimesheetDto: {
             timesheet: components["schemas"]["TimesheetDto"];
-            /** @description True when the logged-in HR user may correct the days: not their own, unless they are the only active HR user. */
+            /** @description True when the logged-in user may correct the days directly: never their own. */
             canCorrect: boolean;
             /** @description The counted days, oldest first. */
             days: components["schemas"]["TimesheetDayDto"][];
@@ -2180,7 +2244,7 @@ export interface components {
             attachment: components["schemas"]["LeaveAttachmentDto"] | null;
             /** Format: date-time */
             createdAt: string;
-            /** @description True when the logged-in HR user may approve or reject it. */
+            /** @description True when the logged-in user may approve or reject it. */
             canDecide: boolean;
             /** @description True when the logged-in user may cancel it. */
             canCancel: boolean;
@@ -2262,7 +2326,7 @@ export interface components {
             status: components["schemas"]["EntitlementStatus"];
             /** @description True when HR entered the days at go-live; they include carry-over. */
             openingBalance: boolean;
-            /** @description True while HR may still enter or change the opening balance. */
+            /** @description True while the logged-in HR user or Manager may enter or change the opening balance. */
             openingBalanceEditable: boolean;
             /**
              * @description Days granted for the year; "0" when not calculated.
@@ -2318,53 +2382,6 @@ export interface components {
             id: string;
             role: components["schemas"]["Role"];
         };
-        OwnProfileDto: {
-            /** Format: uuid */
-            id: string;
-            code: string;
-            fullName: string;
-            /** Format: email */
-            workEmail: string;
-            /** Format: date */
-            dateOfBirth: string | null;
-            /** @description Null only on profiles made before it was required. */
-            gender: components["schemas"]["Gender"] | null;
-            phone: string | null;
-            address: string | null;
-            /** Format: uuid */
-            departmentId: string;
-            departmentName: string;
-            /** Format: uuid */
-            positionId: string;
-            positionName: string;
-            /** Format: date */
-            startDate: string;
-            /**
-             * Format: date
-             * @description Start of the official contract; null while on probation or not yet entered.
-             */
-            officialStartDate: string | null;
-            contractType: components["schemas"]["ContractType"];
-            status: components["schemas"]["EmployeeStatus"];
-            /** Format: date */
-            lastWorkingDay: string | null;
-            /** @description 12 digits. HR and the employee only. */
-            nationalIdNumber: string | null;
-            /** Format: date */
-            nationalIdIssueDate: string | null;
-            nationalIdIssuePlace: string | null;
-            bankName: string | null;
-            /** @description HR and the employee only. */
-            bankAccountNumber: string | null;
-            bankAccountHolder: string | null;
-            account: components["schemas"]["EmployeeAccountDto"] | null;
-            /** @description True for the logged-in HR user, who cannot edit it. */
-            isOwnProfile: boolean;
-            /** @description True when the logged-in HR user may change the shift: the employee has not resigned, and it is not their own profile unless they are the only active HR user. */
-            canChangeShift: boolean;
-            /** @description True when the user uploads and deletes their own documents: the only active HR user. */
-            canManageDocuments: boolean;
-        };
         CreateProfileChangeRequestDto: {
             /** Format: date */
             dateOfBirth?: string | null;
@@ -2386,6 +2403,15 @@ export interface components {
             /** @example 0123456789 */
             bankAccountNumber?: string | null;
             bankAccountHolder?: string | null;
+            /** @example NV001 */
+            code?: string;
+            fullName?: string;
+            /** Format: email */
+            workEmail?: string;
+            /** Format: uuid */
+            departmentId?: string;
+            /** Format: uuid */
+            positionId?: string;
             /** Format: date */
             startDate?: string;
             contractType?: components["schemas"]["ContractType"];
@@ -2394,6 +2420,10 @@ export interface components {
              * @description Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation.
              */
             officialStartDate?: string | null;
+            shift?: components["schemas"]["AssignShiftDto"];
+            addDocuments?: components["schemas"]["CreateDocumentDto"][];
+            /** @description Your own documents. */
+            deleteDocumentIds?: string[];
         };
         AttendanceMonthDto: {
             /** @example 2027-03 */
@@ -3362,6 +3392,40 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ProfileChangeRequestDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_getRequestDocumentLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DownloadLinkDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };
@@ -4944,7 +5008,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OwnProfileDto"];
+                        data: components["schemas"]["EmployeeDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };
@@ -5034,6 +5098,41 @@ export interface operations {
             };
         };
     };
+    MeController_createOwnUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDocumentUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DocumentUploadDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     MeController_listOwnRequests: {
         parameters: {
             query?: {
@@ -5095,6 +5194,40 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ProfileChangeRequestDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_getOwnRequestDocumentLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DownloadLinkDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

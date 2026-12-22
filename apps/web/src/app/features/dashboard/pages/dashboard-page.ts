@@ -1,3 +1,4 @@
+import { HEALTH_STATUSES } from '@app/core/api/enums';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -32,7 +33,11 @@ export class DashboardPage {
 
   protected readonly apiStatus = computed((): HealthStatus | null => {
     const state = this.state();
-    return state.kind === 'loading' ? null : state.kind === 'loaded' ? state.health.status : 'DOWN';
+    return state.kind === 'loading'
+      ? null
+      : state.kind === 'loaded'
+        ? state.health.status
+        : HEALTH_STATUSES.DOWN;
   });
 
   protected readonly databaseStatus = computed((): HealthStatus | null => {
@@ -41,7 +46,7 @@ export class DashboardPage {
       ? null
       : state.kind === 'loaded'
         ? state.health.database.status
-        : 'DOWN';
+        : HEALTH_STATUSES.DOWN;
   });
 
   protected readonly databaseTime = computed((): string | null => {

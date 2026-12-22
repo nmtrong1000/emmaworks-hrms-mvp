@@ -21,7 +21,8 @@
       "download": "Tải xuống",
       "upload": "Tải lên",
       "close": "Đóng",
-      "edit": "Sửa"
+      "edit": "Sửa",
+      "add": "Thêm"
     },
     "paginator": {
       "pageSize": "Số dòng:",
@@ -80,8 +81,8 @@
       "rejectTitle": "Từ chối yêu cầu của {name}",
       "reason": "Lý do từ chối",
       "approveTitle": "Duyệt yêu cầu của {name}?",
-      "selfApproved": "Tự duyệt (nhân sự duy nhất)",
-      "waitingOther": "Chờ nhân sự khác duyệt",
+      "selfApproved": "Tự duyệt",
+      "waitingOther": "Chờ Quản lý duyệt",
       "rejected": "Đã từ chối yêu cầu.",
       "tabs": {
         "profileChanges": "Thay đổi hồ sơ",
@@ -99,7 +100,8 @@
     "Role": {
       "ADMIN": "Quản trị",
       "HR": "Nhân sự",
-      "EMPLOYEE": "Nhân viên"
+      "EMPLOYEE": "Nhân viên",
+      "MANAGER": "Quản lý"
     },
     "EmployeeStatus": {
       "ACTIVE": "Đang làm việc",
@@ -183,7 +185,14 @@
       "bankAccountHolder": "Chủ tài khoản",
       "startDate": "Ngày bắt đầu",
       "contractType": "Loại hợp đồng",
-      "officialStartDate": "Ngày ký hợp đồng chính thức"
+      "officialStartDate": "Ngày ký hợp đồng chính thức",
+      "code": "Mã nhân viên",
+      "fullName": "Họ và tên",
+      "workEmail": "Email công việc",
+      "departmentId": "Phòng ban",
+      "positionId": "Chức vụ",
+      "shiftId": "Ca làm việc",
+      "shiftEffectiveFrom": "Áp dụng ca từ ngày"
     },
     "LeaveRequestStatus": {
       "PENDING": "Chờ duyệt",
@@ -197,13 +206,17 @@
     },
     "LeaveCancelCause": {
       "EMPLOYEE": "Nhân viên huỷ",
-      "HR": "Nhân sự huỷ",
+      "HR": "Nhân sự hoặc Quản lý huỷ",
       "RESIGNATION": "Huỷ do nghỉ việc"
     },
     "LeaveDayPart": {
       "FULL_DAY": "Cả ngày",
       "MORNING": "Nghỉ sáng",
       "AFTERNOON": "Nghỉ chiều"
+    },
+    "ProfileChangeDocumentAction": {
+      "ADD": "Thêm",
+      "DELETE": "Xoá"
     }
   },
   "errors": {
@@ -219,24 +232,23 @@
     "RATE_LIMITED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
     "ADMINISTRATION_DEPARTMENT_IN_USE": "Không xoá được: vẫn còn nhân viên thuộc phòng ban này.",
     "ADMINISTRATION_POSITION_IN_USE": "Không xoá được: vẫn còn nhân viên giữ chức vụ này.",
-    "EMPLOYEES_OWN_PROFILE": "Bạn không thể tự sửa hồ sơ của mình.",
+    "EMPLOYEES_OWN_PROFILE": "Bạn không thể tự sửa hồ sơ của mình. Hãy gửi yêu cầu thay đổi.",
     "EMPLOYEES_HAS_ACCOUNT": "Không xoá được hồ sơ đã có tài khoản. Hãy cho nhân viên nghỉ việc.",
     "EMPLOYEES_RESIGNED": "Nhân viên này đã nghỉ việc.",
     "ADMINISTRATION_OWN_ACCOUNT": "Bạn không thể khoá hoặc đổi vai trò tài khoản của chính mình.",
     "ADMINISTRATION_ACCOUNT_CLOSED": "Tài khoản của nhân viên đã nghỉ việc không thể mở lại.",
     "ADMINISTRATION_ACCOUNT_NOT_ACTIVE": "Tài khoản đang bị khoá.",
-    "ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED": "Chỉ đổi được vai trò giữa Nhân sự và Nhân viên.",
+    "ADMINISTRATION_ROLE_CHANGE_NOT_ALLOWED": "Chỉ đổi được vai trò giữa Nhân viên, Nhân sự và Quản lý.",
     "ADMINISTRATION_INVITATION_ACCEPTED": "Người dùng đã đăng nhập và đặt mật khẩu, không cần gửi lại lời mời.",
     "ADMINISTRATION_INVITATION_NOT_SENT": "Đã tạo tài khoản nhưng chưa gửi được email mời. Hãy gửi lại lời mời.",
     "EMPLOYEES_NATIONAL_ID_MISMATCH": "Số CCCD không khớp với ngày sinh hoặc giới tính. Vui lòng kiểm tra lại.",
     "EMPLOYEES_NATIONAL_ID_TAKEN": "Số CCCD này đã thuộc về một nhân viên khác.",
-    "EMPLOYEES_OWN_DOCUMENTS": "Tài liệu của bạn do một nhân sự khác quản lý.",
+    "EMPLOYEES_OWN_DOCUMENTS": "Bạn không thể tự sửa tài liệu của mình. Hãy gửi yêu cầu thay đổi.",
     "EMPLOYEES_DOCUMENT_INVALID": "Tệp không hợp lệ: chỉ nhận PDF, DOC, DOCX, JPG, PNG, tối đa 10 MB.",
     "EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS": "Bạn đang có một yêu cầu chờ duyệt. Hãy chờ duyệt hoặc huỷ yêu cầu đó trước.",
     "EMPLOYEES_CHANGE_REQUEST_EMPTY": "Yêu cầu chưa thay đổi thông tin nào.",
     "EMPLOYEES_CHANGE_REQUEST_NOT_PENDING": "Yêu cầu này đã được xử lý.",
-    "EMPLOYEES_CHANGE_REQUEST_OWN": "Yêu cầu của bạn do một nhân sự khác duyệt.",
-    "EMPLOYEES_CHANGE_REQUEST_CONTRACT_HR_ONLY": "Chỉ nhân sự mới gửi yêu cầu đổi hợp đồng của mình.",
+    "EMPLOYEES_CHANGE_REQUEST_OWN": "Yêu cầu của bạn do Quản lý duyệt.",
     "UPLOAD_FAILED": "Không tải được tệp lên. Vui lòng thử lại.",
     "ADMINISTRATION_SHIFT_ENDS_BEFORE_START": "Giờ kết thúc ca phải sau giờ bắt đầu, trong cùng một ngày.",
     "ADMINISTRATION_SHIFT_IN_USE": "Ca này đang hoặc đã được gán cho nhân viên nên không xoá được.",
@@ -249,7 +261,7 @@
     "ATTENDANCE_DATE_IN_FUTURE": "Chỉ xem được hôm nay và các ngày trước.",
     "ATTENDANCE_CORRECTION_PENDING_EXISTS": "Ngày này đã có một yêu cầu sửa công đang chờ duyệt.",
     "ATTENDANCE_REQUEST_NOT_PENDING": "Yêu cầu này đã được xử lý.",
-    "ATTENDANCE_REQUEST_OWN": "Yêu cầu của bạn phải do nhân sự khác duyệt.",
+    "ATTENDANCE_REQUEST_OWN": "Yêu cầu của bạn do Quản lý duyệt.",
     "ATTENDANCE_REQUEST_INVALID_DATE": "Giờ chấm công phải thuộc ngày đã chọn.",
     "ATTENDANCE_REQUEST_INVALID_TIME": "Giờ ra phải sau giờ vào và không được ở tương lai.",
     "ATTENDANCE_REQUEST_OVERLAP": "Thời gian tăng ca bị trùng với một yêu cầu khác.",
@@ -280,13 +292,19 @@
     "LEAVE_TYPE_INACTIVE": "Loại nghỉ này đã ngừng sử dụng.",
     "LEAVE_NOT_PENDING": "Yêu cầu này đã được xử lý.",
     "LEAVE_NOT_CANCELLABLE": "Không huỷ được: yêu cầu đã bắt đầu hoặc đã được xử lý. Hãy liên hệ nhân sự.",
-    "LEAVE_OWN_REQUEST": "Yêu cầu của bạn phải do nhân sự khác xử lý.",
+    "LEAVE_OWN_REQUEST": "Yêu cầu của bạn do Quản lý duyệt.",
     "LEAVE_OPENING_BALANCE_LOCKED": "Nhân viên đã gửi yêu cầu nghỉ phép nên không sửa được số dư đầu kỳ.",
     "LEAVE_OPENING_BALANCE_ON_PROBATION": "Nhân viên đang thử việc nên chưa có phép năm để nhập số dư đầu kỳ.",
     "LEAVE_ATTACHMENTS_NOT_ALLOWED": "Loại nghỉ này không nhận tệp đính kèm.",
     "LEAVE_ATTACHMENT_INVALID": "Tệp không hợp lệ: chỉ nhận PDF, JPG, PNG, tối đa 10 MB.",
     "LEAVE_REQUEST_ENDED": "Chỉ thêm được tệp đến hết ngày nghỉ cuối của yêu cầu chưa đóng.",
-    "LEAVE_CALENDAR_OUT_OF_RANGE": "Lịch nghỉ chỉ xem được từ năm trước đến năm sau."
+    "LEAVE_CALENDAR_OUT_OF_RANGE": "Lịch nghỉ chỉ xem được từ năm trước đến năm sau.",
+    "ADMINISTRATION_LAST_MANAGER": "Đây là Quản lý duy nhất. Hãy giao vai trò Quản lý cho người khác trước.",
+    "EMPLOYEES_NOT_EDITABLE": "Bạn không có quyền xử lý dữ liệu của người này.",
+    "ATTENDANCE_NOT_EDITABLE": "Bạn không có quyền xử lý chấm công của người này.",
+    "LEAVE_NOT_EDITABLE": "Bạn không có quyền xử lý phép của người này.",
+    "EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED": "Bạn chỉ gửi được yêu cầu đổi thông tin cá nhân.",
+    "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "Tài liệu cần xoá không còn trên hồ sơ. Hãy từ chối yêu cầu này."
   },
   "validation": {
     "invalid": "Giá trị không hợp lệ.",

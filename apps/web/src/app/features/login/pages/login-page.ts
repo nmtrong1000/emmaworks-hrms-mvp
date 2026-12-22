@@ -8,6 +8,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Busy } from '@app/shared/directives/busy';
 import { toAuthError, type AuthErrorCode } from '@app/core/auth/auth-error';
+import { SIGN_IN_STEPS } from '@app/core/auth/cognito-client';
 import { AuthService } from '@app/core/auth/auth.service';
 import { IdleSignOut } from '@app/core/auth/idle-sign-out';
 import { email, required } from '@app/shared/validators';
@@ -57,7 +58,7 @@ export class LoginPage {
     const { email, password } = this.form.getRawValue();
     try {
       const result = await this.auth.signIn(email.trim(), password);
-      if (result === 'NEW_PASSWORD_REQUIRED') {
+      if (result === SIGN_IN_STEPS.NEW_PASSWORD_REQUIRED) {
         await this.router.navigate(['/login', 'new-password'], {
           queryParams: { returnUrl: this.returnUrl() },
         });

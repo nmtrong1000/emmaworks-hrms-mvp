@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AuthError, AuthErrorCode, toAuthError } from './auth-error';
-import { CognitoClient, type Session, type SignInStep } from './cognito-client';
+import { CognitoClient, SIGN_IN_STEPS, type Session, type SignInStep } from './cognito-client';
 import { type Role, getRoleFromGroups } from './role';
 
 export interface AuthUser {
@@ -8,7 +8,7 @@ export interface AuthUser {
   readonly role: Role;
 }
 
-export type SignInResult = 'DONE' | 'NEW_PASSWORD_REQUIRED';
+export type SignInResult = Exclude<SignInStep, 'OTHER'>;
 
 function toUser(session: Session | null): AuthUser | null {
   if (session === null || typeof session.idToken.email !== 'string') {
@@ -94,12 +94,12 @@ export class AuthService {
     } catch (error: unknown) {
       throw toAuthError(error);
     }
-    if (step === 'NEW_PASSWORD_REQUIRED') {
+    if (step === SIGN_IN_STEPS.NEW_PASSWORD_REQUIRED) {
       this.newPasswordPending.set(true);
-      return 'NEW_PASSWORD_REQUIRED';
+      return SIGN_IN_STEPS.NEW_PASSWORD_REQUIRED;
     }
     this.newPasswordPending.set(false);
-    if (step !== 'DONE') {
+    if (step !== SIGN_IN_STEPS.DONE) {
       await this.signOut();
       throw new AuthError(AuthErrorCode.UNKNOWN);
     }
@@ -109,6 +109,6 @@ export class AuthService {
       throw new AuthError(AuthErrorCode.NO_ROLE);
     }
     this.currentUser.set(user);
-    return 'DONE';
+    return SIGN_IN_STEPS.DONE;
   }
 }

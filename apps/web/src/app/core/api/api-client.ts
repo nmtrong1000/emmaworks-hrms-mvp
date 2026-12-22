@@ -85,7 +85,7 @@ function readPagination(body: unknown): Pagination {
       }
     }
   }
-  throw new ApiError('UNKNOWN', 200);
+  throw new ApiError(ClientErrorCode.UNKNOWN, 200);
 }
 
 function getErrorCode(body: unknown): string | null {
@@ -124,7 +124,8 @@ function getErrorDetails(body: unknown): ApiErrorDetail[] {
 }
 
 function toApiError(response: HttpErrorResponse): ApiError {
-  const code = getErrorCode(response.error) ?? STATUS_CODES[response.status] ?? 'UNKNOWN';
+  const code =
+    getErrorCode(response.error) ?? STATUS_CODES[response.status] ?? ClientErrorCode.UNKNOWN;
   return new ApiError(code, response.status, getErrorDetails(response.error));
 }
 
@@ -228,7 +229,7 @@ export class ApiClient {
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- T comes from the path's schema.
   private readData<T>(body: unknown): T {
     if (!hasData(body)) {
-      throw new ApiError('UNKNOWN', 200);
+      throw new ApiError(ClientErrorCode.UNKNOWN, 200);
     }
     // The generated schema describes this path's `data`; the API is the source of the contract.
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions

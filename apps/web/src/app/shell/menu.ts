@@ -1,4 +1,4 @@
-import type { Role } from '@app/core/auth/role';
+import { ROLES, type Role } from '@app/core/auth/role';
 
 export interface MenuItem {
   readonly path: string;
@@ -8,109 +8,124 @@ export interface MenuItem {
   readonly group: 'own' | 'manage' | 'admin';
 }
 
-const EVERYONE: readonly Role[] = ['ADMIN', 'HR', 'EMPLOYEE'];
-const STAFF: readonly Role[] = ['HR', 'EMPLOYEE'];
-
 export const MENU_ITEMS: readonly MenuItem[] = [
-  { path: '', label: 'shell.menu.home', icon: 'home', roles: EVERYONE, group: 'own' },
+  {
+    path: '',
+    label: 'shell.menu.home',
+    icon: 'home',
+    roles: [ROLES.ADMIN, ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE],
+    group: 'own',
+  },
   {
     path: 'attendance',
     label: 'shell.menu.attendance',
     icon: 'schedule',
-    roles: STAFF,
+    roles: [ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE],
     group: 'own',
   },
-  { path: 'leave', label: 'shell.menu.leave', icon: 'beach_access', roles: STAFF, group: 'own' },
+  {
+    path: 'leave',
+    label: 'shell.menu.leave',
+    icon: 'beach_access',
+    roles: [ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE],
+    group: 'own',
+  },
   {
     path: 'leave-calendar',
     label: 'shell.menu.leaveCalendar',
     icon: 'calendar_month',
-    roles: STAFF,
+    roles: [ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE],
     group: 'own',
   },
-  { path: 'profile', label: 'shell.menu.profile', icon: 'badge', roles: STAFF, group: 'own' },
+  {
+    path: 'profile',
+    label: 'shell.menu.profile',
+    icon: 'badge',
+    roles: [ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE],
+    group: 'own',
+  },
   {
     path: 'employees',
     label: 'shell.menu.employees',
     icon: 'groups',
-    roles: ['HR'],
+    roles: [ROLES.HR, ROLES.MANAGER],
     group: 'manage',
   },
   {
     path: 'policies',
     label: 'shell.menu.policies',
     icon: 'policy',
-    roles: ['HR'],
+    roles: [ROLES.HR, ROLES.MANAGER],
     group: 'manage',
   },
   {
     path: 'team-attendance',
     label: 'shell.menu.teamAttendance',
     icon: 'fact_check',
-    roles: ['HR'],
+    roles: [ROLES.HR, ROLES.MANAGER],
     group: 'manage',
   },
   {
     path: 'approvals',
     label: 'shell.menu.approvals',
     icon: 'task_alt',
-    roles: ['HR'],
+    roles: [ROLES.HR, ROLES.MANAGER],
     group: 'manage',
   },
   {
     path: 'timesheets',
     label: 'shell.menu.timesheets',
     icon: 'summarize',
-    roles: ['HR'],
+    roles: [ROLES.HR, ROLES.MANAGER],
     group: 'manage',
   },
   {
     path: 'accounts',
     label: 'shell.menu.accounts',
     icon: 'manage_accounts',
-    roles: ['ADMIN'],
+    roles: [ROLES.ADMIN],
     group: 'admin',
   },
   {
     path: 'departments',
     label: 'shell.menu.departments',
     icon: 'account_tree',
-    roles: ['ADMIN'],
+    roles: [ROLES.ADMIN],
     group: 'admin',
   },
   {
     path: 'positions',
     label: 'shell.menu.positions',
     icon: 'work',
-    roles: ['ADMIN'],
+    roles: [ROLES.ADMIN],
     group: 'admin',
   },
   {
     path: 'shifts',
     label: 'shell.menu.shifts',
     icon: 'event_repeat',
-    roles: ['ADMIN'],
+    roles: [ROLES.ADMIN],
     group: 'admin',
   },
   {
     path: 'calendar',
     label: 'shell.menu.calendar',
     icon: 'event',
-    roles: ['ADMIN'],
+    roles: [ROLES.ADMIN],
     group: 'admin',
   },
   {
     path: 'leave-settings',
     label: 'shell.menu.leaveSettings',
     icon: 'beach_access',
-    roles: ['ADMIN'],
+    roles: [ROLES.ADMIN],
     group: 'admin',
   },
   {
     path: 'audit-log',
     label: 'shell.menu.auditLog',
     icon: 'history',
-    roles: ['ADMIN'],
+    roles: [ROLES.ADMIN],
     group: 'admin',
   },
 ];
