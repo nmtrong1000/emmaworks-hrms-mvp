@@ -62,8 +62,7 @@ export class ApiFunction extends Construct {
         APP_ENV: props.settings.name,
         APP_LOG_LEVEL: props.settings.apiLogLevel,
         DB_URL_PARAM: databaseUrlParam,
-        // One for the open transaction, one for the queries it calls: with 1 they wait for each other.
-        DB_POOL_MAX: '2',
+        DB_POOL_MAX: '1',
         COLUMN_KEY_PARAM: columnKeyParam,
         DOCUMENTS_BUCKET: props.fileStorage.bucket.bucketName,
         COGNITO_USER_POOL_ID: props.userPool.userPoolId,

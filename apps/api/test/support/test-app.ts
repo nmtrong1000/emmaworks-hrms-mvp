@@ -67,8 +67,8 @@ export const TEST_COLUMN_KEY = Buffer.alloc(32, 7).toString('base64');
 
 export function setTestSettings(): void {
   process.env['DB_URL'] = getTestDatabaseUrl();
-  // As on Lambda, so a request that needs more connections fails here too.
-  process.env['DB_POOL_MAX'] = '2';
+  // As on Lambda, so a request that needs a second connection fails here too.
+  process.env['DB_POOL_MAX'] = '1';
   process.env['COGNITO_USER_POOL_ID'] = USER_POOL_ID;
   process.env['COGNITO_CLIENT_ID'] = CLIENT_ID;
   process.env['COLUMN_KEY'] = TEST_COLUMN_KEY;

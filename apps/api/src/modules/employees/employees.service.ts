@@ -100,8 +100,8 @@ export class EmployeesService {
     await this.employeesQueries.refuseTakenNationalId(details.nationalIdNumber, null);
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      const employee = await this.prisma.$transaction(async (client) => {
-        const created = await client.employee.create({
+      const employee = await this.prisma.transaction(async () => {
+        const created = await this.prisma.employee.create({
           data: {
             code: input.code,
             fullName: input.fullName,
@@ -114,8 +114,8 @@ export class EmployeesService {
             contractType: input.contractType,
           },
         });
-        await this.shifts.assignFirstShift(client, created, input.shiftId, actorAccountId);
-        await this.auditLog.record(client, {
+        await this.shifts.assignFirstShift(created, input.shiftId, actorAccountId);
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.CREATE,
           entityType: AuditEntityType.EMPLOYEE,
@@ -171,8 +171,8 @@ export class EmployeesService {
       await this.administration.changeEmailForEmployee(id, input.workEmail, actorAccountId);
     }
     try {
-      const employee = await this.prisma.$transaction(async (client) => {
-        const updated = await client.employee.update({
+      const employee = await this.prisma.transaction(async () => {
+        const updated = await this.prisma.employee.update({
           where: { id },
           data: {
             code: input.code,
@@ -186,7 +186,7 @@ export class EmployeesService {
             contractType: input.contractType,
           },
         });
-        await this.auditLog.record(client, {
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.UPDATE,
           entityType: AuditEntityType.EMPLOYEE,
@@ -232,12 +232,12 @@ export class EmployeesService {
     }
     const actorAccountId = await findAccountId(this.prisma, actor);
     await this.administration.closeForEmployee(id, actorAccountId);
-    const employee = await this.prisma.$transaction(async (client) => {
-      const updated = await client.employee.update({
+    const employee = await this.prisma.transaction(async () => {
+      const updated = await this.prisma.employee.update({
         where: { id },
         data: { status: EmployeeStatus.RESIGNED, lastWorkingDay: parseDay(lastWorkingDay) },
       });
-      await this.auditLog.record(client, {
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.EMPLOYEE,
@@ -265,9 +265,9 @@ export class EmployeesService {
     const actorAccountId = await findAccountId(this.prisma, actor);
     // Files first: if this fails, the profile stays and the delete can be tried again.
     await this.documents.deleteFilesOf([id]);
-    await this.prisma.$transaction(async (client) => {
-      await client.employee.delete({ where: { id } });
-      await this.auditLog.record(client, {
+    await this.prisma.transaction(async () => {
+      await this.prisma.employee.delete({ where: { id } });
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.DELETE,
         entityType: AuditEntityType.EMPLOYEE,
@@ -317,10 +317,9 @@ export class EmployeesService {
     await this.administration.deleteForEmployees(ids);
     // Files first: if this fails, the rows stay and the next run tries again.
     await this.documents.deleteFilesOf(ids);
-    await this.prisma.$transaction(async (client) => {
-      await client.employee.deleteMany({ where: { id: { in: ids } } });
+    await this.prisma.transaction(async () => {
+      await this.prisma.employee.deleteMany({ where: { id: { in: ids } } });
       await this.auditLog.recordMany(
-        client,
         ids.map((id) => ({
           actorAccountId: null,
           action: AuditAction.DELETE,

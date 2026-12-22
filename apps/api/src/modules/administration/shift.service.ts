@@ -36,15 +36,15 @@ export class ShiftService {
     checkTimes(input);
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      return await this.prisma.$transaction(async (client) => {
-        const created = await client.shift.create({
+      return await this.prisma.transaction(async () => {
+        const created = await this.prisma.shift.create({
           data: {
             name: input.name,
             startMinute: toMinutes(input.startTime),
             endMinute: toMinutes(input.endTime),
           },
         });
-        await this.auditLog.record(client, {
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.CREATE,
           entityType: AuditEntityType.SHIFT,
@@ -66,12 +66,12 @@ export class ShiftService {
     checkTimes(input);
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      await this.prisma.$transaction(async (client) => {
-        const before = await client.shift.findUnique({ where: { id } });
+      await this.prisma.transaction(async () => {
+        const before = await this.prisma.shift.findUnique({ where: { id } });
         if (before === null) {
           throw new NotFoundException('No such shift');
         }
-        await client.shift.update({
+        await this.prisma.shift.update({
           where: { id },
           data: {
             name: input.name,
@@ -79,7 +79,7 @@ export class ShiftService {
             endMinute: toMinutes(input.endTime),
           },
         });
-        await this.auditLog.record(client, {
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.UPDATE,
           entityType: AuditEntityType.SHIFT,
@@ -99,13 +99,13 @@ export class ShiftService {
   async delete(id: string, actor: CurrentUser): Promise<void> {
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      await this.prisma.$transaction(async (client) => {
-        const shift = await client.shift.findUnique({ where: { id } });
+      await this.prisma.transaction(async () => {
+        const shift = await this.prisma.shift.findUnique({ where: { id } });
         if (shift === null) {
           throw new NotFoundException('No such shift');
         }
-        await client.shift.delete({ where: { id } });
-        await this.auditLog.record(client, {
+        await this.prisma.shift.delete({ where: { id } });
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.DELETE,
           entityType: AuditEntityType.SHIFT,

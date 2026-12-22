@@ -41,8 +41,8 @@ export class CorrectionRequestService {
     await this.attendanceQueries.refuseOutsideEmployment(employeeId, input.workDate);
     const approver = await getApprover(this.prisma, user);
     try {
-      const request = await this.prisma.$transaction(async (client) => {
-        const created = await client.correctionRequest.create({
+      const request = await this.prisma.transaction(async () => {
+        const created = await this.prisma.correctionRequest.create({
           data: {
             employeeId,
             workDate: parseDay(input.workDate),
@@ -51,7 +51,7 @@ export class CorrectionRequestService {
             reason: input.reason,
           },
         });
-        await this.auditLog.record(client, {
+        await this.auditLog.record({
           actorAccountId: approver.accountId,
           action: AuditAction.CREATE,
           entityType: AuditEntityType.CORRECTION_REQUEST,
@@ -84,11 +84,11 @@ export class CorrectionRequestService {
     const request = await this.find(id);
     if (request.employeeId !== employeeId) throw new NotFoundException('No such request');
     const approver = await getApprover(this.prisma, user);
-    const cancelled = await this.prisma.$transaction(async (client) => {
-      const saved = await this.close(client, request, {
+    const cancelled = await this.prisma.transaction(async () => {
+      const saved = await this.close(request, {
         status: CorrectionRequestStatus.CANCELLED,
       });
-      await this.recordStatus(client, request, saved, approver.accountId);
+      await this.recordStatus(request, saved, approver.accountId);
       return saved;
     });
     return this.correctionRequestQueries.get(cancelled.id, approver);
@@ -106,15 +106,14 @@ export class CorrectionRequestService {
     const workDate = formatDay(request.workDate);
     await this.attendanceQueries.refuseOutsideEmployment(request.employeeId, workDate);
     const selfApproved = isSelfApproval(approver, request.employeeId);
-    const approved = await this.prisma.$transaction(async (client) => {
-      const saved = await this.close(client, request, {
+    const approved = await this.prisma.transaction(async () => {
+      const saved = await this.close(request, {
         status: CorrectionRequestStatus.APPROVED,
         decidedByAccountId: approver.accountId,
         decidedAt: new Date(),
         selfApproved,
       });
       await this.attendance.saveCorrection(
-        client,
         {
           employeeId: request.employeeId,
           workDate,
@@ -124,7 +123,7 @@ export class CorrectionRequestService {
         },
         approver,
       );
-      await this.recordStatus(client, request, saved, approver.accountId, [
+      await this.recordStatus(request, saved, approver.accountId, [
         { field: 'selfApproved', old: false, new: selfApproved },
       ]);
       return saved;
@@ -145,14 +144,14 @@ export class CorrectionRequestService {
         'The request is no longer pending',
       );
     refuseUndecidable(approver, request.employeeId);
-    const rejected = await this.prisma.$transaction(async (client) => {
-      const saved = await this.close(client, request, {
+    const rejected = await this.prisma.transaction(async () => {
+      const saved = await this.close(request, {
         status: CorrectionRequestStatus.REJECTED,
         rejectionReason: input.reason,
         decidedByAccountId: approver.accountId,
         decidedAt: new Date(),
       });
-      await this.recordStatus(client, request, saved, approver.accountId, [
+      await this.recordStatus(request, saved, approver.accountId, [
         { field: 'rejectionReason', old: null, new: input.reason },
       ]);
       return saved;
@@ -167,11 +166,10 @@ export class CorrectionRequestService {
   }
 
   private async close(
-    client: Prisma.TransactionClient,
     request: CorrectionRequest,
     data: Prisma.CorrectionRequestUncheckedUpdateManyInput,
   ): Promise<CorrectionRequest> {
-    const result = await client.correctionRequest.updateMany({
+    const result = await this.prisma.correctionRequest.updateMany({
       where: { id: request.id, status: CorrectionRequestStatus.PENDING },
       data,
     });
@@ -180,17 +178,16 @@ export class CorrectionRequestService {
         AttendanceErrorCode.REQUEST_NOT_PENDING,
         'The request is no longer pending',
       );
-    return client.correctionRequest.findUniqueOrThrow({ where: { id: request.id } });
+    return this.prisma.correctionRequest.findUniqueOrThrow({ where: { id: request.id } });
   }
 
   private async recordStatus(
-    client: Prisma.TransactionClient,
     before: CorrectionRequest,
     after: CorrectionRequest,
     actorAccountId: string | null,
     extra: readonly AuditChange[] = [],
   ): Promise<void> {
-    await this.auditLog.record(client, {
+    await this.auditLog.record({
       actorAccountId,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.CORRECTION_REQUEST,

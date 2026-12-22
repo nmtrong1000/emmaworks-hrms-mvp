@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
-import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { formatHalfDays, formatOptionalDay, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
@@ -62,21 +61,17 @@ export class EntitlementService {
    * policy of now. It runs before Admin changes the policy, so the rows already granted keep the
    * old one, and on 1 January for the year that ends.
    */
-  async freezeYear(
-    client: DatabaseClient,
-    year: number,
-    actorAccountId: string | null,
-  ): Promise<void> {
+  async freezeYear(year: number, actorAccountId: string | null): Promise<void> {
     const policy = await this.leaveTypeQueries.getPolicyValues();
     const profiles = await this.leaveProfileQueries.list(EmployeeStatus.ACTIVE);
     // An opening balance saved meanwhile is not overwritten. Ids in order, so two freezes cannot
     // deadlock.
     for (const id of profiles.map((profile) => profile.id).sort()) {
-      await takeLock(client, LockArea.LEAVE, id);
+      await takeLock(this.prisma, LockArea.LEAVE, id);
     }
     const rows = new Map(
       (
-        await client.leaveEntitlement.findMany({
+        await this.prisma.leaveEntitlement.findMany({
           where: { year, employeeId: { in: profiles.map(({ id }) => id) } },
         })
       ).map((row) => [row.employeeId, row]),
@@ -84,26 +79,26 @@ export class EntitlementService {
     for (const profile of profiles) {
       const row = rows.get(profile.id) ?? null;
       if (!keepsRow(profile, year, row)) {
-        await this.save(client, profile, year, policy, row, actorAccountId);
+        await this.save(profile, year, policy, row, actorAccountId);
       }
     }
   }
 
   async grantYear(year: number): Promise<{ granted: number; notCalculated: number }> {
-    await this.prisma.$transaction((client) => this.freezeYear(client, year - 1, null));
+    await this.prisma.transaction(() => this.freezeYear(year - 1, null));
     const policy = await this.leaveTypeQueries.getPolicyValues();
     const profiles = await this.leaveProfileQueries.list(EmployeeStatus.ACTIVE);
     let granted = 0;
     let notCalculated = 0;
     for (const profile of profiles) {
-      const saved = await this.prisma.$transaction(async (client) => {
+      const saved = await this.prisma.transaction(async () => {
         // An opening balance HR saves meanwhile is kept, not overwritten.
-        await takeLock(client, LockArea.LEAVE, profile.id);
-        const row = await client.leaveEntitlement.findUnique({
+        await takeLock(this.prisma, LockArea.LEAVE, profile.id);
+        const row = await this.prisma.leaveEntitlement.findUnique({
           where: { employeeId_year: { employeeId: profile.id, year } },
         });
         if (row?.source === LeaveEntitlementSource.OPENING_BALANCE) return row;
-        return this.save(client, profile, year, policy, row, null);
+        return this.save(profile, year, policy, row, null);
       });
       if (saved === null) {
         notCalculated += 1;
@@ -127,16 +122,16 @@ export class EntitlementService {
       );
     }
     const policy = await this.leaveTypeQueries.getPolicyValues();
-    await this.prisma.$transaction(async (client) => {
+    await this.prisma.transaction(async () => {
       // The employee's leave requests wait, so none is sent between the check and the save.
-      await takeLock(client, LockArea.LEAVE, profile.id);
+      await takeLock(this.prisma, LockArea.LEAVE, profile.id);
       if (!(await this.entitlementQueries.isOpeningBalanceEditable(profile, year))) {
         throw new BusinessException(
           LeaveErrorCode.OPENING_BALANCE_LOCKED,
           'The employee has sent a leave request; the opening balance cannot change',
         );
       }
-      const before = await client.leaveEntitlement.findUnique({
+      const before = await this.prisma.leaveEntitlement.findUnique({
         where: { employeeId_year: { employeeId: profile.id, year } },
       });
       const data = {
@@ -147,17 +142,16 @@ export class EntitlementService {
         officialStartDate:
           profile.officialStartDate === null ? null : parseDay(profile.officialStartDate),
       };
-      const after = await client.leaveEntitlement.upsert({
+      const after = await this.prisma.leaveEntitlement.upsert({
         where: { employeeId_year: { employeeId: profile.id, year } },
         create: { employeeId: profile.id, year, ...data },
         update: data,
       });
-      await this.recordChange(client, before, after, actorAccountId);
+      await this.recordChange(before, after, actorAccountId);
     });
   }
 
   private async save(
-    client: DatabaseClient,
     profile: LeaveProfile,
     year: number,
     policy: LeavePolicyValues,
@@ -167,22 +161,21 @@ export class EntitlementService {
     const data = calculateRow(profile, year, policy);
     if (data === null) {
       if (before !== null) {
-        await client.leaveEntitlement.delete({ where: { id: before.id } });
-        await this.recordChange(client, before, null, actorAccountId);
+        await this.prisma.leaveEntitlement.delete({ where: { id: before.id } });
+        await this.recordChange(before, null, actorAccountId);
       }
       return null;
     }
-    const after = await client.leaveEntitlement.upsert({
+    const after = await this.prisma.leaveEntitlement.upsert({
       where: { employeeId_year: { employeeId: profile.id, year } },
       create: { employeeId: profile.id, year, ...data },
       update: data,
     });
-    await this.recordChange(client, before, after, actorAccountId);
+    await this.recordChange(before, after, actorAccountId);
     return after;
   }
 
   private async recordChange(
-    client: DatabaseClient,
     before: LeaveEntitlement | null,
     after: LeaveEntitlement | null,
     actorAccountId: string | null,
@@ -198,7 +191,7 @@ export class EntitlementService {
     if (row === null) {
       return;
     }
-    await this.auditLog.record(client, {
+    await this.auditLog.record({
       actorAccountId,
       action:
         before === null

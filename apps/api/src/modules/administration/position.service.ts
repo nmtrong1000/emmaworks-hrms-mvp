@@ -21,9 +21,9 @@ export class PositionService {
   async create(name: string, actor: CurrentUser): Promise<PositionDto> {
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      return await this.prisma.$transaction(async (client) => {
-        const created = await client.position.create({ data: { name } });
-        await this.auditLog.record(client, {
+      return await this.prisma.transaction(async () => {
+        const created = await this.prisma.position.create({ data: { name } });
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.CREATE,
           entityType: AuditEntityType.POSITION,
@@ -43,13 +43,13 @@ export class PositionService {
   async rename(id: string, name: string, actor: CurrentUser): Promise<PositionDto> {
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      await this.prisma.$transaction(async (client) => {
-        const before = await client.position.findUnique({ where: { id } });
+      await this.prisma.transaction(async () => {
+        const before = await this.prisma.position.findUnique({ where: { id } });
         if (before === null) {
           throw new NotFoundException('No such position');
         }
-        await client.position.update({ where: { id }, data: { name } });
-        await this.auditLog.record(client, {
+        await this.prisma.position.update({ where: { id }, data: { name } });
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.UPDATE,
           entityType: AuditEntityType.POSITION,
@@ -69,13 +69,13 @@ export class PositionService {
   async delete(id: string, actor: CurrentUser): Promise<void> {
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      await this.prisma.$transaction(async (client) => {
-        const position = await client.position.findUnique({ where: { id } });
+      await this.prisma.transaction(async () => {
+        const position = await this.prisma.position.findUnique({ where: { id } });
         if (position === null) {
           throw new NotFoundException('No such position');
         }
-        await client.position.delete({ where: { id } });
-        await this.auditLog.record(client, {
+        await this.prisma.position.delete({ where: { id } });
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.DELETE,
           entityType: AuditEntityType.POSITION,

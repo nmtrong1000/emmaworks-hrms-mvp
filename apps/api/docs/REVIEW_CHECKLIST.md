@@ -88,7 +88,7 @@
 
 - [ ] Every schema change comes with a migration.
 - [ ] A migration is never edited after it is merged.
-- [ ] Writes that must succeed together run in `$transaction`.
+- [ ] Writes that must succeed together run in `prisma.transaction`.
 - [ ] Queries `select` only the fields they need.
 - [ ] List queries use `take` and `skip`, or a cursor.
 - [ ] Timestamps use `@db.Timestamptz`.

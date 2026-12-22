@@ -2,7 +2,6 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { findAccountId } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
-import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { isWeekend, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
@@ -70,10 +69,10 @@ export class WorkingCalendarService {
   ): Promise<WorkingCalendarEntryDto> {
     checkDates(input);
     const actorAccountId = await findAccountId(this.prisma, actor);
-    return this.prisma.$transaction(async (client) => {
-      await this.refuseOverlap(client, input, null);
-      const created = await client.workingCalendarEntry.create({ data: toData(input) });
-      await this.auditLog.record(client, {
+    return this.prisma.transaction(async () => {
+      await this.refuseOverlap(input, null);
+      const created = await this.prisma.workingCalendarEntry.create({ data: toData(input) });
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.CREATE,
         entityType: AuditEntityType.WORKING_CALENDAR_ENTRY,
@@ -92,17 +91,17 @@ export class WorkingCalendarService {
   ): Promise<WorkingCalendarEntryDto> {
     checkDates(input);
     const actorAccountId = await findAccountId(this.prisma, actor);
-    return this.prisma.$transaction(async (client) => {
-      const before = await client.workingCalendarEntry.findUnique({ where: { id } });
+    return this.prisma.transaction(async () => {
+      const before = await this.prisma.workingCalendarEntry.findUnique({ where: { id } });
       if (before === null) {
         throw new NotFoundException('No such working calendar entry');
       }
-      await this.refuseOverlap(client, input, id);
-      const updated = await client.workingCalendarEntry.update({
+      await this.refuseOverlap(input, id);
+      const updated = await this.prisma.workingCalendarEntry.update({
         where: { id },
         data: toData(input),
       });
-      await this.auditLog.record(client, {
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.WORKING_CALENDAR_ENTRY,
@@ -115,13 +114,13 @@ export class WorkingCalendarService {
 
   async delete(id: string, actor: CurrentUser): Promise<void> {
     const actorAccountId = await findAccountId(this.prisma, actor);
-    await this.prisma.$transaction(async (client) => {
-      const entry = await client.workingCalendarEntry.findUnique({ where: { id } });
+    await this.prisma.transaction(async () => {
+      const entry = await this.prisma.workingCalendarEntry.findUnique({ where: { id } });
       if (entry === null) {
         throw new NotFoundException('No such working calendar entry');
       }
-      await client.workingCalendarEntry.delete({ where: { id } });
-      await this.auditLog.record(client, {
+      await this.prisma.workingCalendarEntry.delete({ where: { id } });
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.DELETE,
         entityType: AuditEntityType.WORKING_CALENDAR_ENTRY,
@@ -132,13 +131,12 @@ export class WorkingCalendarService {
   }
 
   private async refuseOverlap(
-    client: DatabaseClient,
     input: SaveWorkingCalendarEntryDto,
     ownId: string | null,
   ): Promise<void> {
     // One calendar change at a time, so two cannot both pass the overlap check.
-    await takeLock(client, LockArea.WORKING_CALENDAR);
-    const other = await client.workingCalendarEntry.findFirst({
+    await takeLock(this.prisma, LockArea.WORKING_CALENDAR);
+    const other = await this.prisma.workingCalendarEntry.findFirst({
       where: {
         ...buildOverlapFilter(input.startDate, input.endDate),
         ...(ownId === null ? {} : { id: { not: ownId } }),

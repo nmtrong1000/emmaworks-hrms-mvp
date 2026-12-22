@@ -2,7 +2,6 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { canApprove } from '@api/common/auth/approver';
 import { findOwnEmployeeId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
-import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import {
   CalendarDayType,
@@ -164,7 +163,7 @@ export class EntitlementQueries {
     year: number,
     canEnterOpening: boolean,
   ): Promise<LeaveBalanceDto> {
-    const balance = await this.getBalance(this.prisma, profile, year);
+    const balance = await this.getBalance(profile, year);
     const editable = canEnterOpening && (await this.isOpeningBalanceEditable(profile, year));
     return {
       year,
@@ -185,15 +184,15 @@ export class EntitlementQueries {
    * worked out as `readRow` gives it; so is the year before while it has not ended, for a balance
    * of next year. A year that has ended uses its saved row only: 1 January saves it.
    */
-  async getBalance(client: DatabaseClient, profile: LeaveProfile, year: number): Promise<Balance> {
-    const saved = await client.leaveEntitlement.findMany({
+  async getBalance(profile: LeaveProfile, year: number): Promise<Balance> {
+    const saved = await this.prisma.leaveEntitlement.findMany({
       where: { employeeId: profile.id, year: { lte: year } },
       orderBy: { year: 'asc' },
     });
     const savedOf = (each: number) => saved.find((row) => row.year === each) ?? null;
     const policy = await this.leaveTypeQueries.getPolicyValues();
     if (year < getYear(getToday())) {
-      return this.sumUp(client, profile, year, policy, saved);
+      return this.sumUp(profile, year, policy, saved);
     }
     const current = readRow(profile, year, policy, savedOf(year));
     if (current === null) {
@@ -208,11 +207,10 @@ export class EntitlementQueries {
       ...(previous === null ? [] : [previous]),
       current,
     ];
-    return this.sumUp(client, profile, year, policy, rows);
+    return this.sumUp(profile, year, policy, rows);
   }
 
   private async sumUp(
-    client: DatabaseClient,
     profile: LeaveProfile,
     year: number,
     policy: LeavePolicyValues,
@@ -222,7 +220,7 @@ export class EntitlementQueries {
       return NOT_CALCULATED(year);
     }
     const firstYear = rows[0]?.year ?? year;
-    const usage = await this.countAnnualUsage(client, profile.id, firstYear, year);
+    const usage = await this.countAnnualUsage(profile.id, firstYear, year);
     let previous: { year: number; left: number } | null = null;
     let balance: Balance = NOT_CALCULATED(year);
     for (const row of rows) {
@@ -269,7 +267,6 @@ export class EntitlementQueries {
   }
 
   private async countAnnualUsage(
-    client: DatabaseClient,
     employeeId: string,
     firstYear: number,
     lastYear: number,
@@ -277,7 +274,7 @@ export class EntitlementQueries {
     const annual = await this.leaveTypeQueries.findAnnualType();
     const from = `${firstYear}-01-01`;
     const to = `${lastYear}-12-31`;
-    const requests = await client.leaveRequest.findMany({
+    const requests = await this.prisma.leaveRequest.findMany({
       select: { startDate: true, startHalf: true, endDate: true, endHalf: true, status: true },
       where: {
         employeeId,

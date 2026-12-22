@@ -256,4 +256,19 @@ const importChecks = {
   },
 };
 
-export default [importChecks, ...prismaChecks];
+const transactionCheck = {
+  files: ['apps/api/**/*.ts'],
+  ignores: ['apps/api/src/common/database/prisma.service.ts'],
+  rules: {
+    'no-restricted-properties': [
+      'error',
+      {
+        property: '$transaction',
+        message:
+          'Call `prisma.transaction`: queries inside it then find the transaction themselves.',
+      },
+    ],
+  },
+};
+
+export default [importChecks, ...prismaChecks, transactionCheck];

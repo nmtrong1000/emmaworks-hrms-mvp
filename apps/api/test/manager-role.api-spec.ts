@@ -1,3 +1,4 @@
+import request from 'supertest';
 import type { Role } from '@api/common/auth/role';
 import { type Actor, TestWorld, readData, readError } from './support/world';
 
@@ -204,7 +205,15 @@ describe('AC-18.03 the only active Manager stays an active Manager', () => {
 
   describe('given Hùng and Hoa are active Managers', () => {
     it('when Admin changes both to HR at once, then one stays a Manager', async () => {
-      const responses = await Promise.all([changeRole('hung', 'HR'), changeRole('hoa', 'HR')]);
+      const second = await world.startSecondApp();
+
+      const responses = await Promise.all([
+        changeRole('hung', 'HR'),
+        request(second.getHttpServer())
+          .patch(`/administration/user-accounts/${people.hoa.actor.accountId}`)
+          .set('Authorization', admin.token)
+          .send({ role: 'HR' }),
+      ]).finally(() => second.close());
 
       expect(responses.map(({ status }) => status).sort()).toEqual([200, 422]);
       const managers = await world.prisma.userAccount.count({ where: { role: 'MANAGER' } });

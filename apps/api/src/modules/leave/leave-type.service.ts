@@ -12,7 +12,6 @@ import { LeaveErrorCode } from './leave.errors';
 import { type BalanceRule, findBalanceRuleProblem } from './helpers/entitlement';
 import { toHalfDays } from './helpers/leave-days';
 import { toLeaveTypeDto } from './leave-type.queries';
-import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { getToday } from '@api/common/datetime/date';
 import { EntitlementService } from './entitlement.service';
 
@@ -83,9 +82,9 @@ export class LeaveTypeService {
   async create(input: CreateLeaveTypeDto, actor: CurrentUser): Promise<LeaveTypeDto> {
     checkMaxDays(input.maxDaysPerRequest, false);
     const actorAccountId = await findAccountId(this.prisma, actor);
-    return this.prisma.$transaction(async (client) => {
+    return this.prisma.transaction(async () => {
       const created = toLeaveTypeDto(
-        await client.leaveType.create({
+        await this.prisma.leaveType.create({
           data: {
             name: input.name,
             maxDaysPerRequest: input.maxDaysPerRequest,
@@ -96,7 +95,7 @@ export class LeaveTypeService {
           },
         }),
       );
-      await this.auditLog.record(client, {
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.CREATE,
         entityType: AuditEntityType.LEAVE_TYPE,
@@ -130,8 +129,8 @@ export class LeaveTypeService {
       // The rows granted so far keep the rule they were granted with.
       input.balanceRule === undefined
         ? undefined
-        : (client, actorAccountId) =>
-            this.entitlements.freezeYear(client, Number(getToday().slice(0, 4)), actorAccountId),
+        : (actorAccountId) =>
+            this.entitlements.freezeYear(Number(getToday().slice(0, 4)), actorAccountId),
     );
   }
 
@@ -151,15 +150,15 @@ export class LeaveTypeService {
     before: LeaveTypeDto,
     data: Prisma.LeaveTypeUpdateInput,
     actor: CurrentUser,
-    beforeSave?: (client: DatabaseClient, actorAccountId: string | null) => Promise<void>,
+    beforeSave?: (actorAccountId: string | null) => Promise<void>,
   ): Promise<LeaveTypeDto> {
     const actorAccountId = await findAccountId(this.prisma, actor);
-    return this.prisma.$transaction(async (client) => {
-      await beforeSave?.(client, actorAccountId);
-      const after = toLeaveTypeDto(await client.leaveType.update({ where: { id }, data }));
+    return this.prisma.transaction(async () => {
+      await beforeSave?.(actorAccountId);
+      const after = toLeaveTypeDto(await this.prisma.leaveType.update({ where: { id }, data }));
       const changes = listChanges(toTypeSnapshot(before), toTypeSnapshot(after));
       if (changes.length > 0) {
-        await this.auditLog.record(client, {
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.UPDATE,
           entityType: AuditEntityType.LEAVE_TYPE,

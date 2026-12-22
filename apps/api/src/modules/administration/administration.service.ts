@@ -100,8 +100,8 @@ export class AdministrationService {
       });
 
     const account = await this.prisma
-      .$transaction(async (client) => {
-        const created = await client.userAccount.create({
+      .transaction(async () => {
+        const created = await this.prisma.userAccount.create({
           data: {
             cognitoSub: sub,
             email,
@@ -110,7 +110,7 @@ export class AdministrationService {
             employeeId: input.employeeId,
           },
         });
-        await this.auditLog.record(client, {
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.CREATE,
           entityType: AuditEntityType.USER_ACCOUNT,
@@ -149,8 +149,8 @@ export class AdministrationService {
     const temporaryPassword = generateTemporaryPassword();
     await this.directory.setTemporaryPassword(account.cognitoSub, temporaryPassword);
     const actorAccountId = await findAccountId(this.prisma, actor);
-    await this.prisma.$transaction((client) =>
-      this.auditLog.record(client, {
+    await this.prisma.transaction(() =>
+      this.auditLog.record({
         actorAccountId,
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.USER_ACCOUNT,
@@ -254,10 +254,11 @@ export class AdministrationService {
     for (const account of accounts) {
       await this.directory.deleteUser(account.cognitoSub);
     }
-    await this.prisma.$transaction(async (client) => {
-      await client.userAccount.deleteMany({ where: { id: { in: accounts.map(({ id }) => id) } } });
+    await this.prisma.transaction(async () => {
+      await this.prisma.userAccount.deleteMany({
+        where: { id: { in: accounts.map(({ id }) => id) } },
+      });
       await this.auditLog.recordMany(
-        client,
         accounts.map((account) => ({
           actorAccountId: null,
           action: AuditAction.DELETE,
@@ -287,15 +288,12 @@ export class AdministrationService {
     }
   }
 
-  private async refuseLastManager(
-    client: Prisma.TransactionClient,
-    account: UserAccount,
-  ): Promise<void> {
+  private async refuseLastManager(account: UserAccount): Promise<void> {
     if (account.role !== ROLES.MANAGER || account.status !== AccountStatus.ACTIVE) {
       return;
     }
-    await takeLock(client, LockArea.MANAGERS);
-    const others = await client.userAccount.count({
+    await takeLock(this.prisma, LockArea.MANAGERS);
+    const others = await this.prisma.userAccount.count({
       where: { role: ROLES.MANAGER, status: AccountStatus.ACTIVE, id: { not: account.id } },
     });
     if (others === 0) {
@@ -312,13 +310,13 @@ export class AdministrationService {
     actorAccountId: string | null,
     changeDirectory?: () => Promise<void>,
   ): Promise<UserAccountDto> {
-    return this.prisma.$transaction(async (client) => {
+    return this.prisma.transaction(async () => {
       if (data.role !== undefined || data.status !== undefined) {
-        await this.refuseLastManager(client, account);
+        await this.refuseLastManager(account);
       }
       await changeDirectory?.();
-      const updated = await client.userAccount.update({ where: { id: account.id }, data });
-      await this.auditLog.record(client, {
+      const updated = await this.prisma.userAccount.update({ where: { id: account.id }, data });
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.USER_ACCOUNT,
