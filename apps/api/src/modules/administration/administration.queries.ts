@@ -98,10 +98,17 @@ export class AdministrationQueries {
       role: { in: query.role },
       status: { in: query.status },
       language: { in: query.language },
-      id:
+      OR:
         query.q === undefined
           ? undefined
-          : { in: await findIdsByText(this.prisma, 'user_accounts', ['email'], query.q) },
+          : [
+              { id: { in: await findIdsByText(this.prisma, 'user_accounts', ['email'], query.q) } },
+              {
+                employeeId: {
+                  in: await findIdsByText(this.prisma, 'employees', ['full_name'], query.q),
+                },
+              },
+            ],
     };
     const [accounts, total] = await Promise.all([
       this.prisma.userAccount.findMany({

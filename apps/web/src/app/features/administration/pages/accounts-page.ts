@@ -95,7 +95,7 @@ export class AccountsPage {
       { key: 'status', label: 'administration.fields.status' },
       { key: 'actions', label: 'common.actions.label' },
     ],
-    search: 'common.table.search.email',
+    search: 'common.table.search.nameOrEmail',
     filters: [
       {
         kind: 'values',
