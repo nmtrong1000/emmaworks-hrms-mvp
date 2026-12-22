@@ -48,6 +48,26 @@
       <h3 class="form-group">{{ 'employees.profile.personal' | translate }}</h3>
       <dl class="details">
         <div>
+          <dt>{{ 'employees.fields.code' | translate }}</dt>
+          <dd>
+            <app-profile-value
+              field="code"
+              [value]="profile.code"
+              [proposedValue]="proposed.get('code')"
+            />
+          </dd>
+        </div>
+        <div class="span-2">
+          <dt>{{ 'employees.fields.fullName' | translate }}</dt>
+          <dd>
+            <app-profile-value
+              field="fullName"
+              [value]="profile.fullName"
+              [proposedValue]="proposed.get('fullName')"
+            />
+          </dd>
+        </div>
+        <div>
           <dt>{{ 'employees.fields.dateOfBirth' | translate }}</dt>
           <dd>
             <app-profile-value
@@ -79,7 +99,13 @@
         </div>
         <div>
           <dt>{{ 'employees.fields.workEmail' | translate }}</dt>
-          <dd>{{ profile.workEmail }}</dd>
+          <dd>
+            <app-profile-value
+              field="workEmail"
+              [value]="profile.workEmail"
+              [proposedValue]="proposed.get('workEmail')"
+            />
+          </dd>
         </div>
         <div class="span-2">
           <dt>{{ 'employees.fields.address' | translate }}</dt>
@@ -164,6 +190,26 @@
       <h3 class="form-group">{{ 'employees.profile.work' | translate }}</h3>
       <dl class="details">
         <div>
+          <dt>{{ 'employees.fields.department' | translate }}</dt>
+          <dd>
+            <app-profile-value
+              field="departmentId"
+              [value]="profile.departmentName"
+              [proposedValue]="proposed.get('departmentId')"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'employees.fields.position' | translate }}</dt>
+          <dd>
+            <app-profile-value
+              field="positionId"
+              [value]="profile.positionName"
+              [proposedValue]="proposed.get('positionId')"
+            />
+          </dd>
+        </div>
+        <div>
           <dt>{{ 'employees.fields.startDate' | translate }}</dt>
           <dd>
             <app-profile-value
@@ -193,18 +239,47 @@
             />
           </dd>
         </div>
+        @if (pendingShift(); as shift) {
+          <div class="span-2">
+            <dt>{{ 'employees.fields.shift' | translate }}</dt>
+            <dd>
+              <app-profile-value
+                field="shiftId"
+                [value]="shift.currentValue"
+                [proposedValue]="
+                  'employees.profile.shiftFrom'
+                    | translate
+                      : { name: shift.proposedValue, date: proposed.get('shiftEffectiveFrom') }
+                "
+              />
+            </dd>
+          </div>
+        }
       </dl>
     </section>
+
+    @if (pending(); as request) {
+      @if (request.documents.length > 0) {
+        <section class="form-card section-gap" aria-labelledby="pending-documents">
+          <h2 class="form-title" id="pending-documents">
+            {{ 'employees.profile.pendingDocuments' | translate }}
+          </h2>
+          <app-proposed-documents
+            [documents]="request.documents"
+            [canDownload]="true"
+            [busy]="busy()"
+            (downloadClick)="downloadProposed(request, $event)"
+          />
+        </section>
+      }
+    }
 
     <app-employee-documents
       class="section-gap"
       [state]="documents.state()"
-      [canManage]="profile.canManageDocuments"
       [busy]="documents.busy()"
       [errorKey]="documents.errorKey()"
-      (uploadClick)="documents.upload()"
       (downloadClick)="documents.download($event)"
-      (deleteClick)="documents.delete($event)"
     />
   }
 }

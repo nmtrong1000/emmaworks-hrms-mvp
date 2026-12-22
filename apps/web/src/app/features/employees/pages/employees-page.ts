@@ -1,3 +1,4 @@
+import { EMPLOYEE_STATUSES, ACCOUNT_STATUSES, ACCOUNT_FILTERS } from '@app/core/api/enums';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,9 +16,7 @@ import { createTable } from '@app/shared/table-state';
 import { DepartmentsStore } from '@app/shared/services/departments-store';
 import { PositionsStore } from '@app/shared/services/positions-store';
 import {
-  ACCOUNT_STATUSES,
   ACCOUNT_STATUS_TONE,
-  EMPLOYEE_STATUSES,
   EMPLOYEE_STATUS_TONE,
   type EmployeeListItem,
 } from '@app/features/employees/models/employee';
@@ -83,21 +82,21 @@ export class EmployeesPage {
         kind: 'values',
         key: 'status',
         label: 'employees.fields.status',
-        options: toEnumOptions('EmployeeStatus', EMPLOYEE_STATUSES),
+        options: toEnumOptions('EmployeeStatus', Object.values(EMPLOYEE_STATUSES)),
       },
       {
         kind: 'values',
         key: 'accountStatus',
         label: 'employees.fields.account',
         options: [
-          ...toEnumOptions('AccountStatus', ACCOUNT_STATUSES),
-          { value: 'NONE', label: 'employees.list.noAccount' },
+          ...toEnumOptions('AccountStatus', Object.values(ACCOUNT_STATUSES)),
+          { value: ACCOUNT_FILTERS.NONE, label: 'employees.list.noAccount' },
         ],
       },
     ],
     // Employees who have resigned show only when HR filters by that status.
     load: (query: QueryParams<'/employees'>) =>
-      this.api.getPage('/employees', { query: { status: ['ACTIVE'], ...query } }),
+      this.api.getPage('/employees', { query: { status: [EMPLOYEE_STATUSES.ACTIVE], ...query } }),
   });
 
   constructor() {

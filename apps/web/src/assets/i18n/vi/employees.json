@@ -50,7 +50,10 @@
       "bank": "Tài khoản ngân hàng",
       "noShiftYet": "Chưa có ca nào. Hãy tạo ca ở trang Ca làm việc trước.",
       "officialStartHint": "Để trống nếu trùng ngày bắt đầu.",
-      "contract": "Hợp đồng"
+      "notEditable": {
+        "HR": "Đây là hồ sơ của nhân sự. Chỉ Quản lý sửa được.",
+        "MANAGER": "Đây là hồ sơ của Quản lý. Chỉ người này gửi yêu cầu thay đổi được."
+      }
     },
     "resign": {
       "action": "Cho nghỉ việc",
@@ -64,7 +67,7 @@
       "upload": "Tải lên tài liệu",
       "empty": "Chưa có tài liệu nào",
       "emptyHr": "Tải lên hợp đồng, bản sao CCCD hoặc bằng cấp bằng nút Tải lên tài liệu.",
-      "emptyOwn": "Nhân sự sẽ tải tài liệu của bạn lên đây.",
+      "emptyOwn": "Tài liệu của hồ sơ sẽ hiện ở đây.",
       "type": "Loại tài liệu",
       "file": "Tệp",
       "chooseFile": "Chọn tệp",
@@ -82,9 +85,9 @@
       "noProfile": "Tài khoản của bạn chưa gắn với hồ sơ nhân viên.",
       "requestChange": "Yêu cầu thay đổi",
       "requestTitle": "Yêu cầu thay đổi thông tin",
-      "requestHint": "Sửa những thông tin cần đổi. Nhân sự sẽ duyệt trước khi hồ sơ được cập nhật.",
+      "requestHint": "Sửa những thông tin cần đổi. Hồ sơ chỉ được cập nhật sau khi yêu cầu được duyệt.",
       "submit": "Gửi yêu cầu",
-      "submitted": "Đã gửi yêu cầu. Nhân sự sẽ duyệt sớm.",
+      "submitted": "Đã gửi yêu cầu, đang chờ duyệt.",
       "pendingNotice": "Bạn có một yêu cầu thay đổi đang chờ duyệt.",
       "pending": "Chờ duyệt",
       "cancelRequest": "Huỷ yêu cầu",
@@ -94,7 +97,14 @@
       "keep": "Giữ lại",
       "notSet": "Chưa có",
       "work": "Công việc",
-      "personal": "Thông tin cá nhân"
+      "personal": "Thông tin cá nhân",
+      "keepShift": "Giữ ca hiện tại",
+      "addDocument": "Thêm tài liệu",
+      "documentsHint": "Đánh dấu tài liệu cần xoá hoặc thêm tài liệu mới.",
+      "pendingDocuments": "Tài liệu chờ duyệt",
+      "shiftFrom": "{name} từ {date}",
+      "removeAdded": "Bỏ {name}",
+      "deleteDocument": "Xoá {name}"
     },
     "approvals": {
       "empty": "Không có yêu cầu nào",

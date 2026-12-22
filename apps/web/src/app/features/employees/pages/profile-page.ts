@@ -1,3 +1,4 @@
+import { REQUEST_STATUSES } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,24 +14,36 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, catchError, filter, map, of, switchMap, tap } from 'rxjs';
+import { Observable, catchError, filter, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { ApiError, getErrorKey } from '@app/core/api/api-error';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
+import { AuthService } from '@app/core/auth/auth.service';
+import { hasHrPermissions } from '@app/core/auth/role';
+import { getCompanyToday } from '@app/core/i18n/date-format';
+import { DepartmentsStore } from '@app/shared/services/departments-store';
+import { PositionsStore } from '@app/shared/services/positions-store';
+import { ShiftsStore } from '@app/shared/services/shifts-store';
+import { ProposedDocuments } from '@app/features/employees/components/proposed-documents';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
 import {
   ProfileChangeDialog,
   type ProfileChangeDialogData,
+  type WorkChoices,
 } from '@app/features/employees/components/profile-change-dialog';
 import { ProfileValue } from '@app/features/employees/components/profile-value';
-import type { OwnProfile, ProfileChangeField } from '@app/features/employees/models/employee';
+import type { Employee, ProfileChangeField } from '@app/features/employees/models/employee';
 import { DocumentsSection } from '@app/features/employees/services/documents-section';
-import type { ProfileChangeRequest } from '@app/features/employees/models/profile-change-request';
+import type {
+  ProfileChangeRequest,
+  ProposedDocument,
+} from '@app/features/employees/models/profile-change-request';
+import { DocumentsStore } from '@app/features/employees/services/documents-store';
 
 type ProfileState =
   | { readonly kind: 'loading' }
-  | { readonly kind: 'loaded'; readonly profile: OwnProfile }
+  | { readonly kind: 'loaded'; readonly profile: Employee }
   | { readonly kind: 'none' }
   | { readonly kind: 'failed'; readonly errorKey: string };
 
@@ -42,6 +55,7 @@ type ProfileState =
     MatIconModule,
     MatProgressBarModule,
     ProfileValue,
+    ProposedDocuments,
     TranslatePipe,
   ],
   templateUrl: './profile-page.html',
@@ -55,6 +69,11 @@ export class ProfilePage {
   private readonly injector = inject(Injector);
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly documentsStore = inject(DocumentsStore);
+  private readonly departments = inject(DepartmentsStore);
+  private readonly positions = inject(PositionsStore);
+  private readonly shifts = inject(ShiftsStore);
+  private readonly isHr = hasHrPermissions(inject(AuthService).user()?.role);
   protected readonly documents = inject(DocumentsSection);
 
   protected readonly busy = signal(false);
@@ -78,21 +97,51 @@ export class ProfilePage {
       ),
   );
 
-  protected requestChange(profile: OwnProfile): void {
-    const config = createDialogConfig<ProfileChangeDialogData>({ profile }, this.injector);
-    this.dialog
-      .open<ProfileChangeDialog, ProfileChangeDialogData, ProfileChangeRequest>(
-        ProfileChangeDialog,
-        config,
-      )
-      .afterClosed()
+  /** A shift is no field of the profile, so it shows only while a change waits. */
+  protected readonly pendingShift = computed(() =>
+    this.pending()?.changes.find(({ field }) => field === 'shiftId'),
+  );
+
+  protected requestChange(profile: Employee): void {
+    this.errorKey.set(null);
+    this.loadWorkChoices()
       .pipe(
+        switchMap((work) =>
+          this.dialog
+            .open<ProfileChangeDialog, ProfileChangeDialogData, ProfileChangeRequest>(
+              ProfileChangeDialog,
+              createDialogConfig<ProfileChangeDialogData>({ profile, work }, this.injector),
+            )
+            .afterClosed(),
+        ),
         filter((request) => request !== undefined),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
-        this.notifier.show('employees.profile.submitted');
-        this.reload();
+      .subscribe({
+        next: () => {
+          this.notifier.show('employees.profile.submitted');
+          this.reload();
+        },
+        error: (error: unknown) => {
+          this.errorKey.set(getErrorKey(error));
+        },
+      });
+  }
+
+  protected downloadProposed(request: ProfileChangeRequest, document: ProposedDocument): void {
+    this.busy.set(true);
+    this.errorKey.set(null);
+    this.documentsStore
+      .downloadProposed('owner', request.id, document.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.errorKey.set(getErrorKey(error));
+        },
       });
   }
 
@@ -134,6 +183,24 @@ export class ProfilePage {
       });
   }
 
+  private loadWorkChoices(): Observable<WorkChoices | null> {
+    if (!this.isHr) {
+      return of(null);
+    }
+    return forkJoin([this.departments.load(), this.positions.load(), this.shifts.load()]).pipe(
+      map(() => {
+        const documents = this.documents.state();
+        return {
+          departments: this.departments.items(),
+          positions: this.positions.items(),
+          shifts: this.shifts.items(),
+          documents: documents.kind === 'loaded' ? documents.items : [],
+          today: getCompanyToday(),
+        };
+      }),
+    );
+  }
+
   private reload(): void {
     this.version.update((version) => version + 1);
   }
@@ -141,7 +208,7 @@ export class ProfilePage {
   private loadPending(): Observable<ProfileChangeRequest | null> {
     return this.api
       .getPage('/me/profile-change-requests', {
-        query: { page: 1, pageSize: 1, status: ['PENDING'] },
+        query: { page: 1, pageSize: 1, status: [REQUEST_STATUSES.PENDING] },
       })
       .pipe(
         map(({ items }) => items[0] ?? null),
@@ -154,13 +221,8 @@ export class ProfilePage {
 
   private loadProfile(): Observable<ProfileState> {
     return this.api.get('/me/profile').pipe(
-      tap((profile) => {
-        // The only active HR user manages their own documents through HR's routes.
-        this.documents.setSource(
-          profile.canManageDocuments
-            ? { kind: 'employee', employeeId: profile.id }
-            : { kind: 'own' },
-        );
+      tap(() => {
+        this.documents.setSource({ kind: 'own' });
       }),
       map((profile): ProfileState => ({ kind: 'loaded', profile })),
       catchError((error: unknown) =>

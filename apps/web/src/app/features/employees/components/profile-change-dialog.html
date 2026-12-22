@@ -1,0 +1,227 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ 'employees.profile.requestTitle' | translate }}</h2>
+  <mat-dialog-content class="form-card">
+    <p class="muted hint">{{ 'employees.profile.requestHint' | translate }}</p>
+
+    <h3 class="form-group">{{ 'employees.form.personal' | translate }}</h3>
+    <div class="form-grid">
+      @if (work) {
+        <mat-form-field>
+          <mat-label>{{ 'employees.fields.code' | translate }}</mat-label>
+          <input matInput formControlName="code" maxlength="20" />
+          @if (form.controls.code.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          }
+          @if (form.controls.code.hasError('pattern')) {
+            <mat-error>{{ 'validation.employeeCode' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="form.controls.code" />
+        </mat-form-field>
+
+        <mat-form-field class="span-2">
+          <mat-label>{{ 'employees.fields.fullName' | translate }}</mat-label>
+          <input matInput formControlName="fullName" maxlength="100" />
+          @if (form.controls.fullName.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="form.controls.fullName" />
+        </mat-form-field>
+      }
+
+      <mat-form-field>
+        <mat-label>{{ 'employees.fields.dateOfBirth' | translate }}</mat-label>
+        <input matInput [matDatepicker]="birthPicker" formControlName="dateOfBirth" />
+        <mat-datepicker-toggle matIconSuffix [for]="birthPicker" />
+        <mat-datepicker #birthPicker startView="multi-year" />
+        <mat-hint>yyyy-MM-dd</mat-hint>
+        @if (form.controls.dateOfBirth.hasError('matDatepickerParse')) {
+          <mat-error>{{ 'validation.date' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.dateOfBirth" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>{{ 'employees.fields.gender' | translate }}</mat-label>
+        <mat-select formControlName="gender">
+          @for (gender of genders; track gender) {
+            <mat-option [value]="gender">{{ 'enums.Gender.' + gender | translate }}</mat-option>
+          }
+        </mat-select>
+        <mat-error [appServerError]="form.controls.gender" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>{{ 'employees.fields.phone' | translate }}</mat-label>
+        <input matInput type="tel" formControlName="phone" />
+        @if (form.controls.phone.hasError('pattern')) {
+          <mat-error>{{ 'validation.phone' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.phone" />
+      </mat-form-field>
+
+      @if (work) {
+        <mat-form-field>
+          <mat-label>{{ 'employees.fields.workEmail' | translate }}</mat-label>
+          <input matInput type="email" formControlName="workEmail" />
+          @if (form.controls.workEmail.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          }
+          @if (form.controls.workEmail.hasError('email')) {
+            <mat-error>{{ 'validation.email' | translate }}</mat-error>
+          }
+          <mat-hint>{{ 'employees.form.emailIsLogin' | translate }}</mat-hint>
+          <mat-error [appServerError]="form.controls.workEmail" />
+        </mat-form-field>
+      }
+
+      <mat-form-field class="span-3">
+        <mat-label>{{ 'employees.fields.address' | translate }}</mat-label>
+        <input matInput formControlName="address" maxlength="255" />
+        <mat-error [appServerError]="form.controls.address" />
+      </mat-form-field>
+    </div>
+
+    <app-identity-bank-fields [group]="form.controls.identityBank" />
+    @if (work; as choices) {
+      <h3 class="form-group">{{ 'employees.form.work' | translate }}</h3>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>{{ 'employees.fields.department' | translate }}</mat-label>
+          <mat-select formControlName="departmentId">
+            @for (item of choices.departments; track item.id) {
+              <mat-option [value]="item.id">{{ item.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error [appServerError]="form.controls.departmentId" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'employees.fields.position' | translate }}</mat-label>
+          <mat-select formControlName="positionId">
+            @for (item of choices.positions; track item.id) {
+              <mat-option [value]="item.id">{{ item.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error [appServerError]="form.controls.positionId" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'employees.fields.startDate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+          <mat-datepicker #startPicker />
+          <mat-hint>yyyy-MM-dd</mat-hint>
+          @if (form.controls.startDate.hasError('matDatepickerParse')) {
+            <mat-error>{{ 'validation.date' | translate }}</mat-error>
+          }
+          @if (form.controls.startDate.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="form.controls.startDate" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'employees.fields.contractType' | translate }}</mat-label>
+          <mat-select formControlName="contractType">
+            @for (type of contractTypes; track type) {
+              <mat-option [value]="type">{{ 'enums.ContractType.' + type | translate }}</mat-option>
+            }
+          </mat-select>
+          <mat-error [appServerError]="form.controls.contractType" />
+        </mat-form-field>
+        @if (form.controls.contractType.value !== probation) {
+          <mat-form-field>
+            <mat-label>{{ 'employees.fields.officialStartDate' | translate }}</mat-label>
+            <input matInput [matDatepicker]="officialPicker" formControlName="officialStartDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="officialPicker" />
+            <mat-datepicker #officialPicker />
+            <mat-hint>yyyy-MM-dd</mat-hint>
+            @if (form.controls.officialStartDate.hasError('matDatepickerParse')) {
+              <mat-error>{{ 'validation.date' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="form.controls.officialStartDate" />
+          </mat-form-field>
+        }
+        <mat-form-field>
+          <mat-label>{{ 'employees.fields.shift' | translate }}</mat-label>
+          <mat-select formControlName="shiftId">
+            <mat-option value="">{{ 'employees.profile.keepShift' | translate }}</mat-option>
+            @for (shift of choices.shifts; track shift.id) {
+              <mat-option [value]="shift.id">
+                {{ shift.name }} ({{ shift.startTime }}–{{ shift.endTime }})
+              </mat-option>
+            }
+          </mat-select>
+          <mat-error [appServerError]="form.controls.shiftId" />
+        </mat-form-field>
+        @if (form.controls.effectiveFrom.enabled) {
+          <mat-form-field>
+            <mat-label>{{ 'employees.employeeShifts.effectiveFrom' | translate }}</mat-label>
+            <input
+              matInput
+              [matDatepicker]="shiftPicker"
+              [min]="minShiftDate"
+              formControlName="effectiveFrom"
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="shiftPicker" />
+            <mat-datepicker #shiftPicker />
+            <mat-hint>yyyy-MM-dd</mat-hint>
+            @if (form.controls.effectiveFrom.hasError('matDatepickerParse')) {
+              <mat-error>{{ 'validation.date' | translate }}</mat-error>
+            } @else if (form.controls.effectiveFrom.hasError('matDatepickerMin')) {
+              <mat-error>{{ 'employees.employeeShifts.notInPast' | translate }}</mat-error>
+            } @else if (form.controls.effectiveFrom.hasError('required')) {
+              <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="form.controls.effectiveFrom" />
+          </mat-form-field>
+        }
+      </div>
+
+      <h3 class="form-group">{{ 'employees.documents.title' | translate }}</h3>
+      <p class="muted hint">{{ 'employees.profile.documentsHint' | translate }}</p>
+      <ul class="documents">
+        @for (document of choices.documents; track document.id) {
+          <li>
+            <mat-checkbox
+              [checked]="deletedIds().includes(document.id)"
+              (change)="markDeleted(document.id, $event.checked)"
+            >
+              {{ 'employees.profile.deleteDocument' | translate: { name: document.fileName } }}
+            </mat-checkbox>
+          </li>
+        }
+        @for (document of added(); track document) {
+          <li class="added">
+            <span>
+              {{ document.file.name }}
+              <span class="muted">({{ 'enums.DocumentType.' + document.type | translate }})</span>
+            </span>
+            <button
+              mat-icon-button
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-label]="
+                'employees.profile.removeAdded' | translate: { name: document.file.name }
+              "
+              (click)="removeAdded(document)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (added().length < maxAdded) {
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="addDocument()">
+          <mat-icon>attach_file</mat-icon>
+          {{ 'employees.profile.addDocument' | translate }}
+        </button>
+      }
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
+      {{ 'common.actions.cancel' | translate }}
+    </button>
+    <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
+      {{ 'employees.profile.submit' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

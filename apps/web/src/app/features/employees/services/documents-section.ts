@@ -45,13 +45,20 @@ export class DocumentsSection {
       return;
     }
     this.dialog
-      .open<DocumentUploadDialog, DocumentUploadDialogData, EmployeeDocument>(
+      .open<DocumentUploadDialog, DocumentUploadDialogData, true>(
         DocumentUploadDialog,
-        createDialogConfig({ employeeId }, this.injector),
+        createDialogConfig(
+          {
+            title: 'employees.documents.uploadTitle',
+            confirm: 'common.actions.upload',
+            save: (document) => this.store.upload(employeeId, document),
+          },
+          this.injector,
+        ),
       )
       .afterClosed()
       .pipe(
-        filter((document) => document !== undefined),
+        filter((saved) => saved === true),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
@@ -129,7 +136,7 @@ export class DocumentsSection {
     }
   }
 
-  /** Upload and delete go through HR's routes, by employee. */
+  /** Upload and delete go through the routes of the employee, never through the own ones. */
   private getEmployeeId(): string | null {
     const source = this.request()?.source;
     return source?.kind === 'employee' ? source.employeeId : null;

@@ -1,3 +1,4 @@
+import { EMPLOYEE_STATUSES, CONTRACT_TYPES, GENDERS } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,11 +28,11 @@ import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { Breadcrumb } from '@app/shared/components/breadcrumb';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
 import { StatusChip, type StatusTone } from '@app/shared/components/status-chip';
+import { ROLES } from '@app/core/auth/role';
 import { getErrorKey } from '@app/core/api/api-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { email, required } from '@app/shared/validators';
-import { AuthService } from '@app/core/auth/auth.service';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
 import { EmployeeLeaveBalance } from '@app/features/employees/components/employee-leave-balance';
 import { EmployeeShifts } from '@app/features/employees/components/employee-shifts';
@@ -46,12 +47,11 @@ import {
   type ResignDialogData,
 } from '@app/features/employees/components/resign-dialog';
 import {
-  CONTRACT_TYPES,
+  EMPLOYEE_CODE_PATTERN,
   EMPLOYEE_STATUS_TONE,
   type ContractType,
   type Employee,
   type Gender,
-  GENDERS,
   PHONE_PATTERN,
   type SaveEmployee,
 } from '@app/features/employees/models/employee';
@@ -60,9 +60,6 @@ import { DocumentsSection } from '@app/features/employees/services/documents-sec
 import { PositionsStore } from '@app/shared/services/positions-store';
 import { ShiftSection } from '@app/features/employees/services/shift-section';
 import { ShiftsStore } from '@app/shared/services/shifts-store';
-
-/** The same rule as CreateEmployeeDto in the API. */
-const CODE_PATTERN = /^[A-Za-z0-9_-]{1,20}$/;
 
 @Component({
   selector: 'app-employee-form-page',
@@ -103,24 +100,35 @@ export class EmployeeFormPage implements OnInit {
 
   readonly id = input<string>();
 
-  private readonly auth = inject(AuthService);
-  protected readonly isHr = computed(() => this.auth.user()?.role === 'HR');
-  protected readonly contractTypes = CONTRACT_TYPES;
-  protected readonly genders = GENDERS;
+  protected readonly contractTypes = Object.values(CONTRACT_TYPES);
+  protected readonly probation = CONTRACT_TYPES.PROBATION;
+  protected readonly genders = Object.values(GENDERS);
   protected readonly employee = signal<Employee | null>(null);
   protected readonly busy = signal(false);
   protected readonly saving = signal(false);
   protected readonly loadErrorKey = signal<string | null>(null);
   private readonly errorToast = inject(FormErrorToast);
   protected readonly isNew = computed(() => this.id() === undefined);
-  protected readonly isReadOnly = computed(() => {
+  protected readonly isResigned = computed(
+    () => this.employee()?.status === EMPLOYEE_STATUSES.RESIGNED,
+  );
+  protected readonly isReadOnly = computed(
+    () => this.isResigned() || this.employee()?.canEdit === false,
+  );
+  /** Why the profile is read-only for this user. */
+  protected readonly notEditableKey = computed(() => {
     const employee = this.employee();
-    return employee !== null && (employee.isOwnProfile || employee.status === 'RESIGNED');
+    if (employee === null || employee.canEdit) {
+      return null;
+    }
+    return employee.isOwnProfile
+      ? 'employees.form.ownProfile'
+      : `employees.form.notEditable.${employee.account?.role === ROLES.MANAGER ? ROLES.MANAGER : ROLES.HR}`;
   });
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly form = this.formBuilder.group({
-    code: ['', [required, Validators.pattern(CODE_PATTERN)]],
+    code: ['', [required, Validators.pattern(EMPLOYEE_CODE_PATTERN)]],
     fullName: ['', [required, Validators.maxLength(100)]],
     workEmail: ['', [required, email, Validators.maxLength(254)]],
     dateOfBirth: this.formBuilder.control<Date | null>(null),
@@ -178,13 +186,13 @@ export class EmployeeFormPage implements OnInit {
       fullName: value.fullName.trim(),
       workEmail: value.workEmail.trim().toLowerCase(),
       dateOfBirth: value.dateOfBirth === null ? null : toDay(value.dateOfBirth),
-      gender: value.gender === '' ? 'MALE' : value.gender,
+      gender: value.gender === '' ? GENDERS.MALE : value.gender,
       phone: value.phone.trim() === '' ? null : value.phone.trim(),
       address: value.address.trim() === '' ? null : value.address.trim(),
       departmentId: value.departmentId,
       positionId: value.positionId,
       startDate: value.startDate === null ? '' : toDay(value.startDate),
-      contractType: value.contractType === '' ? 'PROBATION' : value.contractType,
+      contractType: value.contractType === '' ? CONTRACT_TYPES.PROBATION : value.contractType,
       officialStartDate: this.readOfficialStart(value.contractType, value.officialStartDate),
       ...readIdentityBank(value.identityBank),
     };
@@ -308,7 +316,7 @@ export class EmployeeFormPage implements OnInit {
       shiftId: '',
       identityBank: writeIdentityBank(employee),
     });
-    if (employee.isOwnProfile || employee.status === 'RESIGNED') {
+    if (this.isReadOnly()) {
       this.form.disable();
     } else {
       this.form.enable();
@@ -324,7 +332,7 @@ export class EmployeeFormPage implements OnInit {
     contractType: ContractType | '',
     date: Date | null,
   ): string | null | undefined {
-    if (contractType === 'PROBATION' || contractType === '') return null;
+    if (contractType === CONTRACT_TYPES.PROBATION || contractType === '') return null;
     if (date !== null) return toDay(date);
     return this.isNew() ? undefined : null;
   }

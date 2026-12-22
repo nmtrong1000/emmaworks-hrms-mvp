@@ -1,3 +1,4 @@
+import { CONTRACT_TYPES, ENTITLEMENT_STATUSES } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,7 +25,7 @@ import { Notifier } from '@app/core/ui/notifier';
 import { Busy } from '@app/shared/directives/busy';
 import { ServerError } from '@app/shared/directives/server-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
-import { required } from '@app/shared/validators';
+import { HALF_DAYS_PATTERN, required } from '@app/shared/validators';
 import type { Employee } from '@app/features/employees/models/employee';
 
 type LeaveBalance = components['schemas']['LeaveBalanceDto'];
@@ -35,8 +36,6 @@ type BalanceState =
   | { readonly kind: 'failed'; readonly errorKey: string };
 
 const INITIAL_BALANCESTATE: BalanceState = { kind: 'loading' };
-
-const HALF_DAYS_PATTERN = /^\d{1,3}([.,][05])?$/;
 
 let nextId = 0;
 
@@ -62,7 +61,7 @@ let nextId = 0;
         <h2 class="form-title" [id]="headingId">
           {{ 'employees.leaveBalance.title' | translate: { year: year } }}
         </h2>
-        @if (current.kind === 'loaded' && canManage() && current.value.openingBalanceEditable) {
+        @if (current.kind === 'loaded' && current.value.openingBalanceEditable) {
           @if (!editing()) {
             <button mat-button type="button" (click)="openOpening(current.value)">
               {{
@@ -80,10 +79,10 @@ let nextId = 0;
           <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
         } @else if (current.kind === 'loaded') {
           @let value = current.value;
-          @if (value.status === 'NOT_CALCULATED' && !value.openingBalance) {
+          @if (value.status === entitlementStatuses.NOT_CALCULATED && !value.openingBalance) {
             <p class="muted not-calculated">
               {{
-                (employee().contractType === 'PROBATION'
+                (employee().contractType === contractTypes.PROBATION
                   ? 'employees.leaveBalance.onProbation'
                   : 'employees.leaveBalance.notCalculated'
                 ) | translate
@@ -133,7 +132,7 @@ let nextId = 0;
               {{ 'employees.leaveBalance.asOf' | translate: { date: value.asOf } }}
             </p>
           }
-          @if (editing() && canManage() && value.openingBalanceEditable) {
+          @if (editing() && value.openingBalanceEditable) {
             <div class="opening-panel">
               <form class="opening" [formGroup]="form" (ngSubmit)="saveOpening()">
                 <mat-form-field subscriptSizing="fixed">
@@ -166,8 +165,9 @@ let nextId = 0;
 })
 export class EmployeeLeaveBalance {
   readonly employee = input.required<Employee>();
-  readonly canManage = input(true);
 
+  protected readonly contractTypes = CONTRACT_TYPES;
+  protected readonly entitlementStatuses = ENTITLEMENT_STATUSES;
   private readonly api = inject(ApiClient);
   private readonly language = inject(LanguageService);
   private readonly notifier = inject(Notifier);

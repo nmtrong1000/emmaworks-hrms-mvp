@@ -1,19 +1,43 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { CONTRACT_TYPES, GENDERS } from '@app/core/api/enums';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injector,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { type Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { Busy } from '@app/shared/directives/busy';
 import { ApiClient } from '@app/core/api/api-client';
-import { AuthService } from '@app/core/auth/auth.service';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
+import { createDialogConfig } from '@app/core/ui/notifier';
+import { email, required } from '@app/shared/validators';
+import type { Department } from '@app/shared/models/department';
+import type { Position } from '@app/shared/models/position';
+import type { Shift } from '@app/shared/models/shift';
+import {
+  DocumentUploadDialog,
+  type DocumentUploadDialogData,
+} from '@app/features/employees/components/document-upload-dialog';
 import {
   IdentityBankFields,
   createIdentityBankGroup,
@@ -21,18 +45,35 @@ import {
   writeIdentityBank,
 } from '@app/features/employees/components/identity-bank-fields';
 import {
-  CONTRACT_TYPES,
+  EMPLOYEE_CODE_PATTERN,
   type ContractType,
-  GENDERS,
+  type Employee,
   type Gender,
-  type OwnProfile,
   PHONE_PATTERN,
-  type PersonalDetails,
+  type ProfileChangeInput,
 } from '@app/features/employees/models/employee';
+import type {
+  ChosenDocument,
+  EmployeeDocument,
+} from '@app/features/employees/models/employee-document';
 import type { ProfileChangeRequest } from '@app/features/employees/models/profile-change-request';
+import { DocumentsStore } from '@app/features/employees/services/documents-store';
+
+/** The same limit as CreateProfileChangeRequestDto in the API. */
+const MAX_ADDED_DOCUMENTS = 10;
+
+/** What only HR users and Managers may ask to change. */
+export interface WorkChoices {
+  readonly departments: readonly Department[];
+  readonly positions: readonly Position[];
+  readonly shifts: readonly Shift[];
+  readonly documents: readonly EmployeeDocument[];
+  readonly today: string;
+}
 
 export interface ProfileChangeDialogData {
-  readonly profile: OwnProfile;
+  readonly profile: Employee;
+  readonly work: WorkChoices | null;
 }
 
 function toText(value: string): string | null {
@@ -47,119 +88,17 @@ function toText(value: string): string | null {
     ServerError,
     IdentityBankFields,
     MatButtonModule,
+    MatCheckboxModule,
     MatDatepickerModule,
     MatDialogModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatSelectModule,
     ReactiveFormsModule,
     TranslatePipe,
   ],
-  template: `
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <h2 mat-dialog-title>{{ 'employees.profile.requestTitle' | translate }}</h2>
-      <mat-dialog-content class="form-card">
-        <p class="muted hint">{{ 'employees.profile.requestHint' | translate }}</p>
-
-        <h3 class="form-group">{{ 'employees.form.personal' | translate }}</h3>
-        <div class="form-grid">
-          <mat-form-field>
-            <mat-label>{{ 'employees.fields.dateOfBirth' | translate }}</mat-label>
-            <input matInput [matDatepicker]="birthPicker" formControlName="dateOfBirth" />
-            <mat-datepicker-toggle matIconSuffix [for]="birthPicker" />
-            <mat-datepicker #birthPicker startView="multi-year" />
-            <mat-hint>yyyy-MM-dd</mat-hint>
-            @if (form.controls.dateOfBirth.hasError('matDatepickerParse')) {
-              <mat-error>{{ 'validation.date' | translate }}</mat-error>
-            }
-            <mat-error [appServerError]="form.controls.dateOfBirth" />
-          </mat-form-field>
-
-          <mat-form-field>
-            <mat-label>{{ 'employees.fields.gender' | translate }}</mat-label>
-            <mat-select formControlName="gender">
-              @for (gender of genders; track gender) {
-                <mat-option [value]="gender">{{ 'enums.Gender.' + gender | translate }}</mat-option>
-              }
-            </mat-select>
-            <mat-error [appServerError]="form.controls.gender" />
-          </mat-form-field>
-
-          <mat-form-field>
-            <mat-label>{{ 'employees.fields.phone' | translate }}</mat-label>
-            <input matInput type="tel" formControlName="phone" />
-            @if (form.controls.phone.hasError('pattern')) {
-              <mat-error>{{ 'validation.phone' | translate }}</mat-error>
-            }
-            <mat-error [appServerError]="form.controls.phone" />
-          </mat-form-field>
-
-          <mat-form-field class="span-3">
-            <mat-label>{{ 'employees.fields.address' | translate }}</mat-label>
-            <input matInput formControlName="address" maxlength="255" />
-            <mat-error [appServerError]="form.controls.address" />
-          </mat-form-field>
-        </div>
-
-        <app-identity-bank-fields [group]="form.controls.identityBank" />
-        @if (isHr) {
-          <h3 class="form-group">{{ 'employees.form.contract' | translate }}</h3>
-          <div class="form-grid">
-            <mat-form-field>
-              <mat-label>{{ 'employees.fields.startDate' | translate }}</mat-label>
-              <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
-              <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
-              <mat-datepicker #startPicker />
-              <mat-hint>yyyy-MM-dd</mat-hint>
-              @if (form.controls.startDate.hasError('matDatepickerParse')) {
-                <mat-error>{{ 'validation.date' | translate }}</mat-error>
-              }
-              @if (form.controls.startDate.hasError('required')) {
-                <mat-error>{{ 'validation.required' | translate }}</mat-error>
-              }
-              <mat-error [appServerError]="form.controls.startDate" />
-            </mat-form-field>
-            <mat-form-field>
-              <mat-label>{{ 'employees.fields.contractType' | translate }}</mat-label>
-              <mat-select formControlName="contractType">
-                @for (type of contractTypes; track type) {
-                  <mat-option [value]="type">{{
-                    'enums.ContractType.' + type | translate
-                  }}</mat-option>
-                }
-              </mat-select>
-              <mat-error [appServerError]="form.controls.contractType" />
-            </mat-form-field>
-            @if (form.controls.contractType.value !== 'PROBATION') {
-              <mat-form-field>
-                <mat-label>{{ 'employees.fields.officialStartDate' | translate }}</mat-label>
-                <input
-                  matInput
-                  [matDatepicker]="officialPicker"
-                  formControlName="officialStartDate"
-                />
-                <mat-datepicker-toggle matIconSuffix [for]="officialPicker" />
-                <mat-datepicker #officialPicker />
-                <mat-hint>yyyy-MM-dd</mat-hint>
-                @if (form.controls.officialStartDate.hasError('matDatepickerParse')) {
-                  <mat-error>{{ 'validation.date' | translate }}</mat-error>
-                }
-                <mat-error [appServerError]="form.controls.officialStartDate" />
-              </mat-form-field>
-            }
-          </div>
-        }
-      </mat-dialog-content>
-      <mat-dialog-actions align="end">
-        <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
-          {{ 'common.actions.cancel' | translate }}
-        </button>
-        <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
-          {{ 'employees.profile.submit' | translate }}
-        </button>
-      </mat-dialog-actions>
-    </form>
-  `,
+  templateUrl: './profile-change-dialog.html',
   styleUrl: './profile-change-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -168,16 +107,29 @@ export class ProfileChangeDialog {
   private readonly dialogRef =
     inject<MatDialogRef<ProfileChangeDialog, ProfileChangeRequest>>(MatDialogRef);
   private readonly api = inject(ApiClient);
+  private readonly documents = inject(DocumentsStore);
+  private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-
-  protected readonly genders = GENDERS;
-  protected readonly contractTypes = CONTRACT_TYPES;
-  protected readonly isHr = inject(AuthService).user()?.role === 'HR';
-  protected readonly busy = signal(false);
   private readonly errorToast = inject(FormErrorToast);
+
+  protected readonly genders = Object.values(GENDERS);
+  protected readonly contractTypes = Object.values(CONTRACT_TYPES);
+  protected readonly probation = CONTRACT_TYPES.PROBATION;
+  protected readonly maxAdded = MAX_ADDED_DOCUMENTS;
+  protected readonly work = this.data.work;
+  protected readonly minShiftDate = this.work === null ? null : fromDay(this.work.today);
+  protected readonly busy = signal(false);
+  protected readonly added = signal<readonly ChosenDocument[]>([]);
+  protected readonly deletedIds = signal<readonly string[]>([]);
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly form = this.formBuilder.group({
+    code: [this.data.profile.code, [required, Validators.pattern(EMPLOYEE_CODE_PATTERN)]],
+    fullName: [this.data.profile.fullName, [required, Validators.maxLength(100)]],
+    workEmail: [this.data.profile.workEmail, [required, email, Validators.maxLength(254)]],
+    departmentId: [this.data.profile.departmentId],
+    positionId: [this.data.profile.positionId],
     dateOfBirth: this.formBuilder.control<Date | null>(
       this.data.profile.dateOfBirth === null ? null : fromDay(this.data.profile.dateOfBirth),
     ),
@@ -185,19 +137,61 @@ export class ProfileChangeDialog {
     phone: [this.data.profile.phone ?? '', Validators.pattern(PHONE_PATTERN)],
     address: [this.data.profile.address ?? '', Validators.maxLength(255)],
     identityBank: createIdentityBankGroup(this.formBuilder),
-    startDate: this.formBuilder.control<Date | null>(fromDay(this.data.profile.startDate), {
-      validators: [(control) => Validators.required(control)],
-    }),
+    startDate: this.formBuilder.control<Date | null>(
+      fromDay(this.data.profile.startDate),
+      required,
+    ),
     contractType: this.formBuilder.control<ContractType>(this.data.profile.contractType),
     officialStartDate: this.formBuilder.control<Date | null>(
       this.data.profile.officialStartDate === null
         ? null
         : fromDay(this.data.profile.officialStartDate),
     ),
+    shiftId: [''],
+    effectiveFrom: this.formBuilder.control<Date | null>(
+      { value: this.minShiftDate, disabled: true },
+      required,
+    ),
   });
 
   constructor() {
     this.form.controls.identityBank.setValue(writeIdentityBank(this.data.profile));
+    // The date counts only with a new shift.
+    this.form.controls.shiftId.valueChanges.pipe(takeUntilDestroyed()).subscribe((shiftId) => {
+      if (shiftId === '') {
+        this.form.controls.effectiveFrom.disable();
+      } else {
+        this.form.controls.effectiveFrom.enable();
+      }
+    });
+  }
+
+  protected addDocument(): void {
+    this.dialog.open<DocumentUploadDialog, DocumentUploadDialogData, true>(
+      DocumentUploadDialog,
+      createDialogConfig(
+        {
+          title: 'employees.profile.addDocument',
+          confirm: 'common.actions.add',
+          // Sent with the request, so closing this form leaves no file behind.
+          save: (document) => {
+            this.added.update((added) => [...added, document]);
+            return of(true);
+          },
+        },
+        this.injector,
+      ),
+    );
+  }
+
+  protected removeAdded(document: ChosenDocument): void {
+    this.added.update((added) => added.filter((item) => item !== document));
+  }
+
+  protected markDeleted(documentId: string, isDeleted: boolean): void {
+    this.deletedIds.update((ids) =>
+      isDeleted ? [...ids, documentId] : ids.filter((id) => id !== documentId),
+    );
   }
 
   protected submit(): void {
@@ -205,15 +199,17 @@ export class ProfileChangeDialog {
       this.form.markAllAsTouched();
       return;
     }
-    const body = this.listChanges();
-    if (Object.keys(body).length === 0) {
+    const changes = this.listChanges();
+    if (Object.keys(changes).length === 0 && this.added().length === 0) {
       this.errorToast.showKey('errors.EMPLOYEES_CHANGE_REQUEST_EMPTY');
       return;
     }
     this.busy.set(true);
-    this.api
-      .post('/me/profile-change-requests', body)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    this.addUploads(changes)
+      .pipe(
+        switchMap((body) => this.api.post('/me/profile-change-requests', body)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (request) => {
           this.dialogRef.close(request);
@@ -225,21 +221,35 @@ export class ProfileChangeDialog {
       });
   }
 
-  private listChanges(): PersonalDetails {
+  private addUploads(changes: ProfileChangeInput): Observable<ProfileChangeInput> {
+    const added = this.added();
+    return added.length === 0
+      ? of(changes)
+      : forkJoin(added.map((document) => this.documents.uploadProposed(document))).pipe(
+          map((addDocuments) => ({ ...changes, addDocuments })),
+        );
+  }
+
+  private listChanges(): ProfileChangeInput {
     const value = this.form.getRawValue();
     // A gender cannot be taken away: an empty one is no change.
-    const proposed: PersonalDetails = {
+    const proposed: Omit<ProfileChangeInput, 'shift' | 'addDocuments' | 'deleteDocumentIds'> = {
       dateOfBirth: value.dateOfBirth === null ? null : toDay(value.dateOfBirth),
       ...(value.gender === '' ? {} : { gender: value.gender }),
       phone: toText(value.phone),
       address: toText(value.address),
       ...readIdentityBank(value.identityBank),
-      ...(this.isHr && value.startDate !== null
+      ...(this.work !== null && value.startDate !== null
         ? {
+            code: value.code.trim(),
+            fullName: value.fullName.trim(),
+            workEmail: value.workEmail.trim().toLowerCase(),
+            departmentId: value.departmentId,
+            positionId: value.positionId,
             startDate: toDay(value.startDate),
             contractType: value.contractType,
             officialStartDate:
-              value.contractType === 'PROBATION' || value.officialStartDate === null
+              value.contractType === CONTRACT_TYPES.PROBATION || value.officialStartDate === null
                 ? null
                 : toDay(value.officialStartDate),
           }
@@ -253,6 +263,12 @@ export class ProfileChangeDialog {
         changes[field] = newValue;
       }
     }
-    return changes;
+    return {
+      ...changes,
+      ...(value.shiftId === '' || value.effectiveFrom === null
+        ? {}
+        : { shift: { shiftId: value.shiftId, effectiveFrom: toDay(value.effectiveFrom) } }),
+      ...(this.deletedIds().length === 0 ? {} : { deleteDocumentIds: [...this.deletedIds()] }),
+    };
   }
 }

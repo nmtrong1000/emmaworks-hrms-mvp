@@ -24,7 +24,7 @@
       @for (change of row.changes; track change.field) {
         <li>
           <span class="field">{{ 'enums.ProfileChangeField.' + change.field | translate }}:</span>
-          @if (row.status === 'PENDING') {
+          @if (row.status === statuses.PENDING) {
             <span class="muted">
               <app-change-value [field]="change.field" [value]="change.currentValue" />
             </span>
@@ -34,6 +34,15 @@
         </li>
       }
     </ul>
+    @if (row.documents.length > 0) {
+      <app-proposed-documents
+        class="documents"
+        [documents]="row.documents"
+        [canDownload]="row.status === statuses.PENDING"
+        [busy]="busy()"
+        (downloadClick)="download(row, $event)"
+      />
+    }
     @if (row.rejectionReason) {
       <p class="cell-note">
         {{ 'employees.approvals.rejectionReason' | translate: { reason: row.rejectionReason } }}
@@ -48,7 +57,7 @@
     @if (row.selfApproved) {
       <p class="cell-note">{{ 'common.approvals.selfApproved' | translate }}</p>
     }
-    @if (row.status === 'PENDING' && !row.canDecide) {
+    @if (row.status === statuses.PENDING && !row.canDecide) {
       <p class="cell-note">{{ 'common.approvals.waitingOther' | translate }}</p>
     }
     @if (row.decidedAt) {
