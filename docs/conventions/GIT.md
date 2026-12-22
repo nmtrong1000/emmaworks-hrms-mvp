@@ -31,6 +31,7 @@ Rules for writing branch names, commits and pull requests.
 
 ## Pull requests
 
+- Open it as a draft. Mark it ready for review when no more changes are planned: only then CI runs the end-to-end tests.
 - The title follows the commit format; it becomes the squash commit on `main`.
 - The description says what changes and why, and links the BRD rule or ADR it implements.
 

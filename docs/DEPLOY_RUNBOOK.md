@@ -442,7 +442,7 @@ unset DB_DIRECT_URL
 
 ### C2. Deploy
 
-From the repository root, on the commit to deploy (normally `main` with CI passing):
+From the repository root, on the commit to deploy (normally `main`; CI runs on the pull request, not again after the merge):
 
 ```sh
 pnpm install --frozen-lockfile
