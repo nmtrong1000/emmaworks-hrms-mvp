@@ -21,9 +21,9 @@ export class DepartmentService {
   async create(name: string, actor: CurrentUser): Promise<DepartmentDto> {
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      return await this.prisma.$transaction(async (client) => {
-        const created = await client.department.create({ data: { name } });
-        await this.auditLog.record(client, {
+      return await this.prisma.transaction(async () => {
+        const created = await this.prisma.department.create({ data: { name } });
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.CREATE,
           entityType: AuditEntityType.DEPARTMENT,
@@ -43,13 +43,13 @@ export class DepartmentService {
   async rename(id: string, name: string, actor: CurrentUser): Promise<DepartmentDto> {
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      await this.prisma.$transaction(async (client) => {
-        const before = await client.department.findUnique({ where: { id } });
+      await this.prisma.transaction(async () => {
+        const before = await this.prisma.department.findUnique({ where: { id } });
         if (before === null) {
           throw new NotFoundException('No such department');
         }
-        await client.department.update({ where: { id }, data: { name } });
-        await this.auditLog.record(client, {
+        await this.prisma.department.update({ where: { id }, data: { name } });
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.UPDATE,
           entityType: AuditEntityType.DEPARTMENT,
@@ -69,13 +69,13 @@ export class DepartmentService {
   async delete(id: string, actor: CurrentUser): Promise<void> {
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      await this.prisma.$transaction(async (client) => {
-        const department = await client.department.findUnique({ where: { id } });
+      await this.prisma.transaction(async () => {
+        const department = await this.prisma.department.findUnique({ where: { id } });
         if (department === null) {
           throw new NotFoundException('No such department');
         }
-        await client.department.delete({ where: { id } });
-        await this.auditLog.record(client, {
+        await this.prisma.department.delete({ where: { id } });
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.DELETE,
           entityType: AuditEntityType.DEPARTMENT,

@@ -7,7 +7,7 @@ import { AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { FileService } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import type { EmployeeDocument, Prisma } from '@api/generated/prisma/client';
+import type { EmployeeDocument } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import {
   type CreateDocumentDto,
@@ -97,9 +97,7 @@ export class EmployeeDocumentService {
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       return toDocumentDto(
-        await this.prisma.$transaction((client) =>
-          this.addDocument(client, employeeId, file, actorAccountId),
-        ),
+        await this.prisma.transaction(() => this.addDocument(employeeId, file, actorAccountId)),
       );
     } catch (error) {
       // No row points at the file, so it would never be shown or deleted.
@@ -141,13 +139,12 @@ export class EmployeeDocumentService {
   }
 
   async addDocument(
-    client: Prisma.TransactionClient,
     employeeId: string,
     file: KeptFile,
     actorAccountId: string | null,
   ): Promise<EmployeeDocument> {
     const { id, type, fileName, contentType, sizeBytes } = file;
-    const created = await client.employeeDocument.create({
+    const created = await this.prisma.employeeDocument.create({
       data: {
         id,
         employeeId,
@@ -158,7 +155,7 @@ export class EmployeeDocumentService {
         uploadedByAccountId: actorAccountId,
       },
     });
-    await this.auditLog.record(client, {
+    await this.auditLog.record({
       actorAccountId,
       action: AuditAction.CREATE,
       entityType: AuditEntityType.EMPLOYEE_DOCUMENT,
@@ -174,12 +171,11 @@ export class EmployeeDocumentService {
 
   /** Deletes the row, not the file. */
   async removeDocument(
-    client: Prisma.TransactionClient,
     document: Pick<EmployeeDocument, 'id' | 'employeeId' | 'type' | 'fileName'>,
     actorAccountId: string | null,
   ): Promise<void> {
-    await client.employeeDocument.delete({ where: { id: document.id } });
-    await this.auditLog.record(client, {
+    await this.prisma.employeeDocument.delete({ where: { id: document.id } });
+    await this.auditLog.record({
       actorAccountId,
       action: AuditAction.DELETE,
       entityType: AuditEntityType.EMPLOYEE_DOCUMENT,
@@ -199,9 +195,7 @@ export class EmployeeDocumentService {
     // The file first: if S3 fails, the document stays and HR tries again. So a profile has a file
     // only while it has its row, which deleteFilesOf relies on.
     await this.files.deleteFile(getDocumentKey(employeeId, document.id));
-    await this.prisma.$transaction((client) =>
-      this.removeDocument(client, document, actorAccountId),
-    );
+    await this.prisma.transaction(() => this.removeDocument(document, actorAccountId));
   }
 
   async deleteFilesOf(employeeIds: readonly string[]): Promise<void> {

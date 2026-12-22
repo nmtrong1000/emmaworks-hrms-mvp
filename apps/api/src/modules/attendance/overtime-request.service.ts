@@ -46,10 +46,10 @@ export class OvertimeRequestService {
     }
     await this.attendanceQueries.refuseOutsideEmployment(employeeId, input.workDate);
     const approver = await getApprover(this.prisma, user);
-    const request = await this.prisma.$transaction(async (client) => {
+    const request = await this.prisma.transaction(async () => {
       // One submission per employee at a time, so two overlapping requests cannot both pass.
-      await takeLock(client, LockArea.OVERTIME, employeeId);
-      const overlap = await client.overtimeRequest.findFirst({
+      await takeLock(this.prisma, LockArea.OVERTIME, employeeId);
+      const overlap = await this.prisma.overtimeRequest.findFirst({
         where: {
           employeeId,
           status: { in: [OvertimeRequestStatus.PENDING, OvertimeRequestStatus.APPROVED] },
@@ -64,7 +64,7 @@ export class OvertimeRequestService {
           'The OT overlaps another pending or approved request',
         );
       }
-      const created = await client.overtimeRequest.create({
+      const created = await this.prisma.overtimeRequest.create({
         data: {
           employeeId,
           workDate: parseDay(input.workDate),
@@ -73,7 +73,7 @@ export class OvertimeRequestService {
           reason: input.reason,
         },
       });
-      await this.auditLog.record(client, {
+      await this.auditLog.record({
         actorAccountId: approver.accountId,
         action: AuditAction.CREATE,
         entityType: AuditEntityType.OVERTIME_REQUEST,
@@ -155,8 +155,8 @@ export class OvertimeRequestService {
     data: Prisma.OvertimeRequestUncheckedUpdateManyInput,
     extra: readonly AuditChange[] = [],
   ): Promise<OvertimeRequestDto> {
-    const saved = await this.prisma.$transaction(async (client) => {
-      const result = await client.overtimeRequest.updateMany({
+    const saved = await this.prisma.transaction(async () => {
+      const result = await this.prisma.overtimeRequest.updateMany({
         where: { id: request.id, status: OvertimeRequestStatus.PENDING },
         data,
       });
@@ -165,8 +165,10 @@ export class OvertimeRequestService {
           AttendanceErrorCode.REQUEST_NOT_PENDING,
           'The request is no longer pending',
         );
-      const closed = await client.overtimeRequest.findUniqueOrThrow({ where: { id: request.id } });
-      await this.auditLog.record(client, {
+      const closed = await this.prisma.overtimeRequest.findUniqueOrThrow({
+        where: { id: request.id },
+      });
+      await this.auditLog.record({
         actorAccountId: approver.accountId,
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.OVERTIME_REQUEST,

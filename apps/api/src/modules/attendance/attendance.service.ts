@@ -7,7 +7,7 @@ import { PrismaService } from '@api/common/database/prisma.service';
 import { isUniqueViolation } from '@api/common/database/prisma-errors';
 import { getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import type { AttendanceRecord, Prisma } from '@api/generated/prisma/client';
+import type { AttendanceRecord } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import { AttendanceErrorCode } from './attendance.errors';
 import type { AttendanceDayDto, CorrectAttendanceDayDto } from './dto/attendance.dto';
@@ -102,22 +102,18 @@ export class AttendanceService {
     refuseInvalidTimes(date, checkInAt, checkOutAt);
     await this.attendanceQueries.refuseOutsideEmployment(employeeId, date);
     const correction = { employeeId, workDate: date, checkInAt, checkOutAt, note: input.note };
-    await this.prisma.$transaction((client) => this.saveCorrection(client, correction, approver));
+    await this.prisma.transaction(() => this.saveCorrection(correction, approver));
     return this.attendanceQueries.getDay(employeeId, date);
   }
 
-  async saveCorrection(
-    client: Prisma.TransactionClient,
-    correction: Correction,
-    approver: Approver,
-  ): Promise<void> {
+  async saveCorrection(correction: Correction, approver: Approver): Promise<void> {
     const key = {
       employeeId_workDate: {
         employeeId: correction.employeeId,
         workDate: parseDay(correction.workDate),
       },
     };
-    const current = await client.attendanceRecord.findUnique({ where: key });
+    const current = await this.prisma.attendanceRecord.findUnique({ where: key });
     const times = { checkInAt: correction.checkInAt, checkOutAt: correction.checkOutAt };
     let saved: AttendanceRecord;
     if (current === null) {
@@ -131,7 +127,7 @@ export class AttendanceService {
           'The employee has no shift on the work date',
         );
       }
-      saved = await client.attendanceRecord.create({
+      saved = await this.prisma.attendanceRecord.create({
         data: {
           employeeId: correction.employeeId,
           workDate: parseDay(correction.workDate),
@@ -141,7 +137,7 @@ export class AttendanceService {
         },
       });
     } else {
-      saved = await client.attendanceRecord.update({
+      saved = await this.prisma.attendanceRecord.update({
         where: key,
         data: { ...times, checkoutReminderSentAt: null },
       });
@@ -162,7 +158,7 @@ export class AttendanceService {
     if (isSelfApproval(approver, correction.employeeId)) {
       changes.push({ field: 'selfApproved', old: false, new: true });
     }
-    await this.auditLog.record(client, {
+    await this.auditLog.record({
       actorAccountId: approver.accountId,
       action: current === null ? AuditAction.CREATE : AuditAction.UPDATE,
       entityType: AuditEntityType.ATTENDANCE_RECORD,

@@ -4,7 +4,6 @@ import { type Approver, isSelfApproval } from '@api/common/auth/approver';
 import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
-import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { formatDay, formatHalfDays, getToday, listDays, parseDay } from '@api/common/datetime/date';
 import { FileService } from '@api/common/files/file.service';
@@ -123,13 +122,12 @@ export class LeaveRequestService {
       );
     }
     const approver = await getApprover(this.prisma, user);
-    const saved = await this.prisma.$transaction(async (client) => {
+    const saved = await this.prisma.transaction(async () => {
       // One leave change per employee at a time, so two cannot both pass the balance check.
-      await takeLock(client, LockArea.LEAVE, profile.id);
-      await this.refuseOverlap(client, profile.id, period, null);
+      await takeLock(this.prisma, LockArea.LEAVE, profile.id);
+      await this.refuseOverlap(profile.id, period, null);
       if (type.isAnnual) {
         const balance = await this.entitlementQueries.getBalance(
-          client,
           profile,
           getYear(period.startDate),
         );
@@ -146,7 +144,7 @@ export class LeaveRequestService {
           );
         }
       }
-      const request = await client.leaveRequest.create({
+      const request = await this.prisma.leaveRequest.create({
         data: {
           employeeId: profile.id,
           leaveTypeId: type.id,
@@ -157,7 +155,7 @@ export class LeaveRequestService {
           reason: input.reason,
         },
       });
-      await this.auditLog.record(client, {
+      await this.auditLog.record({
         actorAccountId: approver.accountId,
         action: AuditAction.CREATE,
         entityType: AuditEntityType.LEAVE_REQUEST,
@@ -334,13 +332,13 @@ export class LeaveRequestService {
       );
     }
     const approver = await getApprover(this.prisma, user);
-    await this.prisma.$transaction(async (client) => {
-      await takeLock(client, LockArea.LEAVE, request.employeeId);
-      const before = await client.leaveRequest.findUniqueOrThrow({
+    await this.prisma.transaction(async () => {
+      await takeLock(this.prisma, LockArea.LEAVE, request.employeeId);
+      const before = await this.prisma.leaveRequest.findUniqueOrThrow({
         where: { id: request.id },
         select: { attachmentFileName: true },
       });
-      await client.leaveRequest.update({
+      await this.prisma.leaveRequest.update({
         where: { id: request.id },
         data: {
           attachmentFileName: input.fileName,
@@ -349,7 +347,7 @@ export class LeaveRequestService {
           attachmentUploadedAt: new Date(),
         },
       });
-      await this.auditLog.record(client, {
+      await this.auditLog.record({
         actorAccountId: approver.accountId,
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.LEAVE_REQUEST,
@@ -463,12 +461,11 @@ export class LeaveRequestService {
   }
 
   private async refuseOverlap(
-    client: DatabaseClient,
     employeeId: string,
     period: LeavePeriod,
     exceptId: string | null,
   ): Promise<void> {
-    const others = await client.leaveRequest.findMany({
+    const others = await this.prisma.leaveRequest.findMany({
       where: {
         employeeId,
         status: { in: OPEN_STATUSES },
@@ -523,16 +520,16 @@ export class LeaveRequestService {
     fromStatuses: readonly LeaveRequestStatus[],
     extra: readonly AuditChange[] = [],
   ): Promise<RequestWithDetails> {
-    await this.prisma.$transaction(async (client) => {
-      const result = await client.leaveRequest.updateMany({
+    await this.prisma.transaction(async () => {
+      const result = await this.prisma.leaveRequest.updateMany({
         where: { id: request.id, status: { in: [...fromStatuses] } },
         data,
       });
       if (result.count === 0) {
         throw new BusinessException(LeaveErrorCode.NOT_PENDING, 'The request has changed');
       }
-      const after = await client.leaveRequest.findUniqueOrThrow({ where: { id: request.id } });
-      await this.auditLog.record(client, {
+      const after = await this.prisma.leaveRequest.findUniqueOrThrow({ where: { id: request.id } });
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.LEAVE_REQUEST,

@@ -61,6 +61,14 @@ export class TestWorld {
     });
   }
 
+  /**
+   * A second app on the same data, as a second Lambda instance: each app has one connection, so
+   * two requests at the same moment need one app each.
+   */
+  startSecondApp(): Promise<INestApplication> {
+    return createTestApp({ directory: this.directory, mail: this.mail, files: this.files });
+  }
+
   async reset(): Promise<void> {
     await clearDatabase(this.app);
     this.directory.reset();

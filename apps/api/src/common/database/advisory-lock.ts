@@ -1,4 +1,4 @@
-import type { Prisma } from '@api/generated/prisma/client';
+import type { PrismaService } from './prisma.service';
 
 /** The first number of each lock key; no two areas share one. */
 export const LockArea = {
@@ -12,16 +12,12 @@ export type LockArea = (typeof LockArea)[keyof typeof LockArea];
 
 /**
  * Waits for, then holds until the transaction ends, the lock of the area, or of one id in it.
- * Take it before the check that the write depends on.
+ * Take it in a transaction, before the check that the write depends on.
  */
-export async function takeLock(
-  client: Prisma.TransactionClient,
-  area: LockArea,
-  id?: string,
-): Promise<void> {
+export async function takeLock(prisma: PrismaService, area: LockArea, id?: string): Promise<void> {
   if (id === undefined) {
-    await client.$executeRaw`SELECT pg_advisory_xact_lock(${area}::int)`;
+    await prisma.$executeRaw`SELECT pg_advisory_xact_lock(${area}::int)`;
   } else {
-    await client.$executeRaw`SELECT pg_advisory_xact_lock(${area}::int, hashtext(${id}))`;
+    await prisma.$executeRaw`SELECT pg_advisory_xact_lock(${area}::int, hashtext(${id}))`;
   }
 }

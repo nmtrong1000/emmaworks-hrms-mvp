@@ -94,11 +94,7 @@ export class LeaveRequestQueries {
     if (!type.isAnnual || getYear(period.startDate) !== getYear(period.endDate)) {
       return { days: formatHalfDays(halfDays), availableAfterDays: null };
     }
-    const balance = await this.entitlementQueries.getBalance(
-      this.prisma,
-      profile,
-      getYear(period.startDate),
-    );
+    const balance = await this.entitlementQueries.getBalance(profile, getYear(period.startDate));
     return {
       days: formatHalfDays(halfDays),
       availableAfterDays:

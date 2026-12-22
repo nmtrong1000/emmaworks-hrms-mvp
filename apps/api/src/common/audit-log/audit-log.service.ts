@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import { PrismaService } from '@api/common/database/prisma.service';
 
@@ -20,8 +19,6 @@ export interface AuditEntryInput {
   readonly changes: readonly AuditChange[];
 }
 
-export type DatabaseClient = Prisma.TransactionClient;
-
 export function listChanges<T extends Readonly<Record<string, AuditValue>>>(
   before: T | null,
   after: T | null,
@@ -38,9 +35,9 @@ export function listChanges<T extends Readonly<Record<string, AuditValue>>>(
 export class AuditLogService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Writes one entry with the client of the change, so both commit or neither does. */
-  async record(client: DatabaseClient, entry: AuditEntryInput): Promise<void> {
-    await client.auditLogEntry.create({
+  /** Call it in the transaction of the change, so both commit or neither does. */
+  async record(entry: AuditEntryInput): Promise<void> {
+    await this.prisma.auditLogEntry.create({
       data: {
         actorAccountId: entry.actorAccountId,
         action: entry.action,
@@ -52,11 +49,11 @@ export class AuditLogService {
     });
   }
 
-  async recordMany(client: DatabaseClient, entries: readonly AuditEntryInput[]): Promise<void> {
+  async recordMany(entries: readonly AuditEntryInput[]): Promise<void> {
     if (entries.length === 0) {
       return;
     }
-    await client.auditLogEntry.createMany({
+    await this.prisma.auditLogEntry.createMany({
       data: entries.map((entry) => ({
         actorAccountId: entry.actorAccountId,
         action: entry.action,

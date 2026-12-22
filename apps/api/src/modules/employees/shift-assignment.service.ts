@@ -5,14 +5,13 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import {
   type AuditEntryInput,
   AuditLogService,
-  type DatabaseClient,
   listChanges,
 } from '@api/common/audit-log/audit-log.service';
 import { isForeignKeyViolation } from '@api/common/database/prisma-errors';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { formatDay, getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import type { Prisma, ShiftAssignment } from '@api/generated/prisma/client';
+import type { ShiftAssignment } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, EmployeeStatus } from '@api/generated/prisma/enums';
 import type { AssignShiftDto, ShiftAssignmentDto } from './dto/shift-assignment.dto';
 import { EmployeesErrorCode } from './employees.errors';
@@ -71,7 +70,7 @@ export class ShiftAssignmentService {
     refusePastShiftDate(input.effectiveFrom);
     const actorAccountId = await findAccountId(this.prisma, actor);
     const saved = await this.prisma
-      .$transaction((client) => this.saveAssignment(client, employeeId, input, actorAccountId))
+      .transaction(() => this.saveAssignment(employeeId, input, actorAccountId))
       .catch((error: unknown) => {
         if (isForeignKeyViolation(error)) {
           throw new NotFoundException('No such shift');
@@ -82,21 +81,20 @@ export class ShiftAssignmentService {
   }
 
   async saveAssignment(
-    client: Prisma.TransactionClient,
     employeeId: string,
     input: AssignShiftDto,
     actorAccountId: string | null,
   ): Promise<ShiftAssignment> {
     const effectiveFrom = parseDay(input.effectiveFrom);
-    const existing = await client.shiftAssignment.findUnique({
+    const existing = await this.prisma.shiftAssignment.findUnique({
       where: { employeeId_effectiveFrom: { employeeId, effectiveFrom } },
     });
-    const saved = await client.shiftAssignment.upsert({
+    const saved = await this.prisma.shiftAssignment.upsert({
       where: { employeeId_effectiveFrom: { employeeId, effectiveFrom } },
       create: { employeeId, shiftId: input.shiftId, effectiveFrom },
       update: { shiftId: input.shiftId },
     });
-    await this.auditLog.record(client, {
+    await this.auditLog.record({
       ...toAssignmentAudit(actorAccountId, AuditAction.CREATE, saved),
       ...(existing === null
         ? {}
@@ -115,8 +113,8 @@ export class ShiftAssignmentService {
   ): Promise<void> {
     await this.refuseNotEditable(employeeId, actor);
     const actorAccountId = await findAccountId(this.prisma, actor);
-    await this.prisma.$transaction(async (client) => {
-      const assignment = await client.shiftAssignment.findFirst({
+    await this.prisma.transaction(async () => {
+      const assignment = await this.prisma.shiftAssignment.findFirst({
         where: { id: assignmentId, employeeId },
       });
       if (assignment === null) {
@@ -128,27 +126,20 @@ export class ShiftAssignmentService {
           'The shift has started; earlier days keep it',
         );
       }
-      await client.shiftAssignment.delete({ where: { id: assignmentId } });
-      await this.auditLog.record(
-        client,
-        toAssignmentAudit(actorAccountId, AuditAction.DELETE, assignment),
-      );
+      await this.prisma.shiftAssignment.delete({ where: { id: assignmentId } });
+      await this.auditLog.record(toAssignmentAudit(actorAccountId, AuditAction.DELETE, assignment));
     });
   }
 
   async assignFirstShift(
-    client: DatabaseClient,
     employee: { id: string; startDate: Date },
     shiftId: string,
     actorAccountId: string | null,
   ): Promise<void> {
-    const created = await client.shiftAssignment.create({
+    const created = await this.prisma.shiftAssignment.create({
       data: { employeeId: employee.id, shiftId, effectiveFrom: employee.startDate },
     });
-    await this.auditLog.record(
-      client,
-      toAssignmentAudit(actorAccountId, AuditAction.CREATE, created),
-    );
+    await this.auditLog.record(toAssignmentAudit(actorAccountId, AuditAction.CREATE, created));
   }
 
   private async refuseNotEditable(employeeId: string, actor: CurrentUser): Promise<void> {

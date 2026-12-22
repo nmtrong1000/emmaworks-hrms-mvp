@@ -128,8 +128,8 @@ export class ProfileChangeRequestService {
     const actorAccountId = await findAccountId(this.prisma, user);
     const added = await this.keepUploads(employeeId, addDocuments);
     const request = await this.prisma
-      .$transaction(async (client) => {
-        const created = await client.profileChangeRequest.create({
+      .transaction(async () => {
+        const created = await this.prisma.profileChangeRequest.create({
           data: {
             employeeId,
             proposedValues: this.toStoredValues(change),
@@ -149,7 +149,7 @@ export class ProfileChangeRequestService {
           },
           include: WITH_DETAILS,
         });
-        await this.auditLog.record(client, {
+        await this.auditLog.record({
           actorAccountId,
           action: AuditAction.CREATE,
           entityType: AuditEntityType.PROFILE_CHANGE_REQUEST,
@@ -190,11 +190,11 @@ export class ProfileChangeRequestService {
       throw new NotFoundException('No such request');
     }
     const actorAccountId = await findAccountId(this.prisma, user);
-    const cancelled = await this.prisma.$transaction(async (client) => {
-      const updated = await this.closeRequest(client, request, {
+    const cancelled = await this.prisma.transaction(async () => {
+      const updated = await this.closeRequest(request, {
         status: ProfileChangeRequestStatus.CANCELLED,
       });
-      await this.recordStatusChange(client, request, updated, actorAccountId, []);
+      await this.recordStatusChange(request, updated, actorAccountId, []);
       return updated;
     });
     await this.deleteFilesAfterDecision(request, ProfileChangeDocumentAction.ADD);
@@ -223,15 +223,14 @@ export class ProfileChangeRequestService {
     }
     const selfApproved = isSelfApproval(approver, request.employeeId);
     const approved = await this.prisma
-      .$transaction(async (client) => {
-        const updated = await this.closeRequest(client, request, {
+      .transaction(async () => {
+        const updated = await this.closeRequest(request, {
           status: ProfileChangeRequestStatus.APPROVED,
           decidedByAccountId: approver.accountId,
           decidedAt: new Date(),
           selfApproved,
         });
         await this.applyChange(
-          client,
           request.employeeId,
           current,
           change,
@@ -240,18 +239,13 @@ export class ProfileChangeRequestService {
         );
         for (const document of request.documents) {
           if (document.action === ProfileChangeDocumentAction.ADD) {
-            await this.documents.addDocument(
-              client,
-              request.employeeId,
-              document,
-              approver.accountId,
-            );
+            await this.documents.addDocument(request.employeeId, document, approver.accountId);
           }
         }
         for (const document of deleted) {
-          await this.documents.removeDocument(client, document, approver.accountId);
+          await this.documents.removeDocument(document, approver.accountId);
         }
-        await this.recordStatusChange(client, request, updated, approver.accountId, [
+        await this.recordStatusChange(request, updated, approver.accountId, [
           { field: 'selfApproved', old: false, new: selfApproved },
         ]);
         return updated;
@@ -286,14 +280,14 @@ export class ProfileChangeRequestService {
     const approver = await getApprover(this.prisma, user);
     const request = await this.findRequest(id);
     this.refuseUndecidable(request, approver);
-    const rejected = await this.prisma.$transaction(async (client) => {
-      const updated = await this.closeRequest(client, request, {
+    const rejected = await this.prisma.transaction(async () => {
+      const updated = await this.closeRequest(request, {
         status: ProfileChangeRequestStatus.REJECTED,
         rejectionReason: input.reason,
         decidedByAccountId: approver.accountId,
         decidedAt: new Date(),
       });
-      await this.recordStatusChange(client, request, updated, approver.accountId, [
+      await this.recordStatusChange(request, updated, approver.accountId, [
         { field: 'rejectionReason', old: null, new: input.reason },
       ]);
       return updated;
@@ -307,7 +301,6 @@ export class ProfileChangeRequestService {
 
   /** A shift approved after its first day starts today; earlier days keep the old one. */
   private async applyChange(
-    client: Prisma.TransactionClient,
     employeeId: string,
     current: ProfileChangeValues,
     change: ProfileChange,
@@ -316,7 +309,7 @@ export class ProfileChangeRequestService {
   ): Promise<void> {
     const { shiftId, shiftEffectiveFrom, ...profileChange } = change;
     if (listGivenFields(profileChange).length > 0) {
-      await client.employee.update({
+      await this.prisma.employee.update({
         where: { id: employeeId },
         data: {
           code: change.code,
@@ -328,7 +321,7 @@ export class ProfileChangeRequestService {
           ...contractColumns,
         },
       });
-      await this.auditLog.record(client, {
+      await this.auditLog.record({
         actorAccountId,
         action: AuditAction.UPDATE,
         entityType: AuditEntityType.EMPLOYEE,
@@ -340,12 +333,7 @@ export class ProfileChangeRequestService {
     if (shiftId && shiftEffectiveFrom) {
       const today = getToday();
       const effectiveFrom = shiftEffectiveFrom < today ? today : shiftEffectiveFrom;
-      await this.shifts.saveAssignment(
-        client,
-        employeeId,
-        { shiftId, effectiveFrom },
-        actorAccountId,
-      );
+      await this.shifts.saveAssignment(employeeId, { shiftId, effectiveFrom }, actorAccountId);
     }
   }
 
@@ -427,11 +415,10 @@ export class ProfileChangeRequestService {
 
   /** Sets the status, only if the request is still pending: two approvers may decide at once. */
   private async closeRequest(
-    client: Prisma.TransactionClient,
     request: RequestWithDetails,
     data: Prisma.ProfileChangeRequestUncheckedUpdateInput,
   ): Promise<RequestWithDetails> {
-    const { count } = await client.profileChangeRequest.updateMany({
+    const { count } = await this.prisma.profileChangeRequest.updateMany({
       where: { id: request.id, status: ProfileChangeRequestStatus.PENDING },
       data,
     });
@@ -441,20 +428,19 @@ export class ProfileChangeRequestService {
         'The request is no longer pending',
       );
     }
-    return client.profileChangeRequest.findUniqueOrThrow({
+    return this.prisma.profileChangeRequest.findUniqueOrThrow({
       where: { id: request.id },
       include: WITH_DETAILS,
     });
   }
 
   private async recordStatusChange(
-    client: Prisma.TransactionClient,
     before: ProfileChangeRequest,
     after: ProfileChangeRequest,
     actorAccountId: string | null,
     more: readonly AuditChange[],
   ): Promise<void> {
-    await this.auditLog.record(client, {
+    await this.auditLog.record({
       actorAccountId,
       action: AuditAction.UPDATE,
       entityType: AuditEntityType.PROFILE_CHANGE_REQUEST,
