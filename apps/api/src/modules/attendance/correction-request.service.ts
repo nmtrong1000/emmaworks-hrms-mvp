@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { isSelfApproval } from '@api/common/auth/approver';
+import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
@@ -7,16 +9,14 @@ import { formatDay, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type CorrectionRequest, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, CorrectionRequestStatus } from '@api/generated/prisma/enums';
-import { isSelfApproval } from '@api/modules/administration/administration.queries';
 import { AttendanceErrorCode } from './attendance.errors';
 import { AttendanceService } from './attendance.service';
-import { refuseInvalidTimes, refuseOwnRequest } from './helpers/request-rules';
+import { refuseInvalidTimes, refuseUndecidable } from './helpers/request-rules';
 import type {
   CorrectionRequestDto,
   CreateCorrectionRequestDto,
   RejectRequestDto,
 } from './dto/requests.dto';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 import { CorrectionRequestQueries } from './correction-request.queries';
 import { AttendanceQueries } from './attendance.queries';
 
@@ -26,7 +26,6 @@ export class CorrectionRequestService {
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
     private readonly attendance: AttendanceService,
-    private readonly administrationQueries: AdministrationQueries,
     private readonly attendanceQueries: AttendanceQueries,
     private readonly correctionRequestQueries: CorrectionRequestQueries,
   ) {}
@@ -40,7 +39,7 @@ export class CorrectionRequestService {
     const checkOutAt = input.proposedCheckOutAt ? new Date(input.proposedCheckOutAt) : null;
     refuseInvalidTimes(input.workDate, checkInAt, checkOutAt);
     await this.attendanceQueries.refuseOutsideEmployment(employeeId, input.workDate);
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     try {
       const request = await this.prisma.$transaction(async (client) => {
         const created = await client.correctionRequest.create({
@@ -84,7 +83,7 @@ export class CorrectionRequestService {
     const employeeId = await this.attendanceQueries.requireOwnEmployeeId(user);
     const request = await this.find(id);
     if (request.employeeId !== employeeId) throw new NotFoundException('No such request');
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const cancelled = await this.prisma.$transaction(async (client) => {
       const saved = await this.close(client, request, {
         status: CorrectionRequestStatus.CANCELLED,
@@ -96,14 +95,14 @@ export class CorrectionRequestService {
   }
 
   async approve(id: string, user: CurrentUser): Promise<CorrectionRequestDto> {
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const request = await this.find(id);
     if (request.status !== CorrectionRequestStatus.PENDING)
       throw new BusinessException(
         AttendanceErrorCode.REQUEST_NOT_PENDING,
         'The request is no longer pending',
       );
-    refuseOwnRequest(approver, request.employeeId);
+    refuseUndecidable(approver, request.employeeId);
     const workDate = formatDay(request.workDate);
     await this.attendanceQueries.refuseOutsideEmployment(request.employeeId, workDate);
     const selfApproved = isSelfApproval(approver, request.employeeId);
@@ -138,14 +137,14 @@ export class CorrectionRequestService {
     input: RejectRequestDto,
     user: CurrentUser,
   ): Promise<CorrectionRequestDto> {
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const request = await this.find(id);
     if (request.status !== CorrectionRequestStatus.PENDING)
       throw new BusinessException(
         AttendanceErrorCode.REQUEST_NOT_PENDING,
         'The request is no longer pending',
       );
-    refuseOwnRequest(approver, request.employeeId);
+    refuseUndecidable(approver, request.employeeId);
     const rejected = await this.prisma.$transaction(async (client) => {
       const saved = await this.close(client, request, {
         status: CorrectionRequestStatus.REJECTED,

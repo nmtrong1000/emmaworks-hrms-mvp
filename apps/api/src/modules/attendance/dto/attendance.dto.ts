@@ -10,7 +10,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { FilterIds, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
-import { CalendarDayType } from '@api/modules/administration/working-calendar.queries';
+import { CalendarDayType } from '@api/common/datetime/calendar-day';
 import { AttendanceStatus } from '@api/modules/attendance/helpers/day-status';
 
 export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -94,8 +94,7 @@ export class DailyAttendanceItemDto extends AttendanceDayDto {
   readonly departmentName!: string;
 
   @ApiProperty({
-    description:
-      'True when the logged-in HR user may correct the day: not their own, unless they are the only active HR user.',
+    description: 'True when the logged-in user may correct the day directly: never their own.',
   })
   readonly canCorrect!: boolean;
 }

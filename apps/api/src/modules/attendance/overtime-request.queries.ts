@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { type Approver, canApprove } from '@api/common/auth/approver';
+import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
@@ -7,11 +9,7 @@ import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
 import { OvertimeRequestStatus } from '@api/generated/prisma/enums';
-import { type Approver, canApprove } from '@api/modules/administration/administration.queries';
-import {
-  CalendarDayType,
-  WorkingCalendarQueries,
-} from '@api/modules/administration/working-calendar.queries';
+import { CalendarDayType } from '@api/common/datetime/calendar-day';
 import { type CheckTimes, getCountedMinutes } from './helpers/overtime';
 import type {
   AttendanceRequestSortField,
@@ -19,9 +17,8 @@ import type {
   OvertimeGroup,
   OvertimeRequestDto,
 } from './dto/requests.dto';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
-import { EmployeesQueries } from '@api/modules/employees/employees.queries';
 import { AttendanceQueries } from './attendance.queries';
+import { WorkScheduleQueries } from './work-schedule.queries';
 
 export const WITH_EMPLOYEE = { employee: { select: { code: true, fullName: true } } } as const;
 const SORT_COLUMNS: SortColumns<
@@ -77,9 +74,7 @@ function toOvertimeRequestDto(
 export class OvertimeRequestQueries {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly administrationQueries: AdministrationQueries,
-    private readonly workingCalendarQueries: WorkingCalendarQueries,
-    private readonly employeesQueries: EmployeesQueries,
+    private readonly workScheduleQueries: WorkScheduleQueries,
     private readonly attendanceQueries: AttendanceQueries,
   ) {}
 
@@ -91,7 +86,7 @@ export class OvertimeRequestQueries {
     return this.list(
       { employeeId, ...(await this.getSearch(query, true)) },
       query,
-      await this.administrationQueries.getApprover(user),
+      await getApprover(this.prisma, user),
     );
   }
 
@@ -102,7 +97,7 @@ export class OvertimeRequestQueries {
     return this.list(
       await this.getSearch(query, false),
       query,
-      await this.administrationQueries.getApprover(user),
+      await getApprover(this.prisma, user),
     );
   }
 
@@ -141,7 +136,7 @@ export class OvertimeRequestQueries {
     }
     // Every own request has the same name, so a match in it says nothing.
     const [employeeIds, ids] = await Promise.all([
-      own ? [] : this.employeesQueries.findIdsByPerson(query.q),
+      own ? [] : findIdsByText(this.prisma, 'employees', ['full_name', 'code'], query.q),
       findIdsByText(this.prisma, 'overtime_requests', ['reason'], query.q),
     ]);
     return { OR: [{ employeeId: { in: employeeIds } }, { id: { in: ids } }] };
@@ -154,7 +149,7 @@ export class OvertimeRequestQueries {
     if (requests.length === 0) return [];
     const dates = requests.map((request) => formatDay(request.workDate)).sort();
     const [days, records] = await Promise.all([
-      this.workingCalendarQueries.getDays(dates[0], dates[dates.length - 1]),
+      this.workScheduleQueries.listCalendarDays(dates[0], dates[dates.length - 1]),
       this.prisma.attendanceRecord.findMany({
         where: {
           OR: requests.map(({ employeeId, workDate }) => ({ employeeId, workDate })),

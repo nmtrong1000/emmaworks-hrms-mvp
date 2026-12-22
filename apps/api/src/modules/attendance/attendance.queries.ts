@@ -1,11 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { canEdit } from '@api/common/auth/approver';
+import { findOwnEmployeeId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { formatDay, getLastDayOfMonth, getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type SortReaders, sortItems } from '@api/common/http/list-query';
 import { Paged } from '@api/common/http/paged';
-import { canApprove } from '@api/modules/administration/administration.queries';
 import { AttendanceErrorCode } from './attendance.errors';
 import type {
   AttendanceDayDto,
@@ -15,10 +16,7 @@ import type {
   ListDailyAttendanceQueryDto,
 } from './dto/attendance.dto';
 import { AttendanceStatus, findShiftOn, toAttendanceDayDto } from './helpers/day-status';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
-import { WorkingCalendarQueries } from '@api/modules/administration/working-calendar.queries';
-import { ShiftAssignmentQueries } from '@api/modules/employees/shift-assignment.queries';
-import { LeaveRequestQueries } from '@api/modules/leave/leave-request.queries';
+import { WorkScheduleQueries } from './work-schedule.queries';
 
 const SORT_READERS: SortReaders<DailyAttendanceSortField, DailyAttendanceItemDto> = {
   fullName: ({ fullName }) => fullName,
@@ -33,10 +31,7 @@ const SORT_READERS: SortReaders<DailyAttendanceSortField, DailyAttendanceItemDto
 export class AttendanceQueries {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly administrationQueries: AdministrationQueries,
-    private readonly workingCalendarQueries: WorkingCalendarQueries,
-    private readonly shiftAssignmentQueries: ShiftAssignmentQueries,
-    private readonly leaveRequestQueries: LeaveRequestQueries,
+    private readonly workScheduleQueries: WorkScheduleQueries,
   ) {}
 
   async getOwnToday(user: CurrentUser): Promise<AttendanceDayDto> {
@@ -47,7 +42,7 @@ export class AttendanceQueries {
   async getOwnMonth(user: CurrentUser, month: string): Promise<AttendanceMonthDto> {
     const employeeId = await this.requireOwnEmployeeId(user);
     const today = getToday(new Date());
-    const history = await this.shiftAssignmentQueries.getStaffHistory(employeeId);
+    const history = await this.workScheduleQueries.getStaffHistory(employeeId);
     const ends = [getLastDayOfMonth(month), today, history.lastWorkingDay].filter(
       (day): day is string => day !== null,
     );
@@ -57,8 +52,8 @@ export class AttendanceQueries {
       return { month, days: [] };
     }
     const [days, leaves, records] = await Promise.all([
-      this.workingCalendarQueries.getDays(from, to),
-      this.leaveRequestQueries.listApprovedLeaveDays(from, to, employeeId),
+      this.workScheduleQueries.listCalendarDays(from, to),
+      this.workScheduleQueries.listApprovedLeaveDays(from, to, employeeId),
       this.prisma.attendanceRecord.findMany({
         where: { employeeId, workDate: { gte: parseDay(from), lte: parseDay(to) } },
       }),
@@ -96,10 +91,10 @@ export class AttendanceQueries {
       );
     }
     const [staff, [day], leaves, approver] = await Promise.all([
-      this.shiftAssignmentQueries.listStaffOn(query.date, query),
-      this.workingCalendarQueries.getDays(query.date, query.date),
-      this.leaveRequestQueries.listApprovedLeaveDays(query.date, query.date),
-      this.administrationQueries.getApprover(user),
+      this.workScheduleQueries.listStaffOn(query.date, query),
+      this.workScheduleQueries.listCalendarDays(query.date, query.date),
+      this.workScheduleQueries.listApprovedLeaveDays(query.date, query.date),
+      getApprover(this.prisma, user),
     ]);
     const records = await this.prisma.attendanceRecord.findMany({
       where: { workDate: parseDay(query.date), employeeId: { in: staff.map(({ id }) => id) } },
@@ -124,7 +119,7 @@ export class AttendanceQueries {
             employeeCode: member.code,
             fullName: member.fullName,
             departmentName: member.departmentName,
-            canCorrect: canApprove(approver, member.id),
+            canCorrect: canEdit(approver, member.id),
           },
         ),
       )
@@ -134,9 +129,9 @@ export class AttendanceQueries {
 
   async getDay(employeeId: string, date: string): Promise<AttendanceDayDto> {
     const [[day], shift, leaves, record] = await Promise.all([
-      this.workingCalendarQueries.getDays(date, date),
-      this.shiftAssignmentQueries.getShiftOn(employeeId, date),
-      this.leaveRequestQueries.listApprovedLeaveDays(date, date, employeeId),
+      this.workScheduleQueries.listCalendarDays(date, date),
+      this.workScheduleQueries.getShiftOn(employeeId, date),
+      this.workScheduleQueries.listApprovedLeaveDays(date, date, employeeId),
       this.prisma.attendanceRecord.findUnique({
         where: { employeeId_workDate: { employeeId, workDate: parseDay(date) } },
       }),
@@ -148,7 +143,7 @@ export class AttendanceQueries {
   }
 
   async refuseOutsideEmployment(employeeId: string, day: string): Promise<void> {
-    const history = await this.shiftAssignmentQueries.getStaffHistory(employeeId);
+    const history = await this.workScheduleQueries.getStaffHistory(employeeId);
     if (
       day < history.startDate ||
       (history.lastWorkingDay !== null && day > history.lastWorkingDay)
@@ -161,7 +156,7 @@ export class AttendanceQueries {
   }
 
   async requireOwnEmployeeId(user: CurrentUser): Promise<string> {
-    const employeeId = await this.administrationQueries.getEmployeeIdOf(user);
+    const employeeId = await findOwnEmployeeId(this.prisma, user);
     if (employeeId === null) {
       throw new NotFoundException('You have no employee profile');
     }

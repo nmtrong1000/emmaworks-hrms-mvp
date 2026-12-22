@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { type Approver, isSelfApproval } from '@api/common/auth/approver';
+import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
@@ -6,15 +8,13 @@ import { getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type OvertimeRequest, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, OvertimeRequestStatus } from '@api/generated/prisma/enums';
-import { type Approver, isSelfApproval } from '@api/modules/administration/administration.queries';
 import { AttendanceErrorCode } from './attendance.errors';
-import { refuseOwnRequest } from './helpers/request-rules';
+import { refuseUndecidable } from './helpers/request-rules';
 import type {
   CreateOvertimeRequestDto,
   OvertimeRequestDto,
   RejectRequestDto,
 } from './dto/requests.dto';
-import { AdministrationQueries } from '@api/modules/administration/administration.queries';
 import { OvertimeRequestQueries } from './overtime-request.queries';
 import { AttendanceQueries } from './attendance.queries';
 import { LockArea, takeLock } from '@api/common/database/advisory-lock';
@@ -24,7 +24,6 @@ export class OvertimeRequestService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly administrationQueries: AdministrationQueries,
     private readonly overtimeRequestQueries: OvertimeRequestQueries,
     private readonly attendanceQueries: AttendanceQueries,
   ) {}
@@ -46,7 +45,7 @@ export class OvertimeRequestService {
       );
     }
     await this.attendanceQueries.refuseOutsideEmployment(employeeId, input.workDate);
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const request = await this.prisma.$transaction(async (client) => {
       // One submission per employee at a time, so two overlapping requests cannot both pass.
       await takeLock(client, LockArea.OVERTIME, employeeId);
@@ -97,19 +96,19 @@ export class OvertimeRequestService {
     const employeeId = await this.attendanceQueries.requireOwnEmployeeId(user);
     const request = await this.find(id);
     if (request.employeeId !== employeeId) throw new NotFoundException('No such request');
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     return this.close(request, approver, { status: OvertimeRequestStatus.CANCELLED });
   }
 
   async approve(id: string, user: CurrentUser): Promise<OvertimeRequestDto> {
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const request = await this.find(id);
     if (request.status !== OvertimeRequestStatus.PENDING)
       throw new BusinessException(
         AttendanceErrorCode.REQUEST_NOT_PENDING,
         'The request is no longer pending',
       );
-    refuseOwnRequest(approver, request.employeeId);
+    refuseUndecidable(approver, request.employeeId);
     const selfApproved = isSelfApproval(approver, request.employeeId);
     return this.close(
       request,
@@ -129,14 +128,14 @@ export class OvertimeRequestService {
     input: RejectRequestDto,
     user: CurrentUser,
   ): Promise<OvertimeRequestDto> {
-    const approver = await this.administrationQueries.getApprover(user);
+    const approver = await getApprover(this.prisma, user);
     const request = await this.find(id);
     if (request.status !== OvertimeRequestStatus.PENDING)
       throw new BusinessException(
         AttendanceErrorCode.REQUEST_NOT_PENDING,
         'The request is no longer pending',
       );
-    refuseOwnRequest(approver, request.employeeId);
+    refuseUndecidable(approver, request.employeeId);
     return this.close(
       request,
       approver,
