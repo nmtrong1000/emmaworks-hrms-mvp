@@ -284,7 +284,7 @@ flowchart TD
   B4 --> B5[B5. Get the outputs]
   B5 --> B6[B6. Point the subdomains]
   B6 --> B7[B7. Put the user pool in the web app]
-  B7 --> B8[B8. Create the first Admin and HR user]
+  B7 --> B8[B8. Create the first users]
   B8 --> B9[B9. Smoke check]
 ```
 
@@ -417,9 +417,9 @@ The web app is built before the user pool and the web monitor exist, so this dep
 
 The IDs stay the same on later deploys; they change only if the user pool or the web monitor is created again.
 
-### B8. Create the first Admin and HR user
+### B8. Create the first users
 
-Create one Admin with [H](#h-create-the-first-admin) and one HR user with [H2](#h2-create-the-first-hr-user). HR then creates the profiles, and Admin invites everyone else in the app, under **Tài khoản**.
+Create one Admin, one Manager and one HR user with [H](#h-create-the-first-users). HR then creates the other profiles, and Admin invites everyone else in the app, under **Tài khoản**.
 
 ### B9. Smoke check
 
@@ -562,44 +562,69 @@ pnpm exec cdk destroy --all --profile <profile name>
 
 This deletes the web bucket, the logs, the user pool with its users, the Scheduled Jobs, the SES identity and both certificates. Then delete the seven records in GoDaddy. The Parameter Store parameter and the Supabase project stay until deleted by hand.
 
-## H. Create the first Admin
+## H. Create the first users
 
-Everyone else is invited by an Admin in the app. The first Admin is created by hand:
+An empty system needs three users created by hand, each with another email:
 
-1. AWS console → **Cognito** → the user pool → **Users** → **Create user** (mark the email as verified), then **Groups** → `Admin` → **Add user to group**. Copy the user's `sub` from its page.
-2. Supabase → the project → **SQL Editor**, with the email in lower case:
+| User | Employee profile | Why by hand |
+| --- | --- | --- |
+| Admin | No | Only an Admin invites users |
+| Manager | Yes | Only a Manager approves the requests of HR users and Managers |
+| HR | Yes | Admin invites only people who have a profile, and only HR and Managers create profiles |
 
-   ```sql
-   insert into hrms.user_accounts (id, cognito_sub, email, role, status, language, created_at, updated_at)
-   values (gen_random_uuid(), '<sub>', '<email>', 'ADMIN', 'ACTIVE', 'VI', now(), now());
-   ```
+A system that already has an Admin needs none of this: the Admin gives the Manager role in the app, under **Tài khoản**.
 
-### H2. Create the first HR user
+### H1. Create the logins
 
-Only HR creates employee profiles, and Admin invites only people who have one, so the first HR user is created by hand too (phase 3 decision):
+For each of the three, in the AWS console → **Cognito** → the user pool:
 
-1. As in H step 1, with the group `HR`.
-2. Supabase → **SQL Editor**: a department, a position, the HR user's profile and the account. Dates are `YYYY-MM-DD`; `contract_type` is `PROBATION`, `DEFINITE_TERM` or `INDEFINITE_TERM`:
+1. **Users** → **Create user**; mark the email as verified.
+2. **Groups** → `Admin`, `Manager` or `HR` → **Add user to group**. A user is in one group only.
+3. Copy the user's `sub` from its page.
 
-   ```sql
-   with department as (
-     insert into hrms.departments (id, name, created_at, updated_at)
-     values (gen_random_uuid(), '<department>', now(), now()) returning id
-   ), position as (
-     insert into hrms.positions (id, name, created_at, updated_at)
-     values (gen_random_uuid(), '<position>', now(), now()) returning id
-   ), employee as (
-     insert into hrms.employees (id, code, full_name, work_email, department_id, position_id,
-                            start_date, contract_type, status, created_at, updated_at)
-     select gen_random_uuid(), '<employee code>', '<full name>', '<email>', department.id,
-            position.id, '<start date>', '<contract type>', 'ACTIVE', now(), now()
-     from department, position returning id
-   )
-   insert into hrms.user_accounts (id, cognito_sub, email, role, status, language, employee_id,
-                              created_at, updated_at)
-   select gen_random_uuid(), '<sub>', '<email>', 'HR', 'ACTIVE', 'VI', employee.id, now(), now()
-   from employee;
-   ```
+### H2. Create the Admin account
+
+Supabase → the project → **SQL Editor**, with the email in lower case:
+
+```sql
+insert into hrms.user_accounts (id, cognito_sub, email, role, status, language, created_at, updated_at)
+values (gen_random_uuid(), '<sub>', '<email>', 'ADMIN', 'ACTIVE', 'VI', now(), now());
+```
+
+### H3. Create the Manager and the HR user
+
+In the same **SQL Editor**, one statement creates a department, a position for each, both profiles and both accounts. The two positions must differ. Emails are in lower case, dates are `YYYY-MM-DD`; the contract type is `PROBATION`, `DEFINITE_TERM` or `INDEFINITE_TERM`:
+
+```sql
+with people (role, sub, email, code, full_name, position, start_date, contract_type) as (
+  values
+    ('MANAGER', '<sub>', '<email>', '<employee code>', '<full name>', '<position>', '<start date>', '<contract type>'),
+    ('HR', '<sub>', '<email>', '<employee code>', '<full name>', '<position>', '<start date>', '<contract type>')
+), department as (
+  insert into hrms.departments (id, name, created_at, updated_at)
+  values (gen_random_uuid(), '<department>', now(), now()) returning id
+), positions as (
+  insert into hrms.positions (id, name, created_at, updated_at)
+  select gen_random_uuid(), position, now(), now() from people returning id, name
+), employees as (
+  insert into hrms.employees (id, code, full_name, work_email, department_id, position_id,
+                              start_date, contract_type, status, created_at, updated_at)
+  select gen_random_uuid(), people.code, people.full_name, people.email, department.id, positions.id,
+         people.start_date::date, people.contract_type::hrms.contract_type, 'ACTIVE', now(), now()
+  from people join positions on positions.name = people.position cross join department
+  returning id, work_email
+)
+insert into hrms.user_accounts (id, cognito_sub, email, role, status, language, employee_id,
+                                created_at, updated_at)
+select gen_random_uuid(), people.sub, people.email, people.role::hrms.role, 'ACTIVE', 'VI', employees.id,
+       now(), now()
+from people join employees on employees.work_email = people.email;
+```
+
+### H4. Complete the two profiles in the app
+
+1. The Manager opens the HR user under **Nhân viên** and fills in the rest of the profile, the shift and the documents.
+2. The Manager does the same for their own data under **Hồ sơ của tôi** → **Yêu cầu thay đổi**, then approves the request under **Duyệt yêu cầu**.
 
 ## Common errors
 
@@ -621,6 +646,6 @@ Only HR creates employee profiles, and Admin invites only people who have one, s
 | E | Database **Không kết nối được** | A Free Supabase project pauses after 7 days without activity: restore it in the Supabase dashboard. Otherwise [read the API logs](#f-read-the-api-logs). `password authentication failed` or `Tenant or user not found` means a wrong connection string: do [D](#d-change-the-database-connection-string). A TLS or certificate error means the string lacks `?sslmode=require&uselibpqcompat=true`. |
 | E | API answers `5xx` | [Read the API logs](#f-read-the-api-logs). |
 | E | Login says **Đã có lỗi xảy ra** for every user | The web app has the placeholder user pool. Do [B7](#b7-put-the-user-pool-and-the-web-monitor-in-the-web-app). |
-| E | Login says **Tài khoản chưa được cấp vai trò** | The user is in no group, or in more than one. Fix it with `admin-add-user-to-group` ([H](#h-create-the-first-admin)). |
+| E | Login says **Tài khoản chưa được cấp vai trò** | The user is in no group, or in more than one. Fix the user's groups as in [H1](#h1-create-the-logins). |
 | H | The temporary password expired (more than 7 days) | Send a new one: `admin-create-user` as in H with `--message-action RESEND`, without `--user-attributes`. |
 | H | The temporary password email does not arrive | Cognito's own email sends at most 50 emails a day and may land in spam. Check spam, or wait a day. |

@@ -1,5 +1,5 @@
 ---
-version: 11
+version: 12
 status: active
 date: 2026-12-22
 ---
@@ -39,7 +39,7 @@ Emmaworks does only these jobs, and does them simply.
 | --- | --- | --- |
 | **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (company details, departments, positions, shifts, public holidays, leave types, allowance types). System administrator, not an employee |
 | **HR** | HR staff (1–3 people) | Manages employee records and contracts, assigns shifts, reviews attendance, approves requests, exports monthly reports, runs payroll |
-| **Manager** | Director or head of the company (1–2 people) | Everything HR does, for the whole company. Approves the requests of HR users and makes the changes an HR user cannot make on their own data |
+| **Manager** | Director or head of the company (1–2 people) | Everything HR does, for the whole company. Approves every request, those of HR users and their own included |
 | **Employee** | Every staff member | Views own profile, contracts and documents, checks in and out, views own timesheet and payslips, requests leave, overtime and corrections |
 
 Rules:
@@ -49,14 +49,16 @@ Rules:
 - **A Manager has every HR permission**, sensitive and payroll data included. Wherever this document says HR, a Manager can do it too, unless a rule says otherwise. A Manager has no Admin permission.
 - **Admin accounts have no employee record.** They do not check in, have no attendance, do not request leave and do not see attendance or leave. A person who is both an owner and a working employee uses two accounts.
 - Login is by **email and password** only (no Google/Microsoft SSO, no mandatory MFA).
-- **Approval** of leave, overtime, attendance corrections and profile changes:
+- **Approval** of leave, overtime, attendance corrections, profile changes and changes to own data:
   - An Employee's request is approved by an HR user or a Manager.
   - An HR user's request is approved by a Manager only. No HR user approves a request of their own or of another HR user.
-  - A Manager approves any request, their own included. The audit log marks a Manager's approval of their own request as self-approved.
+  - A Manager approves any request, their own included; only a Manager approves the request of a Manager. The audit log marks a Manager's approval of their own request as self-approved.
   - The approver sees the same request details whatever their role.
-- **Own data:** an HR user does not change their own data directly: employee record, documents, attendance, contracts and appendices, opening leave balance, number of dependants, insurance salary, added items and other deductions, or the cancellation of their own approved leave after its start date. A Manager does it, or approves their request. An HR user can change the data of another HR user or of a Manager directly.
-  - A Manager changes their own record and attendance only through a request they approve themselves. They change the rest of their own data directly, and the audit log records it.
-- **Last Manager:** the system always has at least one active Manager. It refuses to deactivate the last active Manager or change their role.
+- **Own data:** an HR user or a Manager never changes their own data directly. Every change is a request with the new values: employee record, shift, documents, attendance, contracts and appendices, number of dependants, insurance salary, added items and other deductions.
+  - The change applies when the request is approved, by the approval rules above: an HR user's by a Manager, a Manager's by any Manager, themselves included.
+  - **Data of others:** an HR user changes directly only the data of Employees, never that of another HR user or of a Manager. A Manager changes the data of Employees and HR users directly.
+- **Opening leave balance and started leave:** these are never requests. An HR user enters the opening leave balance and cancels approved leave after its start date only for Employees; a Manager does it for anyone, themselves included. The audit log records who did it.
+- **Last Manager:** the system always has at least one active Manager. It refuses to deactivate the last active Manager, change their role or set them to resigned, until Admin gives another user the role.
 
 ## 4. Modules
 
@@ -75,7 +77,7 @@ Rules:
 - **Scan from file:** HR fills the employee form from the national ID card or a degree instead of typing each field (5.10).
 - Departments and positions, set by Admin.
 - Upload documents to the profile (ID copy, degrees). Contract scans belong to Contracts. The employee can view and download their own documents but cannot change them.
-- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user can also propose their own start date.
+- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user or a Manager can propose every field of their own profile, their shift and their documents.
 
 ### 4.2 Attendance
 - Check in / check out from the web, from any location.
@@ -118,10 +120,10 @@ Rules:
 | Manage user accounts and roles | ✓ | – | – | – |
 | Manage company settings (company details, departments, positions, shifts, holidays, leave types, leave policy, allowance types) | ✓ | – | – | – |
 | View company settings | ✓ | ✓ | ✓ | – |
-| Assign shifts to employees | – | ✓ | ✓ | – |
+| Assign shifts to employees | – | ✓² | ✓³ | – |
 | View audit log | ✓ | – | – | – |
 | Create / edit employee profiles, documents | – | ✓² | ✓³ | – |
-| Create / edit contracts and appendices, contract templates | – | ✓² | ✓ | – |
+| Create / edit contracts and appendices, contract templates | – | ✓² | ✓³ | – |
 | View own contracts | – | ✓ | ✓ | ✓ |
 | View all employees | ✓ (name and email only) | ✓ | ✓ | – |
 | View own profile and documents | – | ✓ | ✓ | ✓ |
@@ -131,19 +133,20 @@ Rules:
 | View all attendance and leave | – | ✓ | ✓ | – |
 | Correct attendance | – | ✓² | ✓³ | – |
 | Import attendance machine files | – | ✓ | ✓ | – |
-| Enter opening leave balances | – | ✓² | ✓ | – |
+| Enter opening leave balances | – | ✓⁴ | ✓ | – |
 | Request leave | – | ✓ | ✓ | ✓ |
 | Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | ✓ | – |
 | View leave calendar | – | ✓ | ✓ | ✓ (names, dates and birthdays, no leave type) |
 | Export monthly reports | – | ✓ | ✓ | – |
-| Manage payroll settings, calculate, lock and reopen payroll | – | ✓² | ✓ | – |
+| Manage payroll settings, calculate, lock and reopen payroll | – | ✓² | ✓³ | – |
 | View all payroll and payslips | – | ✓ | ✓ | – |
 | View own payslips | – | ✓ | ✓ | ✓ |
 | Ask the AI assistant | – | ✓ | ✓ | ✓ |
 
-¹ Not their own requests, nor those of another HR user (3).
-² Not on their own data (3).
-³ Their own record and attendance only through a request they approve themselves (3).
+¹ Only the requests of Employees (3).
+² Only for Employees; their own data only through a request (3).
+³ Only for Employees and HR users; their own data only through a request (3).
+⁴ Only for Employees (3).
 
 ### 4.8 AI assistant
 - Employees, HR users and Managers connect Emmaworks to their AI app, such as ChatGPT or Claude, and ask questions about Emmaworks data in plain language. It only answers; it changes nothing (5.11).
@@ -192,7 +195,7 @@ Rules:
 - **Resignation:** the remaining balance is settled as the Labour Code requires. Emmaworks shows HR the balance on the last working day, from the full months worked that year. HR works out the pay for it and enters it as an added item of the last payroll.
 - **Policy change:** a change applies to entitlements calculated afterwards (new joiners, the next 1 January); entitlements already granted stay. A change to an employee's official contract start date or gender recalculates the current year's entitlement at once.
 - **Changes:** a pending request cannot be edited; the employee cancels it and sends a new one. The requester can attach one file, and replace it, until the last day of the request.
-- **Cancellation:** the employee can cancel a pending request at any time. They can cancel an approved request **before its start date**, and the days are refunded. After the start date, only HR can cancel.
+- **Cancellation:** the employee can cancel a pending request at any time. They can cancel an approved request **before its start date**, and the days are refunded. After the start date, only HR can cancel; the leave of an HR user or a Manager, only a Manager (3).
 - **Sick leave:** an attachment (medical certificate) is allowed but not required.
 - **Leave calendar:** every employee sees names and dates; HR also sees the leave type. It has only approved leave, and a resigned employee is not on it, past leave included. It runs from January of last year to December of next year.
 - **Birthdays:** the leave calendar shows the birthday of every active employee to everyone, never the year of birth or the age. A birthday on 29 February shows on 28 February in a year without that day.
@@ -206,7 +209,7 @@ Rules:
 
 ### 5.6 Employee data and privacy
 - **Sensitive fields:** national ID (CCCD) number, bank account, the salary and allowances of a contract, and payroll data are **encrypted at column level**. Only HR and the employee can see them. The audit log records changes to the national ID and bank account with masked values (only the last 4 digits visible), and changes to salary, allowances and payroll without the amounts.
-- **Resignation:** HR sets the status to *resigned* with a last working day. The account is **deactivated at once**, when HR saves the status. Leave requests after the last working day are cancelled, and the contract in effect ends on that day.
+- **Resignation:** HR sets the status to *resigned* with a last working day. An HR user does it only for Employees; a Manager for anyone, another Manager included, except the last active Manager (3). The account is **deactivated at once**, when HR saves the status. Leave requests after the last working day are cancelled, and the contract in effect ends on that day.
 - **Retention:** data of a resigned employee is kept for **5 years** after the last working day, then deleted by a scheduled job.
 - **Audit log** entries are kept for **2 years**.
 
@@ -223,7 +226,7 @@ Rules:
   - **Punches:** the first punch of a day is the check-in, the last is the check-out. A single punch is a check-in, and the day is incomplete (5.2). Status comes from the shifts and the working calendar (5.1, 5.2).
   - **Machine wins:** for each employee and day in the file, its punches replace what the day had: web check-ins, a direct correction by HR, an approved correction request or an earlier import. Importing the same file twice changes nothing. The audit log keeps the replaced values.
   - **Preview:** before saving, HR sees the number of employees and days, the days whose data will be replaced and the skipped rows, then confirms.
-  - **Own data:** an HR user's own rows are imported like the others; machine data is not a direct change (3).
+  - **Own data:** the own rows of an HR user or a Manager are imported like the others; machine data is not a direct change (3).
   - **Locked payroll:** days in a locked pay period are imported; like a correction, they change the timesheet but not the locked payroll (5.2).
 - **Go-live import** from one Excel template defined by us: departments, positions, employees. The development team runs it once with a script; there is no import screen.
 - **Opening leave balances:** at go-live, HR enters each employee's remaining annual leave on a screen, carry-over included. HR can change it until the employee's first request. An employee on probation has none.
@@ -301,6 +304,12 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 12 — 2026-12-22
+
+- **Own data:** an HR user or a Manager changes their own data only through a request, except the opening leave balance and the cancellation of started leave, which only a Manager does for them. A Manager approves every request, their own included.
+- **Data of others:** an HR user no longer changes the data of another HR user or of a Manager.
+- **Resignation:** a Manager can set anyone to resigned, except the last active Manager.
 
 ### Version 11 — 2026-12-22
 
