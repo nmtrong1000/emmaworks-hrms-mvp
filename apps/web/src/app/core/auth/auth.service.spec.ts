@@ -7,8 +7,8 @@ function createSession(groups: readonly string[], email = 'hr@emmaworks.store'):
   return { accessToken: 'access-token', idToken: { email, groups } };
 }
 
-function createCognitoError(name: string): Error {
-  const error = new Error(name);
+function createCognitoError(name: string, message = name): Error {
+  const error = new Error(message);
   error.name = name;
   return error;
 }
@@ -58,6 +58,20 @@ describe('AC-2.01 a user logs in with email and password', () => {
         expect(auth.isLoggedIn()).toBe(false);
       },
     );
+  });
+
+  describe('given the password is right and the account is deactivated', () => {
+    it('when the user logs in, then the error is ACCOUNT_DEACTIVATED', async () => {
+      cognito.signIn.mockRejectedValue(
+        createCognitoError('NotAuthorizedException', 'User is disabled.'),
+      );
+
+      const error: unknown = await auth
+        .signIn('hr@emmaworks.store', 'Abc12345')
+        .catch((e: unknown) => e);
+
+      expect(error).toEqual(new AuthError('ACCOUNT_DEACTIVATED'));
+    });
   });
 });
 

@@ -1,5 +1,6 @@
 export const AuthErrorCode = {
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  ACCOUNT_DEACTIVATED: 'ACCOUNT_DEACTIVATED',
   PASSWORD_RESET_REQUIRED: 'PASSWORD_RESET_REQUIRED',
   INVALID_PASSWORD: 'INVALID_PASSWORD',
   INVALID_CODE: 'INVALID_CODE',
@@ -25,9 +26,15 @@ const CODE_BY_COGNITO_ERROR: Readonly<Record<string, AuthErrorCode>> = {
   NetworkError: AuthErrorCode.NETWORK_ERROR,
 };
 
+// Cognito gives it the error name of a wrong password, and only after the right password.
+const DEACTIVATED_MESSAGE = 'User is disabled.';
+
 export function toAuthError(error: unknown): AuthError {
   if (error instanceof AuthError) {
     return error;
+  }
+  if (error instanceof Error && error.message === DEACTIVATED_MESSAGE) {
+    return new AuthError(AuthErrorCode.ACCOUNT_DEACTIVATED);
   }
   const name = error instanceof Error ? error.name : '';
   return new AuthError(CODE_BY_COGNITO_ERROR[name] ?? AuthErrorCode.UNKNOWN);

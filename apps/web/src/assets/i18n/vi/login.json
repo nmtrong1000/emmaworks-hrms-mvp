@@ -33,6 +33,7 @@
     },
     "errors": {
       "INVALID_CREDENTIALS": "Email hoặc mật khẩu không đúng.",
+      "ACCOUNT_DEACTIVATED": "Tài khoản đã bị khoá. Hãy liên hệ quản trị viên.",
       "PASSWORD_RESET_REQUIRED": "Mật khẩu cần được đặt lại. Hãy dùng Quên mật khẩu.",
       "INVALID_PASSWORD": "Mật khẩu chưa đúng quy định: ít nhất 8 ký tự, có chữ hoa, chữ thường và số.",
       "INVALID_CODE": "Mã xác nhận không đúng.",
