@@ -1,5 +1,5 @@
 ---
-version: 10
+version: 11
 status: active
 date: 2026-12-22
 ---
@@ -139,10 +139,14 @@ Rules:
 | Manage payroll settings, calculate, lock and reopen payroll | – | ✓² | ✓ | – |
 | View all payroll and payslips | – | ✓ | ✓ | – |
 | View own payslips | – | ✓ | ✓ | ✓ |
+| Ask the AI assistant | – | ✓ | ✓ | ✓ |
 
 ¹ Not their own requests, nor those of another HR user (3).
 ² Not on their own data (3).
 ³ Their own record and attendance only through a request they approve themselves (3).
+
+### 4.8 AI assistant
+- Employees, HR users and Managers connect Emmaworks to their AI app, such as ChatGPT or Claude, and ask questions about Emmaworks data in plain language. It only answers; it changes nothing (5.11).
 
 ## 5. Business rules
 
@@ -279,13 +283,29 @@ Rules:
 - **Edit form:** when the document differs from a saved value, the form shows both and HR keeps or replaces each.
 - **Not stored:** the file only fills the form. To keep a document on the profile, HR uploads it as in 4.1; a signed scan goes on the contract as in 5.8.
 
+### 5.11 AI assistant
+- **Connection:** the user connects Emmaworks to the AI app they use, such as ChatGPT or Claude; any AI app that can connect to an outside service works. It is always on; there is no company setting for it.
+- **Sign-in:** the user signs in with their Emmaworks account. Admin cannot. An answer holds only what the user sees on the web (4.7). A deactivated account or a changed role takes effect as on the web (3).
+- **Read only:** the assistant changes no data and does not read uploaded documents or signed scans.
+- **Never returned:** the national ID and the bank account.
+- **Examples of questions:**
+  - An employee: their days worked in the current pay period, their leave balance, the status of their requests, and their estimated pay for the current period: the payroll calculation (5.9) on the days so far.
+  - HR and Managers: the requests waiting for their approval (profile changes, attendance corrections, overtime, leave), who is on leave today, and the pay of any employee.
+- **Audit log:** every question is recorded: who asked, what they asked for (such as a leave balance or pay), about which employee, and when. The answer and its amounts are not recorded.
+
 ## 6. Compliance (before go-live)
 
 - Prepare the **impact assessment for transferring personal data abroad**, because the database is hosted by Supabase in Singapore (Decree 13/2023, PDP Law 2026).
+- The impact assessment also covers the **AI service that reads scanned documents** (5.10) and the **AI apps** employees connect to the AI assistant, through which its answers pass (5.11).
 - Accept the Supabase **data processing agreement**.
-- Inform employees how their personal data is processed.
+- Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 11 — 2026-12-22
+
+- **AI assistant:** employees, HR users and Managers ask questions about Emmaworks data from an AI app such as ChatGPT or Claude. It answers only what the user sees on the web, changes nothing, and every question is in the audit log.
+- **Compliance:** the impact assessment and the notice to employees cover the AI service that reads scanned documents and the AI apps.
 
 ### Version 10 — 2026-12-22
 
