@@ -345,17 +345,19 @@ enum Language {
 }
 
 model UserAccount {
-  id         String        @id @default(uuid()) @db.Uuid
-  cognitoSub String        @unique @map("cognito_sub")
-  email      String        @unique
-  role       Role
-  status     AccountStatus @default(ACTIVE)
+  id                     String        @id @default(uuid()) @db.Uuid
+  cognitoSub             String        @unique @map("cognito_sub")
+  email                  String        @unique
+  role                   Role
+  status                 AccountStatus @default(ACTIVE)
   // Language of the emails the user receives.
-  language   Language
+  language               Language
   // Null for Admin accounts. Not a foreign key: employees belong to another module.
-  employeeId String?       @unique @map("employee_id") @db.Uuid
-  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  employeeId             String?       @unique @map("employee_id") @db.Uuid
+  // The last day the user was emailed about pending requests; a retried job skips them.
+  approvalReminderSentOn DateTime?     @map("approval_reminder_sent_on") @db.Date
+  createdAt              DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("user_accounts")
   @@schema("hrms")

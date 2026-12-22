@@ -1,16 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { canResign } from '@api/common/auth/approver';
 import { listLeaders } from '@api/common/auth/current-account';
 import { ROLES } from '@api/common/auth/role';
 import { type AuditChange } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
-import { toMomentFilter } from '@api/common/datetime/date';
+import { parseDay, toMomentFilter } from '@api/common/datetime/date';
 import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
+import type { PendingRequests } from '@api/common/mail/mail.service';
 import { Prisma } from '@api/generated/prisma/client';
 import type { UserAccount } from '@api/generated/prisma/client';
-import { AccountStatus, AuditEntityType, type Language } from '@api/generated/prisma/enums';
+import {
+  AccountStatus,
+  AuditEntityType,
+  CorrectionRequestStatus,
+  type Language,
+  LeaveRequestStatus,
+  OvertimeRequestStatus,
+  ProfileChangeRequestStatus,
+} from '@api/generated/prisma/enums';
 import type {
   AuditLogEntryDto,
   AuditLogSortField,
@@ -27,6 +35,13 @@ export interface AccountContact {
   readonly email: string;
   readonly language: Language;
   readonly employeeId: string | null;
+}
+
+export interface ApproverToRemind {
+  readonly accountId: string;
+  readonly email: string;
+  readonly language: Language;
+  readonly pending: PendingRequests;
 }
 
 const SORT_COLUMNS: SortColumns<AccountSortField, Prisma.UserAccountOrderByWithRelationInput> = {
@@ -99,24 +114,58 @@ export class AdministrationQueries {
     return Paged.of(accounts.map(toUserAccountDto), total, query);
   }
 
-  /** The active users who can approve a request of the employee, except the employee. */
-  async listApproverContacts(employeeId: string): Promise<AccountContact[]> {
-    const leaders = await listLeaders(this.prisma);
-    const accounts = await this.prisma.userAccount.findMany({
-      where: { role: { in: [ROLES.HR, ROLES.MANAGER] }, status: AccountStatus.ACTIVE },
-      select: { id: true, email: true, language: true, employeeId: true, role: true },
-      orderBy: { email: 'asc' },
-    });
+  /**
+   * The approvers with a pending request who were not reminded that day. HR is told of the requests
+   * of Employees, a Manager of those of leaders, and of everyone when no HR user is active.
+   */
+  async listApproversToRemind(today: string): Promise<ApproverToRemind[]> {
+    const [accounts, leaders, leave, profileChange, correction, overtime] = await Promise.all([
+      this.prisma.userAccount.findMany({
+        where: { role: { in: [ROLES.HR, ROLES.MANAGER] }, status: AccountStatus.ACTIVE },
+        orderBy: { email: 'asc' },
+      }),
+      listLeaders(this.prisma),
+      this.prisma.leaveRequest.findMany({
+        where: { status: LeaveRequestStatus.PENDING },
+        select: { employeeId: true },
+      }),
+      this.prisma.profileChangeRequest.findMany({
+        where: { status: ProfileChangeRequestStatus.PENDING },
+        select: { employeeId: true },
+      }),
+      this.prisma.correctionRequest.findMany({
+        where: { status: CorrectionRequestStatus.PENDING },
+        select: { employeeId: true },
+      }),
+      this.prisma.overtimeRequest.findMany({
+        where: { status: OvertimeRequestStatus.PENDING },
+        select: { employeeId: true },
+      }),
+    ]);
+    const hasActiveHr = accounts.some(({ role }) => role === ROLES.HR);
     return accounts
-      .filter(({ id, employeeId: approverEmployeeId, role }) =>
-        canResign({ accountId: id, employeeId: approverEmployeeId, role, leaders }, employeeId),
+      .filter(
+        ({ approvalReminderSentOn }) =>
+          approvalReminderSentOn?.getTime() !== parseDay(today).getTime(),
       )
-      .map(({ id, email, language, employeeId: approverEmployeeId }) => ({
-        accountId: id,
-        email,
-        language,
-        employeeId: approverEmployeeId,
-      }));
+      .map(({ id, email, language, role }) => {
+        const count = (requests: readonly { employeeId: string }[]) =>
+          requests.filter(({ employeeId }) =>
+            leaders.has(employeeId) ? role === ROLES.MANAGER : role === ROLES.HR || !hasActiveHr,
+          ).length;
+        return {
+          accountId: id,
+          email,
+          language,
+          pending: {
+            leave: count(leave),
+            profileChange: count(profileChange),
+            correction: count(correction),
+            overtime: count(overtime),
+          },
+        };
+      })
+      .filter(({ pending }) => Object.values(pending).some((count) => count > 0));
   }
 
   async findContactOfEmployee(employeeId: string): Promise<AccountContact | null> {

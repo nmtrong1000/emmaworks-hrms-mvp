@@ -2,10 +2,6 @@
 
 {{intro}}
 
-{{leaveLabel}}: {{leave}}
-
-{{reasonLabel}}: {{reason}}
-
 {{action}}: {{url}}
 
 --

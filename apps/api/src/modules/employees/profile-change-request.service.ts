@@ -176,10 +176,6 @@ export class ProfileChangeRequestService {
         }
         throw error;
       });
-    await this.notifyApprovers(request, [
-      ...Object.keys(change),
-      ...(changesDocuments ? ['documents'] : []),
-    ]);
     return this.profileChangeRequestQueries.toProfileChangeRequestDto(request, false);
   }
 
@@ -521,25 +517,6 @@ export class ProfileChangeRequestService {
         new: change[field] ?? null,
       })),
     );
-  }
-
-  /** A failed email is logged; the request stays. */
-  private async notifyApprovers(
-    request: RequestWithDetails,
-    fields: readonly string[],
-  ): Promise<void> {
-    const approvers = await this.administrationQueries.listApproverContacts(request.employeeId);
-    for (const approver of approvers) {
-      await this.sendSafely(approver, 'profile_change.submitted_mail_failed', () =>
-        this.mail.sendProfileChangeSubmitted({
-          to: approver.email,
-          language: approver.language,
-          employeeName: request.employee.fullName,
-          employeeCode: request.employee.code,
-          fields,
-        }),
-      );
-    }
   }
 
   private async notifyRequester(

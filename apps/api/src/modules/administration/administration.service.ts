@@ -6,6 +6,7 @@ import { ROLES, type Role, type StaffRole } from '@api/common/auth/role';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { LockArea, takeLock } from '@api/common/database/advisory-lock';
 import { PrismaService } from '@api/common/database/prisma.service';
+import { parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
@@ -268,6 +269,13 @@ export class AdministrationService {
           changes: [],
         })),
       );
+    });
+  }
+
+  async markApprovalReminderSent(accountId: string, day: string): Promise<void> {
+    await this.prisma.userAccount.update({
+      where: { id: accountId },
+      data: { approvalReminderSentOn: parseDay(day) },
     });
   }
 

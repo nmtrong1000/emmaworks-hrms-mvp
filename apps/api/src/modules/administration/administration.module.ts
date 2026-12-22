@@ -27,6 +27,6 @@ import { WorkingCalendarService } from './working-calendar.service';
     ShiftQueries,
     { provide: UserDirectory, useClass: CognitoUserDirectory },
   ],
-  exports: [AdministrationService, AdministrationQueries],
+  exports: [AdministrationService, AdministrationQueries, WorkingCalendarQueries],
 })
 export class AdministrationModule {}

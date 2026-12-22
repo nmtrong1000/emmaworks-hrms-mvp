@@ -85,7 +85,7 @@ function synthesize(settings: EnvironmentSettings): Synthesized {
 
 const API_DESCRIPTION = 'HTTP API (NestJS): every route behind API Gateway';
 const JOBS_DESCRIPTION =
-  'Daily jobs: data clean-up and missing check-out reminders, run by EventBridge Scheduler';
+  'Daily jobs: data clean-up, approval and missing check-out reminders, run by EventBridge Scheduler';
 
 describe('EnvironmentStack', () => {
   describe('given the staging settings', () => {
@@ -679,6 +679,7 @@ describe('EnvironmentStack', () => {
 
     it.each([
       ['cleanup', 'daily at 01:00', 'cron(0 1 * * ? *)'],
+      ['approval-reminder', 'daily at 08:00', 'cron(0 8 * * ? *)'],
       ['checkout-reminder', 'daily at 20:00', 'cron(0 20 * * ? *)'],
       ['leave-yearly', 'at 00:05 on 1 January', 'cron(5 0 1 1 ? *)'],
     ])(

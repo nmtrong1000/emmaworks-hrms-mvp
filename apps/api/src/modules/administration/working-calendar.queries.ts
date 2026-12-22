@@ -60,6 +60,13 @@ export class WorkingCalendarQueries {
     );
   }
 
+  async isWorkingDay(day: string): Promise<boolean> {
+    const entries = await this.prisma.workingCalendarEntry.findMany({
+      where: buildOverlapFilter(day, day),
+    });
+    return toCalendarDays(entries, day, day)[0].type === CalendarDayType.WORKING_DAY;
+  }
+
   async getMonth(month: string): Promise<CalendarMonthDto> {
     const from = `${month}-01`;
     const to = getLastDayOfMonth(month);

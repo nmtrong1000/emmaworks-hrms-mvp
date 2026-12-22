@@ -5,7 +5,7 @@ import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { formatDay, formatHalfDays, getToday, listDays, parseDay } from '@api/common/datetime/date';
+import { formatDay, getToday, listDays, parseDay } from '@api/common/datetime/date';
 import { FileService } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { JsonLogger } from '@api/common/logging/json-logger';
@@ -174,7 +174,6 @@ export class LeaveRequestService {
       return request;
     });
     const created = await this.leaveRequestQueries.find(saved.id);
-    await this.notifyApprovers(created, halfDays);
     return (await this.leaveRequestQueries.toDtos([created], { approver, own: true, today }))[0];
   }
 
@@ -545,25 +544,6 @@ export class LeaveRequestService {
       });
     });
     return this.leaveRequestQueries.find(request.id);
-  }
-
-  private async notifyApprovers(request: RequestWithDetails, halfDays: number): Promise<void> {
-    const approvers = await this.administrationQueries.listApproverContacts(request.employeeId);
-    for (const approver of approvers) {
-      await this.sendSafely(approver, 'leave_request.submitted_mail_failed', () =>
-        this.mail.sendLeaveSubmitted({
-          to: approver.email,
-          language: approver.language,
-          employeeName: request.employee.fullName,
-          employeeCode: request.employee.code,
-          leaveTypeName: request.leaveType.name,
-          startDate: formatDay(request.startDate),
-          endDate: formatDay(request.endDate),
-          days: formatHalfDays(halfDays),
-          reason: request.reason,
-        }),
-      );
-    }
   }
 
   private async notifyRequester(

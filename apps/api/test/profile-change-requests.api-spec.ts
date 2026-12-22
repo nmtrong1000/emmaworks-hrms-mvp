@@ -320,39 +320,8 @@ describe('AC-4.07 an HR request is decided by a Manager', () => {
   });
 });
 
-describe('AC-4.09 HR users and the requester get emails in their own language', () => {
-  describe('given Chi reads Vietnamese and Bình, another HR user, reads English', () => {
-    beforeEach(async () => {
-      const binhId = await world.addEmployee({
-        code: 'NV101',
-        fullName: 'Lê Văn Bình',
-        workEmail: 'binh@emmaworks.store',
-      });
-      const binh = await world.addActor('binh@emmaworks.store', 'HR', binhId);
-      await world.prisma.userAccount.update({
-        where: { id: binh.accountId },
-        data: { language: 'EN' },
-      });
-    });
-
-    it('when An asks to change his phone, then each HR user gets an email in their language', async () => {
-      await submitted(an, { phone: '0901234567' });
-
-      const byRecipient = new Map(world.mail.sent.map((mail) => [mail.to, mail]));
-      expect([...byRecipient.keys()].sort()).toEqual([
-        'binh@emmaworks.store',
-        'chi@emmaworks.store',
-      ]);
-      expect(byRecipient.get('chi@emmaworks.store')).toMatchObject({
-        subject: 'Yêu cầu thay đổi hồ sơ của Nguyễn Văn An',
-        text: expect.stringContaining('Số điện thoại'),
-      });
-      expect(byRecipient.get('binh@emmaworks.store')).toMatchObject({
-        subject: 'Profile change request from Nguyễn Văn An',
-        text: expect.stringContaining('Phone'),
-      });
-    });
-
+describe('AC-4.09 the requester gets the decision in their own language', () => {
+  describe('given An reads English', () => {
     it('when HR rejects An’s request, then An gets one email in English with the reason', async () => {
       const request = await submitted(an, { phone: '0901234567' });
       world.mail.reset();
@@ -368,15 +337,17 @@ describe('AC-4.09 HR users and the requester get emails in their own language', 
     });
   });
 
-  describe('given the email fails', () => {
-    beforeEach(() => {
+  describe('given An sent a request and the next email fails', () => {
+    it('when HR approves it, then the request is approved', async () => {
+      const request = await submitted(an, { phone: '0901234567' });
       world.mail.failNext = true;
-    });
 
-    it('when An asks for a change, then the request is kept', async () => {
-      await submit(an, { phone: '0901234567' }).expect(201);
+      await decide(hr, request.id, 'approve').expect(200);
 
-      expect(await world.prisma.profileChangeRequest.count()).toBe(1);
+      const saved = await world.prisma.profileChangeRequest.findUniqueOrThrow({
+        where: { id: request.id },
+      });
+      expect(saved.status).toBe('APPROVED');
     });
   });
 });
@@ -466,13 +437,6 @@ describe('AC-18.10 an HR user or a Manager changes their own profile and shift b
       await submit(hr, body).expect(status);
 
       expect(await world.prisma.profileChangeRequest.count()).toBe(0);
-    });
-
-    it('when she asks for a new name, then Hùng gets an email that says so', async () => {
-      await submitted(hr, { fullName: 'Trần Thị Kim Chi' });
-
-      expect(world.mail.sent.map(({ to }) => to)).toEqual(['hung@emmaworks.store']);
-      expect(world.mail.sent[0].text).toContain('Họ và tên');
     });
   });
 

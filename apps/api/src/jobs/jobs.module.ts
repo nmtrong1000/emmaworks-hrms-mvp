@@ -10,6 +10,7 @@ import { AdministrationModule } from '@api/modules/administration/administration
 import { AttendanceModule } from '@api/modules/attendance/attendance.module';
 import { EmployeesModule } from '@api/modules/employees/employees.module';
 import { LeaveModule } from '@api/modules/leave/leave.module';
+import { ApprovalReminderJob } from './approval-reminder.job';
 import { CleanupJob } from './cleanup.job';
 import { CheckoutReminderJob } from './checkout-reminder.job';
 import { LeaveYearlyJob } from './leave-yearly.job';
@@ -28,6 +29,6 @@ import { LeaveYearlyJob } from './leave-yearly.job';
     AttendanceModule,
     LeaveModule,
   ],
-  providers: [CleanupJob, CheckoutReminderJob, LeaveYearlyJob],
+  providers: [CleanupJob, ApprovalReminderJob, CheckoutReminderJob, LeaveYearlyJob],
 })
 export class JobsModule {}

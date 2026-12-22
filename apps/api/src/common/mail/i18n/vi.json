@@ -14,13 +14,6 @@
       "expiry": "Mật khẩu tạm hết hạn sau {days} ngày. Lần đăng nhập đầu tiên, bạn sẽ đặt mật khẩu của riêng mình.",
       "action": "Đăng nhập"
     },
-    "profileChangeSubmitted": {
-      "subject": "Yêu cầu thay đổi hồ sơ của {employee}",
-      "heading": "Có yêu cầu thay đổi hồ sơ cần duyệt",
-      "intro": "{employee} ({code}) yêu cầu thay đổi hồ sơ. Vui lòng duyệt hoặc từ chối.",
-      "fieldsLabel": "Thông tin cần thay đổi",
-      "action": "Mở trang duyệt yêu cầu"
-    },
     "profileChangeApproved": {
       "subject": "Yêu cầu thay đổi hồ sơ của bạn đã được duyệt",
       "heading": "Yêu cầu thay đổi hồ sơ đã được duyệt",
@@ -40,13 +33,15 @@
       "intro": "Hệ thống ghi nhận bạn đã chấm công vào ngày {date} nhưng chưa có giờ chấm công ra.",
       "action": "Mở trang chấm công"
     },
-    "leaveSubmitted": {
-      "subject": "Yêu cầu nghỉ phép của {employee}",
-      "heading": "Có yêu cầu nghỉ phép cần duyệt",
-      "intro": "{employee} ({code}) gửi yêu cầu nghỉ phép. Vui lòng duyệt hoặc từ chối.",
-      "leaveLabel": "Thời gian nghỉ",
-      "reasonLabel": "Lý do",
-      "action": "Mở trang duyệt yêu cầu"
+    "pendingApprovals": {
+      "subject": "Bạn có {count} yêu cầu chờ duyệt",
+      "heading": "Yêu cầu chờ duyệt",
+      "intro": "Bạn có {count} yêu cầu chờ duyệt: {kinds}.",
+      "action": "Mở trang duyệt yêu cầu",
+      "leave": "{count} nghỉ phép",
+      "profileChange": "{count} thay đổi hồ sơ",
+      "correction": "{count} sửa công",
+      "overtime": "{count} tăng ca"
     },
     "leaveApproved": {
       "subject": "Yêu cầu nghỉ phép của bạn đã được duyệt",
@@ -68,29 +63,6 @@
       "HR": "Nhân sự",
       "MANAGER": "Quản lý",
       "EMPLOYEE": "Nhân viên"
-    },
-    "ProfileChangeField": {
-      "code": "Mã nhân viên",
-      "fullName": "Họ và tên",
-      "workEmail": "Email công việc",
-      "departmentId": "Phòng ban",
-      "positionId": "Chức danh",
-      "shiftId": "Ca làm việc",
-      "shiftEffectiveFrom": "Ngày áp dụng ca",
-      "documents": "Tài liệu",
-      "dateOfBirth": "Ngày sinh",
-      "gender": "Giới tính",
-      "phone": "Số điện thoại",
-      "address": "Địa chỉ",
-      "nationalIdNumber": "Số CCCD",
-      "nationalIdIssueDate": "Ngày cấp CCCD",
-      "nationalIdIssuePlace": "Nơi cấp CCCD",
-      "bankName": "Ngân hàng",
-      "bankAccountNumber": "Số tài khoản",
-      "bankAccountHolder": "Chủ tài khoản",
-      "startDate": "Ngày bắt đầu",
-      "contractType": "Loại hợp đồng",
-      "officialStartDate": "Ngày ký hợp đồng chính thức"
     }
   }
 }
