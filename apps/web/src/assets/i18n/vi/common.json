@@ -47,6 +47,7 @@
       "clearFilters": "Xoá bộ lọc",
       "from": "Từ ngày",
       "to": "Đến ngày",
+      "reload": "Tải lại",
       "settings": "Cài đặt bảng",
       "columns": "Cột hiển thị",
       "moveColumn": "Di chuyển cột {name}",

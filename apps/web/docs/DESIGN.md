@@ -102,6 +102,7 @@ An event on the calendar has its color (`app-color-dot`) at its start, as a stri
 - Text, long text too, numbers, dates and times can be sorted by a click on the header: ascending, descending, then the default order. A column with a fixed set of values has a filter instead; department, position, shift and days have both.
 - Numbers, days and money are right-aligned and use tabular figures.
 - No column is hidden by the width of the screen: the table scrolls sideways, and the actions column stays at the right edge.
+- The reload button asks the API for the data again; the search, the filters, the sorting and the page stay.
 - The gear opens the column settings: show, hide, move by dragging or with the arrow keys, and reset. A change applies at once. The first column and the actions always show.
 - The browser keeps the columns, their order, the sorting and the page size of each list. Search and filters are not kept.
 - Search, filters (the default ones too), sorting and page are always in the page address, which wins over what the browser keeps. A link to a filtered list writes them in its query.
@@ -126,7 +127,7 @@ These rules hold for the rows of a table and for its cards alike.
 
 ### Filters and search
 
-- Above the table, in one row: the search box, the filter button and the gear. Below 600px the search box has a row of its own and the others share the next one.
+- Above the table, in one row: the search box, the filter button, the reload button and the gear. Below 600px the search box has a row of its own and the others share the next one.
 - The search box searches every search field of the list at once; its placeholder names them: "Search name, code".
 - Search runs when the user stops typing.
 - The filters are in a panel under their button, the whole screen below 600px. The list changes only on "Apply"; "Clear" goes back to the default filters of the list; closing the panel changes nothing.

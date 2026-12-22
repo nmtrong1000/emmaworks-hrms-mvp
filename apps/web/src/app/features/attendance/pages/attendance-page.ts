@@ -139,6 +139,9 @@ export class AttendancePage {
     ],
     hasPaging: false,
     reloadOn: this.shownDays,
+    refresh: () => {
+      this.version.update((version) => version + 1);
+    },
     load: ({ sort, status }: DayQuery) =>
       loadRows(
         this.shownDays().filter((day) => status?.includes(day.status) ?? true),

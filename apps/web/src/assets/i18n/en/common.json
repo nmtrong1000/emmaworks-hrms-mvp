@@ -47,6 +47,7 @@
       "clearFilters": "Clear filters",
       "from": "From",
       "to": "To",
+      "reload": "Reload",
       "settings": "Table settings",
       "columns": "Columns",
       "moveColumn": "Move column {name}",

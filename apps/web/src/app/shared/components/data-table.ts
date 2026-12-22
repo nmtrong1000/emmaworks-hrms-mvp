@@ -96,15 +96,6 @@ export class DataTable<Row> implements OnInit {
   protected readonly sortableColumns = computed(() =>
     this.table().columns.filter(({ sort }) => sort !== undefined),
   );
-  protected readonly hasToolbar = computed(() => {
-    const table = this.table();
-    return (
-      table.search !== undefined ||
-      table.filters.length > 0 ||
-      table.hasSettings ||
-      (this.isPhone() && this.sortableColumns().length > 0)
-    );
-  });
 
   ngOnInit(): void {
     this.table().start();

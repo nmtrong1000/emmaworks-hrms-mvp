@@ -2,138 +2,144 @@
 @let view = table().view();
 @let sort = table().sort();
 
-@if (hasToolbar()) {
-  <div class="tools compact-fields">
-    @if (table().search; as search) {
-      <mat-form-field class="search" subscriptSizing="dynamic">
-        <mat-icon matPrefix>search</mat-icon>
-        <input
-          matInput
-          type="search"
-          maxlength="100"
-          [placeholder]="search | translate"
-          [attr.aria-label]="search | translate"
-          [ngModel]="view.q"
-          (ngModelChange)="table().setSearch($event)"
+<div class="tools compact-fields">
+  @if (table().search; as search) {
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        type="search"
+        maxlength="100"
+        [placeholder]="search | translate"
+        [attr.aria-label]="search | translate"
+        [ngModel]="view.q"
+        (ngModelChange)="table().setSearch($event)"
+      />
+    </mat-form-field>
+  }
+  <div class="buttons">
+    @if (table().filters.length > 0) {
+      <button
+        mat-stroked-button
+        type="button"
+        cdkOverlayOrigin
+        #filterOrigin="cdkOverlayOrigin"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="openPanel() === 'filters'"
+        (click)="openPanel.set('filters')"
+      >
+        <mat-icon>filter_list</mat-icon>
+        {{ 'common.table.filter' | translate }}
+        @if (table().activeFilters().length > 0) {
+          <span class="count">{{ table().activeFilters().length }}</span>
+        }
+      </button>
+      <ng-template
+        cdkConnectedOverlay
+        cdkConnectedOverlayHasBackdrop
+        cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+        [cdkConnectedOverlayOrigin]="filterOrigin"
+        [cdkConnectedOverlayOpen]="openPanel() === 'filters'"
+        [cdkConnectedOverlayPositions]="positions"
+        [cdkConnectedOverlayPanelClass]="isPhone() ? 'table-panel-full' : 'table-panel'"
+        [cdkConnectedOverlayPush]="true"
+        [cdkConnectedOverlayViewportMargin]="isPhone() ? 0 : 8"
+        (backdropClick)="openPanel.set(null)"
+        (detach)="openPanel.set(null)"
+      >
+        <app-table-filters
+          role="dialog"
+          cdkTrapFocus
+          cdkTrapFocusAutoCapture
+          [attr.aria-label]="'common.table.filter' | translate"
+          [filters]="table().filters"
+          [values]="view.filters"
+          (applied)="applyFilters($event)"
+          (cleared)="resetFilters()"
+          (closed)="openPanel.set(null)"
         />
-      </mat-form-field>
+      </ng-template>
     }
-    <div class="buttons">
-      @if (table().filters.length > 0) {
-        <button
-          mat-stroked-button
-          type="button"
-          cdkOverlayOrigin
-          #filterOrigin="cdkOverlayOrigin"
-          aria-haspopup="dialog"
-          [attr.aria-expanded]="openPanel() === 'filters'"
-          (click)="openPanel.set('filters')"
-        >
-          <mat-icon>filter_list</mat-icon>
-          {{ 'common.table.filter' | translate }}
-          @if (table().activeFilters().length > 0) {
-            <span class="count">{{ table().activeFilters().length }}</span>
-          }
-        </button>
-        <ng-template
-          cdkConnectedOverlay
-          cdkConnectedOverlayHasBackdrop
-          cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-          [cdkConnectedOverlayOrigin]="filterOrigin"
-          [cdkConnectedOverlayOpen]="openPanel() === 'filters'"
-          [cdkConnectedOverlayPositions]="positions"
-          [cdkConnectedOverlayPanelClass]="isPhone() ? 'table-panel-full' : 'table-panel'"
-          [cdkConnectedOverlayPush]="true"
-          [cdkConnectedOverlayViewportMargin]="isPhone() ? 0 : 8"
-          (backdropClick)="openPanel.set(null)"
-          (detach)="openPanel.set(null)"
-        >
-          <app-table-filters
-            role="dialog"
-            cdkTrapFocus
-            cdkTrapFocusAutoCapture
-            [attr.aria-label]="'common.table.filter' | translate"
-            [filters]="table().filters"
-            [values]="view.filters"
-            (applied)="applyFilters($event)"
-            (cleared)="resetFilters()"
-            (closed)="openPanel.set(null)"
-          />
-        </ng-template>
-      }
-      @if (isPhone() && sortableColumns().length > 0) {
-        <button
-          mat-icon-button
-          type="button"
-          [matMenuTriggerFor]="sortMenu"
-          [attr.aria-label]="'common.table.sort' | translate"
-        >
-          <mat-icon>swap_vert</mat-icon>
-        </button>
-        <mat-menu #sortMenu="matMenu" xPosition="before">
-          @for (column of sortableColumns(); track column.key) {
-            <button
-              mat-menu-item
-              type="button"
-              (click)="$event.stopPropagation(); table().toggleSort(column.sort ?? '')"
-            >
-              <mat-icon>{{
-                sort?.field !== column.sort
-                  ? 'unfold_more'
-                  : sort?.direction === 'asc'
-                    ? 'arrow_upward'
-                    : 'arrow_downward'
-              }}</mat-icon>
-              <span>{{ column.label | translate }}</span>
-              @if (sort?.field === column.sort) {
-                <span class="visually-hidden">{{
-                  (sort?.direction === 'asc' ? 'common.table.ascending' : 'common.table.descending')
-                    | translate
-                }}</span>
-              }
-            </button>
-          }
-        </mat-menu>
-      }
-      @if (table().hasSettings) {
-        <button
-          mat-icon-button
-          type="button"
-          cdkOverlayOrigin
-          #settingsOrigin="cdkOverlayOrigin"
-          aria-haspopup="dialog"
-          [attr.aria-expanded]="openPanel() === 'settings'"
+    @if (isPhone() && sortableColumns().length > 0) {
+      <button
+        mat-icon-button
+        type="button"
+        [matMenuTriggerFor]="sortMenu"
+        [attr.aria-label]="'common.table.sort' | translate"
+      >
+        <mat-icon>swap_vert</mat-icon>
+      </button>
+      <mat-menu #sortMenu="matMenu" xPosition="before">
+        @for (column of sortableColumns(); track column.key) {
+          <button
+            mat-menu-item
+            type="button"
+            (click)="$event.stopPropagation(); table().toggleSort(column.sort ?? '')"
+          >
+            <mat-icon>{{
+              sort?.field !== column.sort
+                ? 'unfold_more'
+                : sort?.direction === 'asc'
+                  ? 'arrow_upward'
+                  : 'arrow_downward'
+            }}</mat-icon>
+            <span>{{ column.label | translate }}</span>
+            @if (sort?.field === column.sort) {
+              <span class="visually-hidden">{{
+                (sort?.direction === 'asc' ? 'common.table.ascending' : 'common.table.descending')
+                  | translate
+              }}</span>
+            }
+          </button>
+        }
+      </mat-menu>
+    }
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="'common.table.reload' | translate"
+      (click)="table().refresh()"
+    >
+      <mat-icon>refresh</mat-icon>
+    </button>
+    @if (table().hasSettings) {
+      <button
+        mat-icon-button
+        type="button"
+        cdkOverlayOrigin
+        #settingsOrigin="cdkOverlayOrigin"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="openPanel() === 'settings'"
+        [attr.aria-label]="'common.table.settings' | translate"
+        (click)="openPanel.set('settings')"
+      >
+        <mat-icon>settings</mat-icon>
+      </button>
+      <ng-template
+        cdkConnectedOverlay
+        cdkConnectedOverlayHasBackdrop
+        cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+        cdkConnectedOverlayPanelClass="table-panel"
+        [cdkConnectedOverlayOrigin]="settingsOrigin"
+        [cdkConnectedOverlayOpen]="openPanel() === 'settings'"
+        [cdkConnectedOverlayPositions]="positions"
+        [cdkConnectedOverlayPush]="true"
+        [cdkConnectedOverlayViewportMargin]="8"
+        (backdropClick)="openPanel.set(null)"
+        (detach)="openPanel.set(null)"
+      >
+        <app-table-columns
+          role="dialog"
+          cdkTrapFocus
+          cdkTrapFocusAutoCapture
           [attr.aria-label]="'common.table.settings' | translate"
-          (click)="openPanel.set('settings')"
-        >
-          <mat-icon>settings</mat-icon>
-        </button>
-        <ng-template
-          cdkConnectedOverlay
-          cdkConnectedOverlayHasBackdrop
-          cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-          cdkConnectedOverlayPanelClass="table-panel"
-          [cdkConnectedOverlayOrigin]="settingsOrigin"
-          [cdkConnectedOverlayOpen]="openPanel() === 'settings'"
-          [cdkConnectedOverlayPositions]="positions"
-          [cdkConnectedOverlayPush]="true"
-          [cdkConnectedOverlayViewportMargin]="8"
-          (backdropClick)="openPanel.set(null)"
-          (detach)="openPanel.set(null)"
-        >
-          <app-table-columns
-            role="dialog"
-            cdkTrapFocus
-            cdkTrapFocusAutoCapture
-            [attr.aria-label]="'common.table.settings' | translate"
-            [table]="table()"
-            [canMove]="!isPhone()"
-          />
-        </ng-template>
-      }
-    </div>
+          [table]="table()"
+          [canMove]="!isPhone()"
+        />
+      </ng-template>
+    }
   </div>
-}
+</div>
 
 @if (state.kind === 'failed') {
   <p class="page-notice error" role="alert">{{ state.errorKey | translate }}</p>

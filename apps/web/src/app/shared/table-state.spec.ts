@@ -263,6 +263,22 @@ describe('paging of a table', () => {
   });
 });
 
+describe('the reload button of a table', () => {
+  describe('given the user searched, sorted and is on page 2 of 3', () => {
+    it('when the user reloads, then the same page is asked for again', async () => {
+      const table = await open('/cars?q=civic&sort=-name&page=2');
+      const before = queries.length;
+
+      table.refresh();
+      await settle();
+
+      expect(queries).toHaveLength(before + 1);
+      expect(queries.at(-1)).toEqual(queries.at(-2));
+      expect(queries.at(-1)).toMatchObject({ q: 'civic', sort: '-name', page: 2 });
+    });
+  });
+});
+
 describe('loadRows', () => {
   describe('given three cars, one without doors', () => {
     const cars: Car[] = [

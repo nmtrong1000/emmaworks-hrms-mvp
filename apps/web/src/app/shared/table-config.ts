@@ -78,6 +78,8 @@ export interface TableConfig<
   readonly load: (query: Query) => Observable<Page<readonly Row[]>>;
   /** Loads page 1 again when what it reads changes, such as the month above the table. */
   readonly reloadOn?: () => unknown;
+  /** What the reload button does when `load` reads rows the page already has: asks the API again. */
+  readonly refresh?: () => void;
 }
 
 export interface TableView {

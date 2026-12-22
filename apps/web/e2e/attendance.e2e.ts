@@ -144,6 +144,23 @@ test.describe('AC-5.04 an employee checks in and out', () => {
       await expect(page.getByRole('button', { name: 'Check-out lại' })).toBeVisible();
       expect(api.calls).toContain('POST /me/attendance/check-out');
     });
+
+    test('when HR corrected the check-in and they reload the month, then the new time shows', async ({
+      page,
+      isMobile,
+    }) => {
+      await expect(getRecord(page, isMobile, '08:25')).toBeVisible();
+      api.today = {
+        ...WORKING_DAY,
+        checkInAt: '2026-12-10T00:55:00.000Z',
+        checkOutAt: null,
+        status: 'WORKING',
+      };
+
+      await page.getByRole('button', { name: 'Tải lại' }).first().click();
+
+      await expect(getRecord(page, isMobile, '07:55')).toBeVisible();
+    });
   });
 });
 

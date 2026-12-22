@@ -148,6 +148,9 @@ export class EmployeeTimesheetPage {
     ],
     hasPaging: false,
     reloadOn: this.days,
+    refresh: () => {
+      this.version.update((version) => version + 1);
+    },
     load: ({ sort, status }: TimesheetDayQuery) =>
       loadRows(
         this.days().filter((day) => status?.includes(day.status) ?? true),
