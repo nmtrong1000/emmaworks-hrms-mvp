@@ -1,3 +1,4 @@
+import { DAY_HALVES } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -54,8 +55,8 @@ type DayCount =
 
 const INITIAL_DAYCOUNT: DayCount = { kind: 'none' };
 
-export const LEAVE_LENGTHS = ['HALF', 'DAY', 'DAYS'] as const;
-export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
+const LEAVE_LENGTHS = { HALF: 'HALF', DAY: 'DAY', DAYS: 'DAYS' } as const;
+type LeaveLength = keyof typeof LEAVE_LENGTHS;
 
 @Component({
   selector: 'app-leave-request-dialog',
@@ -107,7 +108,7 @@ export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
             'leave.request.length' | translate
           }}</span>
           <mat-button-toggle-group formControlName="length" aria-labelledby="leave-length">
-            @for (length of lengths; track length) {
+            @for (length of lengthOptions; track length) {
               <mat-button-toggle [value]="length">{{
                 'leave.request.lengths.' + length | translate
               }}</mat-button-toggle>
@@ -116,10 +117,10 @@ export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
         </div>
 
         @let length = value().length;
-        <div class="dates" [class.two]="length === 'DAYS'">
+        <div class="dates" [class.two]="length === lengths.DAYS">
           <mat-form-field appearance="outline">
             <mat-label>{{
-              (length === 'DAYS' ? 'leave.fields.startDate' : 'leave.fields.date') | translate
+              (length === lengths.DAYS ? 'leave.fields.startDate' : 'leave.fields.date') | translate
             }}</mat-label>
             <input
               matInput
@@ -141,7 +142,7 @@ export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
             }
             <mat-error [appServerError]="form.controls.startDate" />
           </mat-form-field>
-          @if (length === 'DAYS') {
+          @if (length === lengths.DAYS) {
             <mat-form-field appearance="outline">
               <mat-label>{{ 'leave.fields.endDate' | translate }}</mat-label>
               <input
@@ -167,19 +168,18 @@ export type LeaveLength = (typeof LEAVE_LENGTHS)[number];
           }
         </div>
 
-        @if (length === 'HALF') {
+        @if (length === lengths.HALF) {
           <div class="choice">
             <span class="choice-label" id="leave-half">{{ 'leave.request.half' | translate }}</span>
             <mat-button-toggle-group formControlName="half" aria-labelledby="leave-half">
-              <mat-button-toggle value="MORNING">{{
-                'enums.DayHalf.MORNING' | translate
-              }}</mat-button-toggle>
-              <mat-button-toggle value="AFTERNOON">{{
-                'enums.DayHalf.AFTERNOON' | translate
-              }}</mat-button-toggle>
+              @for (half of halves; track half) {
+                <mat-button-toggle [value]="half">{{
+                  'enums.DayHalf.' + half | translate
+                }}</mat-button-toggle>
+              }
             </mat-button-toggle-group>
           </div>
-        } @else if (length === 'DAYS') {
+        } @else if (length === lengths.DAYS) {
           <div class="checks">
             <mat-checkbox formControlName="startAfternoon">
               {{ 'leave.request.startAfternoon' | translate }}
@@ -253,11 +253,13 @@ export class LeaveRequestDialog {
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly lengths = LEAVE_LENGTHS;
+  protected readonly lengthOptions = Object.values(LEAVE_LENGTHS);
+  protected readonly halves = Object.values(DAY_HALVES);
   protected readonly form = this.formBuilder.group({
     leaveTypeId: [this.data.types[0]?.id ?? '', required],
-    length: this.formBuilder.control<LeaveLength>('DAY'),
+    length: this.formBuilder.control<LeaveLength>(LEAVE_LENGTHS.DAY),
     startDate: this.formBuilder.control<Date | null>(null, required),
-    half: this.formBuilder.control<DayHalf>('MORNING'),
+    half: this.formBuilder.control<DayHalf>(DAY_HALVES.MORNING),
     endDate: this.formBuilder.control<Date | null>({ value: null, disabled: true }, required),
     startAfternoon: [false],
     endMorning: [false],
@@ -322,7 +324,7 @@ export class LeaveRequestDialog {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((length) => {
         const endDate = this.form.controls.endDate;
-        if (length === 'DAYS') {
+        if (length === LEAVE_LENGTHS.DAYS) {
           endDate.enable();
         } else {
           endDate.disable();
@@ -363,7 +365,7 @@ export class LeaveRequestDialog {
     }
     const startDate = toDay(value.startDate);
     switch (value.length) {
-      case 'HALF':
+      case LEAVE_LENGTHS.HALF:
         return {
           leaveTypeId: value.leaveTypeId,
           startDate,
@@ -371,23 +373,23 @@ export class LeaveRequestDialog {
           endDate: startDate,
           endHalf: value.half,
         };
-      case 'DAY':
+      case LEAVE_LENGTHS.DAY:
         return {
           leaveTypeId: value.leaveTypeId,
           startDate,
-          startHalf: 'MORNING',
+          startHalf: DAY_HALVES.MORNING,
           endDate: startDate,
-          endHalf: 'AFTERNOON',
+          endHalf: DAY_HALVES.AFTERNOON,
         };
-      case 'DAYS':
+      case LEAVE_LENGTHS.DAYS:
         return value.endDate === null || toDay(value.endDate) <= startDate
           ? null
           : {
               leaveTypeId: value.leaveTypeId,
               startDate,
-              startHalf: value.startAfternoon ? 'AFTERNOON' : 'MORNING',
+              startHalf: value.startAfternoon ? DAY_HALVES.AFTERNOON : DAY_HALVES.MORNING,
               endDate: toDay(value.endDate),
-              endHalf: value.endMorning ? 'MORNING' : 'AFTERNOON',
+              endHalf: value.endMorning ? DAY_HALVES.MORNING : DAY_HALVES.AFTERNOON,
             };
     }
   }

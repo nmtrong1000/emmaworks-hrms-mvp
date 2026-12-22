@@ -49,10 +49,10 @@
     @if (row.selfApproved) {
       <p class="cell-note">{{ 'common.approvals.selfApproved' | translate }}</p>
     }
-    @if (row.status === 'PENDING' && !row.canDecide) {
+    @if (row.status === statuses.PENDING && !row.canDecide) {
       <p class="cell-note">{{ 'common.approvals.waitingOther' | translate }}</p>
     }
-    @if (row.status === 'CANCELLED' && row.history.at(-1)?.cancelCause; as cause) {
+    @if (row.status === statuses.CANCELLED && row.history.at(-1)?.cancelCause; as cause) {
       <p class="cell-note">{{ 'enums.LeaveCancelCause.' + cause | translate }}</p>
     }
   </ng-container>

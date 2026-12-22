@@ -1,3 +1,4 @@
+import { REQUEST_STATUSES } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,7 +29,6 @@ import { Person } from '@app/shared/components/person';
 import { RejectDialog, type RejectDialogData } from '@app/shared/components/reject-dialog';
 import { StatusChip } from '@app/shared/components/status-chip';
 import {
-  LEAVE_STATUSES,
   LEAVE_STATUS_TONE,
   type LeaveRequest,
   describePeriod,
@@ -64,6 +64,7 @@ export class LeaveApprovalsPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly leaveTypes = inject(LeaveTypesStore);
 
+  protected readonly statuses = REQUEST_STATUSES;
   protected readonly statusTone = LEAVE_STATUS_TONE;
   protected readonly tabs = APPROVAL_TABS;
   protected readonly busy = signal(false);
@@ -91,8 +92,8 @@ export class LeaveApprovalsPage {
         kind: 'values',
         key: 'status',
         label: 'leave.fields.status',
-        options: toEnumOptions('LeaveRequestStatus', LEAVE_STATUSES),
-        default: ['PENDING'],
+        options: toEnumOptions('LeaveRequestStatus', Object.values(REQUEST_STATUSES)),
+        default: [REQUEST_STATUSES.PENDING],
       },
     ],
     load: (query: QueryParams<'/leave/requests'>) => this.api.getPage('/leave/requests', { query }),
