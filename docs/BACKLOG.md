@@ -7,17 +7,6 @@
 - When the next BRD version is approved, `docs/BRD.md` is rewritten in full with the next `version` and a new subsection at the top of its Changelog, and the requirements it took leave this file. Older versions stay in git history.
 - Each entry ends with a "Tech and cost" line. When its phase is planned, that line moves to README.md and an ADR.
 
-## Attendance machine import
-
-- Employees check in on the web or on an attendance machine. People at a construction site have no machine, so the web stays.
-- HR uploads the Excel or CSV file that the machine vendor's software exports, and picks the columns for employee code and date-time. Any brand works this way; no real-time link to the machine.
-- The employee code on the machine is the employee code in Emmaworks. No new field.
-- The first punch of a day is the check-in, the last is the check-out. Status comes from the shifts and working calendar of BRD v1.5.1 and v1.5.2.
-- A day with both web and machine data takes the machine data.
-- Rows whose employee code matches no employee are skipped. HR sees a list of them with their codes, fixes the data and imports again.
-- For each employee and day in a new file, its punches replace those of an earlier import, so importing the same file twice changes nothing.
-- Tech and cost: a library that reads Excel and CSV files. No noticeable cost.
-
 ## AI assistant over MCP
 
 - A separate app is a remote MCP server. HR and employees add it as a connector in ChatGPT or Claude and ask questions about Emmaworks data in plain language. Admin does not use it.

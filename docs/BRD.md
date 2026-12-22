@@ -1,5 +1,5 @@
 ---
-version: 8
+version: 9
 status: active
 date: 2026-12-22
 ---
@@ -77,6 +77,7 @@ Rules:
 
 ### 4.2 Attendance
 - Check in / check out from the web, from any location.
+- **Attendance machine import:** HR uploads the file the attendance machine's software exports. People at a site without a machine keep using the web.
 - Daily attendance list for HR.
 - **Attendance correction:** the employee submits a correction request (date, times, reason) and HR approves it. HR can also correct directly with a note.
 - **Overtime (OT):** the employee registers OT (date, start, end, reason) and HR approves it.
@@ -126,6 +127,7 @@ Rules:
 | Request attendance correction, register OT | – | ✓ | ✓ | ✓ |
 | View all attendance and leave | – | ✓ | ✓ | – |
 | Correct attendance | – | ✓² | ✓³ | – |
+| Import attendance machine files | – | ✓ | ✓ | – |
 | Enter opening leave balances | – | ✓² | ✓ | – |
 | Request leave | – | ✓ | ✓ | ✓ |
 | Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | ✓ | – |
@@ -206,6 +208,16 @@ Rules:
   - Summary, one row per employee: working days of the period and of the employee, public holidays, days worked, late arrivals, absences, incomplete days, leave days by type (paid / unpaid), OT hours by group.
   - Days, one row per employee and one column per day, without the days that are empty for every employee: the status with the check-in and check-out times.
 - HR cannot export a period while a counted day has a pending correction, overtime or leave request, or a missing check-out.
+- **Attendance machine import:**
+  - **File:** the Excel (`.xlsx`) or CSV file that the machine vendor's software exports, at most 5 MB. The first sheet is read and its first row holds the column names. Any brand works this way; there is no real-time link to the machine. The file is not stored; the audit log records who imported it, the file name and the number of rows.
+  - **Columns:** HR picks the employee code column, then either one date-time column or a date column and a time column. The system remembers the choice for the next import. Times are in Asia/Ho_Chi_Minh.
+  - **Employee code:** the code on the machine is the employee code in Emmaworks. Rows whose code matches no employee are skipped and listed with their codes; HR fixes the data and imports again.
+  - **Invalid rows:** a row whose date or time cannot be read, or whose date is before the employee's start date, after their last working day or in the future, refuses the whole file. HR sees the list of those rows.
+  - **Punches:** the first punch of a day is the check-in, the last is the check-out. A single punch is a check-in, and the day is incomplete (5.2). Status comes from the shifts and the working calendar (5.1, 5.2).
+  - **Machine wins:** for each employee and day in the file, its punches replace what the day had: web check-ins, a direct correction by HR, an approved correction request or an earlier import. Importing the same file twice changes nothing. The audit log keeps the replaced values.
+  - **Preview:** before saving, HR sees the number of employees and days, the days whose data will be replaced and the skipped rows, then confirms.
+  - **Own data:** an HR user's own rows are imported like the others; machine data is not a direct change (3).
+  - **Locked payroll:** days in a locked pay period are imported; like a correction, they change the timesheet but not the locked payroll (5.2).
 - **Go-live import** from one Excel template defined by us: departments, positions, employees. The development team runs it once with a script; there is no import screen.
 - **Opening leave balances:** at go-live, HR enters each employee's remaining annual leave on a screen, carry-over included. HR can change it until the employee's first request. An employee on probation has none.
 
@@ -257,6 +269,10 @@ Rules:
 - Inform employees how their personal data is processed.
 
 ## Changelog
+
+### Version 9 — 2026-12-22
+
+- **Attendance machine import:** HR uploads the file exported by the attendance machine's software. For each employee and day in the file, the machine's punches replace the web check-ins and earlier corrections. The web check-in stays.
 
 ### Version 8 — 2026-12-22
 
