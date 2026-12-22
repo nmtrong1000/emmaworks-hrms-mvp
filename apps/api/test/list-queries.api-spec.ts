@@ -325,6 +325,18 @@ describe('AC-12.10 search finds text typed with or without accents', () => {
       expect(await list(path, field)).toEqual(values);
     });
 
+    it.each([
+      ['nguyen van', ['an@emmaworks.store']],
+      ['Đỗ', ['dung@emmaworks.store']],
+      ['dung@', ['dung@emmaworks.store']],
+      ['owner', ['owner@emmaworks.store']],
+      ['NV01', []],
+    ])('when Admin searches the accounts for “%s”, then %j is found', async (text, emails) => {
+      await world.addActor('dung@emmaworks.store', 'EMPLOYEE', dungId);
+
+      expect(await list(`/administration/user-accounts?q=${text}`, 'email', admin)).toEqual(emails);
+    });
+
     it('when HR searches the calendar for “tet”, then Tết is found', async () => {
       await world.prisma.workingCalendarEntry.createMany({
         data: [

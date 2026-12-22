@@ -34,7 +34,6 @@
     "table": {
       "search": {
         "name": "Tìm tên",
-        "email": "Tìm email",
         "reason": "Tìm lý do",
         "person": "Tìm họ tên, mã nhân viên",
         "nameOrEmail": "Tìm họ tên, email",

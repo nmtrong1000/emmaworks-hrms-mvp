@@ -139,7 +139,7 @@ test.describe('AC-3.02 Admin finds profiles to invite, without HR data', () => {
     test('when Admin searches by email, then only Bình is listed', async ({ page, isMobile }) => {
       await page.goto('/accounts');
 
-      await page.getByRole('searchbox').fill('binh@');
+      await page.getByPlaceholder('Tìm họ tên, email').fill('binh@');
 
       await expect(getRecord(page, isMobile, 'Lê Bình')).toBeVisible();
       await expect(page.getByText('Nguyễn Văn An')).toHaveCount(0);

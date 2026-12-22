@@ -34,7 +34,6 @@
     "table": {
       "search": {
         "name": "Search name",
-        "email": "Search email",
         "reason": "Search reason",
         "person": "Search name, code",
         "nameOrEmail": "Search name, email",
