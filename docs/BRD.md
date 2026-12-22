@@ -1,7 +1,7 @@
 ---
-version: 7
+version: 8
 status: active
-date: 2026-12-20
+date: 2026-12-22
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -33,21 +33,30 @@ Emmaworks does only these jobs, and does them simply.
 
 **Not included:** paying salaries through a bank, filing tax or insurance, recruitment, performance reviews, training, mobile app, check-in location or IP restriction.
 
-## 3. Users — 3 roles
+## 3. Users — 4 roles
 
 | Role | Who | What they do |
 | --- | --- | --- |
 | **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (company details, departments, positions, shifts, public holidays, leave types, allowance types). System administrator, not an employee |
 | **HR** | HR staff (1–3 people) | Manages employee records and contracts, assigns shifts, reviews attendance, approves requests, exports monthly reports, runs payroll |
+| **Manager** | Director or head of the company (1–2 people) | Everything HR does, for the whole company. Approves the requests of HR users and makes the changes an HR user cannot make on their own data |
 | **Employee** | Every staff member | Views own profile, contracts and documents, checks in and out, views own timesheet and payslips, requests leave, overtime and corrections |
 
 Rules:
 
 - Each user has exactly **one role**. Changing a role or deactivating a user takes effect within **1 hour**, when the user's login token is renewed.
-- Every **HR** and **Employee** account is linked to exactly one employee record. An HR person is also an employee: they check in, request leave and have a balance.
+- Every **HR**, **Manager** and **Employee** account is linked to exactly one employee record. An HR person or a Manager is also an employee: they check in, request leave and have a balance.
+- **A Manager has every HR permission**, sensitive and payroll data included. Wherever this document says HR, a Manager can do it too, unless a rule says otherwise. A Manager has no Admin permission.
 - **Admin accounts have no employee record.** They do not check in, have no attendance, do not request leave and do not see attendance or leave. A person who is both an owner and a working employee uses two accounts.
 - Login is by **email and password** only (no Google/Microsoft SSO, no mandatory MFA).
-- **Only HR approves requests.** A request from an HR user is approved by another active HR user. When they are the only active HR user, they approve it themselves and the audit log marks it as self-approved. This applies to leave, overtime, attendance corrections and profile changes.
+- **Approval** of leave, overtime, attendance corrections and profile changes:
+  - An Employee's request is approved by an HR user or a Manager.
+  - An HR user's request is approved by a Manager only. No HR user approves a request of their own or of another HR user.
+  - A Manager approves any request, their own included. The audit log marks a Manager's approval of their own request as self-approved.
+  - The approver sees the same request details whatever their role.
+- **Own data:** an HR user does not change their own data directly: employee record, documents, attendance, contracts and appendices, opening leave balance, number of dependants, insurance salary, added items and other deductions, or the cancellation of their own approved leave after its start date. A Manager does it, or approves their request. An HR user can change the data of another HR user or of a Manager directly.
+  - A Manager changes their own record and attendance only through a request they approve themselves. They change the rest of their own data directly, and the audit log records it.
+- **Last Manager:** the system always has at least one active Manager. It refuses to deactivate the last active Manager or change their role.
 
 ## 4. Modules
 
@@ -94,39 +103,41 @@ Rules:
 - Payslip: after the lock, each employee sees their own in the app and gets it by email as a PDF.
 
 ### 4.6 Administration
-- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Employee) and deactivates.
+- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Manager / Employee) and deactivates.
 - Company settings: company details (name, tax code, address, legal representative and their title), departments, positions, shifts, public holidays and make-up working days.
 - Audit log: who changed what and when.
 
 ### 4.7 Permissions
 
-| Feature | Admin | HR | Employee |
-| --- | :---: | :---: | :---: |
-| Manage user accounts and roles | ✓ | – | – |
-| Manage company settings (company details, departments, positions, shifts, holidays, leave types, leave policy, allowance types) | ✓ | – | – |
-| View company settings | ✓ | ✓ | – |
-| Assign shifts to employees | – | ✓ | – |
-| View audit log | ✓ | – | – |
-| Create / edit employee profiles, documents | – | ✓ | – |
-| Create / edit contracts and appendices, contract templates | – | ✓ | – |
-| View own contracts | – | ✓ | ✓ |
-| View all employees | ✓ (name and email only) | ✓ | – |
-| View own profile and documents | – | ✓ | ✓ |
-| Request profile change | – | ✓ | ✓ |
-| Check in / check out | – | ✓ | ✓ |
-| Request attendance correction, register OT | – | ✓ | ✓ |
-| View all attendance and leave | – | ✓ | – |
-| Correct attendance | – | ✓ | – |
-| Enter opening leave balances | – | ✓ | – |
-| Request leave | – | ✓ | ✓ |
-| Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | – |
-| View leave calendar | – | ✓ | ✓ (names, dates and birthdays, no leave type) |
-| Export monthly reports | – | ✓ | – |
-| Manage payroll settings, calculate, lock and reopen payroll | – | ✓ | – |
-| View all payroll and payslips | – | ✓ | – |
-| View own payslips | – | ✓ | ✓ |
+| Feature | Admin | HR | Manager | Employee |
+| --- | :---: | :---: | :---: | :---: |
+| Manage user accounts and roles | ✓ | – | – | – |
+| Manage company settings (company details, departments, positions, shifts, holidays, leave types, leave policy, allowance types) | ✓ | – | – | – |
+| View company settings | ✓ | ✓ | ✓ | – |
+| Assign shifts to employees | – | ✓ | ✓ | – |
+| View audit log | ✓ | – | – | – |
+| Create / edit employee profiles, documents | – | ✓² | ✓³ | – |
+| Create / edit contracts and appendices, contract templates | – | ✓² | ✓ | – |
+| View own contracts | – | ✓ | ✓ | ✓ |
+| View all employees | ✓ (name and email only) | ✓ | ✓ | – |
+| View own profile and documents | – | ✓ | ✓ | ✓ |
+| Request profile change | – | ✓ | ✓ | ✓ |
+| Check in / check out | – | ✓ | ✓ | ✓ |
+| Request attendance correction, register OT | – | ✓ | ✓ | ✓ |
+| View all attendance and leave | – | ✓ | ✓ | – |
+| Correct attendance | – | ✓² | ✓³ | – |
+| Enter opening leave balances | – | ✓² | ✓ | – |
+| Request leave | – | ✓ | ✓ | ✓ |
+| Approve / reject requests (leave, OT, corrections, profile changes) | – | ✓¹ | ✓ | – |
+| View leave calendar | – | ✓ | ✓ | ✓ (names, dates and birthdays, no leave type) |
+| Export monthly reports | – | ✓ | ✓ | – |
+| Manage payroll settings, calculate, lock and reopen payroll | – | ✓² | ✓ | – |
+| View all payroll and payslips | – | ✓ | ✓ | – |
+| View own payslips | – | ✓ | ✓ | ✓ |
 
-¹ Their own requests only when they are the only active HR user.
+¹ Not their own requests, nor those of another HR user (3).
+² Not on their own data (3).
+³ Their own record and attendance only through a request they approve themselves (3).
 
 ## 5. Business rules
 
@@ -179,8 +190,8 @@ Rules:
 
 ### 5.5 Notifications (email)
 - Invitation to a new user.
-- Leave request submitted → the HR users who can approve it. Decision → the requester.
-- Profile change request submitted → the HR users who can approve it. Decision → the requester.
+- Leave request submitted → everyone who can approve it. Decision → the requester.
+- Profile change request submitted → everyone who can approve it. Decision → the requester.
 - Daily reminder for a missing check-out.
 - Payslip, as a PDF with a password → the employee, after HR locks the pay period.
 
@@ -246,6 +257,13 @@ Rules:
 - Inform employees how their personal data is processed.
 
 ## Changelog
+
+### Version 8 — 2026-12-22
+
+- **Manager:** a fourth role with every HR permission, given by Admin. The system always has at least one active Manager.
+- **Approval:** an HR user's request is approved by a Manager, no longer by another HR user or by themselves. A Manager approves their own requests, marked as self-approved.
+- **Own data:** an HR user does not change their own record, attendance, contracts or payroll data; a Manager does.
+- **Emails:** a new request goes to everyone who can approve it, Managers included.
 
 ### Version 7 — 2026-12-20
 
