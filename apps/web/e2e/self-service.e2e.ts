@@ -217,7 +217,7 @@ test.describe('AC-4.07 HR changes their own profile through a request', () => {
       await dialog.getByLabel('Ngày ký hợp đồng chính thức').fill(own.startDate);
       await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
 
-      await expect(page.getByText('Đã gửi yêu cầu. Nhân sự sẽ duyệt sớm.')).toBeVisible();
+      await expect(page.getByText('Đã gửi yêu cầu, đang chờ duyệt.')).toBeVisible();
       expect(api.changeRequests[0].changes).toEqual([
         { field: 'contractType', currentValue: own.contractType, proposedValue: 'INDEFINITE_TERM' },
         { field: 'officialStartDate', currentValue: null, proposedValue: own.startDate },
@@ -236,14 +236,14 @@ test.describe('AC-4.07 HR changes their own profile through a request', () => {
       api.addChangeRequest(own, { phone: '0907777777' });
     });
 
-    test('when they open the approvals, then it waits for another HR user', async ({
+    test('when they open the approvals, then it waits for a Manager', async ({
       page,
       isMobile,
     }) => {
       await page.goto('/approvals');
 
       const request = getRecord(page, isMobile, 'Trần Thị Chi');
-      await expect(request.getByText('Chờ nhân sự khác duyệt')).toBeVisible();
+      await expect(request.getByText('Chờ Quản lý duyệt')).toBeVisible();
       await expect(request.getByRole('button', { name: 'Duyệt' })).toHaveCount(0);
     });
   });
@@ -276,16 +276,16 @@ test.describe('AC-4.05 an employee asks for changes to their profile', () => {
       await expect(page.getByRole('button', { name: 'Tải lên tài liệu' })).toHaveCount(0);
     });
 
-    test('when the employee opens the request dialog, then it has no contract section', async ({
+    test('when the employee opens the request dialog, then it has no work section and no documents', async ({
       page,
     }) => {
       await page.goto('/profile');
 
       await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
 
-      await expect(page.getByRole('dialog').getByRole('heading', { name: 'Hợp đồng' })).toHaveCount(
-        0,
-      );
+      await expect(
+        page.getByRole('dialog').getByRole('heading', { name: /^(Công việc|Tài liệu)$/ }),
+      ).toHaveCount(0);
     });
 
     test('when the employee closes the request dialog, then nothing is sent', async ({ page }) => {
@@ -322,7 +322,7 @@ test.describe('AC-4.05 an employee asks for changes to their profile', () => {
       await dialog.getByLabel('Số điện thoại').fill('0901234567');
       await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
 
-      await expect(page.getByText('Đã gửi yêu cầu. Nhân sự sẽ duyệt sớm.')).toBeVisible();
+      await expect(page.getByText('Đã gửi yêu cầu, đang chờ duyệt.')).toBeVisible();
       expect(api.changeRequests[0].changes).toEqual([
         { field: 'phone', currentValue: '0900000000', proposedValue: '0901234567' },
       ]);

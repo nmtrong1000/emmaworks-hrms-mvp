@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeApi } from './support/fake-api';
 import { FakeCognito, type FakeUser, USERS, logIn } from './support/fake-cognito';
-import { applyFilter, getRecord } from './support/records';
+import { getRecord } from './support/records';
 
 let api: FakeApi;
 
@@ -228,43 +228,21 @@ test.describe('AC-6.06 HR does not approve their own overtime', () => {
     reason: 'Chốt bảng lương',
   };
 
-  test.describe('given another HR user is active and HR registered overtime for today', () => {
+  test.describe('given HR registered overtime for today', () => {
     test.beforeEach(async ({ page }) => {
       await start(page, USERS.hr, 'HR');
       api.addOvertimeRequest(api.employees[0], OVERTIME);
     });
 
-    test('when HR opens their overtime, then it waits for that user', async ({
+    test('when HR opens their overtime, then it waits for a Manager', async ({
       page,
       isMobile,
     }) => {
       await page.goto('/approvals/overtime');
 
       const record = getRecord(page, isMobile, 'Trần Thị Chi');
-      await expect(record.getByText('Chờ nhân sự khác duyệt')).toBeVisible();
+      await expect(record.getByText('Chờ Quản lý duyệt')).toBeVisible();
       await expect(record.getByRole('button', { name: 'Duyệt' })).toHaveCount(0);
-    });
-  });
-
-  test.describe('given HR is the only active HR user and registered overtime for today', () => {
-    test.beforeEach(async ({ page }) => {
-      await start(page, USERS.hr, 'HR');
-      api.isOnlyActiveHr = true;
-      api.addOvertimeRequest(api.employees[0], OVERTIME);
-      await page.goto('/approvals/overtime');
-    });
-
-    test('when HR approves it, then it shows as self-approved', async ({ page, isMobile }) => {
-      await getRecord(page, isMobile, 'Trần Thị Chi')
-        .getByRole('button', { name: 'Duyệt' })
-        .click();
-      await page.getByRole('dialog').getByRole('button', { name: 'Duyệt' }).click();
-      await expect(page.getByText('Đã duyệt yêu cầu.')).toBeVisible();
-      await applyFilter(page, 'Trạng thái', ['Đã duyệt']);
-
-      await expect(
-        getRecord(page, isMobile, 'Trần Thị Chi').getByText('Tự duyệt (nhân sự duy nhất)'),
-      ).toBeVisible();
     });
   });
 });

@@ -48,7 +48,7 @@ test.describe('AC-5.03 HR assigns shifts', () => {
     });
   });
 
-  test.describe('given HR has their own profile and another HR user is active', () => {
+  test.describe('given HR has their own profile', () => {
     let ownId: string;
 
     test.beforeEach(async ({ page }) => {
@@ -69,35 +69,6 @@ test.describe('AC-5.03 HR assigns shifts', () => {
 
       await expect(page.getByText('Chưa có ca.')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Đổi ca' })).toHaveCount(0);
-    });
-  });
-
-  test.describe('given HR has their own profile and is the only active HR user', () => {
-    let ownId: string;
-    let officeId: string;
-
-    test.beforeEach(async ({ page }) => {
-      await start(page, USERS.hr, 'HR');
-      officeId = api.addShift('Hành chính', '08:30', '17:30').id;
-      ownId = api.addEmployee({
-        code: 'NV900',
-        fullName: 'Trần Thị Chi',
-        workEmail: USERS.hr.email,
-      }).id;
-      api.ownEmployeeId = ownId;
-      api.isOnlyActiveHr = true;
-      await page.goto(`/employees/${ownId}`);
-    });
-
-    test('when they change their own shift, then it is saved', async ({ page }) => {
-      await page.getByRole('button', { name: 'Đổi ca' }).click();
-      const dialog = page.getByRole('dialog');
-      await dialog.getByRole('combobox', { name: 'Ca làm việc' }).click();
-      await page.getByRole('option', { name: /Hành chính/ }).click();
-      await dialog.getByRole('button', { name: 'Lưu' }).click();
-
-      await expect(page.getByText('Đã đổi ca.')).toBeVisible();
-      expect(api.shiftAssignments[0]).toMatchObject({ employeeId: ownId, shiftId: officeId });
     });
   });
 });

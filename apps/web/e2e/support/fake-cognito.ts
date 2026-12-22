@@ -78,6 +78,7 @@ function readText(value: unknown): string {
 export const USERS = {
   admin: { email: 'admin@emmaworks.store', groups: ['Admin'] },
   hr: { email: 'hr@emmaworks.store', groups: ['HR'] },
+  manager: { email: 'manager@emmaworks.store', groups: ['Manager'] },
   employee: { email: 'employee@emmaworks.store', groups: ['Employee'] },
   newcomer: {
     email: 'newcomer@emmaworks.store',
