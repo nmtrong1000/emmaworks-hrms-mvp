@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { findAccountId } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import type { DatabaseClient } from '@api/common/audit-log/audit-log.service';
@@ -15,8 +16,8 @@ import type {
   SaveWorkingCalendarEntryDto,
   WorkingCalendarEntryDto,
 } from './dto/working-calendar-entry.dto';
-import { AdministrationQueries } from './administration.queries';
-import { toWorkingCalendarEntryDto, buildOverlapFilter } from './working-calendar.queries';
+import { toWorkingCalendarEntryDto } from './working-calendar.queries';
+import { buildOverlapFilter } from '@api/common/datetime/calendar-day';
 import { LockArea, takeLock } from '@api/common/database/advisory-lock';
 
 /** The audit log fields; `entryType`, as `type` is the document type there. */
@@ -61,7 +62,6 @@ export class WorkingCalendarService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLog: AuditLogService,
-    private readonly administrationQueries: AdministrationQueries,
   ) {}
 
   async create(
@@ -69,7 +69,7 @@ export class WorkingCalendarService {
     actor: CurrentUser,
   ): Promise<WorkingCalendarEntryDto> {
     checkDates(input);
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     return this.prisma.$transaction(async (client) => {
       await this.refuseOverlap(client, input, null);
       const created = await client.workingCalendarEntry.create({ data: toData(input) });
@@ -91,7 +91,7 @@ export class WorkingCalendarService {
     actor: CurrentUser,
   ): Promise<WorkingCalendarEntryDto> {
     checkDates(input);
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     return this.prisma.$transaction(async (client) => {
       const before = await client.workingCalendarEntry.findUnique({ where: { id } });
       if (before === null) {
@@ -114,7 +114,7 @@ export class WorkingCalendarService {
   }
 
   async delete(id: string, actor: CurrentUser): Promise<void> {
-    const actorAccountId = await this.administrationQueries.getActorAccountId(actor);
+    const actorAccountId = await findAccountId(this.prisma, actor);
     await this.prisma.$transaction(async (client) => {
       const entry = await client.workingCalendarEntry.findUnique({ where: { id } });
       if (entry === null) {
