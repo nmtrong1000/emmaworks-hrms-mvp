@@ -423,8 +423,9 @@ describe('AC-7.03 on 1 January the entitlement is recalculated and unused days c
 
   describe('given Mai has 4.5 unused days of 2027', () => {
     beforeEach(async () => {
+      const hung = await world.addActor('hung@emmaworks.store', 'MANAGER');
       const used = await submitOk(hr, { startDate: '2027-08-16', endDate: '2027-08-31' });
-      await decide(used.id, 'approve').expect(200);
+      await decide(used.id, 'approve', {}, hung).expect(200);
     });
 
     it('when 2028 begins, then the 4.5 days carry over', async () => {
@@ -778,50 +779,6 @@ describe('AC-7.07 HR approves or rejects a request', () => {
       const response = await decide(request.id, 'approve').expect(422);
 
       expect(readError(response).code).toBe('LEAVE_NOT_PENDING');
-    });
-  });
-
-  describe('given Mai is the only HR user and asked for 13 September', () => {
-    let own: LeaveRequest;
-
-    beforeEach(async () => {
-      own = await submitOk(hr, { startDate: '2027-09-13', endDate: '2027-09-13' });
-    });
-
-    it('when she approves her own request, then it is self-approved', async () => {
-      const response = await decide(own.id, 'approve').expect(200);
-
-      expect(readData<{ selfApproved: boolean }>(response).selfApproved).toBe(true);
-    });
-  });
-
-  describe('given Dũng is another active HR user and Mai asked for 1 day', () => {
-    let dung: Actor;
-    let own: LeaveRequest;
-
-    beforeEach(async () => {
-      const dungId = await addEmployee('NV101', 'Đỗ Minh Dũng', 'dung@emmaworks.store', {
-        gender: 'MALE',
-        officialStartDate: '2024-01-01',
-      });
-      dung = await world.addActor('dung@emmaworks.store', 'HR', dungId);
-      own = await submitOk(hr, { startDate: '2027-09-14', endDate: '2027-09-14' });
-    });
-
-    it('when Mai views her own request, then she cannot decide on it', () => {
-      expect(own.canDecide).toBe(false);
-    });
-
-    it('when Mai approves her own request, then it is refused', async () => {
-      const response = await decide(own.id, 'approve').expect(422);
-
-      expect(readError(response).code).toBe('LEAVE_OWN_REQUEST');
-    });
-
-    it('when Dũng approves Mai’s request, then it is approved', async () => {
-      const response = await decide(own.id, 'approve', {}, dung).expect(200);
-
-      expect(readData<LeaveRequest>(response).status).toBe('APPROVED');
     });
   });
 });

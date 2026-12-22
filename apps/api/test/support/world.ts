@@ -8,6 +8,7 @@ import { clearDatabase, createTestApp, signToken } from './test-app';
 const GROUP_BY_ROLE: Readonly<Record<Role, string>> = {
   ADMIN: 'Admin',
   HR: 'HR',
+  MANAGER: 'Manager',
   EMPLOYEE: 'Employee',
 };
 
