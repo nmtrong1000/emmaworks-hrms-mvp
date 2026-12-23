@@ -15,7 +15,7 @@ export interface ApiRoute {
   readonly before?: string;
 }
 
-/** Every route of the API, as listed in docs/phases/P13_API_MODULES.md. */
+/** Every route of the API. */
 export const API_ROUTES: readonly ApiRoute[] = [
   { module: 'me', method: 'GET', path: '/me', roles: ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'] },
   {

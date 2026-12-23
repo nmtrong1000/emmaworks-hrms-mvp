@@ -11,7 +11,7 @@ When in a task each kind is written is in [WORKFLOW.md](../WORKFLOW.md). Test ea
 | End-to-end | The main flow of each screen. | Business rules: the API tests cover them. |
 | Infra | Properties that protect data and access: removal policies, public access blocks, the authorizer on routes, encryption. | Whole templates. |
 
-Each acceptance criterion gets one test for each example in its row of the phase file, each condition in its sentence, each boundary, and one allowed case next to each refused one.
+Each acceptance criterion gets one test for each case under its Example in the phase file, each condition in its Definition, each boundary, and one allowed case next to each refused one.
 
 ## Structure
 

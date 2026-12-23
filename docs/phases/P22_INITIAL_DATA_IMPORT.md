@@ -1,36 +1,56 @@
 ---
 phase: 22
-status: pending
+status: planned
 ---
 
 # Phase 22: Initial data import
 
 This phase runs by [docs/WORKFLOW.md](../WORKFLOW.md).
 
-The company's existing data is loaded once from the Excel template.
+## Goal
 
-## Scope
+Today the company's departments, positions and employees are in Excel, not in the system. This phase loads them once from an Excel template, so HR does not type every profile at go-live.
 
-**In:** Excel template, import script for departments, positions and employees with every profile field, a run on staging.
+## In Scope
 
-**Out:** None.
+- Excel template with every profile field
+- One-time import of departments, positions and employees
+- Trial run on staging
+
+## Out of Scope
+
+- Import screen
+- Opening leave balances
 
 ## Tasks
+
+### Database
+
+None.
+
+### API
+
+None.
+
+### Web
+
+None.
+
+### Infra
+
+None.
+
+### Docs
 
 None.
 
 ## Acceptance criteria
 
-| ID | Rule | Criterion | Example |
-| --- | --- | --- | --- |
+None.
 
 ## Decisions
 
-- Runs after the document scan. Reason: the user's choice; the template then holds every profile field.
-
-## Deviations
-
-None.
+- Runs after the document scan. Reason: the template then holds every profile field.
 
 ## Verification
 

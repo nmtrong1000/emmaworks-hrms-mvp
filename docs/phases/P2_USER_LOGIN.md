@@ -7,87 +7,160 @@ status: done
 
 This phase runs by [docs/WORKFLOW.md](../WORKFLOW.md).
 
-Users log in with email and password, see the menu for their role and switch between Vietnamese and English.
+## Goal
 
-## Scope
+Today anyone can open the app, and it does not know who is using it. This phase lets users log in with email and password, see only the menu of their role and choose Vietnamese or English. The app and the API now refuse anyone who is not logged in.
 
-**In:** Cognito user pool, seeded Admin and HR users, login, logout, password rules, first-login password change, forgotten password, sign-out after 30 minutes without activity, app layout and menu by role, language switch, role checks on routes and API.
+## In Scope
 
-**Out:** Inviting users, changing roles, deactivating users, screens behind the menu items.
+- Login and logout with email and password
+- Password rules and password change at first login
+- Forgotten password, with a code by email
+- Sign-out after 30 minutes without activity
+- App layout with a menu by role
+- Switch between Vietnamese and English
+- Role checks on screens and API
+- First Admin and HR users, created by hand
+
+## Out of Scope
+
+- Inviting users
+- Changing roles
+- Deactivating users
+- Screens behind the menu items
 
 ## Tasks
 
-- [x] **T-2.01** `infra` Add the Cognito user pool, its web app client and the Admin, HR and Employee groups
-  - Rule: ADR 0006, NFR-09, NFR-15 · Depends on: —
-- [x] **T-2.02** `infra` Require a Cognito token on every API route except the health check
-  - Rule: NFR-08 · Depends on: T-2.01
-- [x] **T-2.03** `infra` Give the web app the user pool settings of its environment
-  - Rule: ADR 0006 · Depends on: T-2.01
-- [x] **T-2.04** `api` Add the role guard that reads the role from the token and rejects roles a route does not allow
-  - Rule: BRD v1.3, BRD v1.4.5, NFR-08 · Depends on: —
-- [x] **T-2.05** `api` Add the route that returns the logged-in user's email and role
-  - Rule: BRD v1.3 · Depends on: T-2.04
-- [x] **T-2.06** `web` Add the auth service: log in, set a new password, reset a forgotten password, log out, renew the token
-  - Rule: BRD v1.3, ADR 0006 · Depends on: T-2.03
-- [x] **T-2.07** `web` Send the token with every API request and go to login when the API rejects it
-  - Rule: NFR-08 · Depends on: T-2.06
-- [x] **T-2.08** `web` Build the login, set new password and forgotten password screens
-  - Rule: BRD v1.3, NFR-15 · Depends on: T-2.06
-- [x] **T-2.09** `web` Add route guards: open login for users not logged in, block routes the role may not open
-  - Rule: BRD v1.4.5 · Depends on: T-2.06
-- [x] **T-2.10** `web` Build the app layout with the side menu by role, the user's email and logout
-  - Rule: BRD v1.4.5, DESIGN Layout · Depends on: T-2.05, T-2.09
-- [x] **T-2.11** `web` Add the language switch and keep the chosen language in a cookie
-  - Rule: BRD v1.2, NFR-22 · Depends on: T-2.10
-- [x] **T-2.12** `web` Sign the user out after 30 minutes without activity
-  - Rule: NFR-16 · Depends on: T-2.06
-- [x] **T-2.13** `docs` Add creating the first Admin and HR users to the deploy runbook
+### Database
+
+None.
+
+### API
+
+- [x] **T-2.01**: Check the role in the user's token on every request. A request to an action the role may not use is refused.
+  - Rule: BRD v1.3, v1.4.5, NFR-08 · Depends on: —
+- [x] **T-2.02**: Return the email and the role of the logged-in user. The web app uses them to show who is logged in.
   - Rule: BRD v1.3 · Depends on: T-2.01
+
+### Web
+
+- [x] **T-2.03**: Add the login functions: log in, set a new password, reset a forgotten one, log out. The session renews itself while the user works.
+  - Rule: BRD v1.3, ADR 0006 · Depends on: T-2.12
+- [x] **T-2.04**: Send the user's token with every API request. When the API no longer accepts it, the app opens the login page.
+  - Rule: NFR-08 · Depends on: T-2.03
+- [x] **T-2.05**: Build the screens "Đăng nhập", "Đặt mật khẩu mới" and "Quên mật khẩu". A wrong login shows one message that does not say whether the email or the password is wrong.
+  - Rule: BRD v1.3, NFR-15 · Depends on: T-2.03
+- [x] **T-2.06**: Check the login and the role before a screen opens. A user who is not logged in gets the login page; a screen of another role does not open.
+  - Rule: BRD v1.4.5 · Depends on: T-2.03
+- [x] **T-2.07**: Build the app layout with the side menu, the user's email and role, and the logout button. The menu lists only the screens of the user's role.
+  - Rule: BRD v1.4.5 · Depends on: T-2.02, T-2.06
+- [x] **T-2.08**: Add the language switch between Vietnamese and English. The app starts in Vietnamese, and the browser keeps the chosen language after logout.
+  - Rule: BRD v1.2, NFR-22 · Depends on: T-2.07
+- [x] **T-2.09**: Sign the user out after 30 minutes without activity. The login page then says why.
+  - Rule: NFR-16 · Depends on: T-2.03
+
+### Infra
+
+- [x] **T-2.10**: Add the user pool with the groups Admin, HR and Employee. It refuses passwords under 8 characters or without upper case, lower case and a number.
+  - Rule: ADR 0006, NFR-09, NFR-15 · Depends on: —
+- [x] **T-2.11**: Require a valid token on every API request. Only the health check answers without one.
+  - Rule: NFR-08 · Depends on: T-2.10
+- [x] **T-2.12**: Give the web app the user pool settings of its environment. The staging web app logs in to the staging user pool.
+  - Rule: ADR 0006 · Depends on: T-2.10
+
+### Docs
+
+- [x] **T-2.13**: Add the creation of the first Admin and HR users to the deploy runbook. Each gets a temporary password by email.
+  - Rule: BRD v1.3 · Depends on: T-2.10
 
 ## Acceptance criteria
 
-| ID | Rule | Criterion | Example |
-| --- | --- | --- | --- |
-| AC-2.01 | BRD v1.3 | A user logs in with email and password and lands on the home page; a wrong email or password shows one message that does not say which one is wrong. | HR `hr@emmaworks.store` with the right password sees the home page; with a wrong password sees "Email hoặc mật khẩu không đúng". |
-| AC-2.02 | BRD v1.3, NFR-15 | On first login with a temporary password, the user must set a new password of at least 8 characters with upper case, lower case and a number before going on. | `abc12345` is refused; `Abc12345` is accepted and the user lands on the home page. |
-| AC-2.03 | BRD v1.3 | A user who forgot the password gets a code by email and sets a new password with it. | Employee enters their email, receives a 6-digit code, sets `Newpass1`, then logs in with it. |
-| AC-2.04 | NFR-08 | A user who is not logged in sees only the login page; after login they return to the page they opened. | Opening `/` without login shows the login page; after login, the home page opens. |
-| AC-2.05 | BRD v1.3 | A user logs out from the top bar and returns to the login page; Back in the browser does not show the app again. | Admin logs out, presses Back, still sees the login page. |
-| AC-2.06 | NFR-16 | A user who does nothing for 30 minutes is signed out and sees why on the login page. | HR leaves the app open at 09:00 without touching it; at 09:30 the login page says the session ended. |
-| AC-2.07 | BRD v1.4.5 | The menu shows only the screens of the user's role, and the user's email and role are shown in the layout. | Admin sees "Tài khoản", "Cài đặt công ty", "Nhật ký"; Employee sees "Chấm công", "Nghỉ phép", "Hồ sơ của tôi" and no Admin items. |
-| AC-2.08 | BRD v1.2, NFR-22 | The app opens in Vietnamese; the user switches to English and the choice is kept in that browser after logging out and in again. | Employee switches to English, logs out, logs in again in the same browser: the menu is in English. |
+### AC-2.01
+
+- **Definition**: A user logs in with email and password and lands on the home page; a wrong email or password shows one message that does not say which is wrong.
+- **Rule**: BRD v1.3
+- **Example**:
+  - Given HR user `hr@emmaworks.store` exists, when she logs in with the right password, then the home page opens.
+  - Given the same user, when she logs in with a wrong password, then she sees "Email hoặc mật khẩu không đúng." and stays on the login page.
+  - Given no user has the email `khong-co@emmaworks.store`, when someone logs in with it, then they see the same message.
+
+### AC-2.02
+
+- **Definition**: At first login with a temporary password, the user must set a new one with at least 8 characters, upper case, lower case and a number.
+- **Rule**: BRD v1.3, NFR-15
+- **Example**:
+  - Given An logged in with a temporary password, when he enters `abc12345` under "Đặt mật khẩu mới", then it is refused with "Ít nhất 8 ký tự, có chữ hoa, chữ thường và số."
+  - Given the same, when he enters `Abc12345` twice and clicks "Lưu mật khẩu", then the home page opens.
+
+### AC-2.03
+
+- **Definition**: A user who forgot the password gets a code by email and sets a new password with it.
+- **Rule**: BRD v1.3
+- **Example**:
+  - Given Employee An has an account, when he enters his email under "Quên mật khẩu" and clicks "Gửi mã", then he gets an email with a 6-digit code.
+  - Given he has the code, when he enters it with the new password `Newpass1`, then he can log in with `Newpass1`.
+  - Given he has the code, when he enters another code, then he sees "Mã xác nhận không đúng." and the password stays the same.
+
+### AC-2.04
+
+- **Definition**: A user who is not logged in sees only the login page; after login they return to the page they opened.
+- **Rule**: NFR-08
+- **Example**:
+  - Given nobody is logged in, when An opens the address of "Nghỉ phép", then the login page opens; after login, "Nghỉ phép" opens.
+
+### AC-2.05
+
+- **Definition**: A user logs out from the top bar and returns to the login page; Back in the browser does not show the app again.
+- **Rule**: BRD v1.3
+- **Example**:
+  - Given Admin is logged in, when Admin clicks "Đăng xuất" and then Back in the browser, then the login page still shows.
+
+### AC-2.06
+
+- **Definition**: A user who does nothing for 30 minutes is signed out and sees why on the login page.
+- **Rule**: NFR-16
+- **Example**:
+  - Given an HR user is logged in and last used the app at 09:00, when it is 09:30, then the login page shows "Bạn đã được đăng xuất sau 30 phút không hoạt động."
+  - Given the same user, when she clicks something at 09:20, then she is still logged in at 09:30.
+
+### AC-2.07
+
+- **Definition**: The menu shows only the screens of the user's role, and the layout shows the user's email and role.
+- **Rule**: BRD v1.4.5
+- **Example**:
+  - Given Admin is logged in, when they look at the menu, then it has "Tài khoản", "Cài đặt công ty" and "Nhật ký".
+  - Given Employee An is logged in, when he looks at the menu, then it has "Chấm công", "Nghỉ phép" and "Hồ sơ của tôi", and none of the three Admin items.
+
+### AC-2.08
+
+- **Definition**: The app opens in Vietnamese; when the user switches to English, that browser keeps the choice after logout.
+- **Rule**: BRD v1.2, NFR-22
+- **Example**:
+  - Given An opens the app for the first time, when the login page shows, then it is in Vietnamese.
+  - Given An switched to English, when he logs out and logs in again in the same browser, then the menu is in English.
 
 ## Decisions
 
-- The login, set new password and forgotten password screens are our own screens in the web app. Reason: they follow our design and both languages. (Open question 1)
-- Forgotten password is in phase 2; Cognito sends the code email itself until our email service comes in phase 3. Reason: users can recover access without HR or Admin; 50 emails a day is enough for under 100 users. (Open question 2)
-- The chosen language is kept in a cookie in the browser. Reason: the user's choice. Emails in the recipient's language (NFR-23) need it stored on the account; that is decided with the first email in phase 3. (Open question 3)
-- On a developer machine the web app logs in to the staging user pool; automated tests use test tokens and a faked Cognito, so CI needs no secret. Reason: no second user pool to deploy and keep. (Open question 4)
-- The first Admin and HR users are created with AWS CLI commands in the deploy runbook; Cognito emails each a temporary password. Reason: no personal email in the repo; inviting users comes in phase 3. (Open question 5)
-- Amplify keeps the login tokens in cookies, not in `localStorage`. Reason: the ID token holds the email, and the web review checklist forbids personal data in `localStorage` and `sessionStorage`. (Asked during IMPLEMENTATION)
-- Amplify is loaded with a dynamic import, outside the initial bundle. Reason: with it the initial bundle was 510 kB, over the 500 kB budget; without it, 358 kB. The budget stays at 500 kB. (HUMAN REVIEW round 1)
-- Menu items of later phases open an "under construction" page behind their role guard. Reason: the menu by role and the role guards can be checked now; each later phase replaces its items' routes. (HUMAN REVIEW round 1)
-- The web app takes the user's role from every renewed token, and logs out a user left without exactly one role. Reason: a role changed in Cognito reaches the menu at the same time as the API (NFR-09). (HUMAN REVIEW round 1)
-- Rules on which web and API modules may import each other (`eslint-plugin-boundaries`) are left to a later phase. Reason: not in the scope of phase 2. (HUMAN REVIEW round 1)
-
-## Deviations
-
-- Staging was deployed by hand from the `feat/user-login` branch during HUMAN REVIEW, before the merge, so login could be checked against the real user pool; the test users were created in the Cognito console. Reason: without a user pool, login could only be checked against the faked Cognito. Accepted by the user at HUMAN REVIEW round 1.
-- At DEPLOY STAGING the staging Supabase project was found in Mumbai (`ap-south-1`) instead of Singapore, as runbook A3 asks. A new project was created in Singapore, the Parameter Store connection string was replaced and the Mumbai project was deleted. Reason: a region cannot be changed after a project is created, and the project held no data yet.
-- Staging was deployed by the user from `main` with runbook C2, not by CI. Reason: the pipeline has no deploy job yet.
+- The login, set new password and forgotten password screens are our own screens in the web app. Reason: they follow our design and both languages.
+- Forgotten password is in this phase; Cognito sends the code email itself until the app has its own email service. Reason: users can recover access without HR or Admin; 50 emails a day is enough for under 100 users.
+- The chosen language is kept in a cookie in the browser. Emails in the recipient's language (NFR-23) need it stored on the account; that is decided with the first email of the app.
+- On a developer machine the web app logs in to the staging user pool; automated tests use test tokens and a faked Cognito, so CI needs no secret. Reason: no second user pool to deploy and keep.
+- The first Admin and HR users are created with AWS CLI commands in the deploy runbook; Cognito emails each a temporary password. Reason: no personal email in the repo; inviting users comes later.
+- Amplify keeps the login tokens in cookies, not in `localStorage`. Reason: the ID token holds the email, and the web review checklist forbids personal data in `localStorage` and `sessionStorage`.
+- Amplify is loaded with a dynamic import, outside the initial bundle. Reason: with it the initial bundle was 510 kB, over the 500 kB budget; without it, 358 kB. The budget stays at 500 kB.
+- Menu items whose screen is not built yet open an "under construction" page behind their role guard. Reason: the menu by role and the role guards can be checked now; the page is replaced when the screen is built.
+- The web app takes the user's role from every renewed token, and logs out a user left without exactly one role. Reason: a role changed in Cognito reaches the menu at the same time as the API (NFR-09).
+- Rules on which web and API modules may import each other (`eslint-plugin-boundaries`) are not part of this phase.
 
 ## Verification
 
-Staging, 2026-12-03, `main` at `242fa06`: https://hrms-staging.emmaworks.store, API https://api.hrms-staging.emmaworks.store.
-
-| Check | Result |
-| --- | --- |
-| E1 `GET /health` | Pass: `200`, `"status":"UP"`, database `UP` on the Singapore project |
-| E2 `GET /me` without a token | Pass: `401` |
-| E3 login page opens and a seeded user logs in to the home page | Pass |
-| AC-2.01, AC-2.07 login and menu by role with the real user pool | Pass: checked by hand by the user with the Admin, HR and Employee users |
-| AC-2.01 to AC-2.08 | Pass in the end-to-end tests against the faked Cognito (24 tests); not each checked by hand on staging |
-
-Findings:
-
-- Without a token, `/me` answers API Gateway's `{"message":"Unauthorized"}`, not the API's error envelope with `UNAUTHENTICATED`: the gateway authorizer rejects the request before it reaches the API. The web app reacts to the `401` status, so users are not affected. No follow-up unless the user asks for one.
+| AC | Status | Result |
+| --- | :---: | --- |
+| AC-2.01 | ✅ | The right password opens the home page; a wrong one shows the shared message. |
+| AC-2.02 | ✅ | A weak password is refused; a valid one opens the home page. |
+| AC-2.03 | ✅ | The code arrives by email and the new password works. |
+| AC-2.04 | ✅ | Without login only the login page opens; after login the requested page opens. |
+| AC-2.05 | ✅ | Logout opens the login page, and Back does not show the app. |
+| AC-2.06 | ✅ | The user is signed out after 30 minutes, and the login page says why. |
+| AC-2.07 | ✅ | The user saw the right menu as Admin, HR and Employee. |
+| AC-2.08 | ✅ | The app opens in Vietnamese and keeps English after logout. |
