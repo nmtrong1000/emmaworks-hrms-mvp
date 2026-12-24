@@ -59,23 +59,25 @@ enum EmployeeStatus {
 }
 
 model Employee {
-  id                String         @id @default(uuid()) @db.Uuid
-  code              String         @unique
-  fullName          String         @map("full_name")
-  workEmail         String         @unique @map("work_email")
-  dateOfBirth       DateTime?      @map("date_of_birth") @db.Date
-  gender            Gender?
-  phone             String?
-  address           String?
-  department        Department     @relation(fields: [departmentId], references: [id])
-  departmentId      String         @map("department_id") @db.Uuid
-  position          Position       @relation(fields: [positionId], references: [id])
-  positionId        String         @map("position_id") @db.Uuid
-  startDate         DateTime       @map("start_date") @db.Date
-  officialStartDate DateTime?      @map("official_start_date") @db.Date
-  contractType      ContractType   @map("contract_type")
-  status            EmployeeStatus @default(ACTIVE)
-  lastWorkingDay    DateTime?      @map("last_working_day") @db.Date
+  id                 String         @id @default(uuid()) @db.Uuid
+  code               String         @unique
+  fullName           String         @map("full_name")
+  workEmail          String         @unique @map("work_email")
+  dateOfBirth        DateTime?      @map("date_of_birth") @db.Date
+  gender             Gender?
+  phone              String?
+  address            String?
+  department         Department     @relation(fields: [departmentId], references: [id])
+  departmentId       String         @map("department_id") @db.Uuid
+  position           Position       @relation(fields: [positionId], references: [id])
+  positionId         String         @map("position_id") @db.Uuid
+  startDate          DateTime       @map("start_date") @db.Date
+  officialStartDate  DateTime?      @map("official_start_date") @db.Date
+  // Only for employees of before the contracts: read while none of their contracts has started.
+  contractType       ContractType?  @map("contract_type")
+  priorDefiniteTerms Int            @default(0) @map("prior_definite_terms")
+  status             EmployeeStatus @default(ACTIVE)
+  lastWorkingDay     DateTime?      @map("last_working_day") @db.Date
 
   // Sensitive fields: the numbers are encrypted by the API, never stored in clear.
   nationalIdNumber     String?   @map("national_id_number")
@@ -87,6 +89,7 @@ model Employee {
   bankAccountNumber    String?   @map("bank_account_number")
   bankAccountHolder    String?   @map("bank_account_holder")
 
+  contracts          Contract[]
   documents          EmployeeDocument[]
   changeRequests     ProfileChangeRequest[]
   shiftAssignments   ShiftAssignment[]
@@ -107,8 +110,6 @@ model Employee {
 }
 
 enum DocumentType {
-  LABOUR_CONTRACT
-  CONTRACT_APPENDIX
   ID_CARD_COPY
   DEGREE_OR_CERTIFICATE
   OTHER
@@ -151,7 +152,8 @@ model ProfileChangeRequest {
   employee           Employee                   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   employeeId         String                     @map("employee_id") @db.Uuid
   status             ProfileChangeRequestStatus @default(PENDING)
-  // { field: value } of the fields to change; the national ID and bank account numbers encrypted.
+  // { field: value } of the fields to change; the national ID and bank account numbers and the
+  // contract change encrypted.
   proposedValues     Json                       @map("proposed_values")
   rejectionReason    String?                    @map("rejection_reason")
   // Not a foreign key: accounts belong to another module.
@@ -501,6 +503,91 @@ model LeaveRequest {
   @@schema("hrms")
 }
 
+model AllowanceType {
+  id         String              @id @default(uuid()) @db.Uuid
+  name       String              @unique
+  active     Boolean             @default(true)
+  allowances ContractAllowance[]
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("allowance_types")
+  @@schema("hrms")
+}
+
+enum ContractException {
+  OLDER_WORKER
+  FOREIGN_WORKER
+  UNION_OFFICER
+
+  @@map("contract_exception")
+  @@schema("hrms")
+}
+
+model Contract {
+  id             String             @id @default(uuid()) @db.Uuid
+  employee       Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId     String             @map("employee_id") @db.Uuid
+  number         String             @unique
+  type           ContractType
+  startDate      DateTime           @map("start_date") @db.Date
+  // As signed. A newer contract or a resignation may end the contract earlier.
+  endDate        DateTime?          @map("end_date") @db.Date
+  legalException ContractException? @map("legal_exception")
+  versions       ContractVersion[]
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([employeeId, startDate])
+  @@map("contracts")
+  @@schema("hrms")
+}
+
+// One signed paper with its complete terms: sequence 0 is the contract, 1 and up its appendices.
+// The terms of a day are those with the latest effectiveFrom on or before it.
+model ContractVersion {
+  id                    String              @id @default(uuid()) @db.Uuid
+  contract              Contract            @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  contractId            String              @map("contract_id") @db.Uuid
+  sequence              Int
+  effectiveFrom         DateTime            @map("effective_from") @db.Date
+  jobTitle              String              @map("job_title")
+  workplace             String
+  // Encrypted by the API, never stored in clear.
+  salary                String
+  otherTerms            String?             @map("other_terms")
+  signedCopyFileId      String?             @map("signed_copy_file_id") @db.Uuid
+  signedCopyFileName    String?             @map("signed_copy_file_name")
+  signedCopyContentType String?             @map("signed_copy_content_type")
+  signedCopySizeBytes   Int?                @map("signed_copy_size_bytes")
+  signedCopyUploadedAt  DateTime?           @map("signed_copy_uploaded_at") @db.Timestamptz(3)
+  allowances            ContractAllowance[]
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([contractId, sequence])
+  @@unique([contractId, effectiveFrom])
+  @@map("contract_versions")
+  @@schema("hrms")
+}
+
+model ContractAllowance {
+  id              String          @id @default(uuid()) @db.Uuid
+  version         ContractVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  versionId       String          @map("version_id") @db.Uuid
+  allowanceType   AllowanceType   @relation(fields: [allowanceTypeId], references: [id], onDelete: Restrict)
+  allowanceTypeId String          @map("allowance_type_id") @db.Uuid
+  // Encrypted by the API, never stored in clear.
+  amount          String
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([versionId, allowanceTypeId])
+  @@index([allowanceTypeId])
+  @@map("contract_allowances")
+  @@schema("hrms")
+}
+
 enum AuditAction {
   CREATE
   UPDATE
@@ -526,6 +613,9 @@ enum AuditEntityType {
   LEAVE_TYPE
   LEAVE_ENTITLEMENT
   LEAVE_REQUEST
+  ALLOWANCE_TYPE
+  CONTRACT
+  CONTRACT_APPENDIX
 
   @@map("audit_entity_type")
   @@schema("hrms")
