@@ -1,0 +1,62 @@
+<div class="page-head">
+  @if (canEdit) {
+    <h1>{{ 'administration.allowanceTypes.title' | translate }}</h1>
+    <button mat-flat-button type="button" (click)="add()">
+      <mat-icon>add</mat-icon>
+      {{ 'administration.allowanceTypes.add' | translate }}
+    </button>
+  } @else {
+    <h1>{{ 'shell.menu.policies' | translate }}</h1>
+  }
+</div>
+
+@if (!canEdit) {
+  <app-page-tabs [tabs]="policyTabs" />
+}
+
+<app-data-table
+  [table]="table"
+  [isClickable]="canEdit"
+  emptyIcon="payments"
+  [emptyTitle]="'administration.allowanceTypes.empty' | translate"
+  [emptyMessage]="canEdit ? ('administration.allowanceTypes.emptyAll' | translate) : null"
+>
+  <span *appCell="'name' of table; let type" class="row-name">
+    @if (canEdit) {
+      <button
+        type="button"
+        class="row-link"
+        (click)="rename(type)"
+        [attr.aria-label]="('common.actions.rename' | translate) + ': ' + type.name"
+      >
+        {{ type.name }}
+      </button>
+    } @else {
+      {{ type.name }}
+    }
+  </span>
+  <app-status-chip
+    *appCell="'status' of table; let type"
+    [tone]="type.active ? 'approved' : 'cancelled'"
+    [label]="
+      (type.active
+        ? 'administration.allowanceTypes.active'
+        : 'administration.allowanceTypes.inactive'
+      ) | translate
+    "
+  />
+  <button
+    *appCell="'actions' of table; let type"
+    mat-button
+    type="button"
+    [disabled]="busy()"
+    (click)="setActive(type, !type.active)"
+  >
+    {{
+      (type.active
+        ? 'administration.allowanceTypes.deactivate'
+        : 'administration.allowanceTypes.activate'
+      ) | translate
+    }}
+  </button>
+</app-data-table>

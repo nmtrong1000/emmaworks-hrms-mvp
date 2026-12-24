@@ -1,0 +1,80 @@
+<ng-container [formGroup]="group()">
+  <h3 class="form-group">{{ 'employees.contracts.terms' | translate }}</h3>
+  <div class="form-grid">
+    <mat-form-field>
+      <mat-label>{{ 'employees.contracts.fields.jobTitle' | translate }}</mat-label>
+      <mat-select formControlName="jobTitle">
+        @for (title of jobTitles(); track title) {
+          <mat-option [value]="title">{{ title }}</mat-option>
+        }
+      </mat-select>
+      @if (group().controls.jobTitle.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+      <mat-error [appServerError]="group().controls.jobTitle" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.contracts.fields.salary' | translate }}</mat-label>
+      <input matInput formControlName="salary" inputmode="numeric" autocomplete="off" />
+      <span matTextSuffix>₫</span>
+      @if (readShownAmount(group().controls.salary.value); as amount) {
+        <mat-hint>{{ amount | money }}</mat-hint>
+      }
+      @if (group().controls.salary.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      } @else if (group().controls.salary.hasError('amount')) {
+        <mat-error>{{ 'employees.contracts.amount' | translate }}</mat-error>
+      }
+      <mat-error [appServerError]="group().controls.salary" />
+    </mat-form-field>
+  </div>
+
+  <h3 class="form-group">{{ 'employees.contracts.fields.allowances' | translate }}</h3>
+  <ng-container formArrayName="allowances">
+    @for (row of group().controls.allowances.controls; track row; let index = $index) {
+      <div class="allowance" [formGroupName]="index">
+        <mat-form-field>
+          <mat-label>{{ 'employees.contracts.fields.allowanceType' | translate }}</mat-label>
+          <mat-select formControlName="allowanceTypeId">
+            @for (type of allowanceTypes(); track type.id) {
+              <mat-option [value]="type.id" [disabled]="isTaken(type.id, index)">{{
+                type.name
+              }}</mat-option>
+            }
+          </mat-select>
+          @if (row.controls.allowanceTypeId.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="row.controls.allowanceTypeId" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'employees.contracts.fields.amount' | translate }}</mat-label>
+          <input matInput formControlName="amount" inputmode="numeric" autocomplete="off" />
+          <span matTextSuffix>₫</span>
+          @if (readShownAmount(row.controls.amount.value); as amount) {
+            <mat-hint>{{ amount | money }}</mat-hint>
+          }
+          @if (row.controls.amount.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          } @else if (row.controls.amount.hasError('amount')) {
+            <mat-error>{{ 'employees.contracts.amount' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="row.controls.amount" />
+        </mat-form-field>
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="'employees.contracts.removeAllowance' | translate"
+          (click)="removeAllowance(index)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    }
+  </ng-container>
+  <button mat-stroked-button type="button" (click)="addAllowance()">
+    <mat-icon>add</mat-icon>
+    {{ 'employees.contracts.addAllowance' | translate }}
+  </button>
+</ng-container>

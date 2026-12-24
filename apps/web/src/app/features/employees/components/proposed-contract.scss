@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  overflow-wrap: anywhere;
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mat-sys-primary);
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+.type {
+  margin-left: 4px;
+}
+.action {
+  margin-right: 4px;
+  font-weight: 500;
+}
+.title {
+  margin: 0 0 4px;
+  font-weight: 500;
+}
+.field {
+  margin-right: 4px;
+  font-weight: 500;
+}

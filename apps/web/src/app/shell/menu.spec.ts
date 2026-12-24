@@ -16,6 +16,7 @@ describe('AC-2.07 each role sees only its own screens in the menu', () => {
         'shell.menu.shifts',
         'shell.menu.calendar',
         'shell.menu.leaveSettings',
+        'shell.menu.allowanceTypes',
         'shell.menu.auditLog',
       ]);
     });

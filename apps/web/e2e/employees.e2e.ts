@@ -28,8 +28,6 @@ async function fillNewProfile(page: Page, workEmail: string): Promise<void> {
   await page.getByRole('combobox', { name: 'Chức vụ' }).click();
   await page.getByRole('option', { name: 'Lập trình viên' }).click();
   await page.getByLabel('Ngày bắt đầu').fill('2027-03-01');
-  await page.getByRole('combobox', { name: 'Loại hợp đồng' }).click();
-  await page.getByRole('option', { name: 'Thử việc', exact: true }).click();
   await page.getByRole('combobox', { name: 'Ca làm việc' }).click();
   await page.getByRole('option', { name: /Hành chính/ }).click();
 }
@@ -55,7 +53,6 @@ test.describe('AC-3.02 HR manages employee profiles', () => {
       expect(api.employees[0]).toMatchObject({
         code: 'NV001',
         gender: 'MALE',
-        contractType: 'PROBATION',
       });
     });
 
@@ -136,7 +133,7 @@ test.describe('AC-3.02 HR manages employee profiles', () => {
     });
   });
 
-  test.describe('given An is on probation', () => {
+  test.describe('given An has a profile', () => {
     test.beforeEach(async ({ page }) => {
       addCompanySetup();
       const an = api.addEmployee({
@@ -147,17 +144,12 @@ test.describe('AC-3.02 HR manages employee profiles', () => {
       await page.goto(`/employees/${an.id}`);
     });
 
-    test('when HR changes his contract, then the profile is saved', async ({ page }) => {
-      await page.getByRole('combobox', { name: 'Loại hợp đồng' }).click();
-      await page.getByRole('option', { name: 'Xác định thời hạn', exact: true }).click();
-      await page.getByLabel('Ngày ký hợp đồng chính thức').fill('2027-05-01');
+    test('when HR changes his phone, then the profile is saved', async ({ page }) => {
+      await page.getByLabel('Số điện thoại').fill('0901234567');
       await page.getByRole('button', { name: 'Lưu' }).click();
 
       await expect(page.getByText('Đã lưu hồ sơ.')).toBeVisible();
-      expect(api.employees[0]).toMatchObject({
-        contractType: 'DEFINITE_TERM',
-        officialStartDate: '2027-05-01',
-      });
+      expect(api.employees[0]).toMatchObject({ phone: '0901234567' });
     });
   });
 

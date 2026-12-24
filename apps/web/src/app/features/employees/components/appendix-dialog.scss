@@ -1,0 +1,13 @@
+.form-card {
+  padding-top: 0;
+  border: 0;
+  background: none;
+}
+.hint {
+  margin: 0 0 16px;
+}
+@media (min-width: 600px) {
+  .form-card .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

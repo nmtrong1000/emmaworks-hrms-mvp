@@ -34,6 +34,15 @@
         </li>
       }
     </ul>
+    @if (row.contractChange; as change) {
+      <app-proposed-contract
+        class="documents"
+        [change]="change"
+        [canDownload]="row.status === statuses.PENDING"
+        [busy]="busy()"
+        (downloadClick)="downloadSignedCopy(row)"
+      />
+    }
     @if (row.documents.length > 0) {
       <app-proposed-documents
         class="documents"

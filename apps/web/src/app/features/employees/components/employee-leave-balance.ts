@@ -82,9 +82,11 @@ let nextId = 0;
           @if (value.status === entitlementStatuses.NOT_CALCULATED && !value.openingBalance) {
             <p class="muted not-calculated">
               {{
-                (employee().contractType === contractTypes.PROBATION
-                  ? 'employees.leaveBalance.onProbation'
-                  : 'employees.leaveBalance.notCalculated'
+                (employee().contractType === null
+                  ? 'employees.leaveBalance.noContract'
+                  : employee().contractType === contractTypes.PROBATION
+                    ? 'employees.leaveBalance.onProbation'
+                    : 'employees.leaveBalance.notCalculated'
                 ) | translate
               }}
             </p>

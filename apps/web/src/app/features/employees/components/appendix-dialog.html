@@ -1,0 +1,48 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  @let title = data.title | translate: { number: data.contractNumber };
+  <h2 mat-dialog-title>{{ title }}</h2>
+  <mat-dialog-content class="form-card">
+    <p class="muted hint">{{ 'employees.contracts.appendixHint' | translate }}</p>
+    @if (data.hasSignedCopy) {
+      <p class="muted hint">{{ 'employees.contracts.requestHint' | translate }}</p>
+    }
+    <div class="form-grid">
+      <mat-form-field>
+        <mat-label>{{ 'employees.contracts.fields.effectiveFrom' | translate }}</mat-label>
+        <input matInput [matDatepicker]="fromPicker" formControlName="effectiveFrom" />
+        <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+        <mat-datepicker #fromPicker />
+        <mat-hint>yyyy-MM-dd</mat-hint>
+        @if (form.controls.effectiveFrom.hasError('matDatepickerParse')) {
+          <mat-error>{{ 'validation.date' | translate }}</mat-error>
+        } @else if (form.controls.effectiveFrom.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.effectiveFrom" />
+      </mat-form-field>
+      <mat-form-field class="span-2">
+        <mat-label>{{ 'employees.contracts.fields.otherTerms' | translate }}</mat-label>
+        <textarea matInput formControlName="otherTerms" rows="2" maxlength="2000"></textarea>
+        <mat-error [appServerError]="form.controls.otherTerms" />
+      </mat-form-field>
+    </div>
+
+    <app-contract-terms-fields
+      [group]="form.controls.terms"
+      [allowanceTypes]="data.allowanceTypes"
+    />
+
+    @if (data.hasSignedCopy) {
+      <h3 class="form-group">{{ 'employees.contracts.signedCopy' | translate }}</h3>
+      <app-signed-copy-picker [busy]="busy()" [(selection)]="signedCopy" />
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
+      {{ 'common.actions.cancel' | translate }}
+    </button>
+    <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
+      {{ data.confirm | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

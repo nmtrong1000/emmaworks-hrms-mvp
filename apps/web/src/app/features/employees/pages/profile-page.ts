@@ -25,6 +25,8 @@ import { getCompanyToday } from '@app/core/i18n/date-format';
 import { DepartmentsStore } from '@app/shared/services/departments-store';
 import { PositionsStore } from '@app/shared/services/positions-store';
 import { ShiftsStore } from '@app/shared/services/shifts-store';
+import { EmployeeContracts } from '@app/features/employees/components/employee-contracts';
+import { ProposedContract } from '@app/features/employees/components/proposed-contract';
 import { ProposedDocuments } from '@app/features/employees/components/proposed-documents';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
 import {
@@ -34,6 +36,7 @@ import {
 } from '@app/features/employees/components/profile-change-dialog';
 import { ProfileValue } from '@app/features/employees/components/profile-value';
 import type { Employee, ProfileChangeField } from '@app/features/employees/models/employee';
+import { ContractsStore } from '@app/features/employees/services/contracts-store';
 import { DocumentsSection } from '@app/features/employees/services/documents-section';
 import type {
   ProfileChangeRequest,
@@ -50,11 +53,13 @@ type ProfileState =
 @Component({
   selector: 'app-profile-page',
   imports: [
+    EmployeeContracts,
     EmployeeDocuments,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
     ProfileValue,
+    ProposedContract,
     ProposedDocuments,
     TranslatePipe,
   ],
@@ -69,6 +74,7 @@ export class ProfilePage {
   private readonly injector = inject(Injector);
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly contractsStore = inject(ContractsStore);
   private readonly documentsStore = inject(DocumentsStore);
   private readonly departments = inject(DepartmentsStore);
   private readonly positions = inject(PositionsStore);
@@ -129,20 +135,11 @@ export class ProfilePage {
   }
 
   protected downloadProposed(request: ProfileChangeRequest, document: ProposedDocument): void {
-    this.busy.set(true);
-    this.errorKey.set(null);
-    this.documentsStore
-      .downloadProposed('owner', request.id, document.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.busy.set(false);
-        },
-        error: (error: unknown) => {
-          this.busy.set(false);
-          this.errorKey.set(getErrorKey(error));
-        },
-      });
+    this.download(this.documentsStore.downloadProposed('owner', request.id, document.id));
+  }
+
+  protected downloadProposedSignedCopy(request: ProfileChangeRequest): void {
+    this.download(this.contractsStore.downloadProposedSignedCopy('owner', request.id));
   }
 
   protected cancel(request: ProfileChangeRequest): void {
@@ -181,6 +178,20 @@ export class ProfilePage {
           this.errorKey.set(getErrorKey(error));
         },
       });
+  }
+
+  private download(opened: Observable<void>): void {
+    this.busy.set(true);
+    this.errorKey.set(null);
+    opened.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.busy.set(false);
+      },
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.errorKey.set(getErrorKey(error));
+      },
+    });
   }
 
   private loadWorkChoices(): Observable<WorkChoices | null> {

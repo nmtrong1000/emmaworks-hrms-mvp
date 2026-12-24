@@ -121,7 +121,7 @@
         "startHalf": "Buổi bắt đầu",
         "startTime": "Giờ vào",
         "status": "Trạng thái",
-        "type": "Loại tài liệu",
+        "type": "Loại",
         "workDate": "Ngày công",
         "workEmail": "Email công việc",
         "year": "Năm",
@@ -129,7 +129,18 @@
         "shiftEffectiveFrom": "Áp dụng ca từ ngày",
         "kind": "Loại yêu cầu",
         "openingDays": "Số dư đầu kỳ (ngày)",
-        "leaveRequestId": "Yêu cầu nghỉ phép"
+        "leaveRequestId": "Yêu cầu nghỉ phép",
+        "contractNumber": "Số hợp đồng",
+        "number": "Số hợp đồng",
+        "legalException": "Trường hợp ngoại lệ",
+        "jobTitle": "Chức danh",
+        "workplace": "Nơi làm việc",
+        "salary": "Lương",
+        "allowances": "Phụ cấp",
+        "otherTerms": "Nội dung khác",
+        "signedCopy": "Bản đã ký",
+        "priorDefiniteTerms": "Số hợp đồng xác định thời hạn đã ký trước đó",
+        "contractChange": "Thay đổi hợp đồng"
       },
       "entityType": "Loại bản ghi"
     },
@@ -262,6 +273,20 @@
       "saved": "Đã lưu.",
       "deleted": "Đã xoá.",
       "deleteConfirm": "Xoá ca \"{name}\"?"
+    },
+    "allowanceTypes": {
+      "title": "Loại phụ cấp",
+      "add": "Thêm loại phụ cấp",
+      "rename": "Đổi tên loại phụ cấp",
+      "empty": "Chưa có loại phụ cấp nào",
+      "emptyAll": "Thêm loại phụ cấp đầu tiên bằng nút Thêm loại phụ cấp.",
+      "name": "Tên",
+      "status": "Trạng thái",
+      "active": "Đang dùng",
+      "inactive": "Ngừng dùng",
+      "activate": "Dùng lại",
+      "deactivate": "Ngừng dùng",
+      "saved": "Đã lưu."
     }
   }
 }

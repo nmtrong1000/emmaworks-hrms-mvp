@@ -1,4 +1,4 @@
-import { CONTRACT_TYPES, GENDERS } from '@app/core/api/enums';
+import { GENDERS } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -46,7 +46,6 @@ import {
 } from '@app/features/employees/components/identity-bank-fields';
 import {
   EMPLOYEE_CODE_PATTERN,
-  type ContractType,
   type Employee,
   type Gender,
   PHONE_PATTERN,
@@ -114,8 +113,6 @@ export class ProfileChangeDialog {
   private readonly errorToast = inject(FormErrorToast);
 
   protected readonly genders = Object.values(GENDERS);
-  protected readonly contractTypes = Object.values(CONTRACT_TYPES);
-  protected readonly probation = CONTRACT_TYPES.PROBATION;
   protected readonly maxAdded = MAX_ADDED_DOCUMENTS;
   protected readonly work = this.data.work;
   protected readonly minShiftDate = this.work === null ? null : fromDay(this.work.today);
@@ -140,12 +137,6 @@ export class ProfileChangeDialog {
     startDate: this.formBuilder.control<Date | null>(
       fromDay(this.data.profile.startDate),
       required,
-    ),
-    contractType: this.formBuilder.control<ContractType>(this.data.profile.contractType),
-    officialStartDate: this.formBuilder.control<Date | null>(
-      this.data.profile.officialStartDate === null
-        ? null
-        : fromDay(this.data.profile.officialStartDate),
     ),
     shiftId: [''],
     effectiveFrom: this.formBuilder.control<Date | null>(
@@ -233,7 +224,15 @@ export class ProfileChangeDialog {
   private listChanges(): ProfileChangeInput {
     const value = this.form.getRawValue();
     // A gender cannot be taken away: an empty one is no change.
-    const proposed: Omit<ProfileChangeInput, 'shift' | 'addDocuments' | 'deleteDocumentIds'> = {
+    const proposed: Omit<
+      ProfileChangeInput,
+      | 'shift'
+      | 'addDocuments'
+      | 'deleteDocumentIds'
+      | 'contractChange'
+      | 'officialStartDate'
+      | 'priorDefiniteTerms'
+    > = {
       dateOfBirth: value.dateOfBirth === null ? null : toDay(value.dateOfBirth),
       ...(value.gender === '' ? {} : { gender: value.gender }),
       phone: toText(value.phone),
@@ -247,11 +246,6 @@ export class ProfileChangeDialog {
             departmentId: value.departmentId,
             positionId: value.positionId,
             startDate: toDay(value.startDate),
-            contractType: value.contractType,
-            officialStartDate:
-              value.contractType === CONTRACT_TYPES.PROBATION || value.officialStartDate === null
-                ? null
-                : toDay(value.officialStartDate),
           }
         : {}),
     };

@@ -38,7 +38,8 @@
         "person": "Search name, code",
         "nameOrEmail": "Search name, email",
         "employee": "Search name, code, email",
-        "personOrReason": "Search name, code, reason"
+        "personOrReason": "Search name, code, reason",
+        "contract": "Search name, code, contract number"
       },
       "filter": "Filters",
       "apply": "Apply",
@@ -112,6 +113,32 @@
       "DEFINITE_TERM": "Definite term",
       "INDEFINITE_TERM": "Indefinite term"
     },
+    "ContractStatus": {
+      "UPCOMING": "Upcoming",
+      "IN_EFFECT": "In effect",
+      "ENDED": "Ended"
+    },
+    "ContractException": {
+      "OLDER_WORKER": "Older worker",
+      "FOREIGN_WORKER": "Foreign worker",
+      "UNION_OFFICER": "Union officer during the term of office"
+    },
+    "ProbationJobGroup": {
+      "ENTERPRISE_MANAGER": "Enterprise manager: 180 days at most",
+      "COLLEGE_LEVEL": "College level or higher: 60 days at most",
+      "INTERMEDIATE_LEVEL": "Intermediate level, technical worker, office staff: 30 days at most",
+      "OTHER": "Other jobs: 6 working days at most"
+    },
+    "ContractChangeAction": {
+      "ADD_CONTRACT": "Add contract",
+      "UPDATE_CONTRACT": "Edit contract",
+      "DELETE_CONTRACT": "Delete contract",
+      "ADD_APPENDIX": "Add appendix",
+      "UPDATE_APPENDIX": "Edit appendix",
+      "DELETE_APPENDIX": "Delete appendix",
+      "ADD_SIGNED_COPY": "Upload signed copy",
+      "DELETE_SIGNED_COPY": "Delete signed copy"
+    },
     "Gender": {
       "MALE": "Male",
       "FEMALE": "Female"
@@ -145,11 +172,12 @@
       "OVERTIME_REQUEST": "overtime request",
       "LEAVE_TYPE": "leave type",
       "LEAVE_ENTITLEMENT": "annual leave",
-      "LEAVE_REQUEST": "leave request"
+      "LEAVE_REQUEST": "leave request",
+      "ALLOWANCE_TYPE": "allowance type",
+      "CONTRACT": "contract",
+      "CONTRACT_APPENDIX": "contract appendix"
     },
     "DocumentType": {
-      "LABOUR_CONTRACT": "Labour contract",
-      "CONTRACT_APPENDIX": "Contract appendix",
       "ID_CARD_COPY": "ID card copy",
       "DEGREE_OR_CERTIFICATE": "Degree or certificate",
       "OTHER": "Other"
@@ -184,8 +212,8 @@
       "bankAccountNumber": "Bank account number",
       "bankAccountHolder": "Account holder",
       "startDate": "Start date",
-      "contractType": "Contract type",
       "officialStartDate": "Official contract date",
+      "priorDefiniteTerms": "Earlier definite-term contracts",
       "code": "Employee code",
       "fullName": "Full name",
       "workEmail": "Work email",
@@ -271,9 +299,26 @@
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "These dates overlap another calendar entry.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "The end date must be on or after the start date.",
     "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "A make-up working day must be one Saturday or Sunday.",
-    "EMPLOYEES_OFFICIAL_START_REQUIRED": "Enter the official contract date when probation ends.",
-    "EMPLOYEES_OFFICIAL_START_ON_PROBATION": "An employee on probation has no official contract date yet.",
     "EMPLOYEES_OFFICIAL_START_BEFORE_START": "The official contract date cannot be before the start date.",
+    "EMPLOYEES_START_AFTER_CONTRACT": "The start date cannot be after the first contract starts.",
+    "EMPLOYEES_CONTRACT_HISTORY_LOCKED": "This cannot be changed: the employee already has a contract in the system.",
+    "CONTRACTS_NUMBER_TAKEN": "This contract number already exists.",
+    "CONTRACTS_START_ORDER": "The start date must be after the previous contract starts and before the next one starts.",
+    "CONTRACTS_BEFORE_EMPLOYMENT": "A contract cannot start before the employee does.",
+    "CONTRACTS_DEFINITE_TERM_TOO_LONG": "A definite-term contract lasts 36 months at most.",
+    "CONTRACTS_DEFINITE_TERM_LIMIT": "At most 2 definite-term contracts are allowed.",
+    "CONTRACTS_PROBATION_REPEATED": "The employee already had a probation contract.",
+    "CONTRACTS_PROBATION_TOO_LONG": "The probation is longer than the limit of the job group.",
+    "CONTRACTS_OFFICIAL_START_REQUIRED": "Enter the official contract date of the employee.",
+    "CONTRACTS_ALLOWANCE_TYPE_INACTIVE": "An allowance type is no longer in use. Please pick another one.",
+    "CONTRACTS_SIGNED": "A signed contract or appendix cannot be edited or deleted.",
+    "CONTRACTS_HAS_APPENDICES": "Delete the appendices before the contract.",
+    "CONTRACTS_APPENDIX_EMPTY": "The appendix changes no terms.",
+    "CONTRACTS_APPENDIX_DATE": "An appendix must apply after the start date, within the contract, and from a day no other appendix has.",
+    "CONTRACTS_SIGNED_COPY_INVALID": "Invalid file: only PDF, JPG, PNG up to 10 MB.",
+    "CONTRACTS_NOT_EDITABLE": "You cannot change the contracts of this person.",
+    "CONTRACTS_RESIGNED": "The employee has resigned, so no contract can be added.",
+    "LEAVE_NO_CONTRACT": "You have no contract yet, so you cannot use annual leave.",
     "LEAVE_TYPE_INVALID_MAX_DAYS": "The maximum days must be above 0, in steps of half a day.",
     "LEAVE_TYPE_ANNUAL_ALWAYS_ACTIVE": "Annual leave cannot be deactivated.",
     "LEAVE_TYPE_BALANCE_RULE_NOT_ALLOWED": "Only annual leave has a balance rule.",

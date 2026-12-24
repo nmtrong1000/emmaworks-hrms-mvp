@@ -38,7 +38,8 @@
         "person": "Tìm họ tên, mã nhân viên",
         "nameOrEmail": "Tìm họ tên, email",
         "employee": "Tìm họ tên, mã nhân viên, email",
-        "personOrReason": "Tìm họ tên, mã nhân viên, lý do"
+        "personOrReason": "Tìm họ tên, mã nhân viên, lý do",
+        "contract": "Tìm họ tên, mã nhân viên, số hợp đồng"
       },
       "filter": "Bộ lọc",
       "apply": "Áp dụng",
@@ -112,6 +113,32 @@
       "DEFINITE_TERM": "Xác định thời hạn",
       "INDEFINITE_TERM": "Không xác định thời hạn"
     },
+    "ContractStatus": {
+      "UPCOMING": "Sắp có hiệu lực",
+      "IN_EFFECT": "Đang hiệu lực",
+      "ENDED": "Đã kết thúc"
+    },
+    "ContractException": {
+      "OLDER_WORKER": "Người lao động cao tuổi",
+      "FOREIGN_WORKER": "Người lao động nước ngoài",
+      "UNION_OFFICER": "Cán bộ công đoàn đang trong nhiệm kỳ"
+    },
+    "ProbationJobGroup": {
+      "ENTERPRISE_MANAGER": "Người quản lý doanh nghiệp: tối đa 180 ngày",
+      "COLLEGE_LEVEL": "Cần trình độ từ cao đẳng trở lên: tối đa 60 ngày",
+      "INTERMEDIATE_LEVEL": "Cần trình độ trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ: tối đa 30 ngày",
+      "OTHER": "Công việc khác: tối đa 6 ngày làm việc"
+    },
+    "ContractChangeAction": {
+      "ADD_CONTRACT": "Thêm hợp đồng",
+      "UPDATE_CONTRACT": "Sửa hợp đồng",
+      "DELETE_CONTRACT": "Xoá hợp đồng",
+      "ADD_APPENDIX": "Thêm phụ lục",
+      "UPDATE_APPENDIX": "Sửa phụ lục",
+      "DELETE_APPENDIX": "Xoá phụ lục",
+      "ADD_SIGNED_COPY": "Tải lên bản đã ký",
+      "DELETE_SIGNED_COPY": "Xoá bản đã ký"
+    },
     "Gender": {
       "MALE": "Nam",
       "FEMALE": "Nữ"
@@ -145,11 +172,12 @@
       "OVERTIME_REQUEST": "yêu cầu tăng ca",
       "LEAVE_TYPE": "loại nghỉ",
       "LEAVE_ENTITLEMENT": "phép năm",
-      "LEAVE_REQUEST": "yêu cầu nghỉ phép"
+      "LEAVE_REQUEST": "yêu cầu nghỉ phép",
+      "ALLOWANCE_TYPE": "loại phụ cấp",
+      "CONTRACT": "hợp đồng",
+      "CONTRACT_APPENDIX": "phụ lục hợp đồng"
     },
     "DocumentType": {
-      "LABOUR_CONTRACT": "Hợp đồng lao động",
-      "CONTRACT_APPENDIX": "Phụ lục hợp đồng",
       "ID_CARD_COPY": "Bản sao CCCD",
       "DEGREE_OR_CERTIFICATE": "Bằng cấp, chứng chỉ",
       "OTHER": "Khác"
@@ -184,8 +212,8 @@
       "bankAccountNumber": "Số tài khoản",
       "bankAccountHolder": "Chủ tài khoản",
       "startDate": "Ngày bắt đầu",
-      "contractType": "Loại hợp đồng",
       "officialStartDate": "Ngày ký hợp đồng chính thức",
+      "priorDefiniteTerms": "Số hợp đồng xác định thời hạn đã ký trước đó",
       "code": "Mã nhân viên",
       "fullName": "Họ và tên",
       "workEmail": "Email công việc",
@@ -271,9 +299,26 @@
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "Khoảng ngày này trùng với một mục khác trong lịch.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
     "ADMINISTRATION_WORKING_DAY_NOT_WEEKEND": "Ngày làm bù phải là một ngày thứ Bảy hoặc Chủ nhật.",
-    "EMPLOYEES_OFFICIAL_START_REQUIRED": "Hãy nhập ngày ký hợp đồng chính thức khi kết thúc thử việc.",
-    "EMPLOYEES_OFFICIAL_START_ON_PROBATION": "Nhân viên đang thử việc chưa có ngày ký hợp đồng chính thức.",
     "EMPLOYEES_OFFICIAL_START_BEFORE_START": "Ngày ký hợp đồng chính thức không được trước ngày bắt đầu.",
+    "EMPLOYEES_START_AFTER_CONTRACT": "Ngày bắt đầu không được sau ngày bắt đầu của hợp đồng đầu tiên.",
+    "EMPLOYEES_CONTRACT_HISTORY_LOCKED": "Không sửa được thông tin này: nhân viên đã có hợp đồng trên hệ thống.",
+    "CONTRACTS_NUMBER_TAKEN": "Số hợp đồng đã tồn tại.",
+    "CONTRACTS_START_ORDER": "Ngày bắt đầu phải sau ngày bắt đầu của hợp đồng trước và trước ngày bắt đầu của hợp đồng sau.",
+    "CONTRACTS_BEFORE_EMPLOYMENT": "Hợp đồng không được bắt đầu trước ngày bắt đầu làm việc của nhân viên.",
+    "CONTRACTS_DEFINITE_TERM_TOO_LONG": "Hợp đồng xác định thời hạn tối đa 36 tháng.",
+    "CONTRACTS_DEFINITE_TERM_LIMIT": "Chỉ được ký tối đa 2 hợp đồng xác định thời hạn.",
+    "CONTRACTS_PROBATION_REPEATED": "Nhân viên đã có hợp đồng thử việc.",
+    "CONTRACTS_PROBATION_TOO_LONG": "Thời gian thử việc dài hơn mức tối đa của nhóm công việc.",
+    "CONTRACTS_OFFICIAL_START_REQUIRED": "Hãy nhập ngày ký hợp đồng chính thức của nhân viên.",
+    "CONTRACTS_ALLOWANCE_TYPE_INACTIVE": "Có loại phụ cấp đã ngừng dùng. Hãy chọn loại khác.",
+    "CONTRACTS_SIGNED": "Hợp đồng hoặc phụ lục đã ký nên không sửa hay xoá được.",
+    "CONTRACTS_HAS_APPENDICES": "Hãy xoá các phụ lục trước khi xoá hợp đồng.",
+    "CONTRACTS_APPENDIX_EMPTY": "Phụ lục chưa thay đổi điều khoản nào.",
+    "CONTRACTS_APPENDIX_DATE": "Phụ lục phải áp dụng sau ngày bắt đầu, trong thời hạn hợp đồng và khác ngày của phụ lục khác.",
+    "CONTRACTS_SIGNED_COPY_INVALID": "Tệp không hợp lệ: chỉ nhận PDF, JPG, PNG, tối đa 10 MB.",
+    "CONTRACTS_NOT_EDITABLE": "Bạn không có quyền sửa hợp đồng của người này.",
+    "CONTRACTS_RESIGNED": "Nhân viên đã nghỉ việc nên không thêm được hợp đồng.",
+    "LEAVE_NO_CONTRACT": "Bạn chưa có hợp đồng nên chưa dùng được phép năm.",
     "LEAVE_TYPE_INVALID_MAX_DAYS": "Số ngày tối đa phải lớn hơn 0 và theo bước 0,5 ngày.",
     "LEAVE_TYPE_ANNUAL_ALWAYS_ACTIVE": "Không thể ngừng dùng loại phép năm.",
     "LEAVE_TYPE_BALANCE_RULE_NOT_ALLOWED": "Chỉ loại phép năm có cách tính số dư.",

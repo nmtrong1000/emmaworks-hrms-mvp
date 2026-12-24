@@ -313,7 +313,7 @@ test.describe('AC-18.10 HR asks to change every field and the shift of their own
       api.addDepartment('Hành chính');
       api.addShift('Ca 09:00', '09:00', '18:00');
       await page.goto('/profile');
-      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).first().click();
     });
 
     test('when she asks for another department and shift, then the profile shows both as pending', async ({
@@ -366,7 +366,7 @@ test.describe('AC-18.11 documents of HR and Managers change through a request', 
       await start(page, 'HR');
       api.addDocument(getOwn().id, 'cccd-cu.pdf');
       await page.goto('/profile');
-      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).first().click();
     });
 
     test('when she adds a new copy and deletes the old one, then both wait for approval', async ({

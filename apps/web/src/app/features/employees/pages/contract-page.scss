@@ -1,0 +1,53 @@
+:host {
+  display: block;
+}
+.page-head {
+  margin-bottom: 4px;
+
+  h1 {
+    flex: 0 1 auto;
+    overflow-wrap: anywhere;
+  }
+
+  .paper-actions {
+    margin-left: auto;
+  }
+}
+.lead {
+  margin: 0 0 16px;
+}
+.paper {
+  display: grid;
+  gap: 12px;
+
+  p {
+    margin: 0;
+  }
+}
+.signed-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.signed-copy .row-link {
+  color: var(--mat-sys-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.signed,
+.in-effect {
+  font-weight: 500;
+}
+.in-effect {
+  color: var(--mat-sys-primary);
+}
+.other-terms {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -11,8 +11,6 @@ import type { ProfileChangeField } from '@app/features/employees/models/employee
       <span class="muted">{{ 'employees.approvals.emptyValue' | translate }}</span>
     } @else if (field() === 'gender') {
       {{ 'enums.Gender.' + current | translate }}
-    } @else if (field() === 'contractType') {
-      {{ 'enums.ContractType.' + current | translate }}
     } @else {
       {{ current }}
     }

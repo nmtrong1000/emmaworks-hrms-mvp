@@ -1,0 +1,34 @@
+<app-data-table
+  [table]="table"
+  [isClickable]="true"
+  emptyIcon="person_search"
+  [emptyTitle]="'employees.list.empty' | translate"
+>
+  <a
+    *appCell="'employee' of table; let employee"
+    class="row-link"
+    [routerLink]="[]"
+    [queryParams]="{ employeeId: employee.id }"
+  >
+    <app-person [name]="employee.fullName" [detail]="employee.code" />
+    @if (employee.isOwn) {
+      <span class="cell-note">{{ 'employees.contracts.requestHint' | translate }}</span>
+    }
+  </a>
+  <ng-container *appCell="'contract' of table; let employee">
+    @if (employee.latestContract; as contract) {
+      {{ 'enums.ContractType.' + contract.type | translate }}
+      <p class="cell-note">{{ contract.number }}</p>
+    } @else {
+      <strong>{{ 'employees.contracts.none' | translate }}</strong>
+    }
+  </ng-container>
+  <ng-container *appCell="'endDate' of table; let employee">
+    @if (employee.latestContract; as contract) {
+      {{ contract.effectiveEndDate ?? ('common.none' | translate) }}
+      @if (contract.status !== 'IN_EFFECT') {
+        <p class="cell-note">{{ 'enums.ContractStatus.' + contract.status | translate }}</p>
+      }
+    }
+  </ng-container>
+</app-data-table>

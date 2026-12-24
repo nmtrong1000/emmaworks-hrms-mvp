@@ -24,7 +24,9 @@ import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/co
 import { APPROVAL_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { Person } from '@app/shared/components/person';
 import { StatusChip } from '@app/shared/components/status-chip';
+import { ProposedContract } from '@app/features/employees/components/proposed-contract';
 import { ProposedDocuments } from '@app/features/employees/components/proposed-documents';
+import { ContractsStore } from '@app/features/employees/services/contracts-store';
 import { DocumentsStore } from '@app/features/employees/services/documents-store';
 import { ChangeValue } from '@app/features/employees/components/change-value';
 import { RejectDialog, type RejectDialogData } from '@app/shared/components/reject-dialog';
@@ -44,6 +46,7 @@ import {
     MatButtonModule,
     PageTabs,
     Person,
+    ProposedContract,
     ProposedDocuments,
     StatusChip,
     TranslatePipe,
@@ -54,6 +57,7 @@ import {
 })
 export class ApprovalsPage {
   private readonly api = inject(ApiClient);
+  private readonly contracts = inject(ContractsStore);
   private readonly documents = inject(DocumentsStore);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
@@ -144,20 +148,25 @@ export class ApprovalsPage {
   }
 
   protected download(request: ProfileChangeRequest, document: ProposedDocument): void {
+    this.open(this.documents.downloadProposed('approver', request.id, document.id));
+  }
+
+  protected downloadSignedCopy(request: ProfileChangeRequest): void {
+    this.open(this.contracts.downloadProposedSignedCopy('approver', request.id));
+  }
+
+  private open(opened: Observable<void>): void {
     this.busy.set(true);
     this.errorKey.set(null);
-    this.documents
-      .downloadProposed('approver', request.id, document.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.busy.set(false);
-        },
-        error: (error: unknown) => {
-          this.busy.set(false);
-          this.errorKey.set(getErrorKey(error));
-        },
-      });
+    opened.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.busy.set(false);
+      },
+      error: (error: unknown) => {
+        this.busy.set(false);
+        this.errorKey.set(getErrorKey(error));
+      },
+    });
   }
 
   private decide(decision: Observable<unknown>, doneKey: string): void {

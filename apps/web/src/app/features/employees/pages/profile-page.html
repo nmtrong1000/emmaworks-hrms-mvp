@@ -222,11 +222,12 @@
         <div>
           <dt>{{ 'employees.fields.contractType' | translate }}</dt>
           <dd>
-            <app-profile-value
-              field="contractType"
-              [value]="profile.contractType"
-              [proposedValue]="proposed.get('contractType')"
-            />
+            {{
+              (profile.contractType === null
+                ? 'employees.contracts.none'
+                : 'enums.ContractType.' + profile.contractType
+              ) | translate
+            }}
           </dd>
         </div>
         <div>
@@ -259,6 +260,19 @@
     </section>
 
     @if (pending(); as request) {
+      @if (request.contractChange; as change) {
+        <section class="form-card section-gap" aria-labelledby="pending-contract">
+          <h2 class="form-title" id="pending-contract">
+            {{ 'employees.contracts.pending' | translate }}
+          </h2>
+          <app-proposed-contract
+            [change]="change"
+            [canDownload]="true"
+            [busy]="busy()"
+            (downloadClick)="downloadProposedSignedCopy(request)"
+          />
+        </section>
+      }
       @if (request.documents.length > 0) {
         <section class="form-card section-gap" aria-labelledby="pending-documents">
           <h2 class="form-title" id="pending-documents">
@@ -274,6 +288,7 @@
       }
     }
 
+    <app-employee-contracts class="section-gap" [source]="{ kind: 'own' }" />
     <app-employee-documents
       class="section-gap"
       [state]="documents.state()"

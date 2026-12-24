@@ -1,0 +1,42 @@
+<div class="page-head">
+  <h1>{{ 'employees.contracts.title' | translate }}</h1>
+  <a mat-flat-button routerLink="/contracts/new">
+    <mat-icon>add</mat-icon>
+    {{ 'employees.contracts.add' | translate }}
+  </a>
+</div>
+
+<app-data-table
+  [table]="table"
+  [isClickable]="true"
+  emptyIcon="contract"
+  [emptyTitle]="'employees.contracts.empty' | translate"
+  [emptyMessage]="'employees.contracts.emptyHr' | translate"
+>
+  <a
+    *appCell="'number' of table; let contract"
+    class="row-link row-name"
+    [routerLink]="['/contracts', contract.id]"
+  >
+    {{ contract.number }}
+  </a>
+  <app-person
+    *appCell="'employee' of table; let contract"
+    [name]="contract.employeeName"
+    [detail]="contract.employeeCode"
+  />
+  <ng-container *appCell="'type' of table; let contract">
+    {{ 'enums.ContractType.' + contract.type | translate }}
+  </ng-container>
+  <app-status-chip
+    *appCell="'status' of table; let contract"
+    [tone]="statusTone[contract.status]"
+    [label]="'enums.ContractStatus.' + contract.status | translate"
+  />
+  <span *appCell="'signed' of table; let contract" [class.muted]="!contract.isSigned">
+    {{
+      (contract.isSigned ? 'employees.contracts.signed' : 'employees.contracts.notSigned')
+        | translate
+    }}
+  </span>
+</app-data-table>

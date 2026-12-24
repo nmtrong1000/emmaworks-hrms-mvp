@@ -3,8 +3,6 @@
     {{ 'employees.profile.notSet' | translate }}
   } @else if (field() === 'gender') {
     {{ 'enums.Gender.' + shownValue | translate }}
-  } @else if (field() === 'contractType') {
-    {{ 'enums.ContractType.' + shownValue | translate }}
   } @else {
     {{ shownValue }}
   }

@@ -18,6 +18,7 @@
       "leaveCalendar": "Leave calendar",
       "profile": "My profile",
       "employees": "Employees",
+      "contracts": "Contracts",
       "departments": "Departments",
       "positions": "Positions",
       "shifts": "Shifts",
@@ -28,6 +29,7 @@
       "accounts": "Accounts",
       "calendar": "Holidays & make-up days",
       "leaveSettings": "Leave types",
+      "allowanceTypes": "Allowance types",
       "auditLog": "Audit log"
     },
     "footer": {

@@ -49,6 +49,16 @@ export const LEAVE_SETTINGS_ROUTES: Routes = [
   },
 ];
 
+export const ALLOWANCE_TYPES_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.allowanceTypes',
+    canActivate: [roleGuard],
+    data: allowRoles(ROLES.ADMIN),
+    loadComponent: () => import('./pages/allowance-types-page').then((m) => m.AllowanceTypesPage),
+  },
+];
+
 export const DEPARTMENTS_ROUTES: Routes = [
   {
     path: '',

@@ -1,0 +1,82 @@
+@let title = 'employees.contracts.add' | translate;
+<app-breadcrumb parentPath="/contracts" parentLabel="shell.menu.contracts" [current]="title" />
+
+<div class="page-head">
+  <h1>{{ title }}</h1>
+</div>
+
+@if (employeeId() === undefined) {
+  <p class="muted hint">{{ 'employees.contracts.pickEmployee' | translate }}</p>
+  <app-contract-employee-picker />
+} @else if (state(); as current) {
+  @switch (current.kind) {
+    @case ('loading') {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    @case ('failed') {
+      <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+    }
+    @case ('loaded') {
+      @let shown = current.value;
+      @let employee = shown.employee;
+      <section class="form-card" aria-labelledby="contract-employee">
+        <div class="employee-head">
+          <h2 class="form-title" id="contract-employee">{{ employee.fullName }}</h2>
+          <a mat-stroked-button [routerLink]="[]">
+            {{ 'employees.contracts.changeEmployee' | translate }}
+          </a>
+        </div>
+        <p class="muted">
+          {{ employee.code }} · {{ employee.departmentName }} · {{ employee.positionName }} ·
+          {{ 'employees.contracts.joined' | translate: { date: employee.startDate } }}
+        </p>
+        @if (shown.contracts.length === 0) {
+          <p>{{ 'employees.contracts.none' | translate }}</p>
+        } @else {
+          <ul>
+            @for (contract of shown.contracts; track contract.id) {
+              <li>
+                <span>{{ contract.number }}</span>
+                <span>{{ 'enums.ContractType.' + contract.type | translate }}</span>
+                <span class="muted">
+                  @if (contract.effectiveEndDate === null) {
+                    {{ 'employees.contracts.from' | translate: { date: contract.startDate } }}
+                  } @else {
+                    {{
+                      'employees.contracts.fromTo'
+                        | translate: { from: contract.startDate, to: contract.effectiveEndDate }
+                    }}
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      @if (getRefusal(employee); as key) {
+        <p class="page-notice error section-gap" role="alert">{{ key | translate }}</p>
+      } @else {
+        @if (employee.isOwnProfile) {
+          <p class="page-notice section-gap" role="status">
+            {{
+              (shown.hasPendingRequest
+                ? 'employees.profile.pendingNotice'
+                : 'employees.contracts.requestHint'
+              ) | translate
+            }}
+          </p>
+        }
+        <app-contract-form
+          class="section-gap"
+          [employee]="employee"
+          [suggestedStart]="shown.suggestedStart"
+          [allowanceTypes]="shown.allowanceTypes"
+          [isRequest]="employee.isOwnProfile"
+          [disabled]="shown.hasPendingRequest"
+          [save]="buildSave(employee)"
+        />
+      }
+    }
+  }
+}

@@ -52,6 +52,13 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     group: 'manage',
   },
   {
+    path: 'contracts',
+    label: 'shell.menu.contracts',
+    icon: 'contract',
+    roles: [ROLES.HR, ROLES.MANAGER],
+    group: 'manage',
+  },
+  {
     path: 'policies',
     label: 'shell.menu.policies',
     icon: 'policy',
@@ -118,6 +125,13 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     path: 'leave-settings',
     label: 'shell.menu.leaveSettings',
     icon: 'beach_access',
+    roles: [ROLES.ADMIN],
+    group: 'admin',
+  },
+  {
+    path: 'allowance-types',
+    label: 'shell.menu.allowanceTypes',
+    icon: 'payments',
     roles: [ROLES.ADMIN],
     group: 'admin',
   },
