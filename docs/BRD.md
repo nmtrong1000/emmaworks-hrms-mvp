@@ -1,7 +1,7 @@
 ---
-version: 13
+version: 14
 status: active
-date: 2026-12-22
+date: 2026-12-24
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -67,7 +67,7 @@ Rules:
 | **Employees** | Employee information is spread over several spreadsheets and is often out of date | It is the base of the system: attendance and leave records must belong to an employee |
 | **Attendance** | Attendance is tracked by hand and checked only at the end of the month | The monthly timesheet is what payroll and the accountant use to pay salaries |
 | **Leave** | Leave requests come through chat or email, and nobody knows the real remaining balance | Approved leave changes the timesheet: a day on leave is not an absence |
-| **Contracts** | Contracts are Word files made by hand, and nobody is warned before one ends | The contract decides whether an employee can use annual leave and from when it is counted |
+| **Contracts** | Contracts are Word files made by hand, kept outside the system | The contract decides whether an employee can use annual leave and from when it is counted |
 | **Payroll** | Only the accountant can calculate pay, and nobody in the company can check the result | It turns contracts, attendance and leave into pay, and gives each employee a payslip |
 | **Administration** | — (supports the other five) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays to count days; sensitive HR data needs an audit log |
 
@@ -76,7 +76,7 @@ Rules:
 - **Degrees:** an employee can have several, each with its name, school and graduation year. HR edits them; the employee sees their own and asks to change them through a profile change request.
 - **Scan from file:** HR fills the employee form from the national ID card or a degree instead of typing each field (5.10).
 - Departments and positions, set by Admin.
-- Upload documents to the profile (ID copy, degrees). Contract scans belong to Contracts. The employee can view and download their own documents but cannot change them.
+- Upload documents to the profile (ID copy, degrees). Signed copies of contracts belong to Contracts. The employee can view and download their own documents but cannot change them.
 - Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user or a Manager can propose every field of their own profile, their shift and their documents.
 
 ### 4.2 Attendance
@@ -96,11 +96,10 @@ Rules:
 - Leave calendar: a month with who is off, the public holidays, the make-up working days and the birthdays of employees.
 
 ### 4.4 Contracts
-- Contracts of each employee: probation, definite term, indefinite term, each with its salary, allowances, appendices and signed scans. HR manages them; the employee views their own and downloads the signed scans but cannot change them.
+- Contracts of each employee: probation, definite term, indefinite term, each with its job title, workplace, salary, allowances, appendices and signed copies. HR manages them; the employee views their own and downloads the signed copies but cannot change them.
 - Allowance types, set by Admin.
 - Word templates, uploaded by HR. The system fills one in and makes the contract or appendix file (`.docx`).
 - **Scan from file:** HR fills the contract and appendix forms from the signed paper (5.10).
-- Reminders on the dashboard for HR: contracts about to end or already ended, and active employees without a contract.
 - The module gives the contract type and the official contract start date of an employee to the other modules. The profile only shows them.
 
 ### 4.5 Payroll
@@ -236,7 +235,7 @@ Rules:
 
 ### 5.8 Contracts
 - **Steps:** an employee moves through probation, then definite term, then indefinite term (Labour Code 2019, Art. 20 and 24). Each step has its own contract.
-- **Contract:** contract number, type, start date, end date (none for indefinite term), salary and allowances. An allowance is a type from the list Admin sets, with a monthly amount.
+- **Contract:** contract number, type, start date, end date (none for indefinite term), job title, workplace, salary and allowances. The job title is filled in from the position on the profile; a later change of the profile does not change the contract, nor the other way round. An allowance is a type from the list Admin sets, with a monthly amount.
 - **Contract number:** made from a pattern, such as `012/2027/HĐLĐ`; HR can change it.
 - **Profile:** the contract in effect sets the employee's contract type. The first contract that is not probation sets the official contract start date. Nobody edits these two on the profile.
 - **No contract yet:** a new profile has no contract type until HR enters a contract. The employee can check in.
@@ -244,13 +243,13 @@ Rules:
 - **Legal limits:** the system refuses a contract that breaks them:
   - A definite-term contract lasts at most 36 months (Art. 20).
   - After one definite-term contract, only one more may be signed; the next one is indefinite term (Art. 20).
-  - Probation happens once per job and lasts at most 180, 60, 30 or 6 days, depending on the job group HR picks on the contract (Art. 24 and 25).
+  - Probation happens once per job and lasts at most 180, 60 or 30 days, or 6 working days, depending on the job group HR picks on the contract (Art. 24 and 25).
 - **Legal exception:** HR can mark a contract as an exception to the definite-term limits, with its reason: older worker, foreign worker or union officer (Art. 149, 151 and 177). The system then does not refuse it.
 - **No overlap:** a new contract that starts before the current one ends closes the current one on the day before. For example, probation runs to 30 April and a definite-term contract starts on 15 April: probation ends on 14 April.
-- **Signed scan:** after both sides sign on paper, HR uploads the scan to the contract or appendix. HR can edit or delete it only until then; after that, terms change through an appendix. Deleting a wrong scan unlocks it again, and the audit log records it.
-- **Appendix:** HR enters the changed terms, such as a new salary, and the date they apply from. An appendix does not change the dates of the contract (Art. 22).
+- **Signed copy:** after both sides sign on paper, HR uploads a scan of the paper to the contract or appendix. HR can edit or delete it only until then; after that, terms change through an appendix. Deleting a wrong signed copy unlocks it again, and the audit log records it.
+- **Appendix:** HR enters the changed terms and the date they apply from: job title, workplace, salary, allowances, or any other change as text. An appendix does not change the dates of the contract (Art. 22).
 - **Templates:** HR uploads one Word template with placeholders per contract type and one for appendices, and can replace them at any time. The system fills in the company, employee and contract data; HR may edit the `.docx` before printing.
-- **Reminder:** the dashboard reminds HR of a contract 60, 30 and 7 days before its end date, and keeps reminding after it until a new contract is entered. The system never changes the contract type on its own, even though the law does after 30 days of work without a new contract (Art. 20).
+- **After the end date:** the system never changes the contract type on its own, even though the law does after 30 days of work without a new contract (Art. 20).
 
 ### 5.9 Payroll
 - **Pay period:** HR sets the cut-off day; the end of the month is the default. Cut-off day 25 means the 26th of last month to the 25th of this month.
@@ -287,12 +286,12 @@ Rules:
 - **HR still fills** what is not on the documents: employee code, email, department, position, shift, role, and an allowance that matches no type.
 - **Check before saving:** the form fills itself, and nothing is saved until HR checks it and saves it; the usual validation and audit log apply. A field the system is unsure of is highlighted; a field it cannot read stays blank. A file of the wrong kind fills nothing and shows a message.
 - **Edit form:** when the document differs from a saved value, the form shows both and HR keeps or replaces each.
-- **Not stored:** the file only fills the form. To keep a document on the profile, HR uploads it as in 4.1; a signed scan goes on the contract as in 5.8.
+- **Not stored:** the file only fills the form. To keep a document on the profile, HR uploads it as in 4.1; a signed copy goes on the contract as in 5.8.
 
 ### 5.11 AI assistant
 - **Connection:** the user connects Emmaworks to the AI app they use, such as ChatGPT or Claude; any AI app that can connect to an outside service works. It is always on; there is no company setting for it.
 - **Sign-in:** the user signs in with their Emmaworks account. Admin cannot. An answer holds only what the user sees on the web (4.7). A deactivated account or a changed role takes effect as on the web (3).
-- **Read only:** the assistant changes no data and does not read uploaded documents or signed scans.
+- **Read only:** the assistant changes no data and does not read uploaded documents or signed copies.
 - **Never returned:** the national ID and the bank account.
 - **Examples of questions:**
   - An employee: their days worked in the current pay period, their leave balance, the status of their requests, and their estimated pay for the current period: the payroll calculation (5.9) on the days so far.
@@ -307,6 +306,12 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 14 — 2026-12-24
+
+- **Contracts:** a contract also holds the job title and the workplace, as the Labour Code requires (Art. 21), and an appendix can change them.
+- **Reminders:** the reminders before a contract ends are removed.
+- **Probation:** the shortest limit is 6 working days, not 6 days (Labour Code 2019, Art. 25).
 
 ### Version 13 — 2026-12-22
 
@@ -348,7 +353,7 @@ Rules:
 
 ### Version 6 — 2026-12-20
 
-- **Contracts:** a new module. HR keeps each employee's contracts and appendices with salary, allowances and signed scans, within the limits of the Labour Code, and is reminded before a contract ends.
+- **Contracts:** a new module. HR keeps each employee's contracts and appendices with salary, allowances and signed copies, within the limits of the Labour Code, and is reminded before a contract ends.
 - **Contract files:** made as `.docx` from the Word templates HR uploads, with the company details Admin sets.
 - **Profile:** the contract type and the official contract start date come from the contracts; nobody edits them, and an HR user no longer asks to change their own. An employee without a contract cannot use annual leave.
 - **Salary and allowances:** now stored, encrypted. Payroll calculation stays out of scope.

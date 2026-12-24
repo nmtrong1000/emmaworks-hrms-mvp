@@ -14,7 +14,7 @@ Area follows the quality characteristics of ISO/IEC 25010. Sources: `README.md` 
 | NFR-08 | Security | Only logged-in users reach the API | Every API route requires a valid token, except `GET /health` | API | HLD |
 | NFR-09 | Security | A role change or deactivation applies quickly | Effective within 1 hour | API | BRD v1.3 |
 | NFR-10 | Security | All traffic is encrypted in transit | HTTPS for browser and API; TLS to the database | Both | HLD |
-| NFR-11 | Security | National ID numbers and bank accounts are encrypted at rest | Column-level encryption | API | BRD v1.5.6 |
+| NFR-11 | Security | National ID numbers, bank accounts, salaries and allowances are encrypted at rest | Column-level encryption | API | BRD v1.5.6 |
 | NFR-12 | Security | Uploaded documents are protected at rest | Private, encrypted storage | API | New |
 | NFR-13 | Security | Download and upload links are short-lived | Pre-signed URLs expire after 5 minutes | API | New |
 | NFR-14 | Security | Secrets are never in the code | No secret in code or committed files | API | HLD |

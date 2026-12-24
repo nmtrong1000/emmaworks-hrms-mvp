@@ -21,7 +21,7 @@ Today HR types every contract and appendix by hand in Word. This phase lets HR m
 
 ## Out of Scope
 
-- Contract records, appendices and signed scans
+- Contract records, appendices and signed copies
 - PDF files
 - Electronic signatures
 
@@ -53,6 +53,7 @@ None.
 
 ## Decisions
 
+- The workplace of a contract comes from the company address and replaces the temporary one stored now. Whether each contract still keeps its own is decided at DESIGN, with BRD v14.5.8.
 - Contract management is split into two phases: contract management and contract files. Reason: together they pass the limit of 15 acceptance criteria.
 - A library fills the `.docx` templates and the files are kept in S3, at no noticeable cost; the library needs an ADR at DESIGN.
 

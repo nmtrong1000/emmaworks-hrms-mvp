@@ -79,7 +79,6 @@ Which folder may import which is set in [eslint.boundaries.mjs](../../eslint.bou
 | Table (`@@map`) | plural snake_case | `leave_requests` |
 | Column (`@map`) | snake_case | `start_date` |
 | Foreign key column | `<singular target>_id` | `employee_id`, `approved_by_id` |
-| Encrypted column | `<name>_encrypted` | `national_id_encrypted` |
 | Enum | PascalCase in Prisma, snake_case in PostgreSQL | `LeaveStatus` → `leave_status` |
 | Migration | snake_case, says what changes | `add_leave_requests`, `add_status_to_employees` |
 

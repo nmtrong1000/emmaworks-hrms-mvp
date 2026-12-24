@@ -23,7 +23,7 @@ Today users open the right screen, or ask HR, to learn about their days, leave o
 ## Out of Scope
 
 - Changing data from the assistant
-- Reading uploaded documents or signed scans
+- Reading uploaded documents or signed copies
 - National ID and bank account
 - Company setting to turn it off
 - Admin access

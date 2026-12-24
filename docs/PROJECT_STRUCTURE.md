@@ -32,7 +32,7 @@ emmaworks-hrms/
 │           ├── lambda.ts                   # Lambda Handler
 │           ├── jobs/                       # Scheduled Jobs Lambda: leave grant, reminders, data clean-up
 │           ├── modules/
-│           │   └── <module-name>/          # employees, attendance, leave, administration, reports, me
+│           │   └── <module-name>/          # employees, contracts, attendance, leave, administration, reports, me
 │           │       ├── <module-name>.module.ts
 │           │       ├── <module-name>.controller.ts   # the module's only controller: routes, roles allowed per route
 │           │       ├── <topic>.service.ts            # changes: writes only this module's tables
