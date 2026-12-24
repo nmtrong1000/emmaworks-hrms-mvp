@@ -7,7 +7,7 @@ import { AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { FileService } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
-import type { EmployeeDocument } from '@api/generated/prisma/client';
+import { type EmployeeDocument, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import {
   type CreateDocumentDto,
@@ -18,6 +18,7 @@ import {
   type DocumentUploadDto,
   type EmployeeDocumentDto,
 } from './dto/employee-document.dto';
+import { CONTRACT_CHANGE_KEY } from '@api/modules/employees/helpers/personal-details';
 import { EmployeesErrorCode } from './employees.errors';
 import {
   EmployeeDocumentQueries,
@@ -199,14 +200,22 @@ export class EmployeeDocumentService {
   }
 
   async deleteFilesOf(employeeIds: readonly string[]): Promise<void> {
-    // A file reaches a profile's folder only together with the row of a document or of a profile
-    // change request, so a profile without either has no files and needs no call to S3.
+    // A file reaches a profile's folder only together with the row of a document, of a contract or of
+    // a profile change request, so a profile without them has no files and needs no call to S3.
     const withFiles = await this.prisma.employee.findMany({
       where: {
         id: { in: [...employeeIds] },
         OR: [
           { documents: { some: {} } },
           { changeRequests: { some: { documents: { some: {} } } } },
+          { contracts: { some: { versions: { some: { signedCopyFileId: { not: null } } } } } },
+          {
+            changeRequests: {
+              some: {
+                proposedValues: { path: [CONTRACT_CHANGE_KEY], not: Prisma.AnyNull },
+              },
+            },
+          },
         ],
       },
       select: { id: true },

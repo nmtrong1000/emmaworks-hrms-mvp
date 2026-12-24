@@ -7,7 +7,6 @@ const PROFILE = {
   dateOfBirth: '1995-04-12',
   gender: 'MALE',
   startDate: '2027-03-01',
-  contractType: 'PROBATION',
   // 4th digit 0: male, 20th century; 5th and 6th: 95.
   nationalIdNumber: '001095012345',
   nationalIdIssueDate: '2021-06-01',

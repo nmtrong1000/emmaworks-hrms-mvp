@@ -259,24 +259,21 @@ describe('AC-4.07 an HR request is decided by a Manager', () => {
       hung = await world.addActor('hung@emmaworks.store', 'MANAGER');
     });
 
-    it('when Chi asks to change her contract, then the request lists each change', async () => {
+    it('when Chi asks to change her start dates, then the request lists each change', async () => {
       const own = await submitted(hr, {
         startDate: '2027-02-01',
-        contractType: 'INDEFINITE_TERM',
         officialStartDate: '2027-04-01',
       });
 
       expect(own.changes).toEqual([
         { field: 'startDate', currentValue: '2027-03-01', proposedValue: '2027-02-01' },
-        { field: 'contractType', currentValue: 'PROBATION', proposedValue: 'INDEFINITE_TERM' },
         { field: 'officialStartDate', currentValue: null, proposedValue: '2027-04-01' },
       ]);
     });
 
-    it('when Hùng approves her contract change, then her profile has the new contract', async () => {
+    it('when Hùng approves her new start dates, then her profile has them', async () => {
       const own = await submitted(hr, {
         startDate: '2027-02-01',
-        contractType: 'INDEFINITE_TERM',
         officialStartDate: '2027-04-01',
       });
 
@@ -287,33 +284,14 @@ describe('AC-4.07 an HR request is decided by a Manager', () => {
       });
       expect(profile).toMatchObject({
         startDate: new Date('2027-02-01T00:00:00.000Z'),
-        contractType: 'INDEFINITE_TERM',
         officialStartDate: new Date('2027-04-01T00:00:00.000Z'),
       });
     });
   });
 
-  describe('given Chi has an official start', () => {
-    beforeEach(async () => {
-      await world.prisma.employee.update({
-        where: { id: hrEmployeeId },
-        data: {
-          contractType: 'INDEFINITE_TERM',
-          officialStartDate: new Date('2027-04-01T00:00:00.000Z'),
-        },
-      });
-    });
-
-    it('when she asks to go back to probation, then it is refused', async () => {
-      const response = await submit(hr, { contractType: 'PROBATION' }).expect(422);
-
-      expect(readError(response).code).toBe('EMPLOYEES_OFFICIAL_START_ON_PROBATION');
-    });
-  });
-
   describe('given An has no pending request', () => {
-    it('when An asks to change his contract, then it is refused', async () => {
-      const response = await submit(an, { contractType: 'INDEFINITE_TERM' }).expect(422);
+    it('when An asks to change his official start, then it is refused', async () => {
+      const response = await submit(an, { officialStartDate: '2027-04-01' }).expect(422);
 
       expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED');
     });
@@ -512,11 +490,10 @@ describe('AC-18.10 an HR user or a Manager changes their own profile and shift b
     });
   });
 
-  describe('given Chi asked for a new work email and a contract from 2027-03-01', () => {
+  describe('given Chi asked for a new work email and an official start on 2027-03-01', () => {
     it('when her start date is later since, then the approval is refused and her login stays', async () => {
       const own = await submitted(hr, {
         workEmail: 'kimchi@emmaworks.store',
-        contractType: 'INDEFINITE_TERM',
         officialStartDate: '2027-03-01',
       });
       await world.prisma.employee.update({

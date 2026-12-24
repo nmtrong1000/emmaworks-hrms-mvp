@@ -2,6 +2,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { type Approver, canApprove } from '@api/common/auth/approver';
 import { findOwnEmployeeId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
+import {
+  CONTRACT_SUMMARY_FIELDS,
+  VERSION_DETAILS,
+  getSignedCopyKey,
+  readContractTerms,
+} from '@api/common/contracts/contract-terms';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
 import { formatDay, formatOptionalDay, getToday, toMomentFilter } from '@api/common/datetime/date';
 import { PrismaService } from '@api/common/database/prisma.service';
@@ -10,7 +16,16 @@ import { FileService } from '@api/common/files/file.service';
 import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
-import { ContractType, Gender, ProfileChangeRequestStatus } from '@api/generated/prisma/enums';
+import { Gender, ProfileChangeRequestStatus } from '@api/generated/prisma/enums';
+import type {
+  ContractChange,
+  ProfileContractChangeDto,
+} from '@api/modules/contracts/dto/contract-change.dto';
+import type { SaveContractTermsDto } from '@api/modules/contracts/dto/contract.dto';
+import {
+  getProposedSignedCopy,
+  readContractChange,
+} from '@api/modules/employees/helpers/contract-change';
 import type { DownloadLinkDto } from './dto/employee-document.dto';
 import type {
   ListProfileChangeRequestsQueryDto,
@@ -40,6 +55,7 @@ export const WITH_DETAILS = {
         select: { shiftId: true, effectiveFrom: true, shift: { select: { name: true } } },
         orderBy: { effectiveFrom: 'desc' },
       },
+      contracts: { select: CONTRACT_SUMMARY_FIELDS, orderBy: { startDate: 'asc' } },
     },
   },
   documents: { orderBy: [{ action: 'asc' }, { fileName: 'asc' }] },
@@ -59,6 +75,24 @@ export type RequestWithDetails = Prisma.ProfileChangeRequestGetPayload<{
 }>;
 type EmployeeWithShifts = RequestWithDetails['employee'];
 
+const CONTRACT_DETAILS = {
+  versions: { include: VERSION_DETAILS },
+} as const satisfies Prisma.ContractInclude;
+type ContractWithDetails = Prisma.ContractGetPayload<{ include: typeof CONTRACT_DETAILS }>;
+
+/** What the contract changes of the requests name: the contracts by id, and the names by id. */
+interface ContractReferences {
+  readonly contracts: ReadonlyMap<string, ContractWithDetails>;
+  readonly allowanceTypeNames: NameById;
+}
+
+function listProposedTerms(change: ContractChange | null): SaveContractTermsDto[] {
+  if (change === null) {
+    return [];
+  }
+  return 'contract' in change ? [change.contract] : 'appendix' in change ? [change.appendix] : [];
+}
+
 /** The names of departments, positions and shifts by id. */
 type NameById = ReadonlyMap<string, string>;
 
@@ -69,7 +103,12 @@ const NAMED_FIELDS: ReadonlySet<ProfileChangeField> = new Set([
 ]);
 
 /** The fields a request may not clear, so a stored null is left out. */
-const REQUIRED_TEXT_FIELDS = [...WORK_FIELDS, ...SHIFT_FIELDS, 'startDate'] as const;
+const REQUIRED_TEXT_FIELDS = [
+  ...WORK_FIELDS,
+  ...SHIFT_FIELDS,
+  'startDate',
+  'priorDefiniteTerms',
+] as const;
 
 export function findShiftOn(employee: EmployeeWithShifts, day: string) {
   return employee.shiftAssignments.find(({ effectiveFrom }) => formatDay(effectiveFrom) <= day);
@@ -77,10 +116,6 @@ export function findShiftOn(employee: EmployeeWithShifts, day: string) {
 
 function isGender(value: string): value is Gender {
   return Object.values<string>(Gender).includes(value);
-}
-
-function isContractType(value: string): value is ContractType {
-  return Object.values<string>(ContractType).includes(value);
 }
 
 @Injectable()
@@ -170,6 +205,30 @@ export class ProfileChangeRequestQueries {
     return { url, expiresAt: getExpiry() };
   }
 
+  async createOwnContractSignedCopyLink(id: string, user: CurrentUser): Promise<DownloadLinkDto> {
+    return this.createContractSignedCopyLink(id, await this.requireOwnEmployeeId(user));
+  }
+
+  /** Only while the request is pending: a decision adds the signed copy to the contract or deletes it. */
+  async createContractSignedCopyLink(id: string, employeeId?: string): Promise<DownloadLinkDto> {
+    const request = await this.prisma.profileChangeRequest.findFirst({
+      where: { id, employeeId, status: ProfileChangeRequestStatus.PENDING },
+      select: { employeeId: true, proposedValues: true },
+    });
+    const signedCopy =
+      request === null
+        ? null
+        : getProposedSignedCopy(readContractChange(request.proposedValues, this.cipher));
+    if (request === null || signedCopy === null) {
+      throw new NotFoundException('No such signed copy');
+    }
+    const url = await this.files.createDownloadUrl(
+      getSignedCopyKey(request.employeeId, signedCopy.fileId),
+      signedCopy.fileName,
+    );
+    return { url, expiresAt: getExpiry() };
+  }
+
   async requireOwnEmployeeId(user: CurrentUser): Promise<string> {
     const employeeId = await findOwnEmployeeId(this.prisma, user);
     if (employeeId === null) {
@@ -187,8 +246,8 @@ export class ProfileChangeRequestQueries {
       positionId: employee.positionId,
       ...readPersonalDetails(employee, this.cipher),
       startDate: formatDay(employee.startDate),
-      contractType: employee.contractType,
       officialStartDate: formatOptionalDay(employee.officialStartDate),
+      priorDefiniteTerms: String(employee.priorDefiniteTerms),
       shiftId: findShiftOn(employee, getToday())?.shiftId ?? null,
       shiftEffectiveFrom: null,
     };
@@ -210,7 +269,6 @@ export class ProfileChangeRequestQueries {
       return ENCRYPTED_FIELDS.has(field) ? this.cipher.decrypt(value) : value;
     };
     const gender = read('gender');
-    const contractType = read('contractType');
     const officialStartDate = read('officialStartDate');
     const personal = pickPersonalDetails({
       dateOfBirth: read('dateOfBirth'),
@@ -234,9 +292,6 @@ export class ProfileChangeRequestQueries {
     return {
       ...personal,
       ...required,
-      ...(contractType === undefined || contractType === null || !isContractType(contractType)
-        ? {}
-        : { contractType }),
       ...(officialStartDate === undefined ? {} : { officialStartDate }),
     };
   }
@@ -254,8 +309,17 @@ export class ProfileChangeRequestQueries {
     approver: Approver | false,
   ): Promise<ProfileChangeRequestDto[]> {
     const proposals = requests.map((request) => this.readStoredValues(request.proposedValues));
-    const names = await this.findNames(proposals);
-    return requests.map((request, index) => this.toDto(request, proposals[index], names, approver));
+    const changes = requests.map((request) =>
+      readContractChange(request.proposedValues, this.cipher),
+    );
+    const [names, references] = await Promise.all([
+      this.findNames(proposals),
+      this.findContractReferences(changes),
+    ]);
+    return requests.map((request, index) => ({
+      ...this.toDto(request, proposals[index], names, approver),
+      contractChange: this.toContractChangeDto(request, changes[index], references),
+    }));
   }
 
   private async findNames(proposals: readonly ProfileChange[]): Promise<NameById> {
@@ -279,12 +343,119 @@ export class ProfileChangeRequestQueries {
     return new Map(rows.flat().map(({ id, name }) => [id, name]));
   }
 
+  private async findContractReferences(
+    changes: readonly (ContractChange | null)[],
+  ): Promise<ContractReferences> {
+    const contractIds = changes.flatMap((change) =>
+      change !== null && 'contractId' in change ? [change.contractId] : [],
+    );
+    const typeIds = changes
+      .flatMap(listProposedTerms)
+      .flatMap(({ allowances }) => allowances.map(({ allowanceTypeId }) => allowanceTypeId));
+    const [contracts, types] = await Promise.all([
+      contractIds.length === 0
+        ? []
+        : this.prisma.contract.findMany({
+            where: { id: { in: contractIds } },
+            include: CONTRACT_DETAILS,
+          }),
+      typeIds.length === 0
+        ? []
+        : this.prisma.allowanceType.findMany({
+            where: { id: { in: typeIds } },
+            select: { id: true, name: true },
+          }),
+    ]);
+    return {
+      contracts: new Map(contracts.map((contract) => [contract.id, contract])),
+      allowanceTypeNames: new Map(types.map(({ id, name }) => [id, name])),
+    };
+  }
+
+  private toContractChangeDto(
+    request: RequestWithDetails,
+    change: ContractChange | null,
+    { contracts, allowanceTypeNames }: ContractReferences,
+  ): ProfileContractChangeDto | null {
+    if (change === null) {
+      return null;
+    }
+    const nameTerms = ({ jobTitle, salary, allowances }: SaveContractTermsDto) => ({
+      jobTitle,
+      salary,
+      allowances: allowances.map(({ allowanceTypeId, amount }) => ({
+        allowanceTypeId,
+        allowanceTypeName: allowanceTypeNames.get(allowanceTypeId) ?? '',
+        amount,
+      })),
+    });
+    const contractId = 'contractId' in change ? change.contractId : null;
+    const appendixId = 'appendixId' in change ? change.appendixId : null;
+    const contract = contractId === null ? undefined : contracts.get(contractId);
+    const form = 'contract' in change ? change.contract : null;
+    const appendix = 'appendix' in change ? change.appendix : null;
+    const signedCopy = getProposedSignedCopy(change);
+    const isPending = request.status === ProfileChangeRequestStatus.PENDING;
+    const isOfContract = change.action === 'UPDATE_CONTRACT' || change.action === 'DELETE_CONTRACT';
+    const isOfAppendix = change.action === 'UPDATE_APPENDIX' || change.action === 'DELETE_APPENDIX';
+    const ownVersion = contract?.versions.find(({ sequence }) => sequence === 0);
+    const appendixVersion = contract?.versions.find(({ id }) => id === appendixId);
+    return {
+      action: change.action,
+      contractId,
+      appendixId,
+      contractNumber: contract?.number ?? form?.number ?? null,
+      currentContract:
+        isPending && isOfContract && contract !== undefined && ownVersion !== undefined
+          ? {
+              number: contract.number,
+              type: contract.type,
+              startDate: formatDay(contract.startDate),
+              endDate: formatOptionalDay(contract.endDate),
+              legalException: contract.legalException,
+              ...readContractTerms(ownVersion, this.cipher),
+            }
+          : null,
+      proposedContract:
+        form === null
+          ? null
+          : {
+              number: form.number,
+              type: form.type,
+              startDate: form.startDate,
+              endDate: form.endDate,
+              legalException: form.legalException,
+              ...nameTerms(form),
+            },
+      currentAppendix:
+        isPending && isOfAppendix && appendixVersion !== undefined
+          ? {
+              effectiveFrom: formatDay(appendixVersion.effectiveFrom),
+              otherTerms: appendixVersion.otherTerms,
+              ...readContractTerms(appendixVersion, this.cipher),
+            }
+          : null,
+      proposedAppendix:
+        appendix === null
+          ? null
+          : {
+              effectiveFrom: appendix.effectiveFrom,
+              otherTerms: appendix.otherTerms,
+              ...nameTerms(appendix),
+            },
+      signedCopy:
+        signedCopy === null
+          ? null
+          : { fileName: signedCopy.fileName, sizeBytes: signedCopy.sizeBytes },
+    };
+  }
+
   private toDto(
     request: RequestWithDetails,
     proposed: ProfileChange,
     names: NameById,
     approver: Approver | false,
-  ): ProfileChangeRequestDto {
+  ): Omit<ProfileChangeRequestDto, 'contractChange'> {
     const { employee } = request;
     const current: ProfileChangeValues = {
       ...this.readCurrent(employee),

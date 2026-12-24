@@ -115,7 +115,7 @@ const ANNUAL_BALANCE_RULE = {
 export async function clearDatabase(app: { get: INestApplication['get'] }): Promise<void> {
   const prisma = app.get(PrismaService);
   await prisma.$executeRawUnsafe(
-    'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.attendance_records, hrms.shift_assignments, hrms.employees, hrms.departments, hrms.positions, hrms.shifts, hrms.working_calendar_entries CASCADE',
+    'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.attendance_records, hrms.shift_assignments, hrms.employees, hrms.departments, hrms.positions, hrms.shifts, hrms.working_calendar_entries, hrms.allowance_types CASCADE',
   );
   // Leave types and the balance rule of annual leave are reference data of the migration: tests
   // put them back.

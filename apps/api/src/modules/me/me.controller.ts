@@ -66,6 +66,12 @@ import {
   ListLeaveRequestsQueryDto,
   SaveAttachmentDto,
 } from '@api/modules/leave/dto/leave.dto';
+import { ContractQueries } from '@api/modules/contracts/contract.queries';
+import {
+  ContractDto,
+  ListOwnContractsQueryDto,
+  SignedCopyDownloadLinkDto,
+} from '@api/modules/contracts/dto/contract.dto';
 import { LeaveRequestService } from '@api/modules/leave/leave-request.service';
 import { MeDto } from './dto/me.dto';
 import { EmployeesQueries } from '@api/modules/employees/employees.queries';
@@ -98,6 +104,7 @@ export class MeController {
     private readonly overtimeRequestQueries: OvertimeRequestQueries,
     private readonly leaveRequestQueries: LeaveRequestQueries,
     private readonly entitlementQueries: EntitlementQueries,
+    private readonly contractQueries: ContractQueries,
   ) {}
 
   @Get()
@@ -114,6 +121,51 @@ export class MeController {
   @ApiOkEnvelope(EmployeeDto)
   getOwnProfile(@LoggedInUser() user: CurrentUser): Promise<EmployeeDto> {
     return this.employeesQueries.getOwnProfile(user);
+  }
+
+  @Get('contracts')
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
+  @ApiOperation({ summary: 'List your contracts with their appendices, newest first' })
+  @ApiPagedEnvelope(ContractDto)
+  listOwnContracts(
+    @Query() query: ListOwnContractsQueryDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<Paged<ContractDto>> {
+    return this.contractQueries.listOwn(query, user);
+  }
+
+  @Get('contracts/:id')
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
+  @ApiOperation({ summary: 'Get one of your contracts with its appendices' })
+  @ApiOkEnvelope(ContractDto)
+  getOwnContract(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ContractDto> {
+    return this.contractQueries.getOwnContract(id, user);
+  }
+
+  @Get('contracts/:id/signed-copy/download-url')
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
+  @ApiOperation({ summary: 'Get a 5-minute link to the signed copy of one of your contracts' })
+  @ApiOkEnvelope(SignedCopyDownloadLinkDto)
+  getOwnContractSignedCopyLink(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<SignedCopyDownloadLinkDto> {
+    return this.contractQueries.createOwnDownloadLink({ contractId: id, appendixId: null }, user);
+  }
+
+  @Get('contracts/:id/appendices/:appendixId/signed-copy/download-url')
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
+  @ApiOperation({ summary: 'Get a 5-minute link to the signed copy of one of your appendices' })
+  @ApiOkEnvelope(SignedCopyDownloadLinkDto)
+  getOwnAppendixSignedCopyLink(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('appendixId', ParseUUIDPipe) appendixId: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<SignedCopyDownloadLinkDto> {
+    return this.contractQueries.createOwnDownloadLink({ contractId: id, appendixId }, user);
   }
 
   @Get('documents')
@@ -163,7 +215,8 @@ export class MeController {
   @Post('profile-change-requests')
   @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({
-    summary: 'Ask to change your profile; HR and Managers also their shift and documents',
+    summary:
+      'Ask to change your profile; HR and Managers also their shift, documents and contracts',
   })
   @ApiCreatedEnvelope(ProfileChangeRequestDto)
   submitRequest(
@@ -183,6 +236,17 @@ export class MeController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<DownloadLinkDto> {
     return this.profileChangeRequestQueries.createOwnDownloadLink(id, documentId, user);
+  }
+
+  @Get('profile-change-requests/:id/contract-signed-copy/download-url')
+  @Roles(ROLES.HR, ROLES.MANAGER)
+  @ApiOperation({ summary: 'Get a 5-minute link to the signed copy of your pending request' })
+  @ApiOkEnvelope(DownloadLinkDto)
+  getOwnRequestContractSignedCopyLink(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<DownloadLinkDto> {
+    return this.profileChangeRequestQueries.createOwnContractSignedCopyLink(id, user);
   }
 
   @Post('profile-change-requests/:id/cancel')

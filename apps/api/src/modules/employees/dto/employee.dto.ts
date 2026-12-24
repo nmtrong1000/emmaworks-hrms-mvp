@@ -1,15 +1,24 @@
-import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  IntersectionType,
+  OmitType,
+  PartialType,
+} from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsDateString,
   IsEmail,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
+  Min,
   ValidateIf,
 } from 'class-validator';
 import { ROLES, type Role, type StaffRole } from '@api/common/auth/role';
@@ -36,6 +45,8 @@ export type EmployeeSortField = (typeof SORT_FIELDS)[number];
 
 export const AccountFilter = { ...AccountStatus, NONE: 'NONE' } as const;
 export type AccountFilter = (typeof AccountFilter)[keyof typeof AccountFilter];
+
+const MAX_PRIOR_DEFINITE_TERMS = 10;
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const trimLower = ({ value }: { value: unknown }) =>
@@ -132,12 +143,28 @@ export class EmployeeDto {
     format: 'date',
     nullable: true,
     type: String,
-    description: 'Start of the official contract; null while on probation or not yet entered.',
+    description: 'Start of the first contract that is not probation; null until one has started.',
   })
   readonly officialStartDate!: string | null;
 
-  @ApiProperty({ enum: ContractType, enumName: 'ContractType' })
-  readonly contractType!: ContractType;
+  @ApiProperty({
+    enum: ContractType,
+    enumName: 'ContractType',
+    nullable: true,
+    description: 'From the contracts. Null: the employee has no contract yet.',
+  })
+  readonly contractType!: ContractType | null;
+
+  @ApiProperty({
+    description: 'Definite-term contracts signed before the first one entered here.',
+  })
+  readonly priorDefiniteTerms!: number;
+
+  @ApiProperty({
+    description:
+      'True for an employee of before the contracts, until the contract in effect is entered.',
+  })
+  readonly needsFirstContract!: boolean;
 
   @ApiProperty({ enum: EmployeeStatus, enumName: 'EmployeeStatus' })
   readonly status!: EmployeeStatus;
@@ -324,30 +351,42 @@ export class CreateEmployeeDto extends OmitType(PersonalDetailsDto, ['gender']) 
   @IsDateString({ strict: true })
   readonly startDate!: string;
 
-  @ApiProperty({ enum: ContractType, enumName: 'ContractType' })
-  @IsIn(Object.values(ContractType))
-  readonly contractType!: ContractType;
+  @ApiProperty({ format: 'uuid', description: 'The shift from the start date.' })
+  @IsUUID()
+  readonly shiftId!: string;
+}
 
+/** What an employee of before the contracts brings along; entered until their first contract is. */
+export class ContractHistoryDto {
   @ApiPropertyOptional({
     format: 'date',
     nullable: true,
     type: String,
     description:
-      'Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation.',
+      'Start of the first contract that was not probation, on or after the start date. Only while `needsFirstContract` is true.',
   })
   @IsOptional()
   @ValidateIf((_object, value) => value !== null)
   @IsDateString({ strict: true })
   readonly officialStartDate?: string | null;
 
-  @ApiProperty({ format: 'uuid', description: 'The shift from the start date.' })
-  @IsUUID()
-  readonly shiftId!: string;
+  @ApiPropertyOptional({
+    minimum: 0,
+    maximum: MAX_PRIOR_DEFINITE_TERMS,
+    description:
+      'Definite-term contracts signed before the one in effect. Only while `needsFirstContract` is true.',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt()
+  @Min(0)
+  @Max(MAX_PRIOR_DEFINITE_TERMS)
+  readonly priorDefiniteTerms?: number;
 }
 
 /** A shift changes through the shift assignment routes, not here. */
-export class UpdateEmployeeDto extends PartialType(
-  OmitType(CreateEmployeeDto, ['shiftId', 'gender']),
+export class UpdateEmployeeDto extends IntersectionType(
+  PartialType(OmitType(CreateEmployeeDto, ['shiftId', 'gender'])),
+  ContractHistoryDto,
 ) {
   @ApiPropertyOptional({ enum: Gender, enumName: 'Gender', description: 'Cannot be cleared.' })
   @ValidateIf((_object, value) => value !== undefined)

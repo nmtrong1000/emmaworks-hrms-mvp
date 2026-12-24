@@ -83,6 +83,7 @@ apps/api/src/generated/
 # Seeds with real staging accounts or demo data, run by hand
 apps/api/prisma/local-seed.sql
 apps/api/prisma/staging-seed.sql
+apps/api/prisma/contracts-seed.mjs
 
 # Design of the phase in progress
 docs/phases/PHASE_DESIGN.md

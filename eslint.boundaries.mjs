@@ -52,10 +52,10 @@ const elements = [
 ];
 
 const moduleArrows = {
-  employees: ['administration'],
+  employees: ['administration', 'contracts'],
   leave: ['administration'],
   reports: ['attendance'],
-  me: ['employees', 'attendance', 'leave'],
+  me: ['employees', 'attendance', 'leave', 'contracts'],
 };
 
 // The module that writes each Prisma model; only its services do. Queries of any module read any.
@@ -70,6 +70,7 @@ const modelOwners = {
   ],
   attendance: ['attendanceRecord', 'correctionRequest', 'overtimeRequest'],
   leave: ['leaveType', 'leaveEntitlement', 'leaveRequest'],
+  contracts: ['allowanceType', 'contract', 'contractVersion', 'contractAllowance'],
   common: ['auditLogEntry'],
 };
 
@@ -108,7 +109,15 @@ function othersOf(name) {
 }
 
 const allModels = Object.values(modelOwners).flat();
-const apiModules = ['administration', 'employees', 'attendance', 'leave', 'reports', 'me'];
+const apiModules = [
+  'administration',
+  'employees',
+  'attendance',
+  'leave',
+  'contracts',
+  'reports',
+  'me',
+];
 
 const prismaChecks = [
   ...apiModules.flatMap((name) => {
@@ -233,10 +242,11 @@ const importChecks = {
             allow: {
               to: {
                 element: { type: 'api-module', captured: targets.map((name) => ({ name })) },
-                // Me takes the requests of the modules it calls, so it also uses their DTOs.
+                // Me takes the requests of the modules it calls, and Employees takes contract
+                // changes inside its own, so they also use the DTOs.
                 file: {
                   path:
-                    from === 'me'
+                    from === 'me' || from === 'employees'
                       ? ['**/*.{module,service,queries}.ts', '**/dto/*.ts']
                       : '**/*.{module,service,queries}.ts',
                 },

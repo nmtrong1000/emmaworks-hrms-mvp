@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AdministrationModule } from '@api/modules/administration/administration.module';
+import { ContractsModule } from '@api/modules/contracts/contracts.module';
 import { EmployeeDocumentQueries } from './employee-document.queries';
 import { EmployeeDocumentService } from './employee-document.service';
 import { EmployeesController } from './employees.controller';
@@ -11,7 +12,7 @@ import { ShiftAssignmentQueries } from './shift-assignment.queries';
 import { ShiftAssignmentService } from './shift-assignment.service';
 
 @Module({
-  imports: [AdministrationModule],
+  imports: [AdministrationModule, ContractsModule],
   controllers: [EmployeesController],
   providers: [
     EmployeesService,

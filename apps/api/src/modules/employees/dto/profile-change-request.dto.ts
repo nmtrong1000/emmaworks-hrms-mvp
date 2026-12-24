@@ -24,11 +24,15 @@ import {
   ProfileChangeRequestStatus,
 } from '@api/generated/prisma/enums';
 import {
+  ContractChangeInputDto,
+  ProfileContractChangeDto,
+} from '@api/modules/contracts/dto/contract-change.dto';
+import {
   PROFILE_CHANGE_FIELDS,
   type ProfileChangeField,
 } from '@api/modules/employees/helpers/personal-details';
 import { CreateDocumentDto } from './employee-document.dto';
-import { CreateEmployeeDto, PersonalDetailsDto } from './employee.dto';
+import { ContractHistoryDto, CreateEmployeeDto, PersonalDetailsDto } from './employee.dto';
 import { AssignShiftDto } from './shift-assignment.dto';
 
 const SORT_FIELDS = ['employeeName', 'createdAt', 'status'] as const;
@@ -48,12 +52,11 @@ export class CreateProfileChangeRequestDto extends IntersectionType(
       'departmentId',
       'positionId',
       'startDate',
-      'contractType',
-      'officialStartDate',
     ]),
     // Null is refused: these fields cannot be cleared.
     { skipNullProperties: false },
   ),
+  ContractHistoryDto,
 ) {
   @ApiPropertyOptional({ type: AssignShiftDto })
   @ValidateIf((_object, value) => value !== undefined)
@@ -76,6 +79,16 @@ export class CreateProfileChangeRequestDto extends IntersectionType(
   @ArrayUnique()
   @IsUUID(undefined, { each: true })
   readonly deleteDocumentIds?: string[];
+
+  @ApiPropertyOptional({
+    type: ContractChangeInputDto,
+    description: 'One change of your own contracts. HR and Managers only.',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsNotEmpty()
+  @ValidateNested()
+  @Type(() => ContractChangeInputDto)
+  readonly contractChange?: ContractChangeInputDto;
 }
 
 export class RejectProfileChangeRequestDto {
@@ -152,6 +165,9 @@ export class ProfileChangeRequestDto {
 
   @ApiProperty({ type: [ProfileChangeDocumentDto] })
   readonly documents!: ProfileChangeDocumentDto[];
+
+  @ApiProperty({ type: ProfileContractChangeDto, nullable: true })
+  readonly contractChange!: ProfileContractChangeDto | null;
 
   @ApiProperty({ nullable: true, type: String })
   readonly rejectionReason!: string | null;

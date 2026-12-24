@@ -439,6 +439,12 @@ export class LeaveRequestService {
     if (!type.isAnnual) {
       return;
     }
+    if (profile.contractType === null) {
+      throw new BusinessException(
+        LeaveErrorCode.NO_CONTRACT,
+        'Annual leave cannot be used without a contract',
+      );
+    }
     if (profile.contractType === ContractType.PROBATION) {
       throw new BusinessException(
         LeaveErrorCode.PROBATION_ANNUAL,

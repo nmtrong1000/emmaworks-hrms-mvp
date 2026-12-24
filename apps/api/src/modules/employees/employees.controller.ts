@@ -95,6 +95,16 @@ export class EmployeesController {
     return this.profileChangeRequestQueries.createDownloadLink(id, documentId);
   }
 
+  @Get('profile-change-requests/:id/contract-signed-copy/download-url')
+  @Roles(ROLES.HR, ROLES.MANAGER)
+  @ApiOperation({ summary: 'Get a 5-minute link to the signed copy of a pending request' })
+  @ApiOkEnvelope(DownloadLinkDto)
+  getRequestContractSignedCopyLink(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<DownloadLinkDto> {
+    return this.profileChangeRequestQueries.createContractSignedCopyLink(id);
+  }
+
   @Post('profile-change-requests/:id/approve')
   @Roles(ROLES.HR, ROLES.MANAGER)
   @HttpCode(HttpStatus.OK)

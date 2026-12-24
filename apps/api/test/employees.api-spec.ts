@@ -9,7 +9,6 @@ const NEW_EMPLOYEE = {
   phone: '0901234567',
   address: '12 Lê Lợi, Quận 1, TP.HCM',
   startDate: '2027-03-01',
-  contractType: 'PROBATION',
 };
 
 const world = new TestWorld();
@@ -60,12 +59,12 @@ describe('AC-3.02 HR manages employee profiles', () => {
       id = await createEmployee();
     });
 
-    it('when HR changes his contract and clears his phone, then the profile shows every field', async () => {
+    it('when HR clears his phone, then the profile shows every field', async () => {
       const response = await world
         .http()
         .patch(`/employees/${id}`)
         .set('Authorization', hr.token)
-        .send({ contractType: 'DEFINITE_TERM', officialStartDate: '2027-05-01', phone: null })
+        .send({ phone: null })
         .expect(200);
 
       expect(readData(response)).toEqual({
@@ -82,8 +81,10 @@ describe('AC-3.02 HR manages employee profiles', () => {
         positionId,
         positionName: 'Lập trình viên',
         startDate: '2027-03-01',
-        officialStartDate: '2027-05-01',
-        contractType: 'DEFINITE_TERM',
+        officialStartDate: null,
+        contractType: null,
+        priorDefiniteTerms: 0,
+        needsFirstContract: false,
         status: 'ACTIVE',
         lastWorkingDay: null,
         nationalIdNumber: null,
@@ -152,14 +153,7 @@ describe('AC-3.02 HR manages employee profiles', () => {
       const response = await postEmployee({ fullName: 'Nguyễn Văn An' }).expect(400);
 
       expect(readError(response).details.map(({ field }) => field)).toEqual(
-        expect.arrayContaining([
-          'code',
-          'workEmail',
-          'departmentId',
-          'positionId',
-          'startDate',
-          'contractType',
-        ]),
+        expect.arrayContaining(['code', 'workEmail', 'departmentId', 'positionId', 'startDate']),
       );
     });
 
