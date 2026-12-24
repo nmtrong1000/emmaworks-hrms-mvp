@@ -15,7 +15,7 @@ export interface ApiRoute {
   readonly before?: string;
 }
 
-/** Every route of the API, as listed in docs/phases/P13_API_MODULES.md. */
+/** Every route of the API. */
 export const API_ROUTES: readonly ApiRoute[] = [
   { module: 'me', method: 'GET', path: '/me', roles: ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'] },
   {
@@ -593,6 +593,124 @@ export const API_ROUTES: readonly ApiRoute[] = [
     before: 'POST /timesheet-months/:month/export',
   },
   { module: 'health', method: 'GET', path: '/health', roles: [] },
+  {
+    module: 'contracts',
+    method: 'GET',
+    path: '/contracts/allowance-types',
+    roles: ['ADMIN', 'HR', 'MANAGER'],
+  },
+  { module: 'contracts', method: 'POST', path: '/contracts/allowance-types', roles: ['ADMIN'] },
+  {
+    module: 'contracts',
+    method: 'PATCH',
+    path: '/contracts/allowance-types/:id',
+    roles: ['ADMIN'],
+  },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/allowance-types/:id/deactivate',
+    roles: ['ADMIN'],
+  },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/allowance-types/:id/activate',
+    roles: ['ADMIN'],
+  },
+  { module: 'contracts', method: 'GET', path: '/contracts/next-number', roles: ['HR', 'MANAGER'] },
+  { module: 'contracts', method: 'GET', path: '/contracts/employees', roles: ['HR', 'MANAGER'] },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/signed-copy-uploads',
+    roles: ['HR', 'MANAGER'],
+  },
+  { module: 'contracts', method: 'GET', path: '/contracts', roles: ['HR', 'MANAGER'] },
+  { module: 'contracts', method: 'POST', path: '/contracts', roles: ['HR', 'MANAGER'] },
+  { module: 'contracts', method: 'GET', path: '/contracts/:id', roles: ['HR', 'MANAGER'] },
+  { module: 'contracts', method: 'PATCH', path: '/contracts/:id', roles: ['HR', 'MANAGER'] },
+  { module: 'contracts', method: 'DELETE', path: '/contracts/:id', roles: ['HR', 'MANAGER'] },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/:id/attach-signed-copy',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'GET',
+    path: '/contracts/:id/signed-copy/download-url',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'DELETE',
+    path: '/contracts/:id/signed-copy',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/:id/appendices',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'PATCH',
+    path: '/contracts/:id/appendices/:appendixId',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'DELETE',
+    path: '/contracts/:id/appendices/:appendixId',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/:id/appendices/:appendixId/attach-signed-copy',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'GET',
+    path: '/contracts/:id/appendices/:appendixId/signed-copy/download-url',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'DELETE',
+    path: '/contracts/:id/appendices/:appendixId/signed-copy',
+    roles: ['HR', 'MANAGER'],
+  },
+  { module: 'me', method: 'GET', path: '/me/contracts', roles: ['HR', 'MANAGER', 'EMPLOYEE'] },
+  { module: 'me', method: 'GET', path: '/me/contracts/:id', roles: ['HR', 'MANAGER', 'EMPLOYEE'] },
+  {
+    module: 'me',
+    method: 'GET',
+    path: '/me/contracts/:id/signed-copy/download-url',
+    roles: ['HR', 'MANAGER', 'EMPLOYEE'],
+  },
+  {
+    module: 'me',
+    method: 'GET',
+    path: '/me/contracts/:id/appendices/:appendixId/signed-copy/download-url',
+    roles: ['HR', 'MANAGER', 'EMPLOYEE'],
+  },
+  {
+    module: 'employees',
+    method: 'GET',
+    path: '/employees/profile-change-requests/:id/contract-signed-copy/download-url',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'me',
+    method: 'GET',
+    path: '/me/profile-change-requests/:id/contract-signed-copy/download-url',
+    roles: ['HR', 'MANAGER'],
+  },
 ];
 
 export const API_MODULES = [...new Set(API_ROUTES.map(({ module }) => module))];

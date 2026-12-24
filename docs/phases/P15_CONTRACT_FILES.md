@@ -7,31 +7,55 @@ status: planned
 
 This phase runs by [docs/WORKFLOW.md](../WORKFLOW.md).
 
-HR makes a contract or appendix file from a Word template instead of typing it by hand.
+## Goal
 
-## Scope
+Today HR types every contract and appendix by hand in Word. This phase lets HR make the file from a Word template that the system fills with the company, employee and contract data.
 
-**In:** Company details in the company settings, set by Admin. In the Contracts module: Word templates uploaded and replaced by HR (one per contract type and one for appendices), filling a template with the company, employee and contract data, `.docx` download for contracts and appendices.
+## In Scope
 
-**Out:** Contract records, appendices and signed scans, PDF files, electronic signatures.
+- Company details in the company settings, set by Admin
+- Word template per contract type, and one for appendices
+- Upload and replacement of templates by HR
+- Contract and appendix files made from a template
+- Download of the files as `.docx`
+
+## Out of Scope
+
+- Contract records, appendices and signed copies
+- PDF files
+- Electronic signatures
 
 ## Tasks
+
+### Database
+
+None.
+
+### API
+
+None.
+
+### Web
+
+None.
+
+### Infra
+
+None.
+
+### Docs
 
 None.
 
 ## Acceptance criteria
 
-| ID | Rule | Criterion | Example |
-| --- | --- | --- | --- |
+None.
 
 ## Decisions
 
+- The workplace of a contract comes from the company address and replaces the temporary one stored now. Whether each contract still keeps its own is decided at DESIGN, with BRD v14.5.8.
 - Contract management is split into two phases: contract management and contract files. Reason: together they pass the limit of 15 acceptance criteria.
 - A library fills the `.docx` templates and the files are kept in S3, at no noticeable cost; the library needs an ADR at DESIGN.
-
-## Deviations
-
-None.
 
 ## Verification
 

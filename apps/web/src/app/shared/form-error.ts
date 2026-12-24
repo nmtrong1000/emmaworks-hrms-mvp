@@ -5,6 +5,17 @@ import { ApiError } from '@app/core/api/api-error';
 const FIELD_OF_CODE: ReadonlyMap<string, string> = new Map([
   ['EMPLOYEES_NATIONAL_ID_MISMATCH', 'nationalIdNumber'],
   ['EMPLOYEES_NATIONAL_ID_TAKEN', 'nationalIdNumber'],
+  ['EMPLOYEES_START_AFTER_CONTRACT', 'startDate'],
+  ['EMPLOYEES_OFFICIAL_START_BEFORE_START', 'officialStartDate'],
+  ['CONTRACTS_NUMBER_TAKEN', 'number'],
+  ['CONTRACTS_START_ORDER', 'startDate'],
+  ['CONTRACTS_BEFORE_EMPLOYMENT', 'startDate'],
+  ['CONTRACTS_DEFINITE_TERM_TOO_LONG', 'endDate'],
+  ['CONTRACTS_DEFINITE_TERM_LIMIT', 'legalException'],
+  ['CONTRACTS_PROBATION_REPEATED', 'type'],
+  ['CONTRACTS_PROBATION_TOO_LONG', 'endDate'],
+  ['CONTRACTS_OFFICIAL_START_REQUIRED', 'officialStartDate'],
+  ['CONTRACTS_APPENDIX_DATE', 'effectiveFrom'],
 ]);
 
 const MESSAGE_OF_RULE: ReadonlyMap<string, string> = new Map([

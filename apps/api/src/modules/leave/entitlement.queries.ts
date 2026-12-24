@@ -259,7 +259,9 @@ export class EntitlementQueries {
   }
 
   async isOpeningBalanceEditable(profile: LeaveProfile, year: number): Promise<boolean> {
-    if (year !== getYear(getToday()) || profile.contractType === ContractType.PROBATION) {
+    const hasLeave =
+      profile.contractType !== null && profile.contractType !== ContractType.PROBATION;
+    if (year !== getYear(getToday()) || !hasLeave) {
       return false;
     }
     const requests = await this.prisma.leaveRequest.count({ where: { employeeId: profile.id } });

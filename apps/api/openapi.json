@@ -1924,6 +1924,64 @@
         ]
       }
     },
+    "/employees/profile-change-requests/{id}/contract-signed-copy/download-url": {
+      "get": {
+        "operationId": "EmployeesController_getRequestContractSignedCopyLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to the signed copy of a pending request",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
     "/employees/profile-change-requests/{id}/approve": {
       "post": {
         "operationId": "EmployeesController_approveRequest",
@@ -3166,6 +3224,1423 @@
         "summary": "Delete a document and its file",
         "tags": [
           "employees"
+        ]
+      }
+    },
+    "/contracts/allowance-types": {
+      "get": {
+        "operationId": "ContractsController_listAllowanceTypes",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "-name",
+                "active",
+                "-active"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Text to search for, with or without accents.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "active",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AllowanceTypeDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List allowance types, the inactive ones included",
+        "tags": [
+          "contracts"
+        ]
+      },
+      "post": {
+        "operationId": "ContractsController_createAllowanceType",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAllowanceTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AllowanceTypeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an allowance type",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/allowance-types/{id}": {
+      "patch": {
+        "operationId": "ContractsController_renameAllowanceType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAllowanceTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AllowanceTypeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename an allowance type",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/allowance-types/{id}/deactivate": {
+      "post": {
+        "operationId": "ContractsController_deactivateAllowanceType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AllowanceTypeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop offering an allowance type on new contracts",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/allowance-types/{id}/activate": {
+      "post": {
+        "operationId": "ContractsController_activateAllowanceType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AllowanceTypeDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Offer an allowance type on new contracts again",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/next-number": {
+      "get": {
+        "operationId": "ContractsController_getNextNumber",
+        "parameters": [
+          {
+            "name": "year",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2027,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/NextContractNumberDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propose the number of the next contract of a year",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/employees": {
+      "get": {
+        "operationId": "ContractsController_listEmployees",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fullName",
+                "-fullName",
+                "endDate",
+                "-endDate"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Text to search for, with or without accents.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ContractEmployeeDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the employees you may add a contract for, yourself included",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/signed-copy-uploads": {
+      "post": {
+        "operationId": "ContractsController_createSignedCopyUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSignedCopyUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyUploadDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute form to upload a signed copy to S3 (step 1 of 2)",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts": {
+      "get": {
+        "operationId": "ContractsController_listContracts",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "startDate",
+                "-startDate",
+                "number",
+                "-number",
+                "type",
+                "-type"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Text to search for, with or without accents.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ContractStatus"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ContractListItemDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the contracts of all employees or of one, newest first",
+        "tags": [
+          "contracts"
+        ]
+      },
+      "post": {
+        "operationId": "ContractsController_createContract",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateContractDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a contract; the current one ends on the day before it starts",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}": {
+      "get": {
+        "operationId": "ContractsController_getContract",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a contract with its appendices",
+        "tags": [
+          "contracts"
+        ]
+      },
+      "patch": {
+        "operationId": "ContractsController_updateContract",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateContractDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a contract without a signed copy",
+        "tags": [
+          "contracts"
+        ]
+      },
+      "delete": {
+        "operationId": "ContractsController_deleteContract",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a contract without a signed copy and without appendices",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/attach-signed-copy": {
+      "post": {
+        "operationId": "ContractsController_attachContractSignedCopy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachSignedCopyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add the uploaded signed copy of a contract, which locks it",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/signed-copy/download-url": {
+      "get": {
+        "operationId": "ContractsController_getContractSignedCopyLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to the signed copy of a contract",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/signed-copy": {
+      "delete": {
+        "operationId": "ContractsController_deleteContractSignedCopy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a wrong signed copy of a contract, which unlocks it",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/appendices": {
+      "post": {
+        "operationId": "ContractsController_createAppendix",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAppendixDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an appendix with the complete terms from a day on",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/appendices/{appendixId}": {
+      "patch": {
+        "operationId": "ContractsController_updateAppendix",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appendixId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAppendixDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit an appendix without a signed copy",
+        "tags": [
+          "contracts"
+        ]
+      },
+      "delete": {
+        "operationId": "ContractsController_deleteAppendix",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appendixId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an appendix without a signed copy",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/appendices/{appendixId}/attach-signed-copy": {
+      "post": {
+        "operationId": "ContractsController_attachAppendixSignedCopy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appendixId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachSignedCopyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add the uploaded signed copy of an appendix, which locks it",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/appendices/{appendixId}/signed-copy/download-url": {
+      "get": {
+        "operationId": "ContractsController_getAppendixSignedCopyLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appendixId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to the signed copy of an appendix",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/appendices/{appendixId}/signed-copy": {
+      "delete": {
+        "operationId": "ContractsController_deleteAppendixSignedCopy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appendixId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a wrong signed copy of an appendix, which unlocks it",
+        "tags": [
+          "contracts"
         ]
       }
     },
@@ -5372,6 +6847,290 @@
         ]
       }
     },
+    "/me/contracts": {
+      "get": {
+        "operationId": "MeController_listOwnContracts",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "startDate",
+                "-startDate",
+                "number",
+                "-number",
+                "type",
+                "-type"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ContractDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List your contracts with their appendices, newest first",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/contracts/{id}": {
+      "get": {
+        "operationId": "MeController_getOwnContract",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one of your contracts with its appendices",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/contracts/{id}/signed-copy/download-url": {
+      "get": {
+        "operationId": "MeController_getOwnContractSignedCopyLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to the signed copy of one of your contracts",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/contracts/{id}/appendices/{appendixId}/signed-copy/download-url": {
+      "get": {
+        "operationId": "MeController_getOwnAppendixSignedCopyLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appendixId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to the signed copy of one of your appendices",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/me/documents": {
       "get": {
         "operationId": "MeController_listOwnDocuments",
@@ -5798,7 +7557,7 @@
             "bearer": []
           }
         ],
-        "summary": "Ask to change your profile; HR and Managers also their shift and documents",
+        "summary": "Ask to change your profile; HR and Managers also their shift, documents and contracts",
         "tags": [
           "me"
         ]
@@ -5865,6 +7624,64 @@
           }
         ],
         "summary": "Get a 5-minute link to a document of your pending request",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/profile-change-requests/{id}/contract-signed-copy/download-url": {
+      "get": {
+        "operationId": "MeController_getOwnRequestContractSignedCopyLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute link to the signed copy of your pending request",
         "tags": [
           "me"
         ]
@@ -7817,7 +9634,10 @@
           "OVERTIME_REQUEST",
           "LEAVE_TYPE",
           "LEAVE_ENTITLEMENT",
-          "LEAVE_REQUEST"
+          "LEAVE_REQUEST",
+          "ALLOWANCE_TYPE",
+          "CONTRACT",
+          "CONTRACT_APPENDIX"
         ]
       },
       "AuditChangeDto": {
@@ -7957,8 +9777,8 @@
           "bankAccountNumber",
           "bankAccountHolder",
           "startDate",
-          "contractType",
           "officialStartDate",
+          "priorDefiniteTerms",
           "shiftId",
           "shiftEffectiveFrom"
         ]
@@ -8000,8 +9820,6 @@
       "DocumentType": {
         "type": "string",
         "enum": [
-          "LABOUR_CONTRACT",
-          "CONTRACT_APPENDIX",
           "ID_CARD_COPY",
           "DEGREE_OR_CERTIFICATE",
           "OTHER"
@@ -8043,6 +9861,245 @@
           "sizeBytes"
         ]
       },
+      "ContractChangeAction": {
+        "type": "string",
+        "enum": [
+          "ADD_CONTRACT",
+          "UPDATE_CONTRACT",
+          "DELETE_CONTRACT",
+          "ADD_APPENDIX",
+          "UPDATE_APPENDIX",
+          "DELETE_APPENDIX",
+          "ADD_SIGNED_COPY",
+          "DELETE_SIGNED_COPY"
+        ]
+      },
+      "ContractAllowanceDto": {
+        "type": "object",
+        "properties": {
+          "allowanceTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allowanceTypeName": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "example": "730000"
+          }
+        },
+        "required": [
+          "allowanceTypeId",
+          "allowanceTypeName",
+          "amount"
+        ]
+      },
+      "ContractType": {
+        "type": "string",
+        "enum": [
+          "PROBATION",
+          "DEFINITE_TERM",
+          "INDEFINITE_TERM"
+        ]
+      },
+      "ContractException": {
+        "type": "string",
+        "enum": [
+          "OLDER_WORKER",
+          "FOREIGN_WORKER",
+          "UNION_OFFICER"
+        ]
+      },
+      "ProposedContractDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string"
+          },
+          "salary": {
+            "type": "string",
+            "example": "12000000"
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContractAllowanceDto"
+            }
+          },
+          "number": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "legalException": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractException"
+              }
+            ]
+          }
+        },
+        "required": [
+          "jobTitle",
+          "salary",
+          "allowances",
+          "number",
+          "type",
+          "startDate",
+          "endDate",
+          "legalException"
+        ]
+      },
+      "ProposedAppendixDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string"
+          },
+          "salary": {
+            "type": "string",
+            "example": "12000000"
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContractAllowanceDto"
+            }
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "otherTerms": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "jobTitle",
+          "salary",
+          "allowances",
+          "effectiveFrom",
+          "otherTerms"
+        ]
+      },
+      "ProposedSignedCopyDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "fileName",
+          "sizeBytes"
+        ]
+      },
+      "ProfileContractChangeDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractChangeAction"
+              }
+            ]
+          },
+          "contractId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "appendixId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "contractNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null when the contract has been deleted since."
+          },
+          "currentContract": {
+            "nullable": true,
+            "description": "The contract to edit or delete, as it is now; null when the request is no longer pending.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProposedContractDto"
+              }
+            ]
+          },
+          "proposedContract": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProposedContractDto"
+              }
+            ]
+          },
+          "currentAppendix": {
+            "nullable": true,
+            "description": "The appendix to edit or delete, as it is now; null when the request is no longer pending.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProposedAppendixDto"
+              }
+            ]
+          },
+          "proposedAppendix": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProposedAppendixDto"
+              }
+            ]
+          },
+          "signedCopy": {
+            "nullable": true,
+            "description": "The signed copy that comes with the request.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProposedSignedCopyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "action",
+          "contractId",
+          "appendixId",
+          "contractNumber",
+          "currentContract",
+          "proposedContract",
+          "currentAppendix",
+          "proposedAppendix",
+          "signedCopy"
+        ]
+      },
       "ProfileChangeRequestDto": {
         "type": "object",
         "properties": {
@@ -8079,6 +10136,15 @@
               "$ref": "#/components/schemas/ProfileChangeDocumentDto"
             }
           },
+          "contractChange": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileContractChangeDto"
+              }
+            ]
+          },
           "rejectionReason": {
             "type": "string",
             "nullable": true
@@ -8109,6 +10175,7 @@
           "status",
           "changes",
           "documents",
+          "contractChange",
           "rejectionReason",
           "createdAt",
           "decidedAt",
@@ -8258,14 +10325,6 @@
         ],
         "description": "Null only on profiles made before it was required."
       },
-      "ContractType": {
-        "type": "string",
-        "enum": [
-          "PROBATION",
-          "DEFINITE_TERM",
-          "INDEFINITE_TERM"
-        ]
-      },
       "EmployeeDto": {
         "type": "object",
         "properties": {
@@ -8327,14 +10386,24 @@
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "Start of the official contract; null while on probation or not yet entered."
+            "description": "Start of the first contract that is not probation; null until one has started."
           },
           "contractType": {
+            "nullable": true,
+            "description": "From the contracts. Null: the employee has no contract yet.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ContractType"
               }
             ]
+          },
+          "priorDefiniteTerms": {
+            "type": "number",
+            "description": "Definite-term contracts signed before the first one entered here."
+          },
+          "needsFirstContract": {
+            "type": "boolean",
+            "description": "True for an employee of before the contracts, until the contract in effect is entered."
           },
           "status": {
             "allOf": [
@@ -8413,6 +10482,8 @@
           "startDate",
           "officialStartDate",
           "contractType",
+          "priorDefiniteTerms",
+          "needsFirstContract",
           "status",
           "lastWorkingDay",
           "nationalIdNumber",
@@ -8513,19 +10584,6 @@
             "type": "string",
             "format": "date"
           },
-          "contractType": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ContractType"
-              }
-            ]
-          },
-          "officialStartDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true,
-            "description": "Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation."
-          },
           "shiftId": {
             "type": "string",
             "format": "uuid",
@@ -8540,7 +10598,6 @@
           "departmentId",
           "positionId",
           "startDate",
-          "contractType",
           "shiftId"
         ]
       },
@@ -8622,18 +10679,17 @@
             "type": "string",
             "format": "date"
           },
-          "contractType": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ContractType"
-              }
-            ]
-          },
           "officialStartDate": {
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation."
+            "description": "Start of the first contract that was not probation, on or after the start date. Only while `needsFirstContract` is true."
+          },
+          "priorDefiniteTerms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Definite-term contracts signed before the one in effect. Only while `needsFirstContract` is true."
           },
           "gender": {
             "description": "Cannot be cleared.",
@@ -8854,6 +10910,711 @@
           "uploadKey",
           "type",
           "fileName"
+        ]
+      },
+      "AllowanceTypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "False: it stays on old contracts and is not offered on new ones."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active"
+        ]
+      },
+      "SaveAllowanceTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Ăn trưa"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "NextContractNumberDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string",
+            "example": "012/2027/HĐLĐ"
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "ContractStatus": {
+        "type": "string",
+        "enum": [
+          "UPCOMING",
+          "IN_EFFECT",
+          "ENDED"
+        ]
+      },
+      "LatestContractDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "effectiveEndDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "number",
+          "type",
+          "effectiveEndDate",
+          "status"
+        ]
+      },
+      "ContractEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "departmentName": {
+            "type": "string"
+          },
+          "positionName": {
+            "type": "string"
+          },
+          "isOwn": {
+            "type": "boolean",
+            "description": "True for the logged-in user, whose contract is a request."
+          },
+          "latestContract": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LatestContractDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "fullName",
+          "departmentName",
+          "positionName",
+          "isOwn",
+          "latestContract"
+        ]
+      },
+      "SignedCopyUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadKey": {
+            "type": "string",
+            "example": "uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Form fields to post with the file, before it."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "uploadKey",
+          "url",
+          "fields",
+          "expiresAt"
+        ]
+      },
+      "CreateSignedCopyUploadDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "hop-dong-NV001.pdf"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png"
+            ],
+            "example": "application/pdf"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType"
+        ]
+      },
+      "ContractListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "employeeName": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveEndDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractStatus"
+              }
+            ]
+          },
+          "isSigned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "employeeId",
+          "employeeCode",
+          "employeeName",
+          "number",
+          "type",
+          "startDate",
+          "effectiveEndDate",
+          "status",
+          "isSigned"
+        ]
+      },
+      "ContractTermsDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string"
+          },
+          "salary": {
+            "type": "string",
+            "example": "12000000"
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContractAllowanceDto"
+            }
+          }
+        },
+        "required": [
+          "jobTitle",
+          "salary",
+          "allowances"
+        ]
+      },
+      "ContractSignedCopyDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "fileName",
+          "sizeBytes",
+          "uploadedAt"
+        ]
+      },
+      "ContractAppendixDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string"
+          },
+          "salary": {
+            "type": "string",
+            "example": "12000000"
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContractAllowanceDto"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "otherTerms": {
+            "type": "string",
+            "nullable": true
+          },
+          "signedCopy": {
+            "nullable": true,
+            "description": "Null: not signed.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractSignedCopyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "jobTitle",
+          "salary",
+          "allowances",
+          "id",
+          "effectiveFrom",
+          "otherTerms",
+          "signedCopy"
+        ]
+      },
+      "ContractDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string"
+          },
+          "salary": {
+            "type": "string",
+            "example": "12000000"
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContractAllowanceDto"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeCode": {
+            "type": "string"
+          },
+          "employeeName": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "As signed."
+          },
+          "effectiveEndDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The last day in fact, which a newer contract or a resignation may bring forward."
+          },
+          "legalException": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractException"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractStatus"
+              }
+            ]
+          },
+          "currentTerms": {
+            "description": "The terms of today, appendices included; the last ones when it has ended.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractTermsDto"
+              }
+            ]
+          },
+          "signedCopy": {
+            "nullable": true,
+            "description": "Null: not signed.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractSignedCopyDto"
+              }
+            ]
+          },
+          "appendices": {
+            "description": "Newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContractAppendixDto"
+            }
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "True when the logged-in user may change the contracts of this person directly."
+          },
+          "isOwn": {
+            "type": "boolean",
+            "description": "True on a contract of the logged-in user."
+          }
+        },
+        "required": [
+          "jobTitle",
+          "salary",
+          "allowances",
+          "id",
+          "employeeId",
+          "employeeCode",
+          "employeeName",
+          "number",
+          "type",
+          "startDate",
+          "endDate",
+          "effectiveEndDate",
+          "legalException",
+          "status",
+          "currentTerms",
+          "signedCopy",
+          "appendices",
+          "canEdit",
+          "isOwn"
+        ]
+      },
+      "SaveContractAllowanceDto": {
+        "type": "object",
+        "properties": {
+          "allowanceTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "example": "730000",
+            "description": "VND per month."
+          }
+        },
+        "required": [
+          "allowanceTypeId",
+          "amount"
+        ]
+      },
+      "ProbationJobGroup": {
+        "type": "string",
+        "enum": [
+          "ENTERPRISE_MANAGER",
+          "COLLEGE_LEVEL",
+          "INTERMEDIATE_LEVEL",
+          "OTHER"
+        ],
+        "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again."
+      },
+      "CreateContractDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Nhân viên kinh doanh"
+          },
+          "salary": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "example": "12000000",
+            "description": "VND per month."
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveContractAllowanceDto"
+            }
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "012/2027/HĐLĐ"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The last day, included. Null for indefinite term and only then."
+          },
+          "probationJobGroup": {
+            "nullable": true,
+            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProbationJobGroup"
+              }
+            ]
+          },
+          "legalException": {
+            "nullable": true,
+            "description": "For definite term only: why its legal limits do not apply.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractException"
+              }
+            ]
+          },
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "jobTitle",
+          "salary",
+          "allowances",
+          "number",
+          "type",
+          "startDate",
+          "endDate",
+          "probationJobGroup",
+          "legalException",
+          "employeeId"
+        ]
+      },
+      "UpdateContractDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Nhân viên kinh doanh"
+          },
+          "salary": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "example": "12000000",
+            "description": "VND per month."
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveContractAllowanceDto"
+            }
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "012/2027/HĐLĐ"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The last day, included. Null for indefinite term and only then."
+          },
+          "probationJobGroup": {
+            "nullable": true,
+            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProbationJobGroup"
+              }
+            ]
+          },
+          "legalException": {
+            "nullable": true,
+            "description": "For definite term only: why its legal limits do not apply.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractException"
+              }
+            ]
+          }
+        }
+      },
+      "AttachSignedCopyDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "hop-dong-NV001.pdf"
+          },
+          "uploadKey": {
+            "type": "string",
+            "pattern": "^uploads/[0-9a-f-]{36}$"
+          }
+        },
+        "required": [
+          "fileName",
+          "uploadKey"
+        ]
+      },
+      "SignedCopyDownloadLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
+      "SaveAppendixDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Nhân viên kinh doanh"
+          },
+          "salary": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "example": "12000000",
+            "description": "VND per month."
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveContractAllowanceDto"
+            }
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date",
+            "description": "A day of the contract after its first."
+          },
+          "otherTerms": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          }
+        },
+        "required": [
+          "jobTitle",
+          "salary",
+          "allowances",
+          "effectiveFrom",
+          "otherTerms"
         ]
       },
       "CalendarDayType": {
@@ -10396,6 +13157,128 @@
           "role"
         ]
       },
+      "ContractFormDto": {
+        "type": "object",
+        "properties": {
+          "jobTitle": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Nhân viên kinh doanh"
+          },
+          "salary": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "example": "12000000",
+            "description": "VND per month."
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveContractAllowanceDto"
+            }
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "012/2027/HĐLĐ"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractType"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The last day, included. Null for indefinite term and only then."
+          },
+          "probationJobGroup": {
+            "nullable": true,
+            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProbationJobGroup"
+              }
+            ]
+          },
+          "legalException": {
+            "nullable": true,
+            "description": "For definite term only: why its legal limits do not apply.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractException"
+              }
+            ]
+          }
+        },
+        "required": [
+          "jobTitle",
+          "salary",
+          "allowances",
+          "number",
+          "type",
+          "startDate",
+          "endDate",
+          "probationJobGroup",
+          "legalException"
+        ]
+      },
+      "ContractChangeInputDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractChangeAction"
+              }
+            ]
+          },
+          "contractId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your own contract. Not for a new one."
+          },
+          "appendixId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The appendix to edit or delete, or whose signed copy to add or delete."
+          },
+          "contract": {
+            "description": "The whole form, to add or edit a contract.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractFormDto"
+              }
+            ]
+          },
+          "appendix": {
+            "description": "The whole form, to add or edit an appendix.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveAppendixDto"
+              }
+            ]
+          },
+          "signedCopy": {
+            "description": "The signed copy; optional when a contract or appendix is added or edited.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttachSignedCopyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
       "CreateProfileChangeRequestDto": {
         "type": "object",
         "properties": {
@@ -10482,18 +13365,17 @@
             "type": "string",
             "format": "date"
           },
-          "contractType": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ContractType"
-              }
-            ]
-          },
           "officialStartDate": {
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation."
+            "description": "Start of the first contract that was not probation, on or after the start date. Only while `needsFirstContract` is true."
+          },
+          "priorDefiniteTerms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Definite-term contracts signed before the one in effect. Only while `needsFirstContract` is true."
           },
           "shift": {
             "$ref": "#/components/schemas/AssignShiftDto"
@@ -10512,6 +13394,14 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "contractChange": {
+            "description": "One change of your own contracts. HR and Managers only.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractChangeInputDto"
+              }
+            ]
           }
         }
       },

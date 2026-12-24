@@ -115,10 +115,10 @@ export class EntitlementService {
     openingDays: string,
     actorAccountId: string | null,
   ): Promise<void> {
-    if (profile.contractType === ContractType.PROBATION) {
+    if (profile.contractType === null || profile.contractType === ContractType.PROBATION) {
       throw new BusinessException(
         LeaveErrorCode.OPENING_BALANCE_ON_PROBATION,
-        'An employee on probation has no annual leave to enter',
+        'An employee on probation or without a contract has no annual leave to enter',
       );
     }
     const policy = await this.leaveTypeQueries.getPolicyValues();

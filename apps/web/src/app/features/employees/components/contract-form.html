@@ -1,0 +1,137 @@
+<form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 class="form-group">{{ 'employees.contracts.contract' | translate }}</h2>
+  <div class="form-grid">
+    <mat-form-field>
+      <mat-label>{{ 'employees.contracts.fields.type' | translate }}</mat-label>
+      <mat-select formControlName="type">
+        @for (type of types; track type) {
+          <mat-option [value]="type">{{ 'enums.ContractType.' + type | translate }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.type.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+      <mat-error [appServerError]="form.controls.type" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.contracts.fields.number' | translate }}</mat-label>
+      <input matInput formControlName="number" maxlength="50" autocomplete="off" />
+      @if (form.controls.number.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+      <mat-error [appServerError]="form.controls.number" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ 'employees.contracts.fields.startDate' | translate }}</mat-label>
+      <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+      <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+      <mat-datepicker #startPicker />
+      <mat-hint>yyyy-MM-dd</mat-hint>
+      @if (form.controls.startDate.hasError('matDatepickerParse')) {
+        <mat-error>{{ 'validation.date' | translate }}</mat-error>
+      } @else if (form.controls.startDate.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+      <mat-error [appServerError]="form.controls.startDate" />
+    </mat-form-field>
+
+    @if (form.controls.endDate.enabled) {
+      <mat-form-field>
+        <mat-label>{{ 'employees.contracts.fields.endDate' | translate }}</mat-label>
+        <input
+          matInput
+          [matDatepicker]="endPicker"
+          [min]="form.controls.startDate.value"
+          formControlName="endDate"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+        <mat-datepicker #endPicker />
+        <mat-hint>yyyy-MM-dd</mat-hint>
+        @if (form.controls.endDate.hasError('matDatepickerParse')) {
+          <mat-error>{{ 'validation.date' | translate }}</mat-error>
+        } @else if (form.controls.endDate.hasError('matDatepickerMin')) {
+          <mat-error>{{ 'employees.contracts.endsBeforeStart' | translate }}</mat-error>
+        } @else if (form.controls.endDate.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.endDate" />
+      </mat-form-field>
+    }
+
+    @if (form.controls.probationJobGroup.enabled) {
+      <mat-form-field class="span-2">
+        <mat-label>{{ 'employees.contracts.fields.probationJobGroup' | translate }}</mat-label>
+        <mat-select formControlName="probationJobGroup">
+          @for (group of jobGroups; track group) {
+            <mat-option [value]="group">{{
+              'enums.ProbationJobGroup.' + group | translate
+            }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.probationJobGroup.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.probationJobGroup" />
+      </mat-form-field>
+    }
+
+    @if (form.controls.legalException.enabled) {
+      <mat-form-field floatLabel="always">
+        <mat-label>{{ 'employees.contracts.fields.legalException' | translate }}</mat-label>
+        <mat-select formControlName="legalException" [placeholder]="'common.none' | translate">
+          <mat-option [value]="null">{{ 'common.none' | translate }}</mat-option>
+          @for (exception of exceptions; track exception) {
+            <mat-option [value]="exception">{{
+              'enums.ContractException.' + exception | translate
+            }}</mat-option>
+          }
+        </mat-select>
+        <mat-error [appServerError]="form.controls.legalException" />
+      </mat-form-field>
+    }
+  </div>
+
+  @if (needsHistory()) {
+    <h2 class="form-group">{{ 'employees.contracts.history' | translate }}</h2>
+    <p class="muted">{{ 'employees.contracts.historyHint' | translate }}</p>
+    <div class="form-grid">
+      <mat-form-field>
+        <mat-label>{{ 'employees.contracts.fields.officialStartDate' | translate }}</mat-label>
+        <input matInput [matDatepicker]="officialPicker" formControlName="officialStartDate" />
+        <mat-datepicker-toggle matIconSuffix [for]="officialPicker" />
+        <mat-datepicker #officialPicker />
+        <mat-hint>yyyy-MM-dd</mat-hint>
+        @if (form.controls.officialStartDate.hasError('matDatepickerParse')) {
+          <mat-error>{{ 'validation.date' | translate }}</mat-error>
+        } @else if (form.controls.officialStartDate.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.officialStartDate" />
+      </mat-form-field>
+      <mat-form-field class="span-2">
+        <mat-label>{{ 'employees.contracts.fields.priorDefiniteTerms' | translate }}</mat-label>
+        <input matInput formControlName="priorDefiniteTerms" inputmode="numeric" maxlength="2" />
+        @if (form.controls.priorDefiniteTerms.hasError('required')) {
+          <mat-error>{{ 'validation.required' | translate }}</mat-error>
+        } @else if (form.controls.priorDefiniteTerms.hasError('pattern')) {
+          <mat-error>{{ 'employees.contracts.priorTermsRange' | translate }}</mat-error>
+        }
+        <mat-error [appServerError]="form.controls.priorDefiniteTerms" />
+      </mat-form-field>
+    </div>
+  }
+
+  <app-contract-terms-fields [group]="form.controls.terms" [allowanceTypes]="allowanceTypes()" />
+
+  @if (isRequest()) {
+    <h2 class="form-group">{{ 'employees.contracts.signedCopy' | translate }}</h2>
+    <app-signed-copy-picker [busy]="busy()" [(selection)]="signedCopy" />
+  }
+  <div class="form-actions">
+    <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy() || disabled()">
+      {{ (isRequest() ? 'employees.profile.submit' : 'common.actions.save') | translate }}
+    </button>
+  </div>
+</form>

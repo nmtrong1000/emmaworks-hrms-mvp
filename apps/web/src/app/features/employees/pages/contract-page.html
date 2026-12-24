@@ -1,0 +1,183 @@
+<ng-template #signedCopy let-paper let-id="id">
+  @if (paper.signedCopy; as file) {
+    <p class="signed-copy">
+      <span class="signed">{{ 'employees.contracts.signed' | translate }}</span>
+      <button
+        type="button"
+        class="row-link"
+        [disabled]="actions.busy()"
+        [attr.aria-label]="('common.actions.download' | translate) + ': ' + file.fileName"
+        (click)="actions.download(id, isOwn())"
+      >
+        {{ file.fileName }}
+      </button>
+    </p>
+  } @else {
+    <p class="signed-copy muted">{{ 'employees.contracts.unsigned' | translate }}</p>
+  }
+</ng-template>
+
+<ng-template #buttons let-list let-shown="shown">
+  @if (list.length > 0) {
+    <div class="paper-actions">
+      @for (action of list; track action.kind) {
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="actions.busy() || shown.hasPendingRequest"
+          (click)="actions.run(action, shown.mode)"
+        >
+          {{ 'employees.contracts.actions.' + action.kind | translate }}
+        </button>
+      }
+    </div>
+  }
+</ng-template>
+
+@let current = state();
+@let number = current.kind === 'loaded' ? current.value.contract.number : '';
+<app-breadcrumb
+  [parentPath]="isOwn() ? '/profile' : '/contracts'"
+  [parentLabel]="isOwn() ? 'shell.menu.profile' : 'shell.menu.contracts'"
+  [current]="number"
+/>
+
+@switch (current.kind) {
+  @case ('loading') {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @case ('failed') {
+    <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+  }
+  @case ('loaded') {
+    @let shown = current.value;
+    @let contract = shown.contract;
+    <div class="page-head">
+      <h1>{{ contract.number }}</h1>
+      <app-status-chip
+        [tone]="statusTone[contract.status]"
+        [label]="'enums.ContractStatus.' + contract.status | translate"
+      />
+      <ng-container
+        *ngTemplateOutlet="
+          buttons;
+          context: { $implicit: listContractActions(shown, 'head'), shown }
+        "
+      />
+      @if (shown.mode !== 'view') {
+        <a
+          mat-stroked-button
+          routerLink="/contracts/new"
+          [queryParams]="{ employeeId: contract.employeeId }"
+        >
+          {{ 'employees.contracts.addNext' | translate }}
+        </a>
+      }
+    </div>
+    <p class="muted lead">
+      {{ contract.employeeName }} · {{ contract.employeeCode }} ·
+      {{ 'enums.ContractType.' + contract.type | translate }}
+      @if (contract.effectiveEndDate === null) {
+        {{ 'employees.contracts.from' | translate: { date: contract.startDate } }}
+      } @else {
+        {{
+          'employees.contracts.fromTo'
+            | translate: { from: contract.startDate, to: contract.effectiveEndDate }
+        }}
+      }
+    </p>
+
+    @if (shown.mode === 'request') {
+      <p class="page-notice" role="status">
+        {{
+          (shown.hasPendingRequest
+            ? 'employees.profile.pendingNotice'
+            : 'employees.contracts.requestHint'
+          ) | translate
+        }}
+      </p>
+    }
+    @if (actions.errorKey(); as key) {
+      <p class="page-notice error" role="alert">{{ key | translate }}</p>
+    }
+
+    @if (shown.mode !== 'view' && contract.signedCopy === null) {
+      <app-contract-form
+        [contract]="contract"
+        [allowanceTypes]="shown.allowanceTypes"
+        [isRequest]="shown.mode === 'request'"
+        [disabled]="actions.busy() || shown.hasPendingRequest"
+        [save]="buildSave(shown)"
+      />
+    } @else {
+      <section class="form-card paper" aria-labelledby="contract-terms">
+        <h2 class="form-title" id="contract-terms">
+          {{ 'employees.contracts.terms' | translate }}
+        </h2>
+        @if (contract.legalException; as exception) {
+          <p>
+            <span class="muted">
+              {{ 'employees.contracts.fields.legalException' | translate }}:
+            </span>
+            {{ 'enums.ContractException.' + exception | translate }}
+          </p>
+        }
+        <app-contract-terms-view [terms]="contract" />
+      </section>
+    }
+
+    <section class="form-card paper section-gap" aria-labelledby="contract-signed-copy">
+      <h2 class="form-title" id="contract-signed-copy">
+        {{ 'employees.contracts.signedCopy' | translate }}
+      </h2>
+      @if (contract.appendices.length > 0 && isInEffect(contract, contract.id)) {
+        <p class="in-effect">{{ 'employees.contracts.inEffect' | translate }}</p>
+      }
+      <ng-container
+        *ngTemplateOutlet="
+          signedCopy;
+          context: { $implicit: contract, id: { contractId: contract.id, appendixId: null } }
+        "
+      />
+      <ng-container
+        *ngTemplateOutlet="
+          buttons;
+          context: { $implicit: listContractActions(shown, 'signedCopy'), shown }
+        "
+      />
+    </section>
+
+    @for (appendix of contract.appendices; track appendix.id) {
+      <section class="form-card paper section-gap" [attr.aria-labelledby]="'a-' + appendix.id">
+        <h2 class="form-title" [id]="'a-' + appendix.id">
+          {{ 'employees.contracts.appendixFrom' | translate: { date: appendix.effectiveFrom } }}
+        </h2>
+        @if (isInEffect(contract, appendix.id)) {
+          <p class="in-effect">{{ 'employees.contracts.inEffect' | translate }}</p>
+        }
+        <app-contract-terms-view [terms]="appendix" />
+        @if (appendix.otherTerms; as text) {
+          <p class="other-terms">
+            <span class="muted">{{ 'employees.contracts.fields.otherTerms' | translate }}:</span>
+            {{ text }}
+          </p>
+        }
+        <ng-container
+          *ngTemplateOutlet="
+            signedCopy;
+            context: {
+              $implicit: appendix,
+              id: { contractId: contract.id, appendixId: appendix.id },
+            }
+          "
+        />
+        <ng-container
+          *ngTemplateOutlet="
+            buttons;
+            context: { $implicit: listAppendixActions(shown, appendix), shown }
+          "
+        />
+      </section>
+    }
+  }
+}

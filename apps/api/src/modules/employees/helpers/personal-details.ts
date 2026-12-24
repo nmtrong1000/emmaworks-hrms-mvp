@@ -3,7 +3,7 @@ import type { ColumnCipher } from '@api/common/crypto/column-cipher';
 import { formatOptionalDay, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import type { Employee, Prisma } from '@api/generated/prisma/client';
-import type { ContractType, Gender } from '@api/generated/prisma/enums';
+import type { Gender } from '@api/generated/prisma/enums';
 import { EmployeesErrorCode } from '@api/modules/employees/employees.errors';
 import { isNationalIdOfHolder, maskLastFour } from './national-id';
 
@@ -30,11 +30,14 @@ export const PROFILE_CHANGE_FIELDS = [
   ...WORK_FIELDS,
   ...PERSONAL_FIELDS,
   'startDate',
-  'contractType',
   'officialStartDate',
+  'priorDefiniteTerms',
   ...SHIFT_FIELDS,
 ] as const;
 export type ProfileChangeField = (typeof PROFILE_CHANGE_FIELDS)[number];
+
+/** Where `proposedValues` holds the contract change; not a field of the profile. */
+export const CONTRACT_CHANGE_KEY = 'contractChange';
 
 export const ENCRYPTED_FIELDS: ReadonlySet<string> = new Set<PersonalField>([
   'nationalIdNumber',
@@ -63,8 +66,9 @@ export interface ProfileChangeValues extends PersonalDetails {
   readonly departmentId: string;
   readonly positionId: string;
   readonly startDate: string;
-  readonly contractType: ContractType;
   readonly officialStartDate: string | null;
+  /** A whole number as text, like every value of a request. */
+  readonly priorDefiniteTerms: string;
   readonly shiftId: string | null;
   /** The first day of a new shift; null for the shift the employee has now. */
   readonly shiftEffectiveFrom: string | null;

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { CONTRACT_SUMMARY_FIELDS, summarizeContracts } from '@api/common/contracts/contract-terms';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { formatDay, formatOptionalDay } from '@api/common/datetime/date';
 import type { Prisma } from '@api/generated/prisma/client';
@@ -9,7 +10,7 @@ export interface LeaveProfile {
   readonly code: string;
   readonly fullName: string;
   readonly status: EmployeeStatus;
-  readonly contractType: ContractType;
+  readonly contractType: ContractType | null;
   readonly gender: Gender | null;
   readonly startDate: string;
   readonly officialStartDate: string | null;
@@ -26,15 +27,19 @@ const LEAVE_PROFILE_FIELDS = {
   startDate: true,
   officialStartDate: true,
   lastWorkingDay: true,
+  contracts: { select: CONTRACT_SUMMARY_FIELDS },
 } as const satisfies Prisma.EmployeeSelect;
 
-function toLeaveProfile(
-  employee: Prisma.EmployeeGetPayload<{ select: typeof LEAVE_PROFILE_FIELDS }>,
-): LeaveProfile {
+function toLeaveProfile({
+  contracts,
+  ...employee
+}: Prisma.EmployeeGetPayload<{ select: typeof LEAVE_PROFILE_FIELDS }>): LeaveProfile {
+  const { contractType, officialStartDate } = summarizeContracts(employee, contracts);
   return {
     ...employee,
+    contractType,
     startDate: formatDay(employee.startDate),
-    officialStartDate: formatOptionalDay(employee.officialStartDate),
+    officialStartDate,
     lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
   };
 }

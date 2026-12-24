@@ -21,6 +21,7 @@ export const POLICY_TABS: readonly PageTab[] = [
   { path: '/policies/shifts', label: 'shell.menu.shifts' },
   { path: '/policies/calendar', label: 'shell.menu.calendar' },
   { path: '/policies/leave-types', label: 'shell.menu.leaveSettings' },
+  { path: '/policies/allowance-types', label: 'shell.menu.allowanceTypes' },
 ];
 
 @Component({

@@ -121,7 +121,7 @@
         "startHalf": "Start half",
         "startTime": "Start",
         "status": "Status",
-        "type": "Document type",
+        "type": "Type",
         "workDate": "Work date",
         "workEmail": "Work email",
         "year": "Year",
@@ -129,7 +129,18 @@
         "shiftEffectiveFrom": "Shift from",
         "kind": "Kind of request",
         "openingDays": "Opening balance (days)",
-        "leaveRequestId": "Leave request"
+        "leaveRequestId": "Leave request",
+        "contractNumber": "Contract number",
+        "number": "Contract number",
+        "legalException": "Legal exception",
+        "jobTitle": "Job title",
+        "workplace": "Workplace",
+        "salary": "Salary",
+        "allowances": "Allowances",
+        "otherTerms": "Other terms",
+        "signedCopy": "Signed copy",
+        "priorDefiniteTerms": "Earlier definite-term contracts",
+        "contractChange": "Contract change"
       },
       "entityType": "Kind of record"
     },
@@ -262,6 +273,20 @@
       "saved": "Saved.",
       "deleted": "Deleted.",
       "deleteConfirm": "Delete the shift \"{name}\"?"
+    },
+    "allowanceTypes": {
+      "title": "Allowance types",
+      "add": "Add allowance type",
+      "rename": "Rename allowance type",
+      "empty": "No allowance types yet",
+      "emptyAll": "Add the first allowance type with Add allowance type.",
+      "name": "Name",
+      "status": "Status",
+      "active": "In use",
+      "inactive": "Not in use",
+      "activate": "Use again",
+      "deactivate": "Stop using",
+      "saved": "Saved."
     }
   }
 }

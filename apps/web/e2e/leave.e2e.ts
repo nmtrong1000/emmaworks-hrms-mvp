@@ -316,3 +316,33 @@ test.describe('AC-7.01 Admin manages leave types and the annual balance rule', (
     });
   });
 });
+
+test.describe('AC-14.09 an employee without a contract has no annual leave to use', () => {
+  test.describe('given the employee has no contract', () => {
+    test('when they request annual leave, then they read why and nothing is listed', async ({
+      page,
+    }) => {
+      await start(page, USERS.employee, 'EMPLOYEE');
+      await page.goto('/leave');
+      await page.route('http://localhost:3000/me/leave-requests', (route) =>
+        route.request().method() === 'POST'
+          ? route.fulfill({
+              status: 422,
+              headers: { 'access-control-allow-origin': '*' },
+              json: {
+                error: { code: 'LEAVE_NO_CONTRACT', message: 'x', details: [] },
+                meta: { requestId: 'r' },
+              },
+            })
+          : route.fallback(),
+      );
+      await fillMondayAfternoonToTuesday(page);
+      await page.getByRole('dialog').getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(page.locator('mat-snack-bar-container')).toContainText(
+        'Bạn chưa có hợp đồng nên chưa dùng được phép năm.',
+      );
+      expect(api.leaveRequests).toEqual([]);
+    });
+  });
+});

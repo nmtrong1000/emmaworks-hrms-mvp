@@ -125,7 +125,7 @@ flowchart TD
 
 - **Work:** the user deploys the phase branch to staging by hand. The agent then runs a smoke check for each acceptance criterion on staging and records the results under Verification in the phase file.
 - **Output:** the phase running on staging; Verification filled in for staging.
-- **Next:** every smoke check passes: set the phase file's status to done, empty `docs/phases/PHASE_DESIGN.md` and go to DOCS COMMIT. A check fails: record it under Deviations and go back to WRITE TESTS on the same branch, starting with a test that reproduces it; PLANNING and DESIGN are skipped.
+- **Next:** every smoke check passes: set the phase file's status to done, empty `docs/phases/PHASE_DESIGN.md` and go to DOCS COMMIT. A check fails: mark it ❌ under Verification and go back to WRITE TESTS on the same branch, starting with a test that reproduces it; PLANNING and DESIGN are skipped.
 
 ### DOCS COMMIT
 

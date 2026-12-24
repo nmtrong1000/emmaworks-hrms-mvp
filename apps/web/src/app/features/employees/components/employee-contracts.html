@@ -1,0 +1,45 @@
+<section class="form-card" [attr.aria-labelledby]="headingId">
+  <h2 class="form-title" [id]="headingId">{{ 'employees.contracts.title' | translate }}</h2>
+
+  @let current = state();
+  @if (current.kind === 'failed') {
+    <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+  } @else if (current.kind === 'loading') {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (current.items.length === 0) {
+    <app-empty-state
+      icon="contract"
+      [title]="'employees.contracts.empty' | translate"
+      [message]="'employees.contracts.emptyOwn' | translate"
+    />
+  } @else {
+    <ul>
+      @for (contract of current.items; track contract.id) {
+        <li class="clickable">
+          <a class="row-link row-name" [routerLink]="getLink(contract.id)">{{ contract.number }}</a>
+          <span>{{ 'enums.ContractType.' + contract.type | translate }}</span>
+          <span class="muted">
+            @if (contract.effectiveEndDate === null) {
+              {{ 'employees.contracts.from' | translate: { date: contract.startDate } }}
+            } @else {
+              {{
+                'employees.contracts.fromTo'
+                  | translate: { from: contract.startDate, to: contract.effectiveEndDate }
+              }}
+            }
+          </span>
+          <app-status-chip
+            [tone]="statusTone[contract.status]"
+            [label]="'enums.ContractStatus.' + contract.status | translate"
+          />
+          <span [class.muted]="!contract.isSigned">
+            {{
+              (contract.isSigned ? 'employees.contracts.signed' : 'employees.contracts.notSigned')
+                | translate
+            }}
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</section>

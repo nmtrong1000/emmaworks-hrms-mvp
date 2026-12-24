@@ -319,6 +319,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/profile-change-requests/{id}/contract-signed-copy/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to the signed copy of a pending request */
+        get: operations["EmployeesController_getRequestContractSignedCopyLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employees/profile-change-requests/{id}/approve": {
         parameters: {
             query?: never;
@@ -523,6 +540,300 @@ export interface paths {
         post?: never;
         /** Delete a document and its file */
         delete: operations["EmployeesController_deleteDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/allowance-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List allowance types, the inactive ones included */
+        get: operations["ContractsController_listAllowanceTypes"];
+        put?: never;
+        /** Add an allowance type */
+        post: operations["ContractsController_createAllowanceType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/allowance-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename an allowance type */
+        patch: operations["ContractsController_renameAllowanceType"];
+        trace?: never;
+    };
+    "/contracts/allowance-types/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop offering an allowance type on new contracts */
+        post: operations["ContractsController_deactivateAllowanceType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/allowance-types/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Offer an allowance type on new contracts again */
+        post: operations["ContractsController_activateAllowanceType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/next-number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Propose the number of the next contract of a year */
+        get: operations["ContractsController_getNextNumber"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the employees you may add a contract for, yourself included */
+        get: operations["ContractsController_listEmployees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/signed-copy-uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a 5-minute form to upload a signed copy to S3 (step 1 of 2) */
+        post: operations["ContractsController_createSignedCopyUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the contracts of all employees or of one, newest first */
+        get: operations["ContractsController_listContracts"];
+        put?: never;
+        /** Add a contract; the current one ends on the day before it starts */
+        post: operations["ContractsController_createContract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a contract with its appendices */
+        get: operations["ContractsController_getContract"];
+        put?: never;
+        post?: never;
+        /** Delete a contract without a signed copy and without appendices */
+        delete: operations["ContractsController_deleteContract"];
+        options?: never;
+        head?: never;
+        /** Edit a contract without a signed copy */
+        patch: operations["ContractsController_updateContract"];
+        trace?: never;
+    };
+    "/contracts/{id}/attach-signed-copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the uploaded signed copy of a contract, which locks it */
+        post: operations["ContractsController_attachContractSignedCopy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}/signed-copy/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to the signed copy of a contract */
+        get: operations["ContractsController_getContractSignedCopyLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}/signed-copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a wrong signed copy of a contract, which unlocks it */
+        delete: operations["ContractsController_deleteContractSignedCopy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}/appendices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an appendix with the complete terms from a day on */
+        post: operations["ContractsController_createAppendix"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}/appendices/{appendixId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an appendix without a signed copy */
+        delete: operations["ContractsController_deleteAppendix"];
+        options?: never;
+        head?: never;
+        /** Edit an appendix without a signed copy */
+        patch: operations["ContractsController_updateAppendix"];
+        trace?: never;
+    };
+    "/contracts/{id}/appendices/{appendixId}/attach-signed-copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the uploaded signed copy of an appendix, which locks it */
+        post: operations["ContractsController_attachAppendixSignedCopy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}/appendices/{appendixId}/signed-copy/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to the signed copy of an appendix */
+        get: operations["ContractsController_getAppendixSignedCopyLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}/appendices/{appendixId}/signed-copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a wrong signed copy of an appendix, which unlocks it */
+        delete: operations["ContractsController_deleteAppendixSignedCopy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -972,6 +1283,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your contracts with their appendices, newest first */
+        get: operations["MeController_listOwnContracts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/contracts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one of your contracts with its appendices */
+        get: operations["MeController_getOwnContract"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/contracts/{id}/signed-copy/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to the signed copy of one of your contracts */
+        get: operations["MeController_getOwnContractSignedCopyLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/contracts/{id}/appendices/{appendixId}/signed-copy/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to the signed copy of one of your appendices */
+        get: operations["MeController_getOwnAppendixSignedCopyLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/documents": {
         parameters: {
             query?: never;
@@ -1033,7 +1412,7 @@ export interface paths {
         /** List your own profile change requests */
         get: operations["MeController_listOwnRequests"];
         put?: never;
-        /** Ask to change your profile; HR and Managers also their shift and documents */
+        /** Ask to change your profile; HR and Managers also their shift, documents and contracts */
         post: operations["MeController_submitRequest"];
         delete?: never;
         options?: never;
@@ -1050,6 +1429,23 @@ export interface paths {
         };
         /** Get a 5-minute link to a document of your pending request */
         get: operations["MeController_getOwnRequestDocumentLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/profile-change-requests/{id}/contract-signed-copy/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a 5-minute link to the signed copy of your pending request */
+        get: operations["MeController_getOwnRequestContractSignedCopyLink"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1516,7 +1912,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "CREATE" | "UPDATE" | "DELETE";
         /** @enum {string} */
-        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY" | "ATTENDANCE_RECORD" | "CORRECTION_REQUEST" | "OVERTIME_REQUEST" | "LEAVE_TYPE" | "LEAVE_ENTITLEMENT" | "LEAVE_REQUEST";
+        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY" | "ATTENDANCE_RECORD" | "CORRECTION_REQUEST" | "OVERTIME_REQUEST" | "LEAVE_TYPE" | "LEAVE_ENTITLEMENT" | "LEAVE_REQUEST" | "ALLOWANCE_TYPE" | "CONTRACT" | "CONTRACT_APPENDIX";
         AuditChangeDto: {
             /** @example positionId */
             field: string;
@@ -1551,7 +1947,7 @@ export interface components {
         /** @enum {string} */
         ProfileChangeRequestStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
         /** @enum {string} */
-        ProfileChangeField: "code" | "fullName" | "workEmail" | "departmentId" | "positionId" | "dateOfBirth" | "gender" | "phone" | "address" | "nationalIdNumber" | "nationalIdIssueDate" | "nationalIdIssuePlace" | "bankName" | "bankAccountNumber" | "bankAccountHolder" | "startDate" | "contractType" | "officialStartDate" | "shiftId" | "shiftEffectiveFrom";
+        ProfileChangeField: "code" | "fullName" | "workEmail" | "departmentId" | "positionId" | "dateOfBirth" | "gender" | "phone" | "address" | "nationalIdNumber" | "nationalIdIssueDate" | "nationalIdIssuePlace" | "bankName" | "bankAccountNumber" | "bankAccountHolder" | "startDate" | "officialStartDate" | "priorDefiniteTerms" | "shiftId" | "shiftEffectiveFrom";
         ProfileChangeDto: {
             field: components["schemas"]["ProfileChangeField"];
             /** @description The value on the profile now, by name for a department, position or shift; null when the request is no longer pending. */
@@ -1562,7 +1958,7 @@ export interface components {
         /** @enum {string} */
         ProfileChangeDocumentAction: "ADD" | "DELETE";
         /** @enum {string} */
-        DocumentType: "LABOUR_CONTRACT" | "CONTRACT_APPENDIX" | "ID_CARD_COPY" | "DEGREE_OR_CERTIFICATE" | "OTHER";
+        DocumentType: "ID_CARD_COPY" | "DEGREE_OR_CERTIFICATE" | "OTHER";
         ProfileChangeDocumentDto: {
             /** Format: uuid */
             id: string;
@@ -1570,6 +1966,62 @@ export interface components {
             type: components["schemas"]["DocumentType"];
             fileName: string;
             sizeBytes: number;
+        };
+        /** @enum {string} */
+        ContractChangeAction: "ADD_CONTRACT" | "UPDATE_CONTRACT" | "DELETE_CONTRACT" | "ADD_APPENDIX" | "UPDATE_APPENDIX" | "DELETE_APPENDIX" | "ADD_SIGNED_COPY" | "DELETE_SIGNED_COPY";
+        ContractAllowanceDto: {
+            /** Format: uuid */
+            allowanceTypeId: string;
+            allowanceTypeName: string;
+            /** @example 730000 */
+            amount: string;
+        };
+        /** @enum {string} */
+        ContractType: "PROBATION" | "DEFINITE_TERM" | "INDEFINITE_TERM";
+        /** @enum {string} */
+        ContractException: "OLDER_WORKER" | "FOREIGN_WORKER" | "UNION_OFFICER";
+        ProposedContractDto: {
+            jobTitle: string;
+            /** @example 12000000 */
+            salary: string;
+            allowances: components["schemas"]["ContractAllowanceDto"][];
+            number: string;
+            type: components["schemas"]["ContractType"];
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string | null;
+            legalException: components["schemas"]["ContractException"] | null;
+        };
+        ProposedAppendixDto: {
+            jobTitle: string;
+            /** @example 12000000 */
+            salary: string;
+            allowances: components["schemas"]["ContractAllowanceDto"][];
+            /** Format: date */
+            effectiveFrom: string;
+            otherTerms: string | null;
+        };
+        ProposedSignedCopyDto: {
+            fileName: string;
+            sizeBytes: number;
+        };
+        ProfileContractChangeDto: {
+            action: components["schemas"]["ContractChangeAction"];
+            /** Format: uuid */
+            contractId: string | null;
+            /** Format: uuid */
+            appendixId: string | null;
+            /** @description Null when the contract has been deleted since. */
+            contractNumber: string | null;
+            /** @description The contract to edit or delete, as it is now; null when the request is no longer pending. */
+            currentContract: components["schemas"]["ProposedContractDto"] | null;
+            proposedContract: components["schemas"]["ProposedContractDto"] | null;
+            /** @description The appendix to edit or delete, as it is now; null when the request is no longer pending. */
+            currentAppendix: components["schemas"]["ProposedAppendixDto"] | null;
+            proposedAppendix: components["schemas"]["ProposedAppendixDto"] | null;
+            /** @description The signed copy that comes with the request. */
+            signedCopy: components["schemas"]["ProposedSignedCopyDto"] | null;
         };
         ProfileChangeRequestDto: {
             /** Format: uuid */
@@ -1581,6 +2033,7 @@ export interface components {
             status: components["schemas"]["ProfileChangeRequestStatus"];
             changes: components["schemas"]["ProfileChangeDto"][];
             documents: components["schemas"]["ProfileChangeDocumentDto"][];
+            contractChange: components["schemas"]["ProfileContractChangeDto"] | null;
             rejectionReason: string | null;
             /** Format: date-time */
             createdAt: string;
@@ -1635,8 +2088,6 @@ export interface components {
          * @enum {string}
          */
         Gender: "MALE" | "FEMALE";
-        /** @enum {string} */
-        ContractType: "PROBATION" | "DEFINITE_TERM" | "INDEFINITE_TERM";
         EmployeeDto: {
             /** Format: uuid */
             id: string;
@@ -1660,10 +2111,15 @@ export interface components {
             startDate: string;
             /**
              * Format: date
-             * @description Start of the official contract; null while on probation or not yet entered.
+             * @description Start of the first contract that is not probation; null until one has started.
              */
             officialStartDate: string | null;
-            contractType: components["schemas"]["ContractType"];
+            /** @description From the contracts. Null: the employee has no contract yet. */
+            contractType: components["schemas"]["ContractType"] | null;
+            /** @description Definite-term contracts signed before the first one entered here. */
+            priorDefiniteTerms: number;
+            /** @description True for an employee of before the contracts, until the contract in effect is entered. */
+            needsFirstContract: boolean;
             status: components["schemas"]["EmployeeStatus"];
             /** Format: date */
             lastWorkingDay: string | null;
@@ -1716,12 +2172,6 @@ export interface components {
             positionId: string;
             /** Format: date */
             startDate: string;
-            contractType: components["schemas"]["ContractType"];
-            /**
-             * Format: date
-             * @description Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation.
-             */
-            officialStartDate?: string | null;
             /**
              * Format: uuid
              * @description The shift from the start date.
@@ -1758,12 +2208,13 @@ export interface components {
             positionId?: string;
             /** Format: date */
             startDate?: string;
-            contractType?: components["schemas"]["ContractType"];
             /**
              * Format: date
-             * @description Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation.
+             * @description Start of the first contract that was not probation, on or after the start date. Only while `needsFirstContract` is true.
              */
             officialStartDate?: string | null;
+            /** @description Definite-term contracts signed before the one in effect. Only while `needsFirstContract` is true. */
+            priorDefiniteTerms?: number;
             /** @description Cannot be cleared. */
             gender?: components["schemas"]["Gender"];
         };
@@ -1834,6 +2285,232 @@ export interface components {
             uploadKey: string;
             type: components["schemas"]["DocumentType"];
             fileName: string;
+        };
+        AllowanceTypeDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description False: it stays on old contracts and is not offered on new ones. */
+            active: boolean;
+        };
+        SaveAllowanceTypeDto: {
+            /** @example Ăn trưa */
+            name: string;
+        };
+        NextContractNumberDto: {
+            /** @example 012/2027/HĐLĐ */
+            number: string;
+        };
+        /** @enum {string} */
+        ContractStatus: "UPCOMING" | "IN_EFFECT" | "ENDED";
+        LatestContractDto: {
+            number: string;
+            type: components["schemas"]["ContractType"];
+            /** Format: date */
+            effectiveEndDate: string | null;
+            status: components["schemas"]["ContractStatus"];
+        };
+        ContractEmployeeDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            fullName: string;
+            departmentName: string;
+            positionName: string;
+            /** @description True for the logged-in user, whose contract is a request. */
+            isOwn: boolean;
+            latestContract: components["schemas"]["LatestContractDto"] | null;
+        };
+        SignedCopyUploadDto: {
+            /** @example uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c */
+            uploadKey: string;
+            /** Format: uri */
+            url: string;
+            /** @description Form fields to post with the file, before it. */
+            fields: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        CreateSignedCopyUploadDto: {
+            /** @example hop-dong-NV001.pdf */
+            fileName: string;
+            /**
+             * @example application/pdf
+             * @enum {string}
+             */
+            contentType: "application/pdf" | "image/jpeg" | "image/png";
+        };
+        ContractListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            employeeName: string;
+            number: string;
+            type: components["schemas"]["ContractType"];
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            effectiveEndDate: string | null;
+            status: components["schemas"]["ContractStatus"];
+            isSigned: boolean;
+        };
+        ContractTermsDto: {
+            jobTitle: string;
+            /** @example 12000000 */
+            salary: string;
+            allowances: components["schemas"]["ContractAllowanceDto"][];
+        };
+        ContractSignedCopyDto: {
+            fileName: string;
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        ContractAppendixDto: {
+            jobTitle: string;
+            /** @example 12000000 */
+            salary: string;
+            allowances: components["schemas"]["ContractAllowanceDto"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            effectiveFrom: string;
+            otherTerms: string | null;
+            /** @description Null: not signed. */
+            signedCopy: components["schemas"]["ContractSignedCopyDto"] | null;
+        };
+        ContractDto: {
+            jobTitle: string;
+            /** @example 12000000 */
+            salary: string;
+            allowances: components["schemas"]["ContractAllowanceDto"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            employeeId: string;
+            employeeCode: string;
+            employeeName: string;
+            number: string;
+            type: components["schemas"]["ContractType"];
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description As signed.
+             */
+            endDate: string | null;
+            /**
+             * Format: date
+             * @description The last day in fact, which a newer contract or a resignation may bring forward.
+             */
+            effectiveEndDate: string | null;
+            legalException: components["schemas"]["ContractException"] | null;
+            status: components["schemas"]["ContractStatus"];
+            /** @description The terms of today, appendices included; the last ones when it has ended. */
+            currentTerms: components["schemas"]["ContractTermsDto"];
+            /** @description Null: not signed. */
+            signedCopy: components["schemas"]["ContractSignedCopyDto"] | null;
+            /** @description Newest first. */
+            appendices: components["schemas"]["ContractAppendixDto"][];
+            /** @description True when the logged-in user may change the contracts of this person directly. */
+            canEdit: boolean;
+            /** @description True on a contract of the logged-in user. */
+            isOwn: boolean;
+        };
+        SaveContractAllowanceDto: {
+            /** Format: uuid */
+            allowanceTypeId: string;
+            /**
+             * @description VND per month.
+             * @example 730000
+             */
+            amount: string;
+        };
+        /**
+         * @description For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.
+         * @enum {string}
+         */
+        ProbationJobGroup: "ENTERPRISE_MANAGER" | "COLLEGE_LEVEL" | "INTERMEDIATE_LEVEL" | "OTHER";
+        CreateContractDto: {
+            /** @example Nhân viên kinh doanh */
+            jobTitle: string;
+            /**
+             * @description VND per month.
+             * @example 12000000
+             */
+            salary: string;
+            allowances: components["schemas"]["SaveContractAllowanceDto"][];
+            /** @example 012/2027/HĐLĐ */
+            number: string;
+            type: components["schemas"]["ContractType"];
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description The last day, included. Null for indefinite term and only then.
+             */
+            endDate: string | null;
+            /** @description For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again. */
+            probationJobGroup: components["schemas"]["ProbationJobGroup"] | null;
+            /** @description For definite term only: why its legal limits do not apply. */
+            legalException: components["schemas"]["ContractException"] | null;
+            /** Format: uuid */
+            employeeId: string;
+        };
+        UpdateContractDto: {
+            /** @example Nhân viên kinh doanh */
+            jobTitle?: string;
+            /**
+             * @description VND per month.
+             * @example 12000000
+             */
+            salary?: string;
+            allowances?: components["schemas"]["SaveContractAllowanceDto"][];
+            /** @example 012/2027/HĐLĐ */
+            number?: string;
+            type?: components["schemas"]["ContractType"];
+            /** Format: date */
+            startDate?: string;
+            /**
+             * Format: date
+             * @description The last day, included. Null for indefinite term and only then.
+             */
+            endDate?: string | null;
+            /** @description For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again. */
+            probationJobGroup?: components["schemas"]["ProbationJobGroup"] | null;
+            /** @description For definite term only: why its legal limits do not apply. */
+            legalException?: components["schemas"]["ContractException"] | null;
+        };
+        AttachSignedCopyDto: {
+            /** @example hop-dong-NV001.pdf */
+            fileName: string;
+            uploadKey: string;
+        };
+        SignedCopyDownloadLinkDto: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        SaveAppendixDto: {
+            /** @example Nhân viên kinh doanh */
+            jobTitle: string;
+            /**
+             * @description VND per month.
+             * @example 12000000
+             */
+            salary: string;
+            allowances: components["schemas"]["SaveContractAllowanceDto"][];
+            /**
+             * Format: date
+             * @description A day of the contract after its first.
+             */
+            effectiveFrom: string;
+            otherTerms: string | null;
         };
         /** @enum {string} */
         CalendarDayType: "WORKING_DAY" | "REST_DAY" | "DAY_OFF";
@@ -2382,6 +3059,49 @@ export interface components {
             id: string;
             role: components["schemas"]["Role"];
         };
+        ContractFormDto: {
+            /** @example Nhân viên kinh doanh */
+            jobTitle: string;
+            /**
+             * @description VND per month.
+             * @example 12000000
+             */
+            salary: string;
+            allowances: components["schemas"]["SaveContractAllowanceDto"][];
+            /** @example 012/2027/HĐLĐ */
+            number: string;
+            type: components["schemas"]["ContractType"];
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description The last day, included. Null for indefinite term and only then.
+             */
+            endDate: string | null;
+            /** @description For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again. */
+            probationJobGroup: components["schemas"]["ProbationJobGroup"] | null;
+            /** @description For definite term only: why its legal limits do not apply. */
+            legalException: components["schemas"]["ContractException"] | null;
+        };
+        ContractChangeInputDto: {
+            action: components["schemas"]["ContractChangeAction"];
+            /**
+             * Format: uuid
+             * @description Your own contract. Not for a new one.
+             */
+            contractId?: string;
+            /**
+             * Format: uuid
+             * @description The appendix to edit or delete, or whose signed copy to add or delete.
+             */
+            appendixId?: string;
+            /** @description The whole form, to add or edit a contract. */
+            contract?: components["schemas"]["ContractFormDto"];
+            /** @description The whole form, to add or edit an appendix. */
+            appendix?: components["schemas"]["SaveAppendixDto"];
+            /** @description The signed copy; optional when a contract or appendix is added or edited. */
+            signedCopy?: components["schemas"]["AttachSignedCopyDto"];
+        };
         CreateProfileChangeRequestDto: {
             /** Format: date */
             dateOfBirth?: string | null;
@@ -2414,16 +3134,19 @@ export interface components {
             positionId?: string;
             /** Format: date */
             startDate?: string;
-            contractType?: components["schemas"]["ContractType"];
             /**
              * Format: date
-             * @description Start of the official contract, on or after the start date. Null on probation; left out, the start date for an employee hired without probation.
+             * @description Start of the first contract that was not probation, on or after the start date. Only while `needsFirstContract` is true.
              */
             officialStartDate?: string | null;
+            /** @description Definite-term contracts signed before the one in effect. Only while `needsFirstContract` is true. */
+            priorDefiniteTerms?: number;
             shift?: components["schemas"]["AssignShiftDto"];
             addDocuments?: components["schemas"]["CreateDocumentDto"][];
             /** @description Your own documents. */
             deleteDocumentIds?: string[];
+            /** @description One change of your own contracts. HR and Managers only. */
+            contractChange?: components["schemas"]["ContractChangeInputDto"];
         };
         AttendanceMonthDto: {
             /** @example 2027-03 */
@@ -3441,6 +4164,39 @@ export interface operations {
             };
         };
     };
+    EmployeesController_getRequestContractSignedCopyLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     EmployeesController_approveRequest: {
         parameters: {
             query?: never;
@@ -4010,6 +4766,730 @@ export interface operations {
             path: {
                 id: string;
                 documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContractsController_listAllowanceTypes: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description A field, `-` first for descending. */
+                sort?: "name" | "-name" | "active" | "-active";
+                /** @description Text to search for, with or without accents. */
+                q?: string;
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AllowanceTypeDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_createAllowanceType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAllowanceTypeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AllowanceTypeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_renameAllowanceType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAllowanceTypeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AllowanceTypeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_deactivateAllowanceType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AllowanceTypeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_activateAllowanceType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AllowanceTypeDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_getNextNumber: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NextContractNumberDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_listEmployees: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description A field, `-` first for descending. */
+                sort?: "fullName" | "-fullName" | "endDate" | "-endDate";
+                /** @description Text to search for, with or without accents. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractEmployeeDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_createSignedCopyUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSignedCopyUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyUploadDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_listContracts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description A field, `-` first for descending. */
+                sort?: "startDate" | "-startDate" | "number" | "-number" | "type" | "-type";
+                /** @description Text to search for, with or without accents. */
+                q?: string;
+                employeeId?: string;
+                type?: components["schemas"]["ContractType"][];
+                status?: components["schemas"]["ContractStatus"][];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractListItemDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_createContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateContractDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_getContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_deleteContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContractsController_updateContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateContractDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_attachContractSignedCopy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachSignedCopyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_getContractSignedCopyLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyDownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_deleteContractSignedCopy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContractsController_createAppendix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAppendixDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_deleteAppendix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                appendixId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContractsController_updateAppendix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                appendixId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAppendixDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_attachAppendixSignedCopy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                appendixId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachSignedCopyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_getAppendixSignedCopyLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                appendixId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyDownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_deleteAppendixSignedCopy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                appendixId: string;
             };
             cookie?: never;
         };
@@ -5024,6 +6504,143 @@ export interface operations {
             };
         };
     };
+    MeController_listOwnContracts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description A field, `-` first for descending. */
+                sort?: "startDate" | "-startDate" | "number" | "-number" | "type" | "-type";
+                type?: components["schemas"]["ContractType"][];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_getOwnContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_getOwnContractSignedCopyLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyDownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_getOwnAppendixSignedCopyLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                appendixId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyDownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     MeController_listOwnDocuments: {
         parameters: {
             query?: {
@@ -5216,6 +6833,39 @@ export interface operations {
             path: {
                 id: string;
                 documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_getOwnRequestContractSignedCopyLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };

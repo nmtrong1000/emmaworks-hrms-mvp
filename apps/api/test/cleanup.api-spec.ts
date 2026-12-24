@@ -80,7 +80,7 @@ async function addDocument(employeeId: string, documentId: string): Promise<void
     data: {
       id: documentId,
       employeeId,
-      type: 'LABOUR_CONTRACT',
+      type: 'ID_CARD_COPY',
       fileName: 'hop-dong.pdf',
       contentType: 'application/pdf',
       sizeBytes: 1000,
@@ -131,6 +131,37 @@ describe('AC-3.09 the clean-up job deletes old personal data', () => {
       expect(await prisma.userAccount.count({ where: { employeeId: expired } })).toBe(0);
       expect(directory.findByEmail('nv001@emmaworks.store')).toBeUndefined();
       expect(directory.findByEmail('nv002@emmaworks.store')).toBeDefined();
+    });
+
+    it('when only the contract of NV001 has a file, then the contract and the file are deleted', async () => {
+      const fileId = '00000000-0000-4000-8000-000000000009';
+      const day = new Date('2020-01-01T00:00:00.000Z');
+      await prisma.contract.create({
+        data: {
+          employeeId: expired,
+          number: '001/2020/HĐLĐ',
+          type: 'INDEFINITE_TERM',
+          startDate: day,
+          versions: {
+            create: {
+              sequence: 0,
+              effectiveFrom: day,
+              jobTitle: 'Kế toán',
+              workplace: 'Hà Nội',
+              salary: 'encrypted',
+              signedCopyFileId: fileId,
+            },
+          },
+        },
+      });
+      files.files.set(`employees/${expired}/contracts/${fileId}`, {
+        sizeBytes: 1000,
+        contentType: 'application/pdf',
+      });
+
+      await runJob(JULY_1_2032_0030_IN_VIETNAM);
+
+      expect([await prisma.contract.count(), files.files.size]).toEqual([0, 0]);
     });
 
     it('when the job runs twice, then the second run deletes nothing more', async () => {

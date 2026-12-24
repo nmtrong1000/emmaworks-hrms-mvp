@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+.allowance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: var(--form-field-gap);
+}
+@media (max-width: 599px) {
+  .allowance {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    mat-form-field:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+@media (min-width: 600px) {
+  :host .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

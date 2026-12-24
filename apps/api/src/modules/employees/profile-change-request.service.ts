@@ -5,7 +5,7 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { hasHrPermissions } from '@api/common/auth/role';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
-import { getToday, parseDay } from '@api/common/datetime/date';
+import { formatOptionalDay, getToday, parseDay } from '@api/common/datetime/date';
 import { PrismaService } from '@api/common/database/prisma.service';
 import {
   isForeignKeyViolation,
@@ -35,8 +35,21 @@ import type {
   RejectProfileChangeRequestDto,
 } from './dto/profile-change-request.dto';
 import { EmployeesErrorCode } from './employees.errors';
-import { resolveOfficialStart } from '@api/modules/employees/helpers/contract';
+import { summarizeContracts } from '@api/common/contracts/contract-terms';
+import type {
+  ContractChange,
+  ContractChangeInputDto,
+} from '@api/modules/contracts/dto/contract-change.dto';
+import { ContractService, type ProposedProfile } from '@api/modules/contracts/contract.service';
 import {
+  encryptContractChange,
+  getProposedSignedCopy,
+  readContractChange,
+  toContractChange,
+} from '@api/modules/employees/helpers/contract-change';
+import { checkContractHistory } from '@api/modules/employees/helpers/contract-history';
+import {
+  CONTRACT_CHANGE_KEY,
   ENCRYPTED_FIELDS,
   type ProfileChange,
   type ProfileChangeValues,
@@ -73,6 +86,7 @@ export class ProfileChangeRequestService {
     private readonly administrationQueries: AdministrationQueries,
     private readonly profileChangeRequestQueries: ProfileChangeRequestQueries,
     private readonly employeesQueries: EmployeesQueries,
+    private readonly contracts: ContractService,
   ) {}
 
   async submitRequest(
@@ -85,8 +99,12 @@ export class ProfileChangeRequestService {
       include: WITH_DETAILS.employee.include,
     });
     const current = this.profileChangeRequestQueries.readCurrent(employee);
-    const { shift, addDocuments = [], deleteDocumentIds = [] } = input;
-    const change = { ...keepChangedDetails(current, input) };
+    const { shift, addDocuments = [], deleteDocumentIds = [], contractChange } = input;
+    const { priorDefiniteTerms, ...given } = input;
+    const change = keepChangedDetails(current, {
+      ...given,
+      priorDefiniteTerms: priorDefiniteTerms?.toString(),
+    });
     if (
       shift !== undefined &&
       findShiftOn(employee, shift.effectiveFrom)?.shiftId !== shift.shiftId
@@ -95,20 +113,21 @@ export class ProfileChangeRequestService {
     }
     const changesDocuments = addDocuments.length + deleteDocumentIds.length > 0;
     const onlyPersonal = listGivenFields(change).every((field) => isPersonalField(field));
-    if (!hasHrPermissions(user.role) && (changesDocuments || !onlyPersonal)) {
+    const changesPapers = changesDocuments || contractChange !== undefined;
+    if (!hasHrPermissions(user.role) && (changesPapers || !onlyPersonal)) {
       throw new BusinessException(
         EmployeesErrorCode.CHANGE_REQUEST_FIELD_NOT_ALLOWED,
         'An Employee asks to change only their personal details',
       );
     }
-    if (Object.keys(change).length === 0 && !changesDocuments) {
+    if (Object.keys(change).length === 0 && !changesPapers) {
       throw new BusinessException(
         EmployeesErrorCode.CHANGE_REQUEST_EMPTY,
         'The request changes nothing',
       );
     }
-    // Refuses an official start that does not fit, before a Manager decides.
-    this.toContractColumns(current, change);
+    // Refuses dates that do not fit, before a Manager decides.
+    this.toHistoryColumns(employee, current, change);
     if (change.shiftEffectiveFrom !== undefined && change.shiftEffectiveFrom !== null) {
       refusePastShiftDate(change.shiftEffectiveFrom);
     }
@@ -127,12 +146,18 @@ export class ProfileChangeRequestService {
     const deleted = await this.findOwnDocuments(employeeId, deleteDocumentIds);
     const actorAccountId = await findAccountId(this.prisma, user);
     const added = await this.keepUploads(employeeId, addDocuments);
+    const ownChange = await this.prepareContractChange(employeeId, contractChange, change).catch(
+      async (error: unknown) => {
+        await this.deleteFiles(employeeId, added);
+        throw error;
+      },
+    );
     const request = await this.prisma
       .transaction(async () => {
         const created = await this.prisma.profileChangeRequest.create({
           data: {
             employeeId,
-            proposedValues: this.toStoredValues(change),
+            proposedValues: this.toStoredValues(change, ownChange),
             documents: {
               create: [
                 ...added.map((file) => ({ ...file, action: ProfileChangeDocumentAction.ADD })),
@@ -158,6 +183,9 @@ export class ProfileChangeRequestService {
           changes: [
             { field: 'status', old: null, new: created.status },
             ...this.listProposedChanges(current, change),
+            ...(ownChange === null
+              ? []
+              : [{ field: CONTRACT_CHANGE_KEY, old: null, new: ownChange.action }]),
             ...added.map(({ fileName }) => ({ field: 'document', old: null, new: fileName })),
             ...deleted.map(({ fileName }) => ({ field: 'document', old: fileName, new: null })),
           ],
@@ -167,6 +195,7 @@ export class ProfileChangeRequestService {
       .catch(async (error: unknown) => {
         // No request points at the files, so they would never be shown or deleted.
         await this.deleteFiles(employeeId, added);
+        await this.deleteProposedSignedCopy(employeeId, ownChange);
         // Another submit by the same employee won the race (the partial unique index).
         if (isUniqueViolation(error)) {
           throw new BusinessException(
@@ -193,7 +222,11 @@ export class ProfileChangeRequestService {
       await this.recordStatusChange(request, updated, actorAccountId, []);
       return updated;
     });
-    await this.deleteFilesAfterDecision(request, ProfileChangeDocumentAction.ADD);
+    await this.deleteFilesAfterDecision(
+      request,
+      ProfileChangeDocumentAction.ADD,
+      this.findProposedSignedCopyId(request),
+    );
     return this.profileChangeRequestQueries.toProfileChangeRequestDto(cancelled, false);
   }
 
@@ -207,7 +240,16 @@ export class ProfileChangeRequestService {
     // The profile may have changed since the request was sent.
     await this.employeesQueries.checkNationalId(request.employeeId, current, after);
     await this.employeesQueries.checkWorkFields(request.employeeId, change);
-    const contractColumns = this.toContractColumns(current, change);
+    const historyColumns = this.toHistoryColumns(request.employee, current, change);
+    const contractChange = readContractChange(request.proposedValues, this.cipher);
+    const removedSignedCopyId =
+      contractChange === null
+        ? null
+        : await this.contracts.checkChange(
+            request.employeeId,
+            contractChange,
+            this.toProposedProfile(change),
+          );
     const deleted = await this.findDocumentsToDelete(request);
     // Last of all checks: a refused approval must leave the login email as it was.
     if (change.workEmail !== undefined) {
@@ -230,9 +272,13 @@ export class ProfileChangeRequestService {
           request.employeeId,
           current,
           change,
-          contractColumns,
+          historyColumns,
           approver.accountId,
         );
+        // After the profile, whose new values the contract is checked against.
+        if (contractChange !== null) {
+          await this.contracts.applyChange(request.employeeId, contractChange, approver.accountId);
+        }
         for (const document of request.documents) {
           if (document.action === ProfileChangeDocumentAction.ADD) {
             await this.documents.addDocument(request.employeeId, document, approver.accountId);
@@ -261,7 +307,11 @@ export class ProfileChangeRequestService {
         }
         throw error;
       });
-    await this.deleteFilesAfterDecision(request, ProfileChangeDocumentAction.DELETE);
+    await this.deleteFilesAfterDecision(
+      request,
+      ProfileChangeDocumentAction.DELETE,
+      removedSignedCopyId,
+    );
     if (!selfApproved) {
       await this.notifyRequester(approved, null);
     }
@@ -288,7 +338,11 @@ export class ProfileChangeRequestService {
       ]);
       return updated;
     });
-    await this.deleteFilesAfterDecision(request, ProfileChangeDocumentAction.ADD);
+    await this.deleteFilesAfterDecision(
+      request,
+      ProfileChangeDocumentAction.ADD,
+      this.findProposedSignedCopyId(request),
+    );
     if (!isSelfApproval(approver, request.employeeId)) {
       await this.notifyRequester(rejected, input.reason);
     }
@@ -300,7 +354,7 @@ export class ProfileChangeRequestService {
     employeeId: string,
     current: ProfileChangeValues,
     change: ProfileChange,
-    contractColumns: Prisma.EmployeeUncheckedUpdateInput,
+    historyColumns: Prisma.EmployeeUncheckedUpdateInput,
     actorAccountId: string | null,
   ): Promise<void> {
     const { shiftId, shiftEffectiveFrom, ...profileChange } = change;
@@ -314,7 +368,7 @@ export class ProfileChangeRequestService {
           departmentId: change.departmentId,
           positionId: change.positionId,
           ...toEmployeeColumns(change, this.cipher),
-          ...contractColumns,
+          ...historyColumns,
         },
       });
       await this.auditLog.record({
@@ -386,16 +440,64 @@ export class ProfileChangeRequestService {
     }
   }
 
+  /** Keeps the signed copy and checks the change now, though a Manager decides only later. */
+  private async prepareContractChange(
+    employeeId: string,
+    input: ContractChangeInputDto | undefined,
+    change: ProfileChange,
+  ): Promise<ContractChange | null> {
+    if (input === undefined) {
+      return null;
+    }
+    const signedCopy =
+      input.signedCopy === undefined
+        ? null
+        : await this.contracts.keepSignedCopy(employeeId, input.signedCopy);
+    try {
+      const contractChange = toContractChange(input, signedCopy);
+      await this.contracts.checkChange(employeeId, contractChange, this.toProposedProfile(change));
+      return contractChange;
+    } catch (error) {
+      if (signedCopy !== null) {
+        await this.contracts.deleteSignedCopyFile(employeeId, signedCopy.fileId);
+      }
+      throw error;
+    }
+  }
+
+  private toProposedProfile(change: ProfileChange): ProposedProfile {
+    return {
+      startDate: change.startDate,
+      officialStartDate: change.officialStartDate,
+      priorDefiniteTerms:
+        change.priorDefiniteTerms === undefined ? undefined : Number(change.priorDefiniteTerms),
+    };
+  }
+
+  private async deleteProposedSignedCopy(
+    employeeId: string,
+    change: ContractChange | null,
+  ): Promise<void> {
+    const signedCopy = getProposedSignedCopy(change);
+    if (signedCopy !== null) {
+      await this.contracts.deleteSignedCopyFile(employeeId, signedCopy.fileId);
+    }
+  }
+
   /** A failed delete is logged: the decision stands, and the file goes with the profile. */
   private async deleteFilesAfterDecision(
     request: RequestWithDetails,
     action: ProfileChangeDocumentAction,
+    signedCopyFileId: string | null,
   ): Promise<void> {
     const files = request.documents
       .filter((document) => document.action === action)
       .map((document) => ({ id: document.documentId ?? document.id }));
     try {
       await this.deleteFiles(request.employeeId, files);
+      if (signedCopyFileId !== null) {
+        await this.contracts.deleteSignedCopyFile(request.employeeId, signedCopyFileId);
+      }
     } catch (error) {
       this.logger.writeLogEntry('error', {
         module: 'employees',
@@ -474,37 +576,56 @@ export class ProfileChangeRequestService {
     return request;
   }
 
-  private toContractColumns(
+  private findProposedSignedCopyId(request: ProfileChangeRequest): string | null {
+    const change = readContractChange(request.proposedValues, this.cipher);
+    return getProposedSignedCopy(change)?.fileId ?? null;
+  }
+
+  private toHistoryColumns(
+    employee: RequestWithDetails['employee'],
     current: ProfileChangeValues,
     change: ProfileChange,
   ): Prisma.EmployeeUncheckedUpdateInput {
-    if (
-      change.startDate === undefined &&
-      change.contractType === undefined &&
-      change.officialStartDate === undefined
-    ) {
-      return {};
-    }
-    const startDate = change.startDate ?? current.startDate;
-    const officialStartDate = resolveOfficialStart({
-      startDate,
-      contractType: change.contractType ?? current.contractType,
-      officialStartDate: change.officialStartDate,
-      before: current,
+    const before = {
+      startDate: current.startDate,
+      officialStartDate: current.officialStartDate,
+      priorDefiniteTerms: Number(current.priorDefiniteTerms),
+    };
+    const after = {
+      startDate: change.startDate ?? before.startDate,
+      officialStartDate:
+        change.officialStartDate === undefined
+          ? before.officialStartDate
+          : change.officialStartDate,
+      priorDefiniteTerms:
+        change.priorDefiniteTerms === undefined
+          ? before.priorDefiniteTerms
+          : Number(change.priorDefiniteTerms),
+    };
+    checkContractHistory(before, after, {
+      needsFirstContract: summarizeContracts(employee, employee.contracts).needsFirstContract,
+      firstContractStart: formatOptionalDay(employee.contracts.at(0)?.startDate ?? null),
     });
     return {
-      startDate: parseDay(startDate),
-      contractType: change.contractType,
-      officialStartDate: officialStartDate === null ? null : parseDay(officialStartDate),
+      startDate: parseDay(after.startDate),
+      officialStartDate:
+        after.officialStartDate === null ? null : parseDay(after.officialStartDate),
+      priorDefiniteTerms: after.priorDefiniteTerms,
     };
   }
 
-  private toStoredValues(change: ProfileChange): Prisma.InputJsonObject {
+  private toStoredValues(
+    change: ProfileChange,
+    contractChange: ContractChange | null,
+  ): Prisma.InputJsonObject {
     const stored: Record<string, string | null> = {};
     for (const field of listGivenFields(change)) {
       const value = change[field] ?? null;
       stored[field] =
         value !== null && ENCRYPTED_FIELDS.has(field) ? this.cipher.encrypt(value) : value;
+    }
+    if (contractChange !== null) {
+      stored[CONTRACT_CHANGE_KEY] = encryptContractChange(contractChange, this.cipher);
     }
     return stored;
   }

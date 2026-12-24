@@ -10,6 +10,11 @@ const FEATURE_ROUTES: Routes = [
       import('./features/employees/employees.routes').then((m) => m.EMPLOYEES_ROUTES),
   },
   {
+    path: 'contracts',
+    loadChildren: () =>
+      import('./features/employees/employees.routes').then((m) => m.CONTRACTS_ROUTES),
+  },
+  {
     path: 'departments',
     loadChildren: () =>
       import('./features/administration/administration.routes').then((m) => m.DEPARTMENTS_ROUTES),
@@ -91,6 +96,13 @@ const FEATURE_ROUTES: Routes = [
       ),
   },
   {
+    path: 'allowance-types',
+    loadChildren: () =>
+      import('./features/administration/administration.routes').then(
+        (m) => m.ALLOWANCE_TYPES_ROUTES,
+      ),
+  },
+  {
     path: 'policies',
     title: 'shell.menu.policies',
     canActivate: [roleGuard],
@@ -122,6 +134,13 @@ const FEATURE_ROUTES: Routes = [
         loadComponent: () =>
           import('./features/administration/pages/leave-settings-page').then(
             (m) => m.LeaveSettingsPage,
+          ),
+      },
+      {
+        path: 'allowance-types',
+        loadComponent: () =>
+          import('./features/administration/pages/allowance-types-page').then(
+            (m) => m.AllowanceTypesPage,
           ),
       },
     ],

@@ -8,6 +8,7 @@ import { type Approver, canEdit, canResign, isSelfApproval } from '@api/common/a
 import { findOwnEmployeeId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { type Role, hasHrPermissions } from '@api/common/auth/role';
+import { CONTRACT_SUMMARY_FIELDS, summarizeContracts } from '@api/common/contracts/contract-terms';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { findIdsByText } from '@api/common/database/text-search';
@@ -22,7 +23,7 @@ import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type SortColumns, buildOrderBy, sortItems } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
 import { Prisma } from '@api/generated/prisma/client';
-import type { Department, Employee, Position } from '@api/generated/prisma/client';
+import type { Contract, Department, Employee, Position } from '@api/generated/prisma/client';
 import { type AccountStatus, EmployeeStatus } from '@api/generated/prisma/enums';
 import type {
   EmployeeDto,
@@ -41,15 +42,24 @@ import {
 
 export const RESIGNED_RETENTION_YEARS = 5;
 
-export type EmployeeWithUnits = Employee & {
+export type EmployeeWithDetails = Employee & {
+  contracts: Pick<Contract, 'type' | 'startDate'>[];
+} & EmployeeWithUnits;
+
+type EmployeeWithUnits = Employee & {
   department: Pick<Department, 'name'>;
   position: Pick<Position, 'name'>;
 };
 
-export const UNIT_NAMES = {
+const UNIT_NAMES = {
   department: { select: { name: true } },
   position: { select: { name: true } },
 } as const;
+
+const EMPLOYEE_DETAILS = {
+  ...UNIT_NAMES,
+  contracts: { select: CONTRACT_SUMMARY_FIELDS, orderBy: { startDate: 'asc' } },
+} as const satisfies Prisma.EmployeeInclude;
 
 export interface EmployeeAccount {
   readonly id: string;
@@ -129,7 +139,7 @@ function getAccountFilter(
 }
 
 export function toEmployeeDto(
-  employee: EmployeeWithUnits,
+  employee: EmployeeWithDetails,
   details: PersonalDetails,
   account: EmployeeAccount | undefined,
   approver: Approver,
@@ -145,8 +155,8 @@ export function toEmployeeDto(
     positionId: employee.positionId,
     positionName: employee.position.name,
     startDate: formatDay(employee.startDate),
-    officialStartDate: formatOptionalDay(employee.officialStartDate),
-    contractType: employee.contractType,
+    ...summarizeContracts(employee, employee.contracts),
+    priorDefiniteTerms: employee.priorDefiniteTerms,
     status: employee.status,
     lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
     account: account ?? null,
@@ -350,10 +360,10 @@ export class EmployeesQueries {
     }
   }
 
-  async findEmployee(id: string): Promise<EmployeeWithUnits> {
+  async findEmployee(id: string): Promise<EmployeeWithDetails> {
     const employee = await this.prisma.employee.findUnique({
       where: { id },
-      include: UNIT_NAMES,
+      include: EMPLOYEE_DETAILS,
     });
     if (employee === null) {
       throw new NotFoundException('No such employee');

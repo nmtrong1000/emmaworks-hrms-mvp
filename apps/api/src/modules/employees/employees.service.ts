@@ -7,6 +7,7 @@ import {
   type AuditValue,
   listChanges,
 } from '@api/common/audit-log/audit-log.service';
+import { summarizeContracts } from '@api/common/contracts/contract-terms';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { formatDay, formatOptionalDay, getToday, parseDay } from '@api/common/datetime/date';
@@ -37,8 +38,11 @@ import {
   readPersonalDetails,
   toEmployeeColumns,
 } from '@api/modules/employees/helpers/personal-details';
-import { resolveOfficialStart } from '@api/modules/employees/helpers/contract';
-import { EmployeesQueries } from './employees.queries';
+import {
+  type ContractHistory,
+  checkContractHistory,
+} from '@api/modules/employees/helpers/contract-history';
+import { type EmployeeWithDetails, EmployeesQueries } from './employees.queries';
 
 const NO_PERSONAL_DETAILS: PersonalDetails = {
   dateOfBirth: null,
@@ -67,7 +71,7 @@ function toAuditSnapshot(
     positionId: employee.positionId,
     startDate: formatDay(employee.startDate),
     officialStartDate: formatOptionalDay(employee.officialStartDate),
-    contractType: employee.contractType,
+    priorDefiniteTerms: employee.priorDefiniteTerms,
     status: employee.status,
     lastWorkingDay: formatOptionalDay(employee.lastWorkingDay),
   };
@@ -91,12 +95,6 @@ export class EmployeesService {
     }
     const details = { ...NO_PERSONAL_DETAILS, ...pickPersonalDetails(input) };
     checkNationalIdFits(details);
-    const officialStartDate = resolveOfficialStart({
-      startDate: input.startDate,
-      contractType: input.contractType,
-      officialStartDate: input.officialStartDate,
-      before: null,
-    });
     await this.employeesQueries.refuseTakenNationalId(details.nationalIdNumber, null);
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
@@ -110,8 +108,6 @@ export class EmployeesService {
             departmentId: input.departmentId,
             positionId: input.positionId,
             startDate: parseDay(input.startDate),
-            officialStartDate: officialStartDate === null ? null : parseDay(officialStartDate),
-            contractType: input.contractType,
           },
         });
         await this.shifts.assignFirstShift(created, input.shiftId, actorAccountId);
@@ -156,13 +152,7 @@ export class EmployeesService {
     const change = pickPersonalDetails(input);
     const detailsAfter = { ...detailsBefore, ...change };
     await this.employeesQueries.checkNationalId(id, detailsBefore, detailsAfter);
-    const officialStartBefore = formatOptionalDay(before.officialStartDate);
-    const officialStartDate = resolveOfficialStart({
-      startDate: input.startDate ?? formatDay(before.startDate),
-      contractType: input.contractType ?? before.contractType,
-      officialStartDate: input.officialStartDate,
-      before: { contractType: before.contractType, officialStartDate: officialStartBefore },
-    });
+    const { startDate, officialStartDate, priorDefiniteTerms } = this.changeHistory(before, input);
     const actorAccountId = await findAccountId(this.prisma, actor);
     if (input.workEmail !== undefined && input.workEmail !== before.workEmail) {
       if (await this.employeesQueries.isLoginEmailTaken(input.workEmail, id)) {
@@ -181,9 +171,9 @@ export class EmployeesService {
             ...toEmployeeColumns(change, this.cipher),
             departmentId: input.departmentId,
             positionId: input.positionId,
-            startDate: input.startDate === undefined ? undefined : parseDay(input.startDate),
+            startDate: parseDay(startDate),
             officialStartDate: officialStartDate === null ? null : parseDay(officialStartDate),
-            contractType: input.contractType,
+            priorDefiniteTerms,
           },
         });
         await this.auditLog.record({
@@ -331,6 +321,25 @@ export class EmployeesService {
       );
     });
     return ids.length;
+  }
+
+  private changeHistory(employee: EmployeeWithDetails, input: UpdateEmployeeDto): ContractHistory {
+    const before: ContractHistory = {
+      startDate: formatDay(employee.startDate),
+      officialStartDate: formatOptionalDay(employee.officialStartDate),
+      priorDefiniteTerms: employee.priorDefiniteTerms,
+    };
+    const after: ContractHistory = {
+      startDate: input.startDate ?? before.startDate,
+      officialStartDate:
+        input.officialStartDate === undefined ? before.officialStartDate : input.officialStartDate,
+      priorDefiniteTerms: input.priorDefiniteTerms ?? before.priorDefiniteTerms,
+    };
+    checkContractHistory(before, after, {
+      needsFirstContract: summarizeContracts(employee, employee.contracts).needsFirstContract,
+      firstContractStart: formatOptionalDay(employee.contracts.at(0)?.startDate ?? null),
+    });
+    return after;
   }
 
   private async refuseNotAllowed(

@@ -65,11 +65,11 @@ test.describe('AC-4.01 HR keeps documents on a profile', () => {
       await page.goto(`/employees/${an.id}`);
     });
 
-    test('when HR uploads a contract, then it is listed', async ({ page }) => {
+    test('when HR uploads an ID card copy, then it is listed', async ({ page }) => {
       await page.getByRole('button', { name: 'Tải lên tài liệu' }).click();
       const dialog = page.getByRole('dialog');
       await dialog.getByRole('combobox', { name: 'Loại tài liệu' }).click();
-      await page.getByRole('option', { name: 'Hợp đồng lao động' }).click();
+      await page.getByRole('option', { name: 'Bản sao CCCD' }).click();
       await dialog.locator('input[type=file]').setInputFiles({
         name: 'hop-dong.pdf',
         mimeType: 'application/pdf',
@@ -205,22 +205,19 @@ test.describe('AC-4.07 HR changes their own profile through a request', () => {
       api.ownEmployeeId = own.id;
     });
 
-    test('when HR asks to change the contract of their own profile, then the request is sent', async ({
+    test('when HR asks to change the start date of their own profile, then the request is sent', async ({
       page,
     }) => {
       await page.goto('/profile');
 
-      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).first().click();
       const dialog = page.getByRole('dialog');
-      await dialog.getByLabel('Loại hợp đồng').click();
-      await page.getByRole('option', { name: 'Không xác định thời hạn' }).click();
-      await dialog.getByLabel('Ngày ký hợp đồng chính thức').fill(own.startDate);
+      await dialog.getByLabel('Ngày bắt đầu').fill('2027-02-01');
       await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
 
       await expect(page.getByText('Đã gửi yêu cầu, đang chờ duyệt.')).toBeVisible();
       expect(api.changeRequests[0].changes).toEqual([
-        { field: 'contractType', currentValue: own.contractType, proposedValue: 'INDEFINITE_TERM' },
-        { field: 'officialStartDate', currentValue: null, proposedValue: own.startDate },
+        { field: 'startDate', currentValue: own.startDate, proposedValue: '2027-02-01' },
       ]);
     });
   });

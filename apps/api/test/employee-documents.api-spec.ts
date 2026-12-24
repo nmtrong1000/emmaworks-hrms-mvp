@@ -50,7 +50,7 @@ function saveDocument(actor: Actor, id: string, uploadKey: string, fileName: str
     .http()
     .post(`/employees/${id}/documents`)
     .set('Authorization', actor.token)
-    .send({ uploadKey, type: 'LABOUR_CONTRACT', fileName });
+    .send({ uploadKey, type: 'ID_CARD_COPY', fileName });
 }
 
 async function uploadDocument(

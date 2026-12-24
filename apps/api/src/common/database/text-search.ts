@@ -7,6 +7,8 @@ interface SearchColumns {
   readonly positions: 'name';
   readonly shifts: 'name';
   readonly leave_types: 'name';
+  readonly allowance_types: 'name';
+  readonly contracts: 'number';
   readonly working_calendar_entries: 'name';
   readonly user_accounts: 'email';
   readonly employee_documents: 'file_name';

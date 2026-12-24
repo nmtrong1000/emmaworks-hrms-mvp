@@ -27,7 +27,7 @@ describe('AC-4.01 HR uploads documents to a profile', () => {
       const file = new File(['%PDF'], 'hop-dong.pdf', { type: 'application/pdf' });
 
       const result = firstValueFrom(
-        store.upload('e1', { type: 'LABOUR_CONTRACT', file, contentType: 'application/pdf' }),
+        store.upload('e1', { type: 'ID_CARD_COPY', file, contentType: 'application/pdf' }),
       );
       const form = http.expectOne(`${API}/employees/e1/document-uploads`);
       form.flush(
@@ -48,7 +48,7 @@ describe('AC-4.01 HR uploads documents to a profile', () => {
       });
       expect(added.request.body).toEqual({
         uploadKey: 'uploads/1',
-        type: 'LABOUR_CONTRACT',
+        type: 'ID_CARD_COPY',
         fileName: 'hop-dong.pdf',
       });
       await expect(result).resolves.toEqual({ id: 'd1' });

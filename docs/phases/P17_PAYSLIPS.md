@@ -7,31 +7,52 @@ status: planned
 
 This phase runs by [docs/WORKFLOW.md](../WORKFLOW.md).
 
-Each employee gets their payslip after HR locks the pay period, without asking HR.
+## Goal
 
-## Scope
+Today an employee has to ask HR how their pay was calculated. This phase gives each employee their payslip in the app and by email as soon as HR locks the pay period.
 
-**In:** In the Payroll module: payslip of each employee in the app, PDF with a password, email after the lock, corrected payslips sent again after a reopened period is locked.
+## In Scope
 
-**Out:** Payroll calculation, lock and reopen.
+- Own payslips in the app
+- Payslip as a PDF with a password
+- Email with the payslip after the lock
+- Corrected payslips sent again after a reopened period is locked
+
+## Out of Scope
+
+- Payroll calculation
+- Lock and reopen of a period
 
 ## Tasks
+
+### Database
+
+None.
+
+### API
+
+None.
+
+### Web
+
+None.
+
+### Infra
+
+None.
+
+### Docs
 
 None.
 
 ## Acceptance criteria
 
-| ID | Rule | Criterion | Example |
-| --- | --- | --- | --- |
+None.
 
 ## Decisions
 
 - Payroll is split into two phases: payroll and payslips. Reason: together they pass the limit of 15 acceptance criteria.
 - A library makes the password-protected PDFs, payslips are stored in S3 and sent through SES, at no noticeable cost; the library needs an ADR at DESIGN.
-
-## Deviations
-
-None.
 
 ## Verification
 

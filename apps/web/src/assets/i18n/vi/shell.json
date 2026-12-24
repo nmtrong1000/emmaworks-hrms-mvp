@@ -18,6 +18,7 @@
       "leaveCalendar": "Lịch nghỉ",
       "profile": "Hồ sơ của tôi",
       "employees": "Nhân viên",
+      "contracts": "Hợp đồng",
       "departments": "Phòng ban",
       "positions": "Chức vụ",
       "shifts": "Ca làm việc",
@@ -28,6 +29,7 @@
       "accounts": "Tài khoản",
       "calendar": "Lịch nghỉ lễ & làm bù",
       "leaveSettings": "Loại nghỉ phép",
+      "allowanceTypes": "Loại phụ cấp",
       "auditLog": "Nhật ký"
     },
     "footer": {

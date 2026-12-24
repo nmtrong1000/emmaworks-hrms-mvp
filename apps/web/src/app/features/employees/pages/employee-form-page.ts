@@ -1,4 +1,4 @@
-import { EMPLOYEE_STATUSES, CONTRACT_TYPES, GENDERS } from '@app/core/api/enums';
+import { EMPLOYEE_STATUSES, GENDERS } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,6 +33,7 @@ import { getErrorKey } from '@app/core/api/api-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { email, required } from '@app/shared/validators';
+import { EmployeeContracts } from '@app/features/employees/components/employee-contracts';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
 import { EmployeeLeaveBalance } from '@app/features/employees/components/employee-leave-balance';
 import { EmployeeShifts } from '@app/features/employees/components/employee-shifts';
@@ -49,7 +50,6 @@ import {
 import {
   EMPLOYEE_CODE_PATTERN,
   EMPLOYEE_STATUS_TONE,
-  type ContractType,
   type Employee,
   type Gender,
   PHONE_PATTERN,
@@ -69,6 +69,7 @@ import { ShiftsStore } from '@app/shared/services/shifts-store';
     EmployeeShifts,
     Busy,
     ServerError,
+    EmployeeContracts,
     EmployeeDocuments,
     IdentityBankFields,
     MatButtonModule,
@@ -100,8 +101,6 @@ export class EmployeeFormPage implements OnInit {
 
   readonly id = input<string>();
 
-  protected readonly contractTypes = Object.values(CONTRACT_TYPES);
-  protected readonly probation = CONTRACT_TYPES.PROBATION;
   protected readonly genders = Object.values(GENDERS);
   protected readonly employee = signal<Employee | null>(null);
   protected readonly busy = signal(false);
@@ -121,9 +120,13 @@ export class EmployeeFormPage implements OnInit {
     if (employee === null || employee.canEdit) {
       return null;
     }
-    return employee.isOwnProfile
-      ? 'employees.form.ownProfile'
-      : `employees.form.notEditable.${employee.account?.role === ROLES.MANAGER ? ROLES.MANAGER : ROLES.HR}`;
+    if (employee.isOwnProfile) {
+      return 'employees.form.ownProfile';
+    }
+    const role = employee.account?.role;
+    return role === ROLES.HR || role === ROLES.MANAGER
+      ? `employees.form.notEditable.${role}`
+      : 'employees.form.notEditable.other';
   });
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
@@ -138,8 +141,6 @@ export class EmployeeFormPage implements OnInit {
     departmentId: ['', required],
     positionId: ['', required],
     startDate: this.formBuilder.control<Date | null>(null, required),
-    contractType: this.formBuilder.control<ContractType | ''>('', required),
-    officialStartDate: this.formBuilder.control<Date | null>(null),
     shiftId: ['', required],
     identityBank: createIdentityBankGroup(this.formBuilder),
   });
@@ -192,8 +193,6 @@ export class EmployeeFormPage implements OnInit {
       departmentId: value.departmentId,
       positionId: value.positionId,
       startDate: value.startDate === null ? '' : toDay(value.startDate),
-      contractType: value.contractType === '' ? CONTRACT_TYPES.PROBATION : value.contractType,
-      officialStartDate: this.readOfficialStart(value.contractType, value.officialStartDate),
       ...readIdentityBank(value.identityBank),
     };
     const id = this.id();
@@ -310,9 +309,6 @@ export class EmployeeFormPage implements OnInit {
       departmentId: employee.departmentId,
       positionId: employee.positionId,
       startDate: fromDay(employee.startDate),
-      contractType: employee.contractType,
-      officialStartDate:
-        employee.officialStartDate === null ? null : fromDay(employee.officialStartDate),
       shiftId: '',
       identityBank: writeIdentityBank(employee),
     });
@@ -322,19 +318,6 @@ export class EmployeeFormPage implements OnInit {
       this.form.enable();
     }
     this.form.controls.shiftId.disable();
-  }
-
-  /**
-   * None on probation. Left empty, a new profile starts officially on its start date; an
-   * existing one keeps no date until HR enters it.
-   */
-  private readOfficialStart(
-    contractType: ContractType | '',
-    date: Date | null,
-  ): string | null | undefined {
-    if (contractType === CONTRACT_TYPES.PROBATION || contractType === '') return null;
-    if (date !== null) return toDay(date);
-    return this.isNew() ? undefined : null;
   }
 
   private notify(key: string): void {

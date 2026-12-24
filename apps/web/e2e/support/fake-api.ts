@@ -23,6 +23,12 @@ type LeaveType = Schemas['LeaveTypeDto'];
 type LeaveBalance = Schemas['LeaveBalanceDto'];
 type LeaveRequest = Schemas['LeaveRequestDto'];
 type Role = Schemas['Role'];
+type AllowanceType = Schemas['AllowanceTypeDto'];
+type Contract = Schemas['ContractDto'];
+type Appendix = Schemas['ContractAppendixDto'];
+type ContractForm = Schemas['ContractFormDto'];
+type AppendixForm = Schemas['SaveAppendixDto'];
+type ContractChange = NonNullable<ChangeRequest['contractChange']>;
 type LeaveDay = Schemas['LeaveDayDto'];
 type LeaveCalendarMonth = Schemas['LeaveCalendarMonthDto'];
 type Timesheet = Schemas['TimesheetDto'];
@@ -146,6 +152,10 @@ export class FakeApi {
   readonly documents: Document[] = [];
   readonly changeRequests: ChangeRequest[] = [];
   readonly shifts: Shift[] = [];
+  readonly allowanceTypes: AllowanceType[] = [];
+  readonly contracts: Contract[] = [];
+  /** The code with which the API refuses the next contract. */
+  contractError: string | null = null;
   readonly shiftAssignments: ShiftAssignment[] = [];
   readonly calendarEntries: CalendarEntry[] = [];
   readonly correctionRequests: CorrectionRequest[] = [];
@@ -295,7 +305,9 @@ export class FakeApi {
       positionId: position.id,
       positionName: position.name,
       startDate: '2027-03-01',
-      contractType: 'PROBATION',
+      contractType: null,
+      priorDefiniteTerms: 0,
+      needsFirstContract: false,
       status: 'ACTIVE',
       lastWorkingDay: null,
       nationalIdNumber: null,
@@ -336,7 +348,7 @@ export class FakeApi {
     const document: Document = {
       id: randomUUID(),
       employeeId,
-      type: 'LABOUR_CONTRACT',
+      type: 'OTHER',
       fileName,
       contentType: 'application/pdf',
       sizeBytes: 250_000,
@@ -346,10 +358,294 @@ export class FakeApi {
     return document;
   }
 
+  addAllowanceType(name: string, active = true): AllowanceType {
+    const type = { id: randomUUID(), name, active };
+    this.allowanceTypes.push(type);
+    return type;
+  }
+
+  addContract(employee: Employee, fields: Partial<Contract> = {}): Contract {
+    const terms = {
+      jobTitle: 'Nhân viên kinh doanh',
+      salary: '12000000',
+      allowances: [],
+    };
+    const contract: Contract = {
+      id: randomUUID(),
+      employeeId: employee.id,
+      employeeCode: employee.code,
+      employeeName: employee.fullName,
+      number: '001/2027/HĐLĐ',
+      type: 'DEFINITE_TERM',
+      startDate: '2027-01-04',
+      endDate: '2028-01-03',
+      effectiveEndDate: fields.endDate === undefined ? '2028-01-03' : fields.endDate,
+      legalException: null,
+      status: 'IN_EFFECT',
+      ...terms,
+      currentTerms: terms,
+      signedCopy: null,
+      appendices: [],
+      canEdit: this.canEdit(employee.id),
+      isOwn: employee.id === this.ownEmployeeId,
+      ...fields,
+    };
+    this.contracts.unshift(contract);
+    return contract;
+  }
+
+  addAppendix(contract: Contract, fields: Partial<Appendix> = {}): Appendix {
+    const { jobTitle, salary, allowances } = contract;
+    const appendix: Appendix = {
+      id: randomUUID(),
+      effectiveFrom: '2027-02-01',
+      otherTerms: null,
+      signedCopy: null,
+      ...{ jobTitle, salary, allowances },
+      ...fields,
+    };
+    contract.appendices.unshift(appendix);
+    return appendix;
+  }
+
+  private nameAllowances(allowances: ContractForm['allowances']): Contract['allowances'] {
+    return allowances.map(({ allowanceTypeId, amount }) => ({
+      allowanceTypeId,
+      allowanceTypeName: this.allowanceTypes.find(({ id }) => id === allowanceTypeId)?.name ?? '',
+      amount,
+    }));
+  }
+
+  private handleContracts(
+    route: Route,
+    method: string,
+    url: URL,
+    parts: (string | undefined)[],
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    const [id, resource, subId] = parts;
+    if (id === 'allowance-types') {
+      return this.handleAllowanceTypes(route, method, resource, subId, body);
+    }
+    if (id === 'next-number') {
+      const year = url.searchParams.get('year') ?? '';
+      const count = this.contracts.filter(({ number }) => number.includes(`/${year}/`)).length;
+      return ok(route, { number: `${String(count + 1).padStart(3, '0')}/${year}/HĐLĐ` });
+    }
+    if (id === 'employees') {
+      const q = (url.searchParams.get('q') ?? '').toLowerCase();
+      return page(
+        route,
+        this.employees
+          .map((employee) => this.withRights(employee))
+          .filter(({ status }) => status === 'ACTIVE')
+          .filter(({ canEdit, isOwnProfile }) => canEdit || isOwnProfile)
+          .filter(({ code, fullName }) => `${code} ${fullName}`.toLowerCase().includes(q))
+          .map((employee): Schemas['ContractEmployeeDto'] => ({
+            id: employee.id,
+            code: employee.code,
+            fullName: employee.fullName,
+            departmentName: employee.departmentName,
+            positionName: employee.positionName,
+            isOwn: employee.isOwnProfile,
+            latestContract:
+              this.contracts.find(({ employeeId }) => employeeId === employee.id) ?? null,
+          })),
+      );
+    }
+    if (id === 'signed-copy-uploads') {
+      return this.createUpload(route, body);
+    }
+    if (method === 'GET' && id === undefined) {
+      const employeeId = url.searchParams.get('employeeId');
+      const statuses = url.searchParams.getAll('status');
+      return page(
+        route,
+        this.contracts
+          .filter((item) => employeeId === null || item.employeeId === employeeId)
+          .filter(({ status }) => statuses.length === 0 || statuses.includes(status))
+          .map((item): Schemas['ContractListItemDto'] => ({
+            id: item.id,
+            employeeId: item.employeeId,
+            employeeCode: item.employeeCode,
+            employeeName: item.employeeName,
+            number: item.number,
+            type: item.type,
+            startDate: item.startDate,
+            effectiveEndDate: item.effectiveEndDate,
+            status: item.status,
+            isSigned: item.signedCopy !== null,
+          })),
+      );
+    }
+    if (method === 'POST' && id === undefined) {
+      const { employeeId, ...form } = body as Schemas['CreateContractDto'];
+      const error = this.contracts.some(({ number }) => number === form.number)
+        ? 'CONTRACTS_NUMBER_TAKEN'
+        : this.contractError;
+      if (error !== null) {
+        return fail(route, 422, error);
+      }
+      const employee = this.employees.find((item) => item.id === employeeId);
+      if (employee === undefined) {
+        return fail(route, 404, 'NOT_FOUND');
+      }
+      employee.contractType = form.type;
+      employee.needsFirstContract = false;
+      const allowances = this.nameAllowances(form.allowances);
+      return ok(route, this.addContract(employee, { ...form, allowances }), 201);
+    }
+    const contract = this.contracts.find((item) => item.id === id);
+    if (contract === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (resource === 'appendices') {
+      return this.handleAppendices(route, method, contract, parts.slice(2), body);
+    }
+    if (resource === 'attach-signed-copy' || resource === 'signed-copy') {
+      return this.handleSignedCopy(route, method, contract, body);
+    }
+    if (method === 'GET') {
+      return ok(route, contract);
+    }
+    if (method === 'PATCH') {
+      const form = body as ContractForm;
+      Object.assign(contract, form, { allowances: this.nameAllowances(form.allowances) });
+      return ok(route, contract);
+    }
+    this.contracts.splice(this.contracts.indexOf(contract), 1);
+    return route.fulfill({ status: 204, headers: CORS });
+  }
+
+  private handleAppendices(
+    route: Route,
+    method: string,
+    contract: Contract,
+    [appendixId, resource]: (string | undefined)[],
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    const form = body as AppendixForm;
+    if (method === 'POST' && appendixId === undefined) {
+      const allowances = this.nameAllowances(form.allowances);
+      this.addAppendix(contract, { ...form, allowances });
+      return ok(route, contract, 201);
+    }
+    const appendix = contract.appendices.find(({ id }) => id === appendixId);
+    if (appendix === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    if (resource === 'attach-signed-copy' || resource === 'signed-copy') {
+      return this.handleSignedCopy(route, method, appendix, body, contract);
+    }
+    if (method === 'PATCH') {
+      Object.assign(appendix, form, { allowances: this.nameAllowances(form.allowances) });
+      return ok(route, contract);
+    }
+    contract.appendices.splice(contract.appendices.indexOf(appendix), 1);
+    return ok(route, contract);
+  }
+
+  private handleSignedCopy(
+    route: Route,
+    method: string,
+    paper: Contract | Appendix,
+    body: Record<string, unknown>,
+    contract: Contract | Appendix = paper,
+  ): Promise<void> {
+    if (method === 'GET') {
+      return ok(route, { url: `${S3}/${paper.id}`, expiresAt: new Date().toISOString() });
+    }
+    paper.signedCopy =
+      method === 'DELETE'
+        ? null
+        : {
+            fileName: String(body['fileName']),
+            sizeBytes: this.uploadedFiles.get(String(body['uploadKey'])) ?? 0,
+            uploadedAt: new Date().toISOString(),
+          };
+    return ok(route, contract);
+  }
+
+  private handleOwnContracts(route: Route, parts: string[]): Promise<void> {
+    if (parts.length === 0) {
+      return page(
+        route,
+        this.contracts.filter(({ employeeId }) => employeeId === this.ownEmployeeId),
+      );
+    }
+    if (parts.length === 1) {
+      const contract = this.contracts.find(({ id }) => id === parts[0]);
+      return contract === undefined || contract.employeeId !== this.ownEmployeeId
+        ? fail(route, 404, 'NOT_FOUND')
+        : ok(route, contract);
+    }
+    const paperId = parts[1] === 'appendices' ? parts[2] : parts[0];
+    return ok(route, { url: `${S3}/${paperId}`, expiresAt: new Date().toISOString() });
+  }
+
+  private handleAllowanceTypes(
+    route: Route,
+    method: string,
+    id: string | undefined,
+    action: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (method === 'GET') {
+      return page(route, this.allowanceTypes);
+    }
+    const name = String(body['name']);
+    if (action === undefined && this.allowanceTypes.some((item) => item.name === name)) {
+      return fail(route, 409, 'CONFLICT');
+    }
+    if (id === undefined) {
+      return ok(route, this.addAllowanceType(name), 201);
+    }
+    const type = this.allowanceTypes.find((item) => item.id === id);
+    if (type === undefined) {
+      return fail(route, 404, 'NOT_FOUND');
+    }
+    Object.assign(type, action === undefined ? { name } : { active: action === 'activate' });
+    return ok(route, type);
+  }
+
+  private toContractChange({
+    action,
+    contractId,
+    appendixId,
+    contract: form,
+    appendix,
+    signedCopy,
+  }: Schemas['ContractChangeInputDto']): ContractChange {
+    const contract = this.contracts.find(({ id }) => id === contractId);
+    return {
+      action,
+      contractId: contractId ?? null,
+      appendixId: appendixId ?? null,
+      contractNumber: contract?.number ?? form?.number ?? null,
+      currentContract:
+        action === 'UPDATE_CONTRACT' || action === 'DELETE_CONTRACT' ? (contract ?? null) : null,
+      proposedContract:
+        form === undefined ? null : { ...form, allowances: this.nameAllowances(form.allowances) },
+      currentAppendix: contract?.appendices.find(({ id }) => id === appendixId) ?? null,
+      proposedAppendix:
+        appendix === undefined
+          ? null
+          : { ...appendix, allowances: this.nameAllowances(appendix.allowances) },
+      signedCopy:
+        signedCopy === undefined
+          ? null
+          : {
+              fileName: signedCopy.fileName,
+              sizeBytes: this.uploadedFiles.get(signedCopy.uploadKey) ?? 0,
+            },
+    };
+  }
+
   addChangeRequest(
     employee: Employee,
     changes: Partial<Record<ProfileChangeField, string | null>>,
     documents: ChangeRequest['documents'] = [],
+    contractChange: ChangeRequest['contractChange'] = null,
   ): ChangeRequest {
     const request: ChangeRequest = {
       id: randomUUID(),
@@ -363,6 +659,7 @@ export class FakeApi {
         proposedValue: this.nameValue(field, value),
       })),
       documents,
+      contractChange,
       rejectionReason: null,
       createdAt: new Date().toISOString(),
       decidedAt: null,
@@ -389,12 +686,17 @@ export class FakeApi {
       shift,
       addDocuments = [],
       deleteDocumentIds = [],
+      contractChange,
+      priorDefiniteTerms,
       ...fields
     } = body as Schemas['CreateProfileChangeRequestDto'];
     return this.addChangeRequest(
       own,
       {
         ...fields,
+        ...(priorDefiniteTerms === undefined
+          ? {}
+          : { priorDefiniteTerms: String(priorDefiniteTerms) }),
         ...(shift === undefined
           ? {}
           : { shiftId: shift.shiftId, shiftEffectiveFrom: shift.effectiveFrom }),
@@ -417,6 +719,7 @@ export class FakeApi {
             sizeBytes,
           })),
       ],
+      contractChange === undefined ? null : this.toContractChange(contractChange),
     );
   }
 
@@ -525,7 +828,12 @@ export class FakeApi {
     const body = readBody(request);
 
     switch (module) {
+      case 'contracts':
+        return this.handleContracts(route, method, url, rest, body);
       case 'me':
+        if (rest[0] === 'contracts') {
+          return this.handleOwnContracts(route, rest.slice(1));
+        }
         return this.handleMe(route, method, url, rest[0], rest[1], rest[2], body);
       case 'employees':
         return this.handleEmployeesModule(route, method, url, rest, body);
@@ -933,7 +1241,7 @@ export class FakeApi {
     if (resource === 'document-uploads') {
       return this.createUpload(route, body);
     }
-    if (action === 'documents') {
+    if (action === 'documents' || action === 'contract-signed-copy') {
       return ok(route, { url: `${S3}/${String(id)}`, expiresAt: new Date().toISOString() });
     }
     if (method === 'GET') {
@@ -1187,7 +1495,7 @@ export class FakeApi {
     if (request === undefined) {
       return fail(route, 404, 'NOT_FOUND');
     }
-    if (action === 'documents') {
+    if (action === 'documents' || action === 'contract-signed-copy') {
       return ok(route, { url: `${S3}/${request.id}`, expiresAt: new Date().toISOString() });
     }
     if (request.status !== 'PENDING') {

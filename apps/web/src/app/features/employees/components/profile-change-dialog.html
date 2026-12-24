@@ -118,28 +118,6 @@
           <mat-error [appServerError]="form.controls.startDate" />
         </mat-form-field>
         <mat-form-field>
-          <mat-label>{{ 'employees.fields.contractType' | translate }}</mat-label>
-          <mat-select formControlName="contractType">
-            @for (type of contractTypes; track type) {
-              <mat-option [value]="type">{{ 'enums.ContractType.' + type | translate }}</mat-option>
-            }
-          </mat-select>
-          <mat-error [appServerError]="form.controls.contractType" />
-        </mat-form-field>
-        @if (form.controls.contractType.value !== probation) {
-          <mat-form-field>
-            <mat-label>{{ 'employees.fields.officialStartDate' | translate }}</mat-label>
-            <input matInput [matDatepicker]="officialPicker" formControlName="officialStartDate" />
-            <mat-datepicker-toggle matIconSuffix [for]="officialPicker" />
-            <mat-datepicker #officialPicker />
-            <mat-hint>yyyy-MM-dd</mat-hint>
-            @if (form.controls.officialStartDate.hasError('matDatepickerParse')) {
-              <mat-error>{{ 'validation.date' | translate }}</mat-error>
-            }
-            <mat-error [appServerError]="form.controls.officialStartDate" />
-          </mat-form-field>
-        }
-        <mat-form-field>
           <mat-label>{{ 'employees.fields.shift' | translate }}</mat-label>
           <mat-select formControlName="shiftId">
             <mat-option value="">{{ 'employees.profile.keepShift' | translate }}</mat-option>
