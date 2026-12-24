@@ -61,6 +61,11 @@ async function pickEmployee(page: Page, name: string): Promise<void> {
   await page.getByRole('main').getByRole('link', { name }).click();
 }
 
+/** Clicks the whole field: on a phone the label can cover the middle of the empty select. */
+async function openJobGroups(form: Locator): Promise<void> {
+  await form.locator('mat-form-field', { hasText: 'Nhóm công việc' }).click();
+}
+
 async function fillTerms(form: Locator): Promise<void> {
   await form.getByLabel('Lương').fill('12.000.000');
 }
@@ -94,7 +99,7 @@ test.describe('AC-14.01 HR creates a contract with a proposed number', () => {
       const form = await openNewContract(page, 'Nguyễn Văn An', 'Thử việc', '2027-01-04');
       await expect(form.getByLabel('Số hợp đồng', { exact: true })).toHaveValue('001/2027/HĐLĐ');
       await form.getByLabel('Ngày kết thúc').fill('2027-03-04');
-      await form.getByRole('combobox', { name: 'Nhóm công việc' }).click();
+      await openJobGroups(form);
       await page.getByRole('option', { name: /60 ngày/ }).click();
       await form.getByRole('button', { name: 'Thêm phụ cấp' }).click();
       await pick(page, form.getByRole('combobox', { name: 'Loại phụ cấp' }), 'Ăn trưa');
@@ -284,7 +289,7 @@ test.describe('AC-14.04 the probation limits', () => {
       addAn();
       form = await openNewContract(page, 'An', 'Thử việc', '2027-01-04');
       await form.getByLabel('Ngày kết thúc').fill('2027-03-05');
-      await form.getByRole('combobox', { name: 'Nhóm công việc' }).click();
+      await openJobGroups(form);
       await page.getByRole('option', { name: /60 ngày/ }).click();
     });
 
