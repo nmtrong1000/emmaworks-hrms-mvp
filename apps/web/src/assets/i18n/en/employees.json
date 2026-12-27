@@ -161,7 +161,9 @@
         "amount": "Amount",
         "effectiveFrom": "Applies from",
         "otherTerms": "Other terms"
-      }
+      },
+      "downloadWordFile": "Download Word file",
+      "appendixTemplateMissing": "There is no appendix template yet. Ask Admin to upload one."
     },
     "profile": {
       "title": "My profile",

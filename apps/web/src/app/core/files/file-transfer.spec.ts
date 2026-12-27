@@ -49,4 +49,28 @@ describe('FileTransfer', () => {
       await expect(result).rejects.toEqual(new ApiError('UPLOAD_FAILED', 0));
     });
   });
+
+  describe('given a tag map to save', () => {
+    it('when it is saved, then the browser downloads it as JSON under the given name', () => {
+      const blobs: Blob[] = [];
+      const names: string[] = [];
+      URL.createObjectURL = (blob: Blob) => {
+        blobs.push(blob);
+        return 'blob:tag-map';
+      };
+      URL.revokeObjectURL = () => undefined;
+      const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        names.push(this.download);
+      });
+
+      files.saveJson('tag-map.json', { version: 1 });
+      click.mockRestore();
+
+      expect(names).toEqual(['tag-map.json']);
+      expect(blobs.map(({ type }) => type)).toEqual(['application/json']);
+      expect(blobs[0]?.size).toBe(JSON.stringify({ version: 1 }, null, 2).length);
+    });
+  });
 });

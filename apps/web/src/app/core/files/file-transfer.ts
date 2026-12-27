@@ -35,4 +35,15 @@ export class FileTransfer {
     link.rel = 'noopener';
     link.click();
   }
+
+  saveJson(fileName: string, content: unknown): void {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' }),
+    );
+    const link = this.document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 }

@@ -2,7 +2,7 @@ import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@app/core/api/enums';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { DataTable } from '@app/shared/components/data-table';
@@ -31,6 +31,7 @@ const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 export class AuditLogPage {
   private readonly api = inject(ApiClient);
   private readonly datePipe = inject(DatePipe);
+  private readonly translate = inject(TranslateService);
 
   private readonly lookups = toSignal(
     forkJoin([
@@ -103,7 +104,10 @@ export class AuditLogPage {
   }
 
   /** An old or new value; values of employee profile changes come as null and are not shown. */
-  protected formatValue(value: AuditLogEntry['changes'][number]['old']): string {
+  protected formatValue(field: string, value: AuditLogEntry['changes'][number]['old']): string {
+    if (field === 'templateKind') {
+      return String(this.translate.instant(`enums.ContractTemplateKind.${String(value)}`));
+    }
     if (typeof value === 'string' && DATE_TIME.test(value)) {
       return this.datePipe.transform(value) ?? value;
     }

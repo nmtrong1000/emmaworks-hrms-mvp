@@ -32,13 +32,13 @@
             @if (change.old === null) {
               <span class="muted">{{ 'common.none' | translate }}</span>
             } @else {
-              {{ formatValue(change.old) }}
+              {{ formatValue(change.field, change.old) }}
             }
             →
             @if (change.new === null) {
               <span class="muted">{{ 'common.none' | translate }}</span>
             } @else {
-              {{ formatValue(change.new) }}
+              {{ formatValue(change.field, change.new) }}
             }
           </span>
         }

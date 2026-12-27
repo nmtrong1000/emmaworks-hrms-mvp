@@ -1,0 +1,48 @@
+<div class="page-head">
+  <h1>{{ 'administration.templates.title' | translate }}</h1>
+</div>
+
+<app-data-table [table]="table" [isClickable]="true">
+  <button
+    *appCell="'kind' of table; let template"
+    type="button"
+    class="row-link row-name"
+    [attr.aria-label]="getUploadTitle(template)"
+    (click)="upload(template)"
+  >
+    {{ 'enums.ContractTemplateKind.' + template.kind | translate }}
+  </button>
+  <ng-container *appCell="'file' of table; let template">
+    @if (template.file; as file) {
+      <span class="cell-text">{{ file.fileName }}</span>
+      <p class="cell-note">
+        {{ 'administration.templates.uploadedAt' | translate }} {{ file.uploadedAt | date }}
+      </p>
+    } @else {
+      <span class="muted">{{ 'administration.templates.none' | translate }}</span>
+    }
+  </ng-container>
+  <ng-container *appCell="'actions' of table; let template">
+    @if (template.file !== null) {
+      <button
+        mat-icon-button
+        type="button"
+        [matMenuTriggerFor]="menu"
+        [disabled]="busy()"
+        [attr.aria-label]="'common.actions.label' | translate"
+      >
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="download(template.kind)">
+          <mat-icon>download</mat-icon>
+          <span>{{ 'administration.templates.download' | translate }}</span>
+        </button>
+        <button mat-menu-item type="button" (click)="downloadTrial(template.kind)">
+          <mat-icon>preview</mat-icon>
+          <span>{{ 'administration.templates.try' | translate }}</span>
+        </button>
+      </mat-menu>
+    }
+  </ng-container>
+</app-data-table>

@@ -103,12 +103,33 @@ const FEATURE_ROUTES: Routes = [
       ),
   },
   {
+    path: 'company-details',
+    loadChildren: () =>
+      import('./features/administration/administration.routes').then(
+        (m) => m.COMPANY_DETAILS_ROUTES,
+      ),
+  },
+  {
+    path: 'contract-templates',
+    loadChildren: () =>
+      import('./features/administration/administration.routes').then(
+        (m) => m.CONTRACT_TEMPLATES_ROUTES,
+      ),
+  },
+  {
     path: 'policies',
     title: 'shell.menu.policies',
     canActivate: [roleGuard],
     data: allowRoles(ROLES.HR, ROLES.MANAGER),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'departments' },
+      { path: '', pathMatch: 'full', redirectTo: 'company-details' },
+      {
+        path: 'company-details',
+        loadComponent: () =>
+          import('./features/administration/pages/company-details-page').then(
+            (m) => m.CompanyDetailsPage,
+          ),
+      },
       {
         path: 'departments',
         loadComponent: () =>

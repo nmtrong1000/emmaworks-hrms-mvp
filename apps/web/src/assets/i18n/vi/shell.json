@@ -30,7 +30,9 @@
       "calendar": "Lịch nghỉ lễ & làm bù",
       "leaveSettings": "Loại nghỉ phép",
       "allowanceTypes": "Loại phụ cấp",
-      "auditLog": "Nhật ký"
+      "auditLog": "Nhật ký",
+      "companyDetails": "Thông tin công ty",
+      "contractTemplates": "Mẫu hợp đồng"
     },
     "footer": {
       "copyright": "© {year} Emmaworks HRMS",

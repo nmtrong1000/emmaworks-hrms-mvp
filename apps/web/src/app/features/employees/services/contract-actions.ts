@@ -2,7 +2,7 @@ import { DestroyRef, Injectable, Injector, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { type Observable, Subject, filter, map, switchMap } from 'rxjs';
-import { getErrorKey } from '@app/core/api/api-error';
+import { ApiError, getErrorKey } from '@app/core/api/api-error';
 import { CONTRACT_CHANGE_ACTIONS } from '@app/core/api/enums';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
@@ -75,6 +75,31 @@ export class ContractActions {
         },
         error: (error: unknown) => {
           this.fail(error);
+        },
+      });
+  }
+
+  /** Its error is a toast: the button of an appendix can be far below the notice of the page. */
+  downloadWordFile(paper: PaperId): void {
+    this.busy.set(true);
+    this.store
+      .downloadWordFile(paper)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          const isAppendixTemplateMissing =
+            paper.appendixId !== null &&
+            error instanceof ApiError &&
+            error.code === 'CONTRACTS_TEMPLATE_MISSING';
+          this.notifier.showError(
+            isAppendixTemplateMissing
+              ? 'employees.contracts.appendixTemplateMissing'
+              : getErrorKey(error),
+          );
         },
       });
   }

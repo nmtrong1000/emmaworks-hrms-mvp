@@ -94,6 +94,13 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     group: 'admin',
   },
   {
+    path: 'company-details',
+    label: 'shell.menu.companyDetails',
+    icon: 'domain',
+    roles: [ROLES.ADMIN],
+    group: 'admin',
+  },
+  {
     path: 'departments',
     label: 'shell.menu.departments',
     icon: 'account_tree',
@@ -132,6 +139,13 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     path: 'allowance-types',
     label: 'shell.menu.allowanceTypes',
     icon: 'payments',
+    roles: [ROLES.ADMIN],
+    group: 'admin',
+  },
+  {
+    path: 'contract-templates',
+    label: 'shell.menu.contractTemplates',
+    icon: 'description',
     roles: [ROLES.ADMIN],
     group: 'admin',
   },

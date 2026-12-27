@@ -34,6 +34,19 @@
   }
 </ng-template>
 
+<ng-template #wordFile let-paper let-id="id">
+  @if (!isOwn() && paper.signedCopy === null) {
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="actions.busy()"
+      (click)="actions.downloadWordFile(id)"
+    >
+      {{ 'employees.contracts.downloadWordFile' | translate }}
+    </button>
+  }
+</ng-template>
+
 @let current = state();
 @let number = current.kind === 'loaded' ? current.value.contract.number : '';
 <app-breadcrumb
@@ -62,6 +75,12 @@
         *ngTemplateOutlet="
           buttons;
           context: { $implicit: listContractActions(shown, 'head'), shown }
+        "
+      />
+      <ng-container
+        *ngTemplateOutlet="
+          wordFile;
+          context: { $implicit: contract, id: { contractId: contract.id, appendixId: null } }
         "
       />
       @if (shown.mode !== 'view') {
@@ -171,12 +190,23 @@
             }
           "
         />
-        <ng-container
-          *ngTemplateOutlet="
-            buttons;
-            context: { $implicit: listAppendixActions(shown, appendix), shown }
-          "
-        />
+        <div class="paper-actions">
+          <ng-container
+            *ngTemplateOutlet="
+              wordFile;
+              context: {
+                $implicit: appendix,
+                id: { contractId: contract.id, appendixId: appendix.id },
+              }
+            "
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              buttons;
+              context: { $implicit: listAppendixActions(shown, appendix), shown }
+            "
+          />
+        </div>
       </section>
     }
   }

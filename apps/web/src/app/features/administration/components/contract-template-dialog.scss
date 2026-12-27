@@ -1,0 +1,17 @@
+.file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.file-input {
+  display: none;
+}
+.file-name {
+  overflow-wrap: anywhere;
+}
+.file-error {
+  margin: 8px 0 0;
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-body-small);
+}

@@ -21,6 +21,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/administration/company-details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the company details */
+        get: operations["AdministrationController_getCompanyDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save the company details */
+        patch: operations["AdministrationController_saveCompanyDetails"];
+        trace?: never;
+    };
     "/administration/departments": {
         parameters: {
             query?: never;
@@ -614,6 +632,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/contracts/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the Word template of each contract type and of appendices */
+        get: operations["ContractsController_listTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/template-uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a 5-minute form to upload a template to S3 (step 1 of 2) */
+        post: operations["ContractsController_createTemplateUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/templates/{kind}/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use an uploaded file and its tag map as the template of a kind (step 2 of 2) */
+        post: operations["ContractsController_replaceTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/templates/{kind}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the two files of a template as uploaded, the Word file as a 5-minute link */
+        get: operations["ContractsController_getTemplateDownloadUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/templates/{kind}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fill a template in with made-up data and get a link to the file */
+        post: operations["ContractsController_tryTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contracts/next-number": {
         parameters: {
             query?: never;
@@ -700,6 +803,40 @@ export interface paths {
         head?: never;
         /** Edit a contract without a signed copy */
         patch: operations["ContractsController_updateContract"];
+        trace?: never;
+    };
+    "/contracts/{id}/make-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fill the template in with an unsigned contract and get a link */
+        post: operations["ContractsController_makeContractFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{id}/appendices/{appendixId}/make-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fill the template in with an unsigned appendix and get a link */
+        post: operations["ContractsController_makeAppendixFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/contracts/{id}/attach-signed-copy": {
@@ -1790,6 +1927,25 @@ export interface components {
             error: components["schemas"]["ErrorBodyDto"];
             meta: components["schemas"]["ResponseMetaDto"];
         };
+        CompanyDetailsDto: {
+            name: string | null;
+            taxCode: string | null;
+            address: string | null;
+            legalRepresentative: string | null;
+            legalRepresentativeTitle: string | null;
+        };
+        SaveCompanyDetailsDto: {
+            /** @example Công ty TNHH Emmaworks */
+            name: string;
+            /** @example 0101234567 */
+            taxCode: string;
+            /** @example 12 Lý Thường Kiệt, Hà Nội */
+            address: string;
+            /** @example Trần Văn Hùng */
+            legalRepresentative: string;
+            /** @example Giám đốc */
+            legalRepresentativeTitle: string;
+        };
         DepartmentDto: {
             /** Format: uuid */
             id: string;
@@ -1912,7 +2068,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "CREATE" | "UPDATE" | "DELETE";
         /** @enum {string} */
-        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY" | "ATTENDANCE_RECORD" | "CORRECTION_REQUEST" | "OVERTIME_REQUEST" | "LEAVE_TYPE" | "LEAVE_ENTITLEMENT" | "LEAVE_REQUEST" | "ALLOWANCE_TYPE" | "CONTRACT" | "CONTRACT_APPENDIX";
+        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY" | "ATTENDANCE_RECORD" | "CORRECTION_REQUEST" | "OVERTIME_REQUEST" | "LEAVE_TYPE" | "LEAVE_ENTITLEMENT" | "LEAVE_REQUEST" | "ALLOWANCE_TYPE" | "CONTRACT" | "CONTRACT_APPENDIX" | "COMPANY_DETAILS" | "CONTRACT_TEMPLATE";
         AuditChangeDto: {
             /** @example positionId */
             field: string;
@@ -2297,6 +2453,60 @@ export interface components {
             /** @example Ăn trưa */
             name: string;
         };
+        /** @enum {string} */
+        ContractTemplateKind: "PROBATION" | "DEFINITE_TERM" | "INDEFINITE_TERM" | "APPENDIX";
+        ContractTemplateFileDto: {
+            /** @example thu-viec.docx */
+            fileName: string;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        ContractTemplateDto: {
+            kind: components["schemas"]["ContractTemplateKind"];
+            /** @description Null: no template yet. */
+            file: components["schemas"]["ContractTemplateFileDto"] | null;
+        };
+        SignedCopyUploadDto: {
+            /** @example uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c */
+            uploadKey: string;
+            /** Format: uri */
+            url: string;
+            /** @description Form fields to post with the file, before it. */
+            fields: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        CreateTemplateUploadDto: {
+            /** @example thu-viec.docx */
+            fileName: string;
+        };
+        ReplaceTemplateDto: {
+            /** @example thu-viec.docx */
+            fileName: string;
+            uploadKey: string;
+            /** @description The content of `tag-map.json`, made together with the Word file. */
+            tagMap: {
+                [key: string]: unknown;
+            };
+        };
+        TemplateDownloadDto: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @description The content of `tag-map.json`; the link is only for the Word file. */
+            tagMap: {
+                [key: string]: unknown;
+            };
+        };
+        SignedCopyDownloadLinkDto: {
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
         NextContractNumberDto: {
             /** @example 012/2027/HĐLĐ */
             number: string;
@@ -2320,18 +2530,6 @@ export interface components {
             /** @description True for the logged-in user, whose contract is a request. */
             isOwn: boolean;
             latestContract: components["schemas"]["LatestContractDto"] | null;
-        };
-        SignedCopyUploadDto: {
-            /** @example uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c */
-            uploadKey: string;
-            /** Format: uri */
-            url: string;
-            /** @description Form fields to post with the file, before it. */
-            fields: {
-                [key: string]: string;
-            };
-            /** Format: date-time */
-            expiresAt: string;
         };
         CreateSignedCopyUploadDto: {
             /** @example hop-dong-NV001.pdf */
@@ -2489,12 +2687,6 @@ export interface components {
             /** @example hop-dong-NV001.pdf */
             fileName: string;
             uploadKey: string;
-        };
-        SignedCopyDownloadLinkDto: {
-            /** Format: uri */
-            url: string;
-            /** Format: date-time */
-            expiresAt: string;
         };
         SaveAppendixDto: {
             /** @example Nhân viên kinh doanh */
@@ -3268,6 +3460,72 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["HealthDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_getCompanyDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CompanyDetailsDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdministrationController_saveCompanyDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCompanyDetailsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CompanyDetailsDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };
@@ -4956,6 +5214,178 @@ export interface operations {
             };
         };
     };
+    ContractsController_listTemplates: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractTemplateDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_createTemplateUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTemplateUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyUploadDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_replaceTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["ContractTemplateKind"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceTemplateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContractTemplateDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_getTemplateDownloadUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["ContractTemplateKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TemplateDownloadDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_tryTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["ContractTemplateKind"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyDownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     ContractsController_getNextNumber: {
         parameters: {
             query: {
@@ -5212,6 +5642,73 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ContractDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_makeContractFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyDownloadLinkDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    ContractsController_makeAppendixFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                appendixId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SignedCopyDownloadLinkDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

@@ -24,6 +24,9 @@ type LeaveBalance = Schemas['LeaveBalanceDto'];
 type LeaveRequest = Schemas['LeaveRequestDto'];
 type Role = Schemas['Role'];
 type AllowanceType = Schemas['AllowanceTypeDto'];
+type CompanyDetails = Schemas['CompanyDetailsDto'];
+type ContractTemplate = Schemas['ContractTemplateDto'];
+type TemplateKind = ContractTemplate['kind'];
 type Contract = Schemas['ContractDto'];
 type Appendix = Schemas['ContractAppendixDto'];
 type ContractForm = Schemas['ContractFormDto'];
@@ -126,13 +129,18 @@ function page(route: Route, items: readonly unknown[]): Promise<void> {
   });
 }
 
-function fail(route: Route, status: number, code: string): Promise<void> {
+function fail(
+  route: Route,
+  status: number,
+  code: string,
+  details: readonly { field: string; code: string }[] = [],
+): Promise<void> {
   return route.fulfill({
     status,
     headers: CORS,
     contentType: 'application/json',
     body: JSON.stringify({
-      error: { code, message: code, details: [] },
+      error: { code, message: code, details },
       meta: { requestId: randomUUID() },
     }),
   });
@@ -154,6 +162,23 @@ export class FakeApi {
   readonly shifts: Shift[] = [];
   readonly allowanceTypes: AllowanceType[] = [];
   readonly contracts: Contract[] = [];
+  companyDetails: CompanyDetails = {
+    name: null,
+    taxCode: null,
+    address: null,
+    legalRepresentative: null,
+    legalRepresentativeTitle: null,
+  };
+  readonly templates: ContractTemplate[] = (
+    ['PROBATION', 'DEFINITE_TERM', 'INDEFINITE_TERM', 'APPENDIX'] as const
+  ).map((kind) => ({
+    kind,
+    file: null,
+  }));
+  /** Why the API refuses the next templates, and the fields it names. */
+  templateRefusal: { readonly code: string; readonly fields: readonly string[] } | null = null;
+  /** What Admin sent as the tag map of the last template. */
+  sentTagMap: unknown = null;
   /** The code with which the API refuses the next contract. */
   contractError: string | null = null;
   readonly shiftAssignments: ShiftAssignment[] = [];
@@ -364,6 +389,18 @@ export class FakeApi {
     return type;
   }
 
+  addTemplate(kind: TemplateKind, fileName: string): void {
+    Object.assign(this.getTemplate(kind), {
+      file: { fileName, uploadedAt: new Date().toISOString() },
+    });
+  }
+
+  private getTemplate(kind: string): ContractTemplate {
+    const template = this.templates.find((item) => item.kind === kind);
+    if (template === undefined) throw new Error(`No template kind ${kind}`);
+    return template;
+  }
+
   addContract(employee: Employee, fields: Partial<Contract> = {}): Contract {
     const terms = {
       jobTitle: 'Nhân viên kinh doanh',
@@ -426,6 +463,9 @@ export class FakeApi {
     const [id, resource, subId] = parts;
     if (id === 'allowance-types') {
       return this.handleAllowanceTypes(route, method, resource, subId, body);
+    }
+    if (id === 'templates' || id === 'template-uploads') {
+      return this.handleTemplates(route, method, resource, subId, body);
     }
     if (id === 'next-number') {
       const year = url.searchParams.get('year') ?? '';
@@ -499,6 +539,9 @@ export class FakeApi {
     if (contract === undefined) {
       return fail(route, 404, 'NOT_FOUND');
     }
+    if (resource === 'make-file') {
+      return this.makeFile(route, contract.type, contract);
+    }
     if (resource === 'appendices') {
       return this.handleAppendices(route, method, contract, parts.slice(2), body);
     }
@@ -534,6 +577,9 @@ export class FakeApi {
     if (appendix === undefined) {
       return fail(route, 404, 'NOT_FOUND');
     }
+    if (resource === 'make-file') {
+      return this.makeFile(route, 'APPENDIX', appendix);
+    }
     if (resource === 'attach-signed-copy' || resource === 'signed-copy') {
       return this.handleSignedCopy(route, method, appendix, body, contract);
     }
@@ -564,6 +610,48 @@ export class FakeApi {
             uploadedAt: new Date().toISOString(),
           };
     return ok(route, contract);
+  }
+
+  private makeFile(route: Route, kind: TemplateKind, paper: Contract | Appendix): Promise<void> {
+    return this.getTemplate(kind).file === null
+      ? fail(route, 422, 'CONTRACTS_TEMPLATE_MISSING')
+      : ok(route, { url: `${S3}/exports/${paper.id}`, expiresAt: new Date().toISOString() });
+  }
+
+  private handleTemplates(
+    route: Route,
+    method: string,
+    kind: string | undefined,
+    action: string | undefined,
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    if (kind === undefined) {
+      return method === 'GET' ? page(route, this.templates) : this.createUpload(route, body);
+    }
+    const template = this.getTemplate(kind);
+    if (action !== 'replace') {
+      const folder = action === 'try' ? 'exports' : 'contract-templates';
+      return ok(route, {
+        url: `${S3}/${folder}/${kind}`,
+        expiresAt: new Date().toISOString(),
+        tagMap: { version: 1, tags: {} },
+      });
+    }
+    if (!this.uploadedFiles.has(String(body['uploadKey']))) {
+      return fail(route, 422, 'CONTRACTS_TEMPLATE_INVALID');
+    }
+    if (this.templateRefusal !== null) {
+      const { code, fields } = this.templateRefusal;
+      return fail(
+        route,
+        422,
+        code,
+        fields.map((field) => ({ field, code: 'unknownField' })),
+      );
+    }
+    this.sentTagMap = body['tagMap'];
+    this.addTemplate(template.kind, String(body['fileName']));
+    return ok(route, template);
   }
 
   private handleOwnContracts(route: Route, parts: string[]): Promise<void> {
@@ -873,6 +961,11 @@ export class FakeApi {
     body: Record<string, unknown>,
   ): Promise<void> {
     switch (resource) {
+      case 'company-details':
+        if (method === 'PATCH') {
+          Object.assign(this.companyDetails, body);
+        }
+        return ok(route, this.companyDetails);
       case 'departments':
         return this.handleDepartments(route, method, id, body);
       case 'positions':

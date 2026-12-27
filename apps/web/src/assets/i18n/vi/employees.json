@@ -161,7 +161,9 @@
         "amount": "Số tiền",
         "effectiveFrom": "Áp dụng từ ngày",
         "otherTerms": "Nội dung khác"
-      }
+      },
+      "downloadWordFile": "Tải file Word",
+      "appendixTemplateMissing": "Chưa có mẫu phụ lục. Hãy nhờ Quản trị tải mẫu lên."
     },
     "profile": {
       "title": "Hồ sơ của tôi",

@@ -175,7 +175,9 @@
       "LEAVE_REQUEST": "yêu cầu nghỉ phép",
       "ALLOWANCE_TYPE": "loại phụ cấp",
       "CONTRACT": "hợp đồng",
-      "CONTRACT_APPENDIX": "phụ lục hợp đồng"
+      "CONTRACT_APPENDIX": "phụ lục hợp đồng",
+      "COMPANY_DETAILS": "thông tin công ty",
+      "CONTRACT_TEMPLATE": "mẫu hợp đồng"
     },
     "DocumentType": {
       "ID_CARD_COPY": "Bản sao CCCD",
@@ -245,6 +247,12 @@
     "ProfileChangeDocumentAction": {
       "ADD": "Thêm",
       "DELETE": "Xoá"
+    },
+    "ContractTemplateKind": {
+      "PROBATION": "Thử việc",
+      "DEFINITE_TERM": "Xác định thời hạn",
+      "INDEFINITE_TERM": "Không xác định thời hạn",
+      "APPENDIX": "Phụ lục"
     }
   },
   "errors": {
@@ -349,7 +357,11 @@
     "ATTENDANCE_NOT_EDITABLE": "Bạn không có quyền xử lý chấm công của người này.",
     "LEAVE_NOT_EDITABLE": "Bạn không có quyền xử lý phép của người này.",
     "EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED": "Bạn chỉ gửi được yêu cầu đổi thông tin cá nhân.",
-    "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "Tài liệu cần xoá không còn trên hồ sơ. Hãy từ chối yêu cầu này."
+    "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "Tài liệu cần xoá không còn trên hồ sơ. Hãy từ chối yêu cầu này.",
+    "CONTRACTS_TEMPLATE_INVALID": "Không đọc được mẫu: tệp Word phải là .docx, không có macro, tối đa 5 MB, và tag-map.json phải do công cụ tạo mẫu xuất ra.",
+    "CONTRACTS_TEMPLATE_MISMATCH": "Hai tệp không khớp nhau. Hãy chọn tag-map.json được tạo cùng lúc với tệp Word này.",
+    "CONTRACTS_TEMPLATE_FIELD_UNKNOWN": "Mẫu có trường hệ thống không có dữ liệu: {names}",
+    "CONTRACTS_TEMPLATE_MISSING": "Chưa có mẫu cho loại hợp đồng này. Hãy nhờ Quản trị tải mẫu lên."
   },
   "validation": {
     "invalid": "Giá trị không hợp lệ.",

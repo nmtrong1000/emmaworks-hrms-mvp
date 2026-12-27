@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+dl {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+dt {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
