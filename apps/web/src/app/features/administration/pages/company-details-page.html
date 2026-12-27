@@ -20,18 +20,20 @@
     @if (canEdit) {
       <app-company-details-form [details]="current.value" />
     } @else {
-      <dl class="form-card">
-        @for (field of fields; track field.name) {
-          <div>
-            <dt>{{ 'administration.company.fields.' + field.name | translate }}</dt>
-            @if (current.value[field.name]; as value) {
-              <dd>{{ value }}</dd>
-            } @else {
-              <dd class="muted">{{ 'administration.company.missing' | translate }}</dd>
-            }
-          </div>
-        }
-      </dl>
+      <section class="form-card">
+        <dl class="details">
+          @for (field of fields; track field.name) {
+            <div [class.whole-row]="field.name === 'address'">
+              <dt>{{ 'administration.company.fields.' + field.name | translate }}</dt>
+              @if (current.value[field.name]; as value) {
+                <dd>{{ value }}</dd>
+              } @else {
+                <dd class="muted">{{ 'administration.company.missing' | translate }}</dd>
+              }
+            </div>
+          }
+        </dl>
+      </section>
     }
   }
 }
