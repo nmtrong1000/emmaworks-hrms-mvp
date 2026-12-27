@@ -711,6 +711,50 @@ export const API_ROUTES: readonly ApiRoute[] = [
     path: '/me/profile-change-requests/:id/contract-signed-copy/download-url',
     roles: ['HR', 'MANAGER'],
   },
+  {
+    module: 'administration',
+    method: 'GET',
+    path: '/administration/company-details',
+    roles: ['ADMIN', 'HR', 'MANAGER'],
+  },
+  {
+    module: 'administration',
+    method: 'PATCH',
+    path: '/administration/company-details',
+    roles: ['ADMIN'],
+  },
+  { module: 'contracts', method: 'GET', path: '/contracts/templates', roles: ['ADMIN'] },
+  { module: 'contracts', method: 'POST', path: '/contracts/template-uploads', roles: ['ADMIN'] },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/templates/:kind/replace',
+    roles: ['ADMIN'],
+  },
+  {
+    module: 'contracts',
+    method: 'GET',
+    path: '/contracts/templates/:kind/download-url',
+    roles: ['ADMIN'],
+  },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/templates/:kind/try',
+    roles: ['ADMIN'],
+  },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/:id/make-file',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'contracts',
+    method: 'POST',
+    path: '/contracts/:id/appendices/:appendixId/make-file',
+    roles: ['HR', 'MANAGER'],
+  },
 ];
 
 export const API_MODULES = [...new Set(API_ROUTES.map(({ module }) => module))];

@@ -18,6 +18,7 @@ export class BusinessException extends HttpException {
   constructor(
     readonly code: string,
     message: string,
+    readonly details: readonly ValidationErrorDetailDto[] = [],
   ) {
     super(message, HttpStatus.UNPROCESSABLE_ENTITY);
   }
@@ -66,7 +67,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         status: exception.getStatus(),
         code: exception.code,
         message: exception.message,
-        details: [],
+        details: exception.details,
       };
     }
     if (exception instanceof HttpException && exception.getStatus() < 500) {

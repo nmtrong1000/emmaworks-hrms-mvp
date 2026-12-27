@@ -129,9 +129,6 @@ function toSignedCopyColumns(signedCopy: KeptSignedCopy | null) {
 }
 
 /** One text per set of terms, whatever the order of the allowances. */
-/** Stands in until the address of the company is one of its settings. */
-const TEMPORARY_WORKPLACE = 'Hà Nội';
-
 function describeTerms(terms: SaveContractTermsDto): string {
   return JSON.stringify([terms.jobTitle, terms.salary, describeAllowances(terms)]);
 }
@@ -815,7 +812,6 @@ export class ContractService {
       sequence,
       effectiveFrom: parseDay(effectiveFrom),
       jobTitle: terms.jobTitle,
-      workplace: TEMPORARY_WORKPLACE,
       salary: this.cipher.encrypt(terms.salary),
       otherTerms,
       ...toSignedCopyColumns(signedCopy),

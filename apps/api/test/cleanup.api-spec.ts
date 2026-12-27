@@ -147,7 +147,6 @@ describe('AC-3.09 the clean-up job deletes old personal data', () => {
               sequence: 0,
               effectiveFrom: day,
               jobTitle: 'Kế toán',
-              workplace: 'Hà Nội',
               salary: 'encrypted',
               signedCopyFileId: fileId,
             },

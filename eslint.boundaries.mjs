@@ -60,7 +60,14 @@ const moduleArrows = {
 
 // The module that writes each Prisma model; only its services do. Queries of any module read any.
 const modelOwners = {
-  administration: ['department', 'position', 'shift', 'userAccount', 'workingCalendarEntry'],
+  administration: [
+    'companyDetails',
+    'department',
+    'position',
+    'shift',
+    'userAccount',
+    'workingCalendarEntry',
+  ],
   employees: [
     'employee',
     'employeeDocument',
@@ -70,7 +77,13 @@ const modelOwners = {
   ],
   attendance: ['attendanceRecord', 'correctionRequest', 'overtimeRequest'],
   leave: ['leaveType', 'leaveEntitlement', 'leaveRequest'],
-  contracts: ['allowanceType', 'contract', 'contractVersion', 'contractAllowance'],
+  contracts: [
+    'allowanceType',
+    'contract',
+    'contractVersion',
+    'contractAllowance',
+    'contractTemplate',
+  ],
   common: ['auditLogEntry'],
 };
 

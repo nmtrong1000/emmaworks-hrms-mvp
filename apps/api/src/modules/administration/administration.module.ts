@@ -3,6 +3,8 @@ import { AdministrationController } from './administration.controller';
 import { AdministrationQueries } from './administration.queries';
 import { AdministrationService } from './administration.service';
 import { CognitoUserDirectory, UserDirectory } from './adapter/user-directory';
+import { CompanyDetailsQueries } from './company-details.queries';
+import { CompanyDetailsService } from './company-details.service';
 import { DepartmentQueries } from './department.queries';
 import { DepartmentService } from './department.service';
 import { PositionQueries } from './position.queries';
@@ -19,6 +21,8 @@ import { WorkingCalendarService } from './working-calendar.service';
     AdministrationQueries,
     WorkingCalendarService,
     WorkingCalendarQueries,
+    CompanyDetailsService,
+    CompanyDetailsQueries,
     DepartmentService,
     DepartmentQueries,
     PositionService,
