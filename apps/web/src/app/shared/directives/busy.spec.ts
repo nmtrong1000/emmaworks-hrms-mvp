@@ -17,9 +17,14 @@ describe('Busy', () => {
   let button: HTMLButtonElement;
 
   beforeEach(() => {
+    jest.useFakeTimers();
     fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
     button = fixture.debugElement.query(By.css('button')).nativeElement as HTMLButtonElement;
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   describe('given the button is idle', () => {
@@ -30,10 +35,26 @@ describe('Busy', () => {
       expect(button.getAttribute('aria-busy')).toBeNull();
     });
   });
-  describe('given the button is busy', () => {
+  describe('given the answer comes within 300 ms', () => {
+    it('when the button was busy, then no spinner ever shows', () => {
+      fixture.componentInstance.busy.set(true);
+      fixture.detectChanges();
+      jest.advanceTimersByTime(299);
+      expect(button.querySelector('mat-progress-spinner')).toBeNull();
+      expect(button.getAttribute('aria-busy')).toBe('true');
+
+      fixture.componentInstance.busy.set(false);
+      fixture.detectChanges();
+      jest.advanceTimersByTime(1000);
+
+      expect(button.querySelector('mat-progress-spinner')).toBeNull();
+    });
+  });
+  describe('given the button is busy for 300 ms', () => {
     beforeEach(() => {
       fixture.componentInstance.busy.set(true);
       fixture.detectChanges();
+      jest.advanceTimersByTime(300);
     });
 
     it('when it shows, then a spinner comes before the label and the label stays', () => {
