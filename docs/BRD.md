@@ -1,7 +1,7 @@
 ---
-version: 14
+version: 15
 status: active
-date: 2026-12-24
+date: 2026-12-25
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -37,7 +37,7 @@ Emmaworks does only these jobs, and does them simply.
 
 | Role | Who | What they do |
 | --- | --- | --- |
-| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (company details, departments, positions, shifts, public holidays, leave types, allowance types). System administrator, not an employee |
+| **Admin** | Company owner or office manager (1–2 people) | Manages user accounts and roles, company settings (company details, departments, positions, shifts, public holidays, leave types, allowance types) and the Word templates of contracts. System administrator, not an employee |
 | **HR** | HR staff (1–3 people) | Manages employee records and contracts, assigns shifts, reviews attendance, approves requests, exports monthly reports, runs payroll |
 | **Manager** | Director or head of the company (1–2 people) | Everything HR does, for the whole company. Approves every request, those of HR users and their own included |
 | **Employee** | Every staff member | Views own profile, contracts and documents, checks in and out, views own timesheet and payslips, requests leave, overtime and corrections |
@@ -96,9 +96,9 @@ Rules:
 - Leave calendar: a month with who is off, the public holidays, the make-up working days and the birthdays of employees.
 
 ### 4.4 Contracts
-- Contracts of each employee: probation, definite term, indefinite term, each with its job title, workplace, salary, allowances, appendices and signed copies. HR manages them; the employee views their own and downloads the signed copies but cannot change them.
+- Contracts of each employee: probation, definite term, indefinite term, each with its job title, salary, allowances, appendices and signed copies. HR manages them; the employee views their own and downloads the signed copies but cannot change them.
 - Allowance types, set by Admin.
-- Word templates, uploaded by HR. The system fills one in and makes the contract or appendix file (`.docx`).
+- Word templates, uploaded by Admin. From one, HR gets the contract or appendix file (`.docx`), filled in by the system.
 - **Scan from file:** HR fills the contract and appendix forms from the signed paper (5.10).
 - The module gives the contract type and the official contract start date of an employee to the other modules. The profile only shows them.
 
@@ -122,7 +122,9 @@ Rules:
 | Assign shifts to employees | – | ✓² | ✓³ | – |
 | View audit log | ✓ | – | – | – |
 | Create / edit employee profiles, documents | – | ✓² | ✓³ | – |
-| Create / edit contracts and appendices, contract templates | – | ✓² | ✓³ | – |
+| Manage contract templates | ✓ | – | – | – |
+| Create / edit contracts and appendices | – | ✓² | ✓³ | – |
+| Download contract and appendix files (`.docx`) | – | ✓ | ✓ | – |
 | View own contracts | – | ✓ | ✓ | ✓ |
 | View all employees | ✓ (name and email only) | ✓ | ✓ | – |
 | View own profile and documents | – | ✓ | ✓ | ✓ |
@@ -235,7 +237,7 @@ Rules:
 
 ### 5.8 Contracts
 - **Steps:** an employee moves through probation, then definite term, then indefinite term (Labour Code 2019, Art. 20 and 24). Each step has its own contract.
-- **Contract:** contract number, type, start date, end date (none for indefinite term), job title, workplace, salary and allowances. The job title is filled in from the position on the profile; a later change of the profile does not change the contract, nor the other way round. An allowance is a type from the list Admin sets, with a monthly amount.
+- **Contract:** contract number, type, start date, end date (none for indefinite term), job title, salary and allowances. The workplace of every contract is the company address. The job title is filled in from the position on the profile; a later change of the profile does not change the contract, nor the other way round. An allowance is a type from the list Admin sets, with a monthly amount.
 - **Contract number:** made from a pattern, such as `012/2027/HĐLĐ`; HR can change it.
 - **Profile:** the contract in effect sets the employee's contract type. The first contract that is not probation sets the official contract start date. Nobody edits these two on the profile.
 - **No contract yet:** a new profile has no contract type until HR enters a contract. The employee can check in.
@@ -247,8 +249,14 @@ Rules:
 - **Legal exception:** HR can mark a contract as an exception to the definite-term limits, with its reason: older worker, foreign worker or union officer (Art. 149, 151 and 177). The system then does not refuse it.
 - **No overlap:** a new contract that starts before the current one ends closes the current one on the day before. For example, probation runs to 30 April and a definite-term contract starts on 15 April: probation ends on 14 April.
 - **Signed copy:** after both sides sign on paper, HR uploads a scan of the paper to the contract or appendix. HR can edit or delete it only until then; after that, terms change through an appendix. Deleting a wrong signed copy unlocks it again, and the audit log records it.
-- **Appendix:** HR enters the changed terms and the date they apply from: job title, workplace, salary, allowances, or any other change as text. An appendix does not change the dates of the contract (Art. 22).
-- **Templates:** HR uploads one Word template with placeholders per contract type and one for appendices, and can replace them at any time. The system fills in the company, employee and contract data; HR may edit the `.docx` before printing.
+- **Appendix:** HR enters the changed terms and the date they apply from: job title, salary, allowances, or any other change as text. An appendix does not change the dates of the contract (Art. 22).
+  - Only a contract with a signed copy gets an appendix; before that, HR edits the contract itself.
+  - A contract has at most one appendix without a signed copy: HR edits or deletes it, or uploads its signed copy, before adding the next one.
+- **Templates:** Admin uploads one Word template per contract type and one for appendices, and can replace them at any time. A template is made once from the company's own form, outside the system, and comes as two files: the Word file, and the list of what goes into each of its blanks.
+  - Two files that do not belong together are refused, and so is a template that asks for data the system does not have. Admin can download a trial file filled with made-up data.
+- **Contract files:** HR downloads the `.docx` of a contract or appendix that has no signed copy yet, filled in with the company, employee and contract data of that moment, and may edit it before printing.
+  - Where data is missing, the dots of the form stay. The file of an appendix holds only the terms it changes.
+  - Amounts can be in numbers and in words; a date fills one blank, 01/07/2027, or three: the day, the month and the year.
 - **After the end date:** the system never changes the contract type on its own, even though the law does after 30 days of work without a new contract (Art. 20).
 
 ### 5.9 Payroll
@@ -306,6 +314,13 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 15 — 2026-12-25
+
+- **Contract templates:** Admin, not HR, uploads the Word templates. A template is made outside the system and uploaded as two files, and Admin checks it with a trial file.
+- **Contract files:** HR downloads them only until the contract or appendix is signed. The file of an appendix holds only the terms it changes.
+- **Workplace:** a contract or appendix no longer has a workplace of its own; it is the company address.
+- **Appendix:** only a signed contract gets one, and only one at a time waits for its signed copy.
 
 ### Version 14 — 2026-12-24
 
