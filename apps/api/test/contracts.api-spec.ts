@@ -20,6 +20,7 @@ interface Contract extends Terms {
   readonly endDate: string | null;
   readonly effectiveEndDate: string | null;
   readonly status: string;
+  readonly probationJobGroup: string | null;
   readonly currentTerms: Terms;
   readonly signedCopy: { fileName: string; sizeBytes: number; uploadedAt: string } | null;
   readonly appendices: Appendix[];
@@ -199,6 +200,7 @@ describe('AC-14.01 HR creates a contract with a proposed number', () => {
           startDate: '2027-01-04',
           endDate: '2027-03-04',
           effectiveEndDate: '2027-03-04',
+          probationJobGroup: 'COLLEGE_LEVEL',
           legalException: null,
           status: 'IN_EFFECT',
           ...terms,
@@ -467,19 +469,22 @@ describe('AC-14.04 the probation limits', () => {
       expect(readError(response).code).toBe('CONTRACTS_PROBATION_REPEATED');
     });
 
-    it('when Lan changes only the salary, then no job group is needed', async () => {
+    it('when Lan opens it again, then its job group is still there', async () => {
       await send('patch', contract.id, { salary: '13000000' }).expect(200);
+
+      expect((await list())[0]?.probationJobGroup).toBe('COLLEGE_LEVEL');
     });
 
-    it('when Lan changes the end date without the job group, then it is refused', async () => {
-      const response = await send('patch', contract.id, { endDate: '2027-02-05' }).expect(400);
+    it('when Lan removes the job group, then it is refused', async () => {
+      const response = await send('patch', contract.id, { probationJobGroup: null }).expect(400);
 
       expect(readError(response).details[0].field).toBe('probationJobGroup');
     });
 
-    it('when Lan makes it too long for the job group, then it is refused', async () => {
-      const body = { endDate: '2027-03-05', probationJobGroup: 'COLLEGE_LEVEL' };
-
+    it.each([
+      ['too long for its job group', { endDate: '2027-03-05' }],
+      ['of a job group with a shorter limit', { probationJobGroup: 'INTERMEDIATE_LEVEL' }],
+    ])('when Lan makes it %s, then it is refused', async (_what, body) => {
       const response = await send('patch', contract.id, body).expect(422);
 
       expect(readError(response).code).toBe('CONTRACTS_PROBATION_TOO_LONG');

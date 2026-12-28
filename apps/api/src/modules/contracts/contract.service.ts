@@ -38,16 +38,17 @@ import {
   getExpiry,
 } from './contract.queries';
 import { ContractsErrorCode } from './contracts.errors';
-import type { ContractChange, ContractForm, KeptSignedCopy } from './dto/contract-change.dto';
+import type { ContractChange, KeptSignedCopy } from './dto/contract-change.dto';
 import {
   type AttachSignedCopyDto,
   type ContractDto,
+  type ContractFormDto,
   type CreateContractDto,
   type CreateSignedCopyUploadDto,
-  SIGNED_COPY_CONTENT_TYPES,
-  SIGNED_COPY_MAX_BYTES,
   type SaveAppendixDto,
   type SaveContractTermsDto,
+  SIGNED_COPY_CONTENT_TYPES,
+  SIGNED_COPY_MAX_BYTES,
   type SignedCopyContentType,
   type SignedCopyUploadDto,
   type UpdateContractDto,
@@ -70,13 +71,13 @@ export interface ProposedProfile {
 type CheckedChange =
   | {
       readonly kind: 'add-contract';
-      readonly form: ContractForm;
+      readonly form: ContractFormDto;
       readonly signedCopy: KeptSignedCopy | null;
     }
   | {
       readonly kind: 'update-contract';
       readonly contract: ContractWithVersions;
-      readonly form: ContractForm;
+      readonly form: ContractFormDto;
       readonly signedCopy: KeptSignedCopy | null;
     }
   | { readonly kind: 'delete-contract'; readonly contract: ContractWithVersions }
@@ -148,12 +149,13 @@ function toTermsSnapshot(terms: SaveContractTermsDto): Record<string, AuditValue
   };
 }
 
-function toContractSnapshot(form: ContractForm): Record<string, AuditValue> {
+function toContractSnapshot(form: ContractFormDto): Record<string, AuditValue> {
   return {
     contractNumber: form.number,
     contractType: form.type,
     startDate: form.startDate,
     endDate: form.endDate,
+    probationJobGroup: form.probationJobGroup,
     legalException: form.legalException,
     ...toTermsSnapshot(form),
   };
@@ -234,7 +236,7 @@ export class ContractService {
     const given = Object.fromEntries(
       Object.entries(input).filter(([, value]) => value !== undefined),
     );
-    const contract: ContractForm = { ...before, ...given };
+    const contract: ContractFormDto = { ...before, ...given };
     await this.save(
       employeeId,
       { action: 'UPDATE_CONTRACT', contractId: id, contract, signedCopy: null },
@@ -468,7 +470,7 @@ export class ContractService {
 
   private async checkContract(
     employee: EmployeeWithContracts,
-    form: ContractForm,
+    form: ContractFormDto,
     before: ContractWithVersions | null,
     proposed: ProposedProfile,
   ): Promise<void> {
@@ -791,12 +793,13 @@ export class ContractService {
     return before === after ? [] : [{ field: 'signedCopy', old: before, new: after }];
   }
 
-  private toContractColumns(form: ContractForm) {
+  private toContractColumns(form: ContractFormDto) {
     return {
       number: form.number,
       type: form.type,
       startDate: parseDay(form.startDate),
       endDate: form.endDate === null ? null : parseDay(form.endDate),
+      probationJobGroup: form.probationJobGroup,
       legalException: form.legalException,
     };
   }
@@ -824,12 +827,13 @@ export class ContractService {
     };
   }
 
-  private readContractForm(contract: ContractWithVersions): ContractForm {
+  private readContractForm(contract: ContractWithVersions): Readonly<ContractFormDto> {
     return {
       number: contract.number,
       type: contract.type,
       startDate: formatDay(contract.startDate),
       endDate: formatOptionalDay(contract.endDate),
+      probationJobGroup: contract.probationJobGroup,
       legalException: contract.legalException,
       ...readContractTerms(getContractVersion(contract), this.cipher),
     };

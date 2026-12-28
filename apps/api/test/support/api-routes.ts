@@ -733,8 +733,8 @@ export const API_ROUTES: readonly ApiRoute[] = [
   },
   {
     module: 'contracts',
-    method: 'GET',
-    path: '/contracts/templates/:kind/download-url',
+    method: 'POST',
+    path: '/contracts/templates/:kind/make-zip',
     roles: ['ADMIN'],
   },
   {

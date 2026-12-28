@@ -524,19 +524,32 @@ enum ContractException {
   @@schema("hrms")
 }
 
+// How demanding the job is, which sets the longest probation.
+enum ProbationJobGroup {
+  ENTERPRISE_MANAGER
+  COLLEGE_LEVEL
+  INTERMEDIATE_LEVEL
+  OTHER
+
+  @@map("probation_job_group")
+  @@schema("hrms")
+}
+
 model Contract {
-  id             String             @id @default(uuid()) @db.Uuid
-  employee       Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  employeeId     String             @map("employee_id") @db.Uuid
-  number         String             @unique
-  type           ContractType
-  startDate      DateTime           @map("start_date") @db.Date
+  id                String             @id @default(uuid()) @db.Uuid
+  employee          Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId        String             @map("employee_id") @db.Uuid
+  number            String             @unique
+  type              ContractType
+  startDate         DateTime           @map("start_date") @db.Date
   // As signed. A newer contract or a resignation may end the contract earlier.
-  endDate        DateTime?          @map("end_date") @db.Date
-  legalException ContractException? @map("legal_exception")
-  versions       ContractVersion[]
-  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  endDate           DateTime?          @map("end_date") @db.Date
+  // For probation only. Null too on a probation from before it was stored.
+  probationJobGroup ProbationJobGroup? @map("probation_job_group")
+  legalException    ContractException? @map("legal_exception")
+  versions          ContractVersion[]
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([employeeId, startDate])
   @@map("contracts")

@@ -3881,9 +3881,9 @@
         ]
       }
     },
-    "/contracts/templates/{kind}/download-url": {
-      "get": {
-        "operationId": "ContractsController_getTemplateDownloadUrl",
+    "/contracts/templates/{kind}/make-zip": {
+      "post": {
+        "operationId": "ContractsController_makeTemplateZip",
         "parameters": [
           {
             "name": "kind",
@@ -3907,7 +3907,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/TemplateDownloadDto"
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/ResponseMetaDto"
@@ -3933,7 +3933,7 @@
             "bearer": []
           }
         ],
-        "summary": "Get the two files of a template as uploaded, the Word file as a 5-minute link",
+        "summary": "Zip the two files of a template and get a link to the zip",
         "tags": [
           "contracts"
         ]
@@ -10521,6 +10521,15 @@
           "INDEFINITE_TERM"
         ]
       },
+      "ProbationJobGroup": {
+        "type": "string",
+        "enum": [
+          "ENTERPRISE_MANAGER",
+          "COLLEGE_LEVEL",
+          "INTERMEDIATE_LEVEL",
+          "OTHER"
+        ]
+      },
       "ContractException": {
         "type": "string",
         "enum": [
@@ -10564,6 +10573,14 @@
             "format": "date",
             "nullable": true
           },
+          "probationJobGroup": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProbationJobGroup"
+              }
+            ]
+          },
           "legalException": {
             "nullable": true,
             "allOf": [
@@ -10581,6 +10598,7 @@
           "type",
           "startDate",
           "endDate",
+          "probationJobGroup",
           "legalException"
         ]
       },
@@ -11683,29 +11701,6 @@
           "tagMap"
         ]
       },
-      "TemplateDownloadDto": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "tagMap": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "The content of the `.map.json` file; the link is only for the Word file."
-          }
-        },
-        "required": [
-          "url",
-          "expiresAt",
-          "tagMap"
-        ]
-      },
       "SignedCopyDownloadLinkDto": {
         "type": "object",
         "properties": {
@@ -12050,6 +12045,14 @@
             "nullable": true,
             "description": "The last day in fact, which a newer contract or a resignation may bring forward."
           },
+          "probationJobGroup": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProbationJobGroup"
+              }
+            ]
+          },
           "legalException": {
             "nullable": true,
             "allOf": [
@@ -12112,6 +12115,7 @@
           "startDate",
           "endDate",
           "effectiveEndDate",
+          "probationJobGroup",
           "legalException",
           "status",
           "currentTerms",
@@ -12139,16 +12143,6 @@
           "allowanceTypeId",
           "amount"
         ]
-      },
-      "ProbationJobGroup": {
-        "type": "string",
-        "enum": [
-          "ENTERPRISE_MANAGER",
-          "COLLEGE_LEVEL",
-          "INTERMEDIATE_LEVEL",
-          "OTHER"
-        ],
-        "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again."
       },
       "CreateContractDto": {
         "type": "object",
@@ -12194,7 +12188,7 @@
           },
           "probationJobGroup": {
             "nullable": true,
-            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "description": "For probation only: it sets the longest probation.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProbationJobGroup"
@@ -12272,7 +12266,7 @@
           },
           "probationJobGroup": {
             "nullable": true,
-            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "description": "For probation only: it sets the longest probation.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProbationJobGroup"
@@ -13931,7 +13925,7 @@
           },
           "probationJobGroup": {
             "nullable": true,
-            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "description": "For probation only: it sets the longest probation.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProbationJobGroup"

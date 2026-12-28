@@ -3,7 +3,6 @@ import { Transform } from 'class-transformer';
 import { IsObject, IsString, Matches, MaxLength } from 'class-validator';
 import { ListQueryDto } from '@api/common/http/paged';
 import { ContractTemplateKind } from '@api/generated/prisma/enums';
-import { SignedCopyDownloadLinkDto } from './contract.dto';
 
 export const TEMPLATE_CONTENT_TYPE =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -54,13 +53,4 @@ export class ContractTemplateDto {
     description: 'Null: no template yet.',
   })
   readonly file!: ContractTemplateFileDto | null;
-}
-
-export class TemplateDownloadDto extends SignedCopyDownloadLinkDto {
-  @ApiProperty({
-    type: 'object',
-    additionalProperties: true,
-    description: 'The content of the `.map.json` file; the link is only for the Word file.',
-  })
-  readonly tagMap!: unknown;
 }

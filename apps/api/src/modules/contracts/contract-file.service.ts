@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@api/common/database/prisma.service';
 import { fillTemplate, loadTemplate } from '@api/common/document-template';
 import { FileService } from '@api/common/files/file.service';
@@ -47,6 +47,22 @@ export class ContractFileService {
     return this.fill(kind, values, `xem-thu-${kind.toLowerCase().replaceAll('_', '-')}.docx`);
   }
 
+  /** Both files in one, because a browser can refuse a second download. */
+  async makeTemplateZip(kind: ContractTemplateKind): Promise<SignedCopyDownloadLinkDto> {
+    const template = await this.prisma.contractTemplate.findUnique({ where: { kind } });
+    if (template === null) {
+      throw new NotFoundException('No such template');
+    }
+    // Loaded here, so the other routes do not pay for the zip library at a cold start.
+    const { zipTemplate } = await import('./helpers/template-zip.js');
+    const { fileName, content } = zipTemplate({
+      fileName: template.fileName,
+      docx: await this.files.readFile(getTemplateKey(template.fileId)),
+      tagMap: template.tagMap,
+    });
+    return this.saveExport(content, 'application/zip', fileName);
+  }
+
   private async fill(
     kind: ContractTemplateKind,
     values: ContractValues | AppendixValues,
@@ -67,8 +83,16 @@ export class ContractFileService {
       }),
       data: values,
     });
+    return this.saveExport(Buffer.from(docx), TEMPLATE_CONTENT_TYPE, fileName);
+  }
+
+  private async saveExport(
+    content: Buffer,
+    contentType: string,
+    fileName: string,
+  ): Promise<SignedCopyDownloadLinkDto> {
     const key = `${EXPORTS_FOLDER}${randomUUID()}`;
-    await this.files.saveFile(key, TEMPLATE_CONTENT_TYPE, Buffer.from(docx));
+    await this.files.saveFile(key, contentType, content);
     return { url: await this.files.createDownloadUrl(key, fileName), expiresAt: getExpiry() };
   }
 }

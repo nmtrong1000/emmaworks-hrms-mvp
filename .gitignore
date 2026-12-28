@@ -84,6 +84,7 @@ apps/api/src/generated/
 apps/api/prisma/local-seed.sql
 apps/api/prisma/staging-seed.sql
 apps/api/prisma/contracts-seed.mjs
+apps/api/prisma/contract-cases-seed.sql
 
 # Design of the phase in progress
 docs/phases/PHASE_DESIGN.md

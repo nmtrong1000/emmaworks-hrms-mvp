@@ -62,7 +62,6 @@ import {
   CreateTemplateUploadDto,
   ListContractTemplatesQueryDto,
   ReplaceTemplateDto,
-  TemplateDownloadDto,
 } from './dto/contract-template.dto';
 
 @ApiTags('contracts')
@@ -169,17 +168,16 @@ export class ContractsController {
     return this.templates.replace(kind, body, user);
   }
 
-  @Get('templates/:kind/download-url')
+  @Post('templates/:kind/make-zip')
+  @HttpCode(HttpStatus.OK)
   @Roles(ROLES.ADMIN)
-  @ApiOperation({
-    summary: 'Get the two files of a template as uploaded, the Word file as a 5-minute link',
-  })
+  @ApiOperation({ summary: 'Zip the two files of a template and get a link to the zip' })
   @ApiParam({ name: 'kind', enum: ContractTemplateKind, enumName: 'ContractTemplateKind' })
-  @ApiOkEnvelope(TemplateDownloadDto)
-  getTemplateDownloadUrl(
+  @ApiOkEnvelope(SignedCopyDownloadLinkDto)
+  makeTemplateZip(
     @Param('kind', new ParseEnumPipe(ContractTemplateKind)) kind: ContractTemplateKind,
-  ): Promise<TemplateDownloadDto> {
-    return this.templateQueries.createDownloadLink(kind);
+  ): Promise<SignedCopyDownloadLinkDto> {
+    return this.contractFiles.makeTemplateZip(kind);
   }
 
   @Post('templates/:kind/try')

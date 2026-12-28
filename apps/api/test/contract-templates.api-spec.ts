@@ -1,5 +1,5 @@
 import PizZip from 'pizzip';
-import { DOCX, type TestTagMap, buildDocx, buildTemplate, readDocx } from './support/word-files';
+import { DOCX, buildDocx, buildTemplate, readDocx } from './support/word-files';
 import { type Actor, TestWorld, readData, readError } from './support/world';
 
 interface Template {
@@ -114,7 +114,7 @@ describe('AC-15.02 Admin uploads and replaces the templates', () => {
     });
 
     it('when Admin downloads one, then it is not found', async () => {
-      await get(`${PATH}/PROBATION/download-url`).expect(404);
+      await post(`${PATH}/PROBATION/make-zip`).expect(404);
     });
 
     it('when nothing was uploaded with the key, then it is refused', async () => {
@@ -138,7 +138,7 @@ describe('AC-15.02 Admin uploads and replaces the templates', () => {
     });
 
     it('when the kind does not exist, then it is refused', async () => {
-      await get(`${PATH}/OTHER/download-url`).expect(400);
+      await post(`${PATH}/OTHER/make-zip`).expect(400);
     });
   });
 
@@ -156,13 +156,24 @@ describe('AC-15.02 Admin uploads and replaces the templates', () => {
       ]);
     });
 
-    it('when Admin downloads it, then both files are as uploaded', async () => {
-      const response = await get(`${PATH}/PROBATION/download-url`).expect(200);
+    it.each([
+      ['thu-viec.docx', 'thu-viec'],
+      ['Thử việc.template.docx', 'Thử việc'],
+    ])('when Admin downloads %s, then one zip has both files as uploaded', async (...names) => {
+      const [fileName, name] = names;
+      const uploaded = buildTemplate(['Tên: [employee.full_name]']);
+      await replace(uploaded, fileName);
 
-      const { url, tagMap } = readData<{ url: string; tagMap: TestTagMap }>(response);
-      expect(url).toContain('thu-viec.docx');
-      expect(readDocx(readFileOf(url))).toEqual(['HỢP ĐỒNG', 'Tên: @{{employee__full_name}}']);
-      expect(tagMap).toEqual(buildTemplate(['[employee.full_name]']).tagMap);
+      const response = await post(`${PATH}/PROBATION/make-zip`).expect(200);
+
+      const { url } = readData<{ url: string }>(response);
+      expect(new URL(url).searchParams.get('response-content-disposition')).toContain(
+        `${name}.zip`,
+      );
+      const zip = new PizZip(readFileOf(url));
+      expect(Object.keys(zip.files)).toEqual([fileName, `${name}.map.json`]);
+      expect(zip.file(fileName)?.asNodeBuffer()).toEqual(uploaded.content);
+      expect(JSON.parse(zip.file(`${name}.map.json`)?.asText() ?? '')).toEqual(uploaded.tagMap);
     });
 
     it.each([

@@ -392,6 +392,7 @@ describe('AC-14.13 a change of one’s own contract waits for a Manager', () => 
           type: 'DEFINITE_TERM',
           startDate: '2027-03-05',
           endDate: '2028-03-04',
+          probationJobGroup: null,
           legalException: null,
           jobTitle: 'Nhân viên kinh doanh',
           salary: '12000000',

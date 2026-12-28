@@ -409,6 +409,7 @@ export class ContractQueries {
           startDate,
           endDate: formatOptionalDay(contract.endDate),
           effectiveEndDate: end,
+          probationJobGroup: contract.probationJobGroup,
           legalException: contract.legalException,
           status: getStatus(startDate, end, today),
           ...readContractTerms(own, this.cipher),

@@ -412,6 +412,7 @@ export class ProfileChangeRequestQueries {
               type: contract.type,
               startDate: formatDay(contract.startDate),
               endDate: formatOptionalDay(contract.endDate),
+              probationJobGroup: contract.probationJobGroup,
               legalException: contract.legalException,
               ...readContractTerms(ownVersion, this.cipher),
             }
@@ -424,6 +425,7 @@ export class ProfileChangeRequestQueries {
               type: form.type,
               startDate: form.startDate,
               endDate: form.endDate,
+              probationJobGroup: form.probationJobGroup,
               legalException: form.legalException,
               ...nameTerms(form),
             },
