@@ -81,6 +81,10 @@ export class ContractActions {
 
   /** Its error is a toast: the button of an appendix can be far below the notice of the page. */
   downloadWordFile(paper: PaperId): void {
+    // A double click comes before the button is disabled, and would make two files.
+    if (this.busy()) {
+      return;
+    }
     this.busy.set(true);
     this.store
       .downloadWordFile(paper)

@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover:enabled {
+    background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &.invalid {
+    border-color: var(--mat-sys-error);
+  }
+
+  mat-icon {
+    flex: none;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+input {
+  display: none;
+}
+.text {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+.label {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+.name {
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-body-medium);
+}
+.action {
+  flex: none;
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-label-large);
+}
+p {
+  margin: 4px 0 0;
+  color: var(--mat-sys-error);
+  font: var(--mat-sys-body-small);
+}

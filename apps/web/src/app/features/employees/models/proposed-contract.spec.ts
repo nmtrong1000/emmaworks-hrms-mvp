@@ -6,6 +6,7 @@ const CONTRACT = {
   type: 'DEFINITE_TERM' as const,
   startDate: '2027-01-04',
   endDate: '2028-01-03',
+  probationJobGroup: null,
   legalException: null,
   jobTitle: 'Kế toán',
   salary: '12000000',

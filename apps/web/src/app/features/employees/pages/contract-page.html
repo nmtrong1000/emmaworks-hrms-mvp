@@ -42,8 +42,73 @@
       [disabled]="actions.busy()"
       (click)="actions.downloadWordFile(id)"
     >
-      {{ 'employees.contracts.downloadWordFile' | translate }}
+      {{
+        (id.appendixId === null
+          ? 'employees.contracts.downloadWordFile'
+          : 'employees.contracts.downloadAppendixWordFile'
+        ) | translate
+      }}
     </button>
+  }
+</ng-template>
+
+<ng-template #appendices let-shown>
+  @let contract = shown.contract;
+  @let additions = listContractActions(shown, 'appendices');
+  @if (contract.appendices.length > 0 || additions.length > 0) {
+    <section class="appendices" aria-labelledby="contract-appendices">
+      <div class="appendices-head">
+        <h2 class="form-group" id="contract-appendices">
+          {{ 'employees.contracts.appendices' | translate }}
+        </h2>
+        <ng-container *ngTemplateOutlet="buttons; context: { $implicit: additions, shown }" />
+      </div>
+      @for (appendix of contract.appendices; track appendix.id) {
+        <section
+          class="paper appendix"
+          [attr.aria-label]="
+            'employees.contracts.appendixFrom' | translate: { date: appendix.effectiveFrom }
+          "
+        >
+          @if (isInEffect(contract, appendix.id)) {
+            <p class="in-effect">{{ 'employees.contracts.inEffect' | translate }}</p>
+          }
+          <app-contract-terms-view
+            [terms]="appendix"
+            [effectiveFrom]="appendix.effectiveFrom"
+            [otherTerms]="appendix.otherTerms"
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              signedCopy;
+              context: {
+                $implicit: appendix,
+                id: { contractId: contract.id, appendixId: appendix.id },
+              }
+            "
+          />
+          <div class="paper-actions">
+            <ng-container
+              *ngTemplateOutlet="
+                wordFile;
+                context: {
+                  $implicit: appendix,
+                  id: { contractId: contract.id, appendixId: appendix.id },
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                buttons;
+                context: { $implicit: listAppendixActions(shown, appendix), shown }
+              "
+            />
+          </div>
+        </section>
+      } @empty {
+        <p class="muted">{{ 'employees.contracts.noAppendices' | translate }}</p>
+      }
+    </section>
   }
 </ng-template>
 
@@ -73,25 +138,10 @@
       />
       <ng-container
         *ngTemplateOutlet="
-          buttons;
-          context: { $implicit: listContractActions(shown, 'head'), shown }
-        "
-      />
-      <ng-container
-        *ngTemplateOutlet="
           wordFile;
           context: { $implicit: contract, id: { contractId: contract.id, appendixId: null } }
         "
       />
-      @if (shown.mode !== 'view') {
-        <a
-          mat-stroked-button
-          routerLink="/contracts/new"
-          [queryParams]="{ employeeId: contract.employeeId }"
-        >
-          {{ 'employees.contracts.addNext' | translate }}
-        </a>
-      }
     </div>
     <p class="muted lead">
       {{ contract.employeeName }} · {{ contract.employeeCode }} ·
@@ -127,7 +177,17 @@
         [isRequest]="shown.mode === 'request'"
         [disabled]="actions.busy() || shown.hasPendingRequest"
         [save]="buildSave(shown)"
-      />
+      >
+        <ng-container *ngTemplateOutlet="appendices; context: { $implicit: shown }" />
+        <ng-container ngProjectAs="[formAction]">
+          <ng-container
+            *ngTemplateOutlet="
+              buttons;
+              context: { $implicit: listContractActions(shown, 'form'), shown }
+            "
+          />
+        </ng-container>
+      </app-contract-form>
     } @else {
       <section class="form-card paper" aria-labelledby="contract-terms">
         <h2 class="form-title" id="contract-terms">
@@ -141,7 +201,16 @@
             {{ 'enums.ContractException.' + exception | translate }}
           </p>
         }
+        @if (contract.probationJobGroup; as jobGroup) {
+          <p>
+            <span class="muted">
+              {{ 'employees.contracts.fields.probationJobGroup' | translate }}:
+            </span>
+            {{ 'enums.ProbationJobGroup.' + jobGroup | translate }}
+          </p>
+        }
         <app-contract-terms-view [terms]="contract" />
+        <ng-container *ngTemplateOutlet="appendices; context: { $implicit: shown }" />
       </section>
     }
 
@@ -165,49 +234,5 @@
         "
       />
     </section>
-
-    @for (appendix of contract.appendices; track appendix.id) {
-      <section class="form-card paper section-gap" [attr.aria-labelledby]="'a-' + appendix.id">
-        <h2 class="form-title" [id]="'a-' + appendix.id">
-          {{ 'employees.contracts.appendixFrom' | translate: { date: appendix.effectiveFrom } }}
-        </h2>
-        @if (isInEffect(contract, appendix.id)) {
-          <p class="in-effect">{{ 'employees.contracts.inEffect' | translate }}</p>
-        }
-        <app-contract-terms-view [terms]="appendix" />
-        @if (appendix.otherTerms; as text) {
-          <p class="other-terms">
-            <span class="muted">{{ 'employees.contracts.fields.otherTerms' | translate }}:</span>
-            {{ text }}
-          </p>
-        }
-        <ng-container
-          *ngTemplateOutlet="
-            signedCopy;
-            context: {
-              $implicit: appendix,
-              id: { contractId: contract.id, appendixId: appendix.id },
-            }
-          "
-        />
-        <div class="paper-actions">
-          <ng-container
-            *ngTemplateOutlet="
-              wordFile;
-              context: {
-                $implicit: appendix,
-                id: { contractId: contract.id, appendixId: appendix.id },
-              }
-            "
-          />
-          <ng-container
-            *ngTemplateOutlet="
-              buttons;
-              context: { $implicit: listAppendixActions(shown, appendix), shown }
-            "
-          />
-        </div>
-      </section>
-    }
   }
 }

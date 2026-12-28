@@ -83,7 +83,6 @@
     "contracts": {
       "title": "Hợp đồng",
       "add": "Thêm hợp đồng",
-      "addNext": "Thêm hợp đồng mới",
       "pickEmployee": "Chọn nhân viên để thêm hợp đồng.",
       "changeEmployee": "Đổi nhân viên",
       "latest": "Hợp đồng gần nhất",
@@ -105,6 +104,9 @@
       "inEffect": "Đang áp dụng",
       "from": "từ {date}",
       "fromTo": "{from} đến {to}",
+      "appendices": "Phụ lục",
+      "noAppendices": "Chưa có phụ lục.",
+      "appendixEffectiveFrom": "Có hiệu lực từ",
       "appendixFrom": "Phụ lục từ {date}",
       "addAllowance": "Thêm phụ cấp",
       "removeAllowance": "Bỏ phụ cấp",
@@ -119,6 +121,7 @@
       "requestHint": "Hợp đồng chỉ thay đổi sau khi Quản lý duyệt.",
       "signedCopyTitle": "Tải lên bản đã ký: {name}",
       "signedCopyLocks": "Sau khi tải lên, hợp đồng hoặc phụ lục này không sửa hay xoá được nữa.",
+      "signedCopyFile": "Tệp bản đã ký",
       "signedCopyHint": "PDF, JPG, PNG, tối đa 10 MB",
       "signedCopyType": "Chỉ nhận tệp PDF, JPG, PNG.",
       "saved": "Đã lưu hợp đồng.",
@@ -150,7 +153,7 @@
         "type": "Loại hợp đồng",
         "startDate": "Ngày bắt đầu",
         "endDate": "Ngày kết thúc",
-        "probationJobGroup": "Nhóm công việc",
+        "probationJobGroup": "Thời gian thử việc tối đa",
         "legalException": "Trường hợp ngoại lệ",
         "officialStartDate": "Ngày ký hợp đồng chính thức",
         "priorDefiniteTerms": "Số hợp đồng xác định thời hạn đã ký trước đó",
@@ -162,7 +165,8 @@
         "effectiveFrom": "Áp dụng từ ngày",
         "otherTerms": "Nội dung khác"
       },
-      "downloadWordFile": "Tải file Word",
+      "downloadWordFile": "Tải hợp đồng (.docx)",
+      "downloadAppendixWordFile": "Tải phụ lục (.docx)",
       "appendixTemplateMissing": "Chưa có mẫu phụ lục. Hãy nhờ Quản trị tải mẫu lên."
     },
     "profile": {

@@ -113,7 +113,7 @@ test.describe('The Word templates', () => {
   let probation: Locator;
   let dialog: Locator;
 
-  async function pick(page: Page, label: string, name: string, content: string): Promise<void> {
+  async function pick(page: Page, label: RegExp, name: string, content: string): Promise<void> {
     const chooser = page.waitForEvent('filechooser');
     await dialog.getByRole('button', { name: label }).click();
     await (await chooser).setFiles({ name, mimeType: '', buffer: Buffer.from(content) });
@@ -121,8 +121,8 @@ test.describe('The Word templates', () => {
 
   async function upload(page: Page, name: string, tagMap = JSON.stringify(TAG_MAP)): Promise<void> {
     await probation.getByRole('button', { name: /^(Tải mẫu lên|Thay mẫu): Thử việc/ }).click();
-    await pick(page, 'Chọn tệp Word', name, 'PK');
-    await pick(page, 'Chọn tệp .map.json', 'thu-viec.map.json', tagMap);
+    await pick(page, /^Tệp Word/, name, 'PK');
+    await pick(page, /^Tệp \.map\.json/, 'thu-viec.map.json', tagMap);
     await dialog.getByRole('button', { name: 'Lưu' }).click();
   }
 
@@ -189,17 +189,12 @@ test.describe('The Word templates', () => {
       expect(api.calls).not.toContain('POST /contracts/template-uploads');
     });
 
-    test('when Admin downloads it, then both files download', async ({ page }) => {
-      const names: string[] = [];
-      page.on('download', (download) => {
-        names.push(download.url().startsWith(S3) ? download.url() : download.suggestedFilename());
-      });
+    test('when Admin downloads it, then one zip downloads', async ({ page }) => {
+      const download = page.waitForEvent('download');
       await probation.getByRole('button', { name: 'Thao tác' }).click();
       await page.getByRole('menuitem', { name: 'Tải về' }).click();
 
-      await expect
-        .poll(() => [...names].sort())
-        .toEqual([`${S3}/contract-templates/PROBATION`, 'thu-viec.map.json']);
+      expect((await download).url()).toBe(`${S3}/exports/PROBATION-make-zip`);
     });
 
     test('AC-15.11 when Admin tries it, then the trial file downloads', async ({ page }) => {
@@ -207,7 +202,7 @@ test.describe('The Word templates', () => {
       await probation.getByRole('button', { name: 'Thao tác' }).click();
       await page.getByRole('menuitem', { name: 'Xem thử' }).click();
 
-      expect((await download).url()).toBe(`${S3}/exports/PROBATION`);
+      expect((await download).url()).toBe(`${S3}/exports/PROBATION-try`);
     });
   });
 
@@ -262,7 +257,7 @@ test.describe('AC-15.04 to AC-15.06, AC-15.10 the Word file of a contract', () =
       const contract = api.addContract(addAn());
       appendixId = api.addAppendix(contract, { salary: '17000000' }).id;
       contractId = contract.id;
-      files = page.getByRole('button', { name: /^Tải file Word/ });
+      files = page.getByRole('button', { name: /^Tải (hợp đồng|phụ lục) \(\.docx\)/ });
       await page.goto(`/contracts/${contractId}`);
     });
 
@@ -274,12 +269,21 @@ test.describe('AC-15.04 to AC-15.06, AC-15.10 the Word file of a contract', () =
       expect((await download).url()).toBe(`${S3}/exports/${contractId}`);
     });
 
+    test('when HR double-clicks it, then only one file is made', async ({ page }) => {
+      api.addTemplate('DEFINITE_TERM', 'hd.docx');
+      const download = page.waitForEvent('download');
+      await files.first().dblclick();
+      await download;
+
+      expect(api.calls.filter((call) => call.endsWith('/make-file'))).toHaveLength(1);
+    });
+
     test('when HR clicks it on the appendix, then its own file downloads', async ({ page }) => {
       api.addTemplate('APPENDIX', 'pl.docx');
       const download = page.waitForEvent('download');
       await page
         .getByRole('region', { name: 'Phụ lục từ 2027-02-01' })
-        .getByRole('button', { name: /^Tải file Word/ })
+        .getByRole('button', { name: /^Tải (hợp đồng|phụ lục) \(\.docx\)/ })
         .click();
 
       expect((await download).url()).toBe(`${S3}/exports/${appendixId}`);
@@ -322,7 +326,9 @@ test.describe('AC-15.04 to AC-15.06, AC-15.10 the Word file of a contract', () =
       const contract = api.addContract(addAn(), { canEdit: false });
       await page.goto(`/contracts/${contract.id}`);
 
-      await expect(page.getByRole('button', { name: /^Tải file Word/ })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /^Tải (hợp đồng|phụ lục) \(\.docx\)/ }),
+      ).toBeVisible();
       await expect(page.getByRole('button', { name: 'Lưu' })).toHaveCount(0);
     });
   });
@@ -337,7 +343,9 @@ test.describe('AC-15.04 to AC-15.06, AC-15.10 the Word file of a contract', () =
       await page.goto(`/profile/contracts/${contract.id}`);
 
       await expect(page.getByText('Chưa có bản đã ký.')).toBeVisible();
-      await expect(page.getByRole('button', { name: /^Tải file Word/ })).toHaveCount(0);
+      await expect(
+        page.getByRole('button', { name: /^Tải (hợp đồng|phụ lục) \(\.docx\)/ }),
+      ).toHaveCount(0);
     });
   });
 });

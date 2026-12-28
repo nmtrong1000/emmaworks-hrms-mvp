@@ -23,7 +23,7 @@
     }
   </ng-container>
   <ng-container *appCell="'actions' of table; let template">
-    @if (template.file; as file) {
+    @if (template.file !== null) {
       <button
         mat-icon-button
         type="button"
@@ -34,7 +34,7 @@
         <mat-icon>more_vert</mat-icon>
       </button>
       <mat-menu #menu="matMenu" xPosition="before">
-        <button mat-menu-item type="button" (click)="download(template.kind, file.fileName)">
+        <button mat-menu-item type="button" (click)="download(template.kind)">
           <mat-icon>download</mat-icon>
           <span>{{ 'administration.templates.download' | translate }}</span>
         </button>

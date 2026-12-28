@@ -96,8 +96,8 @@ export class ContractTemplatesPage {
       });
   }
 
-  protected download(kind: ContractTemplateKind, fileName: string): void {
-    this.run(this.store.download(kind, fileName));
+  protected download(kind: ContractTemplateKind): void {
+    this.run(this.store.download(kind));
   }
 
   protected downloadTrial(kind: ContractTemplateKind): void {

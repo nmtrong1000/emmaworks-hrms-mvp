@@ -1,4 +1,4 @@
-import { findTemplateFileError, getTagMapFileName, parseTagMap } from './contract-template';
+import { findTemplateFileError, parseTagMap } from './contract-template';
 
 const MEGABYTE = 1024 * 1024;
 
@@ -35,14 +35,5 @@ describe('AC-15.03 the tag map is a JSON object', () => {
         expect(parseTagMap(text)).toBeNull();
       },
     );
-  });
-});
-
-describe('getTagMapFileName', () => {
-  it.each([
-    ['probation.template.docx', 'probation.map.json'],
-    ['thu-viec.DOCX', 'thu-viec.map.json'],
-  ])('when the Word file is %s, then the tag map is %s', (wordFile, tagMap) => {
-    expect(getTagMapFileName(wordFile)).toBe(tagMap);
   });
 });

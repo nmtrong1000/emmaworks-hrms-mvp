@@ -225,7 +225,7 @@ export class ContractForm implements OnInit {
       type: contract.type,
       startDate: fromDay(contract.startDate),
       endDate: contract.endDate === null ? null : fromDay(contract.endDate),
-      probationJobGroup: null,
+      probationJobGroup: contract.probationJobGroup,
       legalException: contract.legalException,
     });
     this.signedCopy.set({ kind: 'none' });
@@ -257,16 +257,17 @@ export class ContractForm implements OnInit {
     setEnabled(endDate, type.value !== CONTRACT_TYPES.INDEFINITE_TERM);
     setEnabled(probationJobGroup, isProbation);
     setEnabled(legalException, type.value === CONTRACT_TYPES.DEFINITE_TERM);
-    // The job group is not stored, so it is asked again only for a length that is new.
+    // A probation from before the job group was stored needs one only for new dates.
     const before = this.contract();
-    const isSameLength =
+    const isUnchangedWithoutGroup =
       before?.type === type.value &&
+      before.probationJobGroup === null &&
       startDate.value !== null &&
       endDate.value !== null &&
       toDay(startDate.value) === before.startDate &&
       toDay(endDate.value) === before.endDate;
     if (isProbation) {
-      setRequired(probationJobGroup, !isSameLength);
+      setRequired(probationJobGroup, !isUnchangedWithoutGroup);
     }
     if (this.needsHistory() && !officialStartDate.hasError('server')) {
       setRequired(officialStartDate, type.value !== '' && !isProbation);

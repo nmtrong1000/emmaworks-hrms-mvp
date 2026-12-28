@@ -417,6 +417,7 @@ export class FakeApi {
       startDate: '2027-01-04',
       endDate: '2028-01-03',
       effectiveEndDate: fields.endDate === undefined ? '2028-01-03' : fields.endDate,
+      probationJobGroup: null,
       legalException: null,
       status: 'IN_EFFECT',
       ...terms,
@@ -630,11 +631,9 @@ export class FakeApi {
     }
     const template = this.getTemplate(kind);
     if (action !== 'replace') {
-      const folder = action === 'try' ? 'exports' : 'contract-templates';
       return ok(route, {
-        url: `${S3}/${folder}/${kind}`,
+        url: `${S3}/exports/${kind}-${String(action)}`,
         expiresAt: new Date().toISOString(),
-        tagMap: { version: 1, tags: {} },
       });
     }
     if (!this.uploadedFiles.has(String(body['uploadKey']))) {

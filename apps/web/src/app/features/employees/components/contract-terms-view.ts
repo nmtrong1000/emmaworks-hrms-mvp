@@ -9,6 +9,12 @@ import type { ContractTerms } from '@app/features/employees/models/contract';
   template: `
     @let shown = terms();
     <dl>
+      @if (effectiveFrom(); as date) {
+        <div>
+          <dt>{{ 'employees.contracts.appendixEffectiveFrom' | translate }}</dt>
+          <dd>{{ date }}</dd>
+        </div>
+      }
       <div>
         <dt>{{ 'employees.contracts.fields.jobTitle' | translate }}</dt>
         <dd>{{ shown.jobTitle }}</dd>
@@ -25,6 +31,12 @@ import type { ContractTerms } from '@app/features/employees/models/contract';
           <dd class="muted">{{ 'common.none' | translate }}</dd>
         }
       </div>
+      @if (otherTerms(); as text) {
+        <div class="other-terms">
+          <dt>{{ 'employees.contracts.fields.otherTerms' | translate }}</dt>
+          <dd>{{ text }}</dd>
+        </div>
+      }
     </dl>
   `,
   styleUrl: './contract-terms-view.scss',
@@ -32,4 +44,8 @@ import type { ContractTerms } from '@app/features/employees/models/contract';
 })
 export class ContractTermsView {
   readonly terms = input.required<ContractTerms>();
+  /** For an appendix. */
+  readonly effectiveFrom = input<string | null>(null);
+  /** For an appendix. */
+  readonly otherTerms = input<string | null>(null);
 }

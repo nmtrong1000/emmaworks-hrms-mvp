@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { type Observable, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { CONTRACT_CHANGE_ACTIONS } from '@app/core/api/enums';
@@ -39,6 +39,15 @@ interface ShownContract {
   readonly allowanceTypes: readonly AllowanceType[];
 }
 
+type ActionPlace = 'appendices' | 'form' | 'signedCopy';
+
+/** Where the page shows each action of the contract itself. */
+const CONTRACT_ACTIONS: Readonly<Record<ActionPlace, readonly PaperAction['kind'][]>> = {
+  appendices: [CONTRACT_CHANGE_ACTIONS.ADD_APPENDIX],
+  form: [CONTRACT_CHANGE_ACTIONS.DELETE_CONTRACT],
+  signedCopy: [CONTRACT_CHANGE_ACTIONS.ADD_SIGNED_COPY, CONTRACT_CHANGE_ACTIONS.DELETE_SIGNED_COPY],
+};
+
 @Component({
   selector: 'app-contract-page',
   imports: [
@@ -48,7 +57,6 @@ interface ShownContract {
     MatButtonModule,
     MatProgressBarModule,
     NgTemplateOutlet,
-    RouterLink,
     StatusChip,
     TranslatePipe,
   ],
@@ -101,14 +109,11 @@ export class ContractPage {
     return shown.mode === 'view' ? [] : listPaperActions(shown.contract, appendix);
   }
 
-  protected listContractActions(shown: ShownContract, place: 'head' | 'signedCopy'): PaperAction[] {
+  protected listContractActions(shown: ShownContract, place: ActionPlace): PaperAction[] {
     return shown.mode === 'view'
       ? []
-      : listPaperActions(shown.contract, null).filter(
-          ({ kind }) =>
-            (place === 'signedCopy') ===
-            (kind === CONTRACT_CHANGE_ACTIONS.ADD_SIGNED_COPY ||
-              kind === CONTRACT_CHANGE_ACTIONS.DELETE_SIGNED_COPY),
+      : listPaperActions(shown.contract, null).filter(({ kind }) =>
+          CONTRACT_ACTIONS[place].includes(kind),
         );
   }
 

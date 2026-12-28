@@ -13,6 +13,8 @@
       }
     },
     "actions": {
+      "choose": "Chọn",
+      "change": "Đổi",
       "save": "Lưu",
       "cancel": "Huỷ",
       "delete": "Xoá",
@@ -124,10 +126,10 @@
       "UNION_OFFICER": "Cán bộ công đoàn đang trong nhiệm kỳ"
     },
     "ProbationJobGroup": {
-      "ENTERPRISE_MANAGER": "Người quản lý doanh nghiệp: tối đa 180 ngày",
-      "COLLEGE_LEVEL": "Cần trình độ từ cao đẳng trở lên: tối đa 60 ngày",
-      "INTERMEDIATE_LEVEL": "Cần trình độ trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ: tối đa 30 ngày",
-      "OTHER": "Công việc khác: tối đa 6 ngày làm việc"
+      "ENTERPRISE_MANAGER": "180 ngày: người quản lý doanh nghiệp",
+      "COLLEGE_LEVEL": "60 ngày: công việc cần trình độ từ cao đẳng trở lên",
+      "INTERMEDIATE_LEVEL": "30 ngày: công việc cần trình độ trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ",
+      "OTHER": "6 ngày làm việc: công việc khác"
     },
     "ContractChangeAction": {
       "ADD_CONTRACT": "Thêm hợp đồng",
@@ -316,7 +318,7 @@
     "CONTRACTS_DEFINITE_TERM_TOO_LONG": "Hợp đồng xác định thời hạn tối đa 36 tháng.",
     "CONTRACTS_DEFINITE_TERM_LIMIT": "Chỉ được ký tối đa 2 hợp đồng xác định thời hạn.",
     "CONTRACTS_PROBATION_REPEATED": "Nhân viên đã có hợp đồng thử việc.",
-    "CONTRACTS_PROBATION_TOO_LONG": "Thời gian thử việc dài hơn mức tối đa của nhóm công việc.",
+    "CONTRACTS_PROBATION_TOO_LONG": "Thời gian thử việc dài hơn mức tối đa của công việc này.",
     "CONTRACTS_OFFICIAL_START_REQUIRED": "Hãy nhập ngày ký hợp đồng chính thức của nhân viên.",
     "CONTRACTS_ALLOWANCE_TYPE_INACTIVE": "Có loại phụ cấp đã ngừng dùng. Hãy chọn loại khác.",
     "CONTRACTS_SIGNED": "Hợp đồng hoặc phụ lục đã ký nên không sửa hay xoá được.",

@@ -683,17 +683,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/contracts/templates/{kind}/download-url": {
+    "/contracts/templates/{kind}/make-zip": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get the two files of a template as uploaded, the Word file as a 5-minute link */
-        get: operations["ContractsController_getTemplateDownloadUrl"];
+        get?: never;
         put?: never;
-        post?: never;
+        /** Zip the two files of a template and get a link to the zip */
+        post: operations["ContractsController_makeTemplateZip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2135,6 +2135,8 @@ export interface components {
         /** @enum {string} */
         ContractType: "PROBATION" | "DEFINITE_TERM" | "INDEFINITE_TERM";
         /** @enum {string} */
+        ProbationJobGroup: "ENTERPRISE_MANAGER" | "COLLEGE_LEVEL" | "INTERMEDIATE_LEVEL" | "OTHER";
+        /** @enum {string} */
         ContractException: "OLDER_WORKER" | "FOREIGN_WORKER" | "UNION_OFFICER";
         ProposedContractDto: {
             jobTitle: string;
@@ -2147,6 +2149,7 @@ export interface components {
             startDate: string;
             /** Format: date */
             endDate: string | null;
+            probationJobGroup: components["schemas"]["ProbationJobGroup"] | null;
             legalException: components["schemas"]["ContractException"] | null;
         };
         ProposedAppendixDto: {
@@ -2491,16 +2494,6 @@ export interface components {
                 [key: string]: unknown;
             };
         };
-        TemplateDownloadDto: {
-            /** Format: uri */
-            url: string;
-            /** Format: date-time */
-            expiresAt: string;
-            /** @description The content of the `.map.json` file; the link is only for the Word file. */
-            tagMap: {
-                [key: string]: unknown;
-            };
-        };
         SignedCopyDownloadLinkDto: {
             /** Format: uri */
             url: string;
@@ -2606,6 +2599,7 @@ export interface components {
              * @description The last day in fact, which a newer contract or a resignation may bring forward.
              */
             effectiveEndDate: string | null;
+            probationJobGroup: components["schemas"]["ProbationJobGroup"] | null;
             legalException: components["schemas"]["ContractException"] | null;
             status: components["schemas"]["ContractStatus"];
             /** @description The terms of today, appendices included; the last ones when it has ended. */
@@ -2628,11 +2622,6 @@ export interface components {
              */
             amount: string;
         };
-        /**
-         * @description For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.
-         * @enum {string}
-         */
-        ProbationJobGroup: "ENTERPRISE_MANAGER" | "COLLEGE_LEVEL" | "INTERMEDIATE_LEVEL" | "OTHER";
         CreateContractDto: {
             /** @example Nhân viên kinh doanh */
             jobTitle: string;
@@ -2652,7 +2641,7 @@ export interface components {
              * @description The last day, included. Null for indefinite term and only then.
              */
             endDate: string | null;
-            /** @description For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again. */
+            /** @description For probation only: it sets the longest probation. */
             probationJobGroup: components["schemas"]["ProbationJobGroup"] | null;
             /** @description For definite term only: why its legal limits do not apply. */
             legalException: components["schemas"]["ContractException"] | null;
@@ -2678,7 +2667,7 @@ export interface components {
              * @description The last day, included. Null for indefinite term and only then.
              */
             endDate?: string | null;
-            /** @description For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again. */
+            /** @description For probation only: it sets the longest probation. */
             probationJobGroup?: components["schemas"]["ProbationJobGroup"] | null;
             /** @description For definite term only: why its legal limits do not apply. */
             legalException?: components["schemas"]["ContractException"] | null;
@@ -3270,7 +3259,7 @@ export interface components {
              * @description The last day, included. Null for indefinite term and only then.
              */
             endDate: string | null;
-            /** @description For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again. */
+            /** @description For probation only: it sets the longest probation. */
             probationJobGroup: components["schemas"]["ProbationJobGroup"] | null;
             /** @description For definite term only: why its legal limits do not apply. */
             legalException: components["schemas"]["ContractException"] | null;
@@ -5320,7 +5309,7 @@ export interface operations {
             };
         };
     };
-    ContractsController_getTemplateDownloadUrl: {
+    ContractsController_makeTemplateZip: {
         parameters: {
             query?: never;
             header?: never;
@@ -5337,7 +5326,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["TemplateDownloadDto"];
+                        data: components["schemas"]["SignedCopyDownloadLinkDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

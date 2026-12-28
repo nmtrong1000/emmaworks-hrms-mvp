@@ -132,6 +132,7 @@
         "leaveRequestId": "Leave request",
         "contractNumber": "Contract number",
         "number": "Contract number",
+        "probationJobGroup": "Longest probation",
         "legalException": "Legal exception",
         "jobTitle": "Job title",
         "salary": "Salary",
@@ -320,8 +321,8 @@
       "fileType": "Only a Word file (.docx) is accepted.",
       "fileSize": "The file is larger than 5 MB.",
       "try": "Try it",
-      "chooseFile": "Choose the Word file",
-      "chooseTagMap": "Choose the .map.json file",
+      "wordFile": "Word file",
+      "tagMapFile": ".map.json file",
       "fileHint": "Word (.docx), up to 5 MB",
       "tagMapHint": "The JSON file made with the Word file",
       "tagMapInvalid": "This file cannot be read. Choose the .map.json file made with the Word file."

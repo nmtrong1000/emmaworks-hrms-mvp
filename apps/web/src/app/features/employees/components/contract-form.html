@@ -129,7 +129,9 @@
     <h2 class="form-group">{{ 'employees.contracts.signedCopy' | translate }}</h2>
     <app-signed-copy-picker [busy]="busy()" [(selection)]="signedCopy" />
   }
+  <ng-content />
   <div class="form-actions">
+    <ng-content select="[formAction]" />
     <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy() || disabled()">
       {{ (isRequest() ? 'employees.profile.submit' : 'common.actions.save') | translate }}
     </button>

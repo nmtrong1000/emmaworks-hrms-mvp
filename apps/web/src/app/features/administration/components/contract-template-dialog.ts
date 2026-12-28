@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { type Observable } from 'rxjs';
 import { ApiError, getErrorKey } from '@app/core/api/api-error';
+import { FilePicker } from '@app/shared/components/file-picker';
 import { Busy } from '@app/shared/directives/busy';
 import {
   TAG_MAP_ACCEPT,
@@ -29,57 +29,29 @@ interface Refusal {
 @Component({
   selector: 'app-contract-template-dialog',
   host: { class: 'dialog-small' },
-  imports: [Busy, MatButtonModule, MatDialogModule, MatIconModule, TranslatePipe],
+  imports: [Busy, FilePicker, MatButtonModule, MatDialogModule, TranslatePipe],
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
     <mat-dialog-content>
-      <div>
-        <div class="file">
-          <input
-            #wordPicker
-            class="file-input"
-            type="file"
-            [accept]="wordAccept"
-            (change)="chooseWord(wordPicker)"
-          />
-          <button mat-stroked-button type="button" [disabled]="busy()" (click)="wordPicker.click()">
-            <mat-icon>attach_file</mat-icon>
-            {{ 'administration.templates.chooseFile' | translate }}
-          </button>
-          <span class="file-name" [class.muted]="word() === null">
-            {{ word()?.name ?? ('administration.templates.fileHint' | translate) }}
-          </span>
-        </div>
-        @if (wordError(); as key) {
-          <p class="file-error" role="alert">{{ key | translate }}</p>
-        }
-      </div>
-      <div>
-        <div class="file">
-          <input
-            #tagMapPicker
-            class="file-input"
-            type="file"
-            [accept]="tagMapAccept"
-            (change)="chooseTagMap(tagMapPicker)"
-          />
-          <button
-            mat-stroked-button
-            type="button"
-            [disabled]="busy()"
-            (click)="tagMapPicker.click()"
-          >
-            <mat-icon>attach_file</mat-icon>
-            {{ 'administration.templates.chooseTagMap' | translate }}
-          </button>
-          <span class="file-name" [class.muted]="tagMap() === null">
-            {{ tagMap()?.name ?? ('administration.templates.tagMapHint' | translate) }}
-          </span>
-        </div>
-        @if (tagMapError(); as key) {
-          <p class="file-error" role="alert">{{ key | translate }}</p>
-        }
-      </div>
+      <app-file-picker
+        [label]="'administration.templates.wordFile' | translate"
+        [hint]="'administration.templates.fileHint' | translate"
+        [accept]="wordAccept"
+        [fileName]="word()?.name ?? null"
+        [errorKey]="wordError()"
+        [disabled]="busy()"
+        (fileChosen)="chooseWord($event)"
+      />
+      <app-file-picker
+        icon="data_object"
+        [label]="'administration.templates.tagMapFile' | translate"
+        [hint]="'administration.templates.tagMapHint' | translate"
+        [accept]="tagMapAccept"
+        [fileName]="tagMap()?.name ?? null"
+        [errorKey]="tagMapError()"
+        [disabled]="busy()"
+        (fileChosen)="chooseTagMap($event)"
+      />
       @if (refusal(); as reason) {
         <p class="file-error" role="alert">
           {{ reason.messageKey | translate: { names: reason.names } }}
@@ -112,21 +84,17 @@ export class ContractTemplateDialog {
   protected readonly refusal = signal<Refusal | null>(null);
   protected readonly busy = signal(false);
 
-  protected chooseWord(picker: HTMLInputElement): void {
-    const file = this.take(picker);
-    if (file !== null) {
-      this.word.set(file);
-      this.wordError.set(findTemplateFileError(file));
-    }
+  protected chooseWord(file: File): void {
+    this.refusal.set(null);
+    this.word.set(file);
+    this.wordError.set(findTemplateFileError(file));
   }
 
-  protected async chooseTagMap(picker: HTMLInputElement): Promise<void> {
-    const file = this.take(picker);
-    if (file !== null) {
-      const content = parseTagMap(await file.text());
-      this.tagMap.set({ name: file.name, content });
-      this.tagMapError.set(content === null ? 'administration.templates.tagMapInvalid' : null);
-    }
+  protected async chooseTagMap(file: File): Promise<void> {
+    this.refusal.set(null);
+    const content = parseTagMap(await file.text());
+    this.tagMap.set({ name: file.name, content });
+    this.tagMapError.set(content === null ? 'administration.templates.tagMapInvalid' : null);
   }
 
   protected save(): void {
@@ -160,13 +128,5 @@ export class ContractTemplateDialog {
           });
         },
       });
-  }
-
-  /** Returns the picked file and empties the picker, so the same file can be picked again. */
-  private take(picker: HTMLInputElement): File | null {
-    const file = picker.files?.item(0) ?? null;
-    picker.value = '';
-    this.refusal.set(null);
-    return file;
   }
 }

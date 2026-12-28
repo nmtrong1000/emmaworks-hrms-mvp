@@ -18,11 +18,6 @@ export function findTemplateFileError({ name, size }: File): string | null {
   return size > TEMPLATE_MAX_BYTES ? 'administration.templates.fileSize' : null;
 }
 
-/** Named after its Word file: `probation.template.docx` gives `probation.map.json`. */
-export function getTagMapFileName(wordFileName: string): string {
-  return `${wordFileName.replace(/(\.template)?\.docx$/i, '')}.map.json`;
-}
-
 /** The content of the `.map.json` file; null when it is not a JSON object. The API checks the rest. */
 export function parseTagMap(text: string): object | null {
   try {

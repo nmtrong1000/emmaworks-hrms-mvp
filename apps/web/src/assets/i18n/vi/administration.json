@@ -132,6 +132,7 @@
         "leaveRequestId": "Yêu cầu nghỉ phép",
         "contractNumber": "Số hợp đồng",
         "number": "Số hợp đồng",
+        "probationJobGroup": "Thời gian thử việc tối đa",
         "legalException": "Trường hợp ngoại lệ",
         "jobTitle": "Chức danh",
         "salary": "Lương",
@@ -320,8 +321,8 @@
       "fileType": "Chỉ nhận tệp Word (.docx).",
       "fileSize": "Tệp lớn hơn 5 MB.",
       "try": "Xem thử",
-      "chooseFile": "Chọn tệp Word",
-      "chooseTagMap": "Chọn tệp .map.json",
+      "wordFile": "Tệp Word",
+      "tagMapFile": "Tệp .map.json",
       "fileHint": "Word (.docx), tối đa 5 MB",
       "tagMapHint": "Tệp JSON đi cùng tệp Word",
       "tagMapInvalid": "Không đọc được tệp này. Hãy chọn tệp .map.json đi cùng tệp Word."

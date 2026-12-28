@@ -13,6 +13,8 @@
       }
     },
     "actions": {
+      "choose": "Choose",
+      "change": "Change",
       "save": "Save",
       "cancel": "Cancel",
       "delete": "Delete",
@@ -124,10 +126,10 @@
       "UNION_OFFICER": "Union officer during the term of office"
     },
     "ProbationJobGroup": {
-      "ENTERPRISE_MANAGER": "Enterprise manager: 180 days at most",
-      "COLLEGE_LEVEL": "College level or higher: 60 days at most",
-      "INTERMEDIATE_LEVEL": "Intermediate level, technical worker, office staff: 30 days at most",
-      "OTHER": "Other jobs: 6 working days at most"
+      "ENTERPRISE_MANAGER": "180 days: enterprise manager",
+      "COLLEGE_LEVEL": "60 days: job that needs a college degree or higher",
+      "INTERMEDIATE_LEVEL": "30 days: job that needs an intermediate diploma, technical worker, office staff",
+      "OTHER": "6 working days: other jobs"
     },
     "ContractChangeAction": {
       "ADD_CONTRACT": "Add contract",
@@ -316,7 +318,7 @@
     "CONTRACTS_DEFINITE_TERM_TOO_LONG": "A definite-term contract lasts 36 months at most.",
     "CONTRACTS_DEFINITE_TERM_LIMIT": "At most 2 definite-term contracts are allowed.",
     "CONTRACTS_PROBATION_REPEATED": "The employee already had a probation contract.",
-    "CONTRACTS_PROBATION_TOO_LONG": "The probation is longer than the limit of the job group.",
+    "CONTRACTS_PROBATION_TOO_LONG": "The probation is longer than the limit for this job.",
     "CONTRACTS_OFFICIAL_START_REQUIRED": "Enter the official contract date of the employee.",
     "CONTRACTS_ALLOWANCE_TYPE_INACTIVE": "An allowance type is no longer in use. Please pick another one.",
     "CONTRACTS_SIGNED": "A signed contract or appendix cannot be edited or deleted.",

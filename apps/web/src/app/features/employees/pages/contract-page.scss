@@ -9,8 +9,8 @@
     overflow-wrap: anywhere;
   }
 
-  .paper-actions {
-    margin-left: auto;
+  app-status-chip {
+    margin-right: auto;
   }
 }
 .lead {
@@ -42,12 +42,33 @@
 .in-effect {
   color: var(--mat-sys-primary);
 }
-.other-terms {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
 .paper-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.appendices {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  p {
+    margin: 0;
+  }
+}
+.appendices-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.appendices .form-group {
+  margin: 0;
+}
+.appendix + .appendix {
+  padding-top: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
 }

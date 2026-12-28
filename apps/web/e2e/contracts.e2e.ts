@@ -63,7 +63,7 @@ async function pickEmployee(page: Page, name: string): Promise<void> {
 
 /** Clicks the whole field: on a phone the label can cover the middle of the empty select. */
 async function openJobGroups(form: Locator): Promise<void> {
-  await form.locator('mat-form-field', { hasText: 'Nhóm công việc' }).click();
+  await form.locator('mat-form-field', { hasText: 'Thời gian thử việc tối đa' }).click();
 }
 
 async function fillTerms(form: Locator): Promise<void> {
@@ -322,6 +322,23 @@ test.describe('AC-14.06 the signed copy locks a contract', () => {
       expect(api.contracts[0].salary).toBe('13000000');
     });
 
+    test('when HR saves a probation, then its longest length is still there', async ({ page }) => {
+      const contract = api.addContract(addAn(), {
+        type: 'PROBATION',
+        endDate: '2027-03-04',
+        probationJobGroup: 'COLLEGE_LEVEL',
+      });
+      await page.goto(`/contracts/${contract.id}`);
+      await page.getByLabel('Lương').fill('13000000');
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText('Đã lưu hợp đồng.')).toBeVisible();
+      await expect(page.getByRole('combobox', { name: 'Thời gian thử việc tối đa' })).toHaveText(
+        /^60 ngày/,
+      );
+      expect(contract.probationJobGroup).toBe('COLLEGE_LEVEL');
+    });
+
     test('when HR deletes it, then it is gone from the list', async ({ page }) => {
       await page.getByRole('button', { name: 'Xoá hợp đồng' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Xoá' }).click();
@@ -395,7 +412,7 @@ test.describe('AC-14.07 HR changes the terms with an appendix', () => {
       await dialog.getByLabel('Lương').fill('17000000');
       await dialog.getByRole('button', { name: 'Lưu' }).click();
 
-      await expect(page.getByText('Phụ lục từ 2027-07-01')).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Phụ lục từ 2027-07-01' })).toBeVisible();
       await expect(page.getByText('17.000.000 ₫')).toBeVisible();
       await expect(page.getByLabel('Lương')).toHaveValue('12000000');
     });
@@ -769,16 +786,6 @@ test.describe('AC-14.16 HR picks the employee of a new contract from a list', ()
       await page.goBack();
 
       await expect(page.getByRole('searchbox')).toBeVisible();
-    });
-
-    test('when HR adds the next contract from Bình’s contract, then he is already picked', async ({
-      page,
-    }) => {
-      await page.goto(`/contracts/${api.contracts[0].id}`);
-      await page.getByRole('link', { name: 'Thêm hợp đồng mới' }).click();
-
-      await expect(page.getByRole('heading', { name: 'Bình' })).toBeVisible();
-      await expect(page.getByLabel('Ngày bắt đầu')).toHaveValue('2027-03-01');
     });
   });
 

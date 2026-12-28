@@ -35,6 +35,7 @@ function createContract(fields: Partial<Contract> = {}): Contract {
     startDate: '2027-01-04',
     endDate: '2028-01-03',
     effectiveEndDate: '2028-01-03',
+    probationJobGroup: null,
     legalException: null,
     status: 'IN_EFFECT',
     currentTerms: TERMS,
