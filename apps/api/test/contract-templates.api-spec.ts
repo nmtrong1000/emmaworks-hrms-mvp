@@ -224,6 +224,7 @@ describe('AC-15.03 a template whose files do not match or with an unknown field 
       ['misses a tag of the file', ['[contract.number]', '[employee.code]'], ['[contract.number]']],
       ['has a tag more', ['[contract.number]'], ['[contract.number]', '[employee.code]']],
       ['has a tag fewer times', ['[employee.code] [employee.code]'], ['[employee.code]']],
+      ['is of an appendix', ['[contract.number]'], ['[contract.number]', '[appendix.date_day]']],
     ])('when the tag map %s, then it is refused and the old one stays', async (...row) => {
       const [, ofFile, ofMap] = row;
       const { content } = buildTemplate(ofFile);

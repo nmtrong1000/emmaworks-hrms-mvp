@@ -108,6 +108,16 @@ export class ContractTemplateService {
       }
       const catalog = getFields(kind);
       const unknown = listFields(tagMap).filter((field) => !Object.hasOwn(catalog, field));
+      const docx = await this.files.readFile(uploadKey);
+      // Two files that do not belong together come first: their fields say nothing about either.
+      const template = await loadTemplate({
+        docx,
+        tagMap,
+        catalog: {
+          ...catalog,
+          ...Object.fromEntries(unknown.map((field) => [field, { type: 'text' as const }])),
+        },
+      });
       if (unknown.length > 0) {
         throw new BusinessException(
           ContractsErrorCode.TEMPLATE_FIELD_UNKNOWN,
@@ -115,8 +125,6 @@ export class ContractTemplateService {
           unknown.map((field) => ({ field, code: 'unknownField' })),
         );
       }
-      const docx = await this.files.readFile(uploadKey);
-      const template = await loadTemplate({ docx, tagMap, catalog });
       return template.tagMap;
     } catch (error) {
       if (error instanceof BusinessException) {
