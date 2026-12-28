@@ -323,6 +323,8 @@
     "CONTRACTS_ALLOWANCE_TYPE_INACTIVE": "An allowance type is no longer in use. Please pick another one.",
     "CONTRACTS_SIGNED": "A signed contract or appendix cannot be edited or deleted.",
     "CONTRACTS_HAS_APPENDICES": "Delete the appendices before the contract.",
+    "CONTRACTS_NOT_SIGNED": "This contract is not signed yet: edit the contract itself instead of adding an appendix.",
+    "CONTRACTS_APPENDIX_UNSIGNED": "The contract has an appendix that is not signed yet. Edit or delete that one first.",
     "CONTRACTS_APPENDIX_EMPTY": "The appendix changes no terms.",
     "CONTRACTS_APPENDIX_DATE": "An appendix must apply after the start date, within the contract, and from a day no other appendix has.",
     "CONTRACTS_SIGNED_COPY_INVALID": "Invalid file: only PDF, JPG, PNG up to 10 MB.",

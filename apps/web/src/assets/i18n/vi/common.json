@@ -323,6 +323,8 @@
     "CONTRACTS_ALLOWANCE_TYPE_INACTIVE": "Có loại phụ cấp đã ngừng dùng. Hãy chọn loại khác.",
     "CONTRACTS_SIGNED": "Hợp đồng hoặc phụ lục đã ký nên không sửa hay xoá được.",
     "CONTRACTS_HAS_APPENDICES": "Hãy xoá các phụ lục trước khi xoá hợp đồng.",
+    "CONTRACTS_NOT_SIGNED": "Hợp đồng chưa ký thì sửa thẳng trên hợp đồng, chưa thêm phụ lục được.",
+    "CONTRACTS_APPENDIX_UNSIGNED": "Hợp đồng đang có một phụ lục chưa ký. Hãy sửa hoặc xoá phụ lục đó trước.",
     "CONTRACTS_APPENDIX_EMPTY": "Phụ lục chưa thay đổi điều khoản nào.",
     "CONTRACTS_APPENDIX_DATE": "Phụ lục phải áp dụng sau ngày bắt đầu, trong thời hạn hợp đồng và khác ngày của phụ lục khác.",
     "CONTRACTS_SIGNED_COPY_INVALID": "Tệp không hợp lệ: chỉ nhận PDF, JPG, PNG, tối đa 10 MB.",
