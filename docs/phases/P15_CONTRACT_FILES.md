@@ -1,6 +1,6 @@
 ---
 phase: 15
-status: in-progress
+status: done
 ---
 
 # Phase 15: Contract files
@@ -200,7 +200,7 @@ Staging, 2026-12-28.
 | --- | :---: | --- |
 | AC-15.01 | ✅ | HR saw the new address without a save button; an empty tax code was refused. |
 | AC-15.02 | ✅ | A new template took the place of the old one; a PDF was refused; the download is one zip; HR has no "Mẫu hợp đồng" in the menu. |
-| AC-15.03 | ❌ | All wrong pairs were refused and the right one was saved. But the probation Word file with the tag map of appendices was refused for unknown fields, not as not matching. Fixed on 2026-12-28 with an API test; to check again on staging after the next deploy. |
+| AC-15.03 | ✅ | Wrong pairs were refused as not matching, a template with `employee.hometown` was refused with that name, and the right files were saved. |
 | AC-15.04 | ✅ | The probation file has the contract, employee and company data, 12.000.000 and "Mười hai triệu đồng", "Ăn trưa: 730.000", and no tag left. |
 | AC-15.05 | ✅ | The appendix file has only the new salary, "ngày 01 tháng 07 năm 2027" and the contract number. |
 | AC-15.06 | ✅ | Refused for a definite term and for an appendix without a template; both downloaded after the upload. |
