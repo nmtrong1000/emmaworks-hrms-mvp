@@ -551,6 +551,10 @@ describe('AC-14.13 a change of one’s own contract waits for a Manager', () => 
     });
 
     it('when an appendix is approved, then the contract has it', async () => {
+      await world.prisma.contractVersion.updateMany({
+        where: { contractId },
+        data: { signedCopyFileId: UNKNOWN_ID },
+      });
       const request = await submitted(lan, {
         action: 'ADD_APPENDIX',
         contractId,

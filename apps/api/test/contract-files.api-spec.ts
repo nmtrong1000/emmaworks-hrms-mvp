@@ -78,7 +78,13 @@ async function addContract(body: object): Promise<string> {
   return readData<{ id: string }>(response).id;
 }
 
+async function setSignedCopy(where: object, signedCopyFileId: string | null): Promise<void> {
+  await world.prisma.contractVersion.updateMany({ where, data: { signedCopyFileId } });
+}
+
+/** Signs what is there first: only then can an appendix be added. */
 async function addAppendix(contractId: string, body: object): Promise<string> {
+  await setSignedCopy({ contractId }, FILE_ID);
   const { jobTitle, salary } = PROBATION;
   const response = await send(`/${contractId}/appendices`, {
     jobTitle,
@@ -320,10 +326,7 @@ describe('AC-15.10 a signed paper has no Word file', () => {
     });
 
     it('when the contract is signed, then its file is refused', async () => {
-      await world.prisma.contractVersion.updateMany({
-        where: { contractId, sequence: 0 },
-        data: { signedCopyFileId: FILE_ID },
-      });
+      await setSignedCopy({ contractId, sequence: 0 }, FILE_ID);
 
       const response = await send(`/${contractId}/make-file`).expect(422);
 
@@ -331,10 +334,7 @@ describe('AC-15.10 a signed paper has no Word file', () => {
     });
 
     it('when the appendix is signed, then its file is refused', async () => {
-      await world.prisma.contractVersion.updateMany({
-        where: { id: appendixId },
-        data: { signedCopyFileId: FILE_ID },
-      });
+      await setSignedCopy({ id: appendixId }, FILE_ID);
 
       const response = await send(`/${contractId}/appendices/${appendixId}/make-file`).expect(422);
 
@@ -342,10 +342,8 @@ describe('AC-15.10 a signed paper has no Word file', () => {
     });
 
     it('when only the appendix is signed, then the file of the contract is made', async () => {
-      await world.prisma.contractVersion.updateMany({
-        where: { id: appendixId },
-        data: { signedCopyFileId: FILE_ID },
-      });
+      await setSignedCopy({ contractId, sequence: 0 }, null);
+      await setSignedCopy({ id: appendixId }, FILE_ID);
 
       const response = await send(`/${contractId}/make-file`).expect(200);
 

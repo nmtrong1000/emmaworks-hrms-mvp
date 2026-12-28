@@ -186,6 +186,21 @@ function refuseSigned(version: VersionWithAllowances): void {
   }
 }
 
+function refuseNewAppendix(contract: ContractWithVersions): void {
+  if (getContractVersion(contract).signedCopyFileId === null) {
+    throw new BusinessException(
+      ContractsErrorCode.NOT_SIGNED,
+      'The terms of a contract without a signed copy are edited, not changed by an appendix',
+    );
+  }
+  if (contract.versions.some(({ signedCopyFileId }) => signedCopyFileId === null)) {
+    throw new BusinessException(
+      ContractsErrorCode.APPENDIX_UNSIGNED,
+      'The contract already has an appendix without a signed copy',
+    );
+  }
+}
+
 /** Every change of a contract, direct or approved, goes through `applyChange`. */
 @Injectable()
 export class ContractService {
@@ -442,6 +457,7 @@ export class ContractService {
       return { kind: 'delete-contract', contract };
     }
     if (change.action === 'ADD_APPENDIX') {
+      refuseNewAppendix(contract);
       await this.checkAppendix(employee, contract, change.appendix, null);
       const { appendix: form, signedCopy } = change;
       return { kind: 'save-appendix', contract, version: null, form, signedCopy };

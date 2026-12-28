@@ -351,6 +351,7 @@ describe('AC-14.02 HR picks allowances only from the active types', () => {
     it('when Lan adds an appendix that keeps it, then it is saved', async () => {
       const allowances = [{ allowanceTypeId: fuelId, amount: '500000' }];
       const body = { ...APPENDIX, effectiveFrom: '2027-02-01', allowances };
+      await sign(contract.id);
 
       await send('post', `${contract.id}/appendices`, body).expect(201);
     });
@@ -707,7 +708,12 @@ describe('AC-14.07 HR changes the terms with an appendix', () => {
 
     beforeEach(async () => {
       contract = await add(DEFINITE);
+      await sign(contract.id);
     });
+
+    async function deleteSignedCopy(path: string): Promise<void> {
+      await send('delete', `${path}/signed-copy`).expect(204);
+    }
 
     function append(change: object = {}) {
       return send('post', `${contract.id}/appendices`, { ...APPENDIX, ...change });
@@ -750,7 +756,8 @@ describe('AC-14.07 HR changes the terms with an appendix', () => {
     );
 
     it('when two apply from the same day, then the second is refused', async () => {
-      await addAppendix();
+      const { id } = await addAppendix();
+      await sign(`${contract.id}/appendices/${id}`);
 
       const response = await append({ salary: '18000000' }).expect(422);
 
@@ -785,15 +792,19 @@ describe('AC-14.07 HR changes the terms with an appendix', () => {
     });
 
     it('when Lan deletes one and adds another, then both changes are saved', async () => {
-      const { id } = await addAppendix();
-      await addAppendix({ effectiveFrom: '2027-09-01', salary: '19000000' });
-      await send('delete', `${contract.id}/appendices/${id}`).expect(204);
+      const first = `${contract.id}/appendices/${(await addAppendix()).id}`;
+      await sign(first);
+      const { id } = await addAppendix({ effectiveFrom: '2027-09-01', salary: '19000000' });
+      await sign(`${contract.id}/appendices/${id}`);
+      await deleteSignedCopy(first);
+      await send('delete', first).expect(204);
 
       await append({ effectiveFrom: '2027-10-01', salary: '20000000' }).expect(201);
     });
 
     it('when Lan deletes the contract under it, then it is refused', async () => {
       await addAppendix();
+      await deleteSignedCopy(contract.id);
 
       const response = await send('delete', contract.id).expect(422);
 
@@ -802,6 +813,7 @@ describe('AC-14.07 HR changes the terms with an appendix', () => {
 
     it('when Lan moves the contract past the appendix, then it is refused', async () => {
       await addAppendix();
+      await deleteSignedCopy(contract.id);
 
       const response = await send('patch', contract.id, { startDate: '2027-07-01' }).expect(422);
 
@@ -821,17 +833,54 @@ describe('AC-14.07 HR changes the terms with an appendix', () => {
       },
     );
 
-    it('when the contract is signed, then an appendix can still be added', async () => {
-      await sign(contract.id);
-
-      await append().expect(201);
-    });
-
     it('when the appendix is of another contract, then it is not found', async () => {
       const { id } = await addAppendix();
       const other = await add({ ...INDEFINITE, startDate: '2028-01-01' });
 
       await send('delete', `${other.id}/appendices/${id}`).expect(404);
+    });
+  });
+});
+
+describe('AC-15.12 only a signed contract gets an appendix, one unsigned at a time', () => {
+  describe('given An’s contract', () => {
+    let contract: Contract;
+
+    beforeEach(async () => {
+      contract = await add(DEFINITE);
+    });
+
+    function append(change: object = {}) {
+      return send('post', `${contract.id}/appendices`, { ...APPENDIX, ...change });
+    }
+
+    it('when it is not signed, then an appendix is refused', async () => {
+      const response = await append().expect(422);
+
+      expect(readError(response).code).toBe('CONTRACTS_NOT_SIGNED');
+    });
+
+    it('when it is signed, then an appendix is added', async () => {
+      await sign(contract.id);
+
+      await append().expect(201);
+    });
+
+    it('when its appendix is not signed, then another is refused', async () => {
+      await sign(contract.id);
+      await append().expect(201);
+
+      const response = await append({ effectiveFrom: '2027-09-01' }).expect(422);
+
+      expect(readError(response).code).toBe('CONTRACTS_APPENDIX_UNSIGNED');
+    });
+
+    it('when its appendix is signed, then another is added', async () => {
+      await sign(contract.id);
+      const { appendices } = readData<Contract>(await append().expect(201));
+      await sign(`${contract.id}/appendices/${appendices[0].id}`);
+
+      await append({ effectiveFrom: '2027-09-01', salary: '19000000' }).expect(201);
     });
   });
 });
@@ -1092,6 +1141,7 @@ describe('AC-14.14 the audit log shows no amounts', () => {
     });
 
     it('when Lan adds and deletes an appendix, then both are recorded without amounts', async () => {
+      await sign(contract.id);
       const response = await send('post', `${contract.id}/appendices`, APPENDIX).expect(201);
       const { id } = readData<Contract>(response).appendices[0];
       await send('delete', `${contract.id}/appendices/${id}`).expect(204);
