@@ -10,6 +10,9 @@ import {
 } from '@angular/core';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
+// A quick answer shows no spinner, so the button does not flash.
+const SPINNER_DELAY_MS = 300;
+
 @Directive({
   selector: 'button[appBusy]',
   host: { '[attr.aria-busy]': 'appBusy() || null' },
@@ -19,12 +22,15 @@ export class Busy {
 
   private readonly button = inject<ElementRef<HTMLButtonElement>>(ElementRef);
   private readonly container = inject(ViewContainerRef);
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private spinner: ComponentRef<MatProgressSpinner> | null = null;
 
   constructor() {
     effect(() => {
       if (this.appBusy()) {
-        this.showSpinner();
+        this.timer ??= setTimeout(() => {
+          this.showSpinner();
+        }, SPINNER_DELAY_MS);
       } else {
         this.hideSpinner();
       }
@@ -35,9 +41,6 @@ export class Busy {
   }
 
   private showSpinner(): void {
-    if (this.spinner !== null) {
-      return;
-    }
     const spinner = this.container.createComponent(MatProgressSpinner);
     spinner.setInput('mode', 'indeterminate');
     spinner.setInput('diameter', 18);
@@ -51,6 +54,8 @@ export class Busy {
   }
 
   private hideSpinner(): void {
+    clearTimeout(this.timer);
+    this.timer = undefined;
     this.spinner?.destroy();
     this.spinner = null;
   }

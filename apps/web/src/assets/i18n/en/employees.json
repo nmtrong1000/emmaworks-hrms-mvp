@@ -83,7 +83,6 @@
     "contracts": {
       "title": "Contracts",
       "add": "Add contract",
-      "addNext": "Add a new contract",
       "pickEmployee": "Pick the employee of the new contract.",
       "changeEmployee": "Change employee",
       "latest": "Latest contract",
@@ -105,6 +104,9 @@
       "inEffect": "Applies now",
       "from": "from {date}",
       "fromTo": "{from} to {to}",
+      "appendices": "Appendices",
+      "noAppendices": "No appendix yet.",
+      "appendixEffectiveFrom": "Effective from",
       "appendixFrom": "Appendix from {date}",
       "addAllowance": "Add allowance",
       "removeAllowance": "Remove allowance",
@@ -119,6 +121,7 @@
       "requestHint": "The contracts change only after a Manager approves.",
       "signedCopyTitle": "Upload the signed copy: {name}",
       "signedCopyLocks": "After the upload, this contract or appendix can no longer be edited or deleted.",
+      "signedCopyFile": "Signed copy file",
       "signedCopyHint": "PDF, JPG, PNG, up to 10 MB",
       "signedCopyType": "Only PDF, JPG, PNG files are accepted.",
       "saved": "Contract saved.",
@@ -150,7 +153,7 @@
         "type": "Contract type",
         "startDate": "Start date",
         "endDate": "End date",
-        "probationJobGroup": "Job group",
+        "probationJobGroup": "Longest probation",
         "legalException": "Legal exception",
         "officialStartDate": "Official contract date",
         "priorDefiniteTerms": "Earlier definite-term contracts",
@@ -161,7 +164,10 @@
         "amount": "Amount",
         "effectiveFrom": "Applies from",
         "otherTerms": "Other terms"
-      }
+      },
+      "downloadWordFile": "Download contract (.docx)",
+      "downloadAppendixWordFile": "Download appendix (.docx)",
+      "appendixTemplateMissing": "There is no appendix template yet. Ask Admin to upload one."
     },
     "profile": {
       "title": "My profile",

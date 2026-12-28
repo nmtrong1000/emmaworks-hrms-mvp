@@ -1,5 +1,5 @@
 import { FormControl } from '@angular/forms';
-import { email } from './validators';
+import { email, requiredText } from './validators';
 
 describe('email', () => {
   describe('given the email rule of the API: a dot in the domain and none before @', () => {
@@ -20,5 +20,17 @@ describe('email', () => {
         expect(errors).toEqual({ email: true });
       },
     );
+  });
+});
+
+describe('requiredText', () => {
+  describe('given a text the API trims', () => {
+    it.each([
+      ['', { required: true }],
+      ['  ', { required: true }],
+      [' 0101234567 ', null],
+    ])('when the value is "%s", then the error is %j', (value, error) => {
+      expect(requiredText(new FormControl(value))).toEqual(error);
+    });
   });
 });

@@ -18,15 +18,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { FilterValues, buildSearchQuery, buildSortedQuery } from '@api/common/http/list-query';
-import { ContractException, ContractType } from '@api/generated/prisma/enums';
-
-export const ProbationJobGroup = {
-  ENTERPRISE_MANAGER: 'ENTERPRISE_MANAGER',
-  COLLEGE_LEVEL: 'COLLEGE_LEVEL',
-  INTERMEDIATE_LEVEL: 'INTERMEDIATE_LEVEL',
-  OTHER: 'OTHER',
-} as const;
-export type ProbationJobGroup = (typeof ProbationJobGroup)[keyof typeof ProbationJobGroup];
+import { ContractException, ContractType, ProbationJobGroup } from '@api/generated/prisma/enums';
 
 export const ContractStatus = {
   UPCOMING: 'UPCOMING',
@@ -150,8 +142,7 @@ export class ContractFormDto extends SaveContractTermsDto {
     enum: ProbationJobGroup,
     enumName: 'ProbationJobGroup',
     nullable: true,
-    description:
-      'For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.',
+    description: 'For probation only: it sets the longest probation.',
   })
   @ValidateIf(isGiven)
   @IsIn(Object.values(ProbationJobGroup))
@@ -387,6 +378,9 @@ export class ContractDto extends ContractTermsDto {
     description: 'The last day in fact, which a newer contract or a resignation may bring forward.',
   })
   readonly effectiveEndDate!: string | null;
+
+  @ApiProperty({ enum: ProbationJobGroup, enumName: 'ProbationJobGroup', nullable: true })
+  readonly probationJobGroup!: ProbationJobGroup | null;
 
   @ApiProperty({ enum: ContractException, enumName: 'ContractException', nullable: true })
   readonly legalException!: ContractException | null;

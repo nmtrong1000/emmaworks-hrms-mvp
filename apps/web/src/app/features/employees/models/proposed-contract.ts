@@ -55,6 +55,12 @@ function listValues(paper: Paper | null, language: Language): ReadonlyMap<string
           ['startDate', showText(paper.startDate)],
           ['endDate', showText(paper.endDate)],
           [
+            'probationJobGroup',
+            paper.probationJobGroup === null
+              ? null
+              : { key: `enums.ProbationJobGroup.${paper.probationJobGroup}` },
+          ],
+          [
             'legalException',
             paper.legalException === null
               ? null

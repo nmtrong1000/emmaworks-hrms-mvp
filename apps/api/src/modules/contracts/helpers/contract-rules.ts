@@ -1,9 +1,12 @@
 import { addDays, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { RequestValidationException } from '@api/common/http/validation';
-import { type ContractException, ContractType } from '@api/generated/prisma/enums';
+import {
+  type ContractException,
+  ContractType,
+  ProbationJobGroup,
+} from '@api/generated/prisma/enums';
 import { ContractsErrorCode } from '@api/modules/contracts/contracts.errors';
-import { ProbationJobGroup } from '@api/modules/contracts/dto/contract.dto';
 
 export const PROBATION_MAX_WORKING_DAYS = 6;
 
@@ -23,17 +26,21 @@ export interface ContractDates {
 }
 
 export interface ContractConditions extends ContractDates {
-  readonly probationJobGroup?: ProbationJobGroup | null;
+  readonly probationJobGroup: ProbationJobGroup | null;
   readonly legalException: ContractException | null;
 }
 
 export type LimitedContract = Pick<ContractConditions, 'type' | 'startDate' | 'legalException'>;
 
-/** `before` is the contract an edit changes: its job group is needed again only for new dates. */
-export function checkContractFields(form: ContractConditions, before: ContractDates | null): void {
+/** `before` is the contract an edit changes. An old probation without a job group needs one only for new dates. */
+export function checkContractFields(
+  form: ContractConditions,
+  before: ContractConditions | null,
+): void {
   const isProbation = form.type === ContractType.PROBATION;
-  const hasNewDates =
+  const needsJobGroup =
     before?.type !== form.type ||
+    before.probationJobGroup !== null ||
     before.startDate !== form.startDate ||
     before.endDate !== form.endDate;
   const details = [
@@ -46,7 +53,7 @@ export function checkContractFields(form: ContractConditions, before: ContractDa
     ...(form.endDate !== null && form.endDate < form.startDate
       ? [{ field: 'endDate', code: 'minDate' }]
       : []),
-    ...(isProbation && hasNewDates && !form.probationJobGroup
+    ...(isProbation && needsJobGroup && !form.probationJobGroup
       ? [{ field: 'probationJobGroup', code: 'isNotEmpty' }]
       : []),
     ...(!isProbation && form.probationJobGroup

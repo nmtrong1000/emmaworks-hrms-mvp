@@ -745,7 +745,7 @@
           <tr>
             <td>Administration</td>
             <td>Angular, Reactive Forms</td>
-            <td>Manages user accounts, roles and company settings (departments, positions, shifts, public holidays, leave types, allowance types); shows the audit log</td>
+            <td>Manages user accounts, roles and company settings (company details, departments, positions, shifts, public holidays, leave types, allowance types) and the Word templates of contracts; shows the audit log</td>
           </tr>
           <tr>
             <td>API Client</td>
@@ -988,7 +988,7 @@
           <tr>
             <td>Contracts</td>
             <td>NestJS module, Prisma</td>
-            <td>Keeps contracts, appendices, signed copies and allowance types; checks the legal limits; encrypts salaries and allowances</td>
+            <td>Keeps contracts, appendices, signed copies and allowance types; checks the legal limits; encrypts salaries and allowances; keeps the Word templates and fills them in to make contract files</td>
           </tr>
           <tr>
             <td>Attendance</td>
@@ -1003,7 +1003,7 @@
           <tr>
             <td>Administration</td>
             <td>NestJS module, Prisma</td>
-            <td>Manages users, roles and company settings (departments, positions, shifts, holidays); creates, updates and deactivates user accounts in Cognito</td>
+            <td>Manages users, roles and company settings (company details, departments, positions, shifts, holidays); creates, updates and deactivates user accounts in Cognito</td>
           </tr>
           <tr>
             <td>Reports</td>
@@ -1028,7 +1028,7 @@
           <tr>
             <td>File Service</td>
             <td>NestJS, Amazon S3</td>
-            <td>Creates pre-signed URLs for uploads and downloads</td>
+            <td>Creates pre-signed URLs for uploads and downloads; reads and stores the files the API works with</td>
           </tr>
         </tbody>
       </table>

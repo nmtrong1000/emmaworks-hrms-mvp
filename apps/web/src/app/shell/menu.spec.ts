@@ -11,12 +11,14 @@ describe('AC-2.07 each role sees only its own screens in the menu', () => {
       expect(labels).toEqual([
         'shell.menu.home',
         'shell.menu.accounts',
+        'shell.menu.companyDetails',
         'shell.menu.departments',
         'shell.menu.positions',
         'shell.menu.shifts',
         'shell.menu.calendar',
         'shell.menu.leaveSettings',
         'shell.menu.allowanceTypes',
+        'shell.menu.contractTemplates',
         'shell.menu.auditLog',
       ]);
     });
@@ -41,7 +43,7 @@ describe('AC-2.07 each role sees only its own screens in the menu', () => {
       );
     });
 
-    it.each(['shell.menu.accounts', 'shell.menu.auditLog'])(
+    it.each(['shell.menu.accounts', 'shell.menu.auditLog', 'shell.menu.contractTemplates'])(
       'when HR opens the menu, then it has no %s',
       (label) => {
         const labels = getLabels('HR');

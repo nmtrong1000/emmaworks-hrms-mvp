@@ -13,6 +13,8 @@
       }
     },
     "actions": {
+      "choose": "Chọn",
+      "change": "Đổi",
       "save": "Lưu",
       "cancel": "Huỷ",
       "delete": "Xoá",
@@ -124,10 +126,10 @@
       "UNION_OFFICER": "Cán bộ công đoàn đang trong nhiệm kỳ"
     },
     "ProbationJobGroup": {
-      "ENTERPRISE_MANAGER": "Người quản lý doanh nghiệp: tối đa 180 ngày",
-      "COLLEGE_LEVEL": "Cần trình độ từ cao đẳng trở lên: tối đa 60 ngày",
-      "INTERMEDIATE_LEVEL": "Cần trình độ trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ: tối đa 30 ngày",
-      "OTHER": "Công việc khác: tối đa 6 ngày làm việc"
+      "ENTERPRISE_MANAGER": "180 ngày: người quản lý doanh nghiệp",
+      "COLLEGE_LEVEL": "60 ngày: công việc cần trình độ từ cao đẳng trở lên",
+      "INTERMEDIATE_LEVEL": "30 ngày: công việc cần trình độ trung cấp, công nhân kỹ thuật, nhân viên nghiệp vụ",
+      "OTHER": "6 ngày làm việc: công việc khác"
     },
     "ContractChangeAction": {
       "ADD_CONTRACT": "Thêm hợp đồng",
@@ -175,7 +177,9 @@
       "LEAVE_REQUEST": "yêu cầu nghỉ phép",
       "ALLOWANCE_TYPE": "loại phụ cấp",
       "CONTRACT": "hợp đồng",
-      "CONTRACT_APPENDIX": "phụ lục hợp đồng"
+      "CONTRACT_APPENDIX": "phụ lục hợp đồng",
+      "COMPANY_DETAILS": "thông tin công ty",
+      "CONTRACT_TEMPLATE": "mẫu hợp đồng"
     },
     "DocumentType": {
       "ID_CARD_COPY": "Bản sao CCCD",
@@ -237,6 +241,10 @@
       "HR": "Nhân sự hoặc Quản lý huỷ",
       "RESIGNATION": "Huỷ do nghỉ việc"
     },
+    "LeaveEntitlementSource": {
+      "CALCULATED": "Hệ thống tính",
+      "OPENING_BALANCE": "Nhập số dư đầu kỳ"
+    },
     "LeaveDayPart": {
       "FULL_DAY": "Cả ngày",
       "MORNING": "Nghỉ sáng",
@@ -245,6 +253,12 @@
     "ProfileChangeDocumentAction": {
       "ADD": "Thêm",
       "DELETE": "Xoá"
+    },
+    "ContractTemplateKind": {
+      "PROBATION": "Thử việc",
+      "DEFINITE_TERM": "Xác định thời hạn",
+      "INDEFINITE_TERM": "Không xác định thời hạn",
+      "APPENDIX": "Phụ lục"
     }
   },
   "errors": {
@@ -308,11 +322,13 @@
     "CONTRACTS_DEFINITE_TERM_TOO_LONG": "Hợp đồng xác định thời hạn tối đa 36 tháng.",
     "CONTRACTS_DEFINITE_TERM_LIMIT": "Chỉ được ký tối đa 2 hợp đồng xác định thời hạn.",
     "CONTRACTS_PROBATION_REPEATED": "Nhân viên đã có hợp đồng thử việc.",
-    "CONTRACTS_PROBATION_TOO_LONG": "Thời gian thử việc dài hơn mức tối đa của nhóm công việc.",
+    "CONTRACTS_PROBATION_TOO_LONG": "Thời gian thử việc dài hơn mức tối đa của công việc này.",
     "CONTRACTS_OFFICIAL_START_REQUIRED": "Hãy nhập ngày ký hợp đồng chính thức của nhân viên.",
     "CONTRACTS_ALLOWANCE_TYPE_INACTIVE": "Có loại phụ cấp đã ngừng dùng. Hãy chọn loại khác.",
     "CONTRACTS_SIGNED": "Hợp đồng hoặc phụ lục đã ký nên không sửa hay xoá được.",
     "CONTRACTS_HAS_APPENDICES": "Hãy xoá các phụ lục trước khi xoá hợp đồng.",
+    "CONTRACTS_NOT_SIGNED": "Hợp đồng chưa ký thì sửa thẳng trên hợp đồng, chưa thêm phụ lục được.",
+    "CONTRACTS_APPENDIX_UNSIGNED": "Hợp đồng đang có một phụ lục chưa ký. Hãy sửa hoặc xoá phụ lục đó trước.",
     "CONTRACTS_APPENDIX_EMPTY": "Phụ lục chưa thay đổi điều khoản nào.",
     "CONTRACTS_APPENDIX_DATE": "Phụ lục phải áp dụng sau ngày bắt đầu, trong thời hạn hợp đồng và khác ngày của phụ lục khác.",
     "CONTRACTS_SIGNED_COPY_INVALID": "Tệp không hợp lệ: chỉ nhận PDF, JPG, PNG, tối đa 10 MB.",
@@ -349,7 +365,11 @@
     "ATTENDANCE_NOT_EDITABLE": "Bạn không có quyền xử lý chấm công của người này.",
     "LEAVE_NOT_EDITABLE": "Bạn không có quyền xử lý phép của người này.",
     "EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED": "Bạn chỉ gửi được yêu cầu đổi thông tin cá nhân.",
-    "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "Tài liệu cần xoá không còn trên hồ sơ. Hãy từ chối yêu cầu này."
+    "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "Tài liệu cần xoá không còn trên hồ sơ. Hãy từ chối yêu cầu này.",
+    "CONTRACTS_TEMPLATE_INVALID": "Không đọc được mẫu: tệp Word phải là .docx, không có macro, tối đa 5 MB, và tệp .map.json phải do công cụ tạo mẫu xuất ra.",
+    "CONTRACTS_TEMPLATE_MISMATCH": "Hai tệp không khớp nhau. Hãy chọn tệp .map.json được tạo cùng lúc với tệp Word này.",
+    "CONTRACTS_TEMPLATE_FIELD_UNKNOWN": "Mẫu có trường hệ thống không có dữ liệu: {names}",
+    "CONTRACTS_TEMPLATE_MISSING": "Chưa có mẫu cho loại hợp đồng này. Hãy nhờ Quản trị tải mẫu lên."
   },
   "validation": {
     "invalid": "Giá trị không hợp lệ.",

@@ -141,6 +141,7 @@ export class FakeMailSender extends MailSender {
 
 export class FakeFileService extends FileService {
   readonly files = new Map<string, StoredFile>();
+  readonly contents = new Map<string, Buffer>();
   readonly forms = new Map<string, { contentType: string; maxBytes: number; expiresAt: number }>();
 
   upload(key: string, file: StoredFile, now: number = Date.now()): boolean {
@@ -161,6 +162,7 @@ export class FakeFileService extends FileService {
 
   reset(): void {
     this.files.clear();
+    this.contents.clear();
     this.forms.clear();
     this.deletedFolders.length = 0;
     this.failNextDelete = false;
@@ -179,8 +181,16 @@ export class FakeFileService extends FileService {
   }
 
   saveFile(key: string, contentType: string, content: Buffer): Promise<void> {
+    this.contents.set(key, content);
     this.files.set(key, { sizeBytes: content.length, contentType });
     return Promise.resolve();
+  }
+
+  readFile(key: string): Promise<Buffer> {
+    const content = this.contents.get(key);
+    return content === undefined
+      ? Promise.reject(new Error(`No content of fake file ${key}`))
+      : Promise.resolve(content);
   }
 
   findFile(key: string): Promise<StoredFile | null> {
@@ -194,6 +204,11 @@ export class FakeFileService extends FileService {
     }
     this.files.set(to, file);
     this.files.delete(from);
+    const content = this.contents.get(from);
+    if (content !== undefined) {
+      this.contents.set(to, content);
+      this.contents.delete(from);
+    }
     return Promise.resolve();
   }
 

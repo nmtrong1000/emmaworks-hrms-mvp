@@ -167,9 +167,12 @@ export function listPaperActions(
         ];
   }
   const canDelete = !isSigned && contract.appendices.length === 0;
+  // An unsigned contract is edited itself, and an unsigned appendix comes before a new one.
+  const canAddAppendix =
+    isSigned && contract.appendices.every(({ signedCopy }) => signedCopy !== null);
   return [
     signedCopyAction,
-    { kind: CONTRACT_CHANGE_ACTIONS.ADD_APPENDIX, contract },
+    ...(canAddAppendix ? [{ kind: CONTRACT_CHANGE_ACTIONS.ADD_APPENDIX, contract }] : []),
     ...(canDelete ? [{ kind: CONTRACT_CHANGE_ACTIONS.DELETE_CONTRACT, contract }] : []),
   ];
 }

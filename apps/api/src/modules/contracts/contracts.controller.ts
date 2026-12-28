@@ -6,12 +6,19 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseEnumPipe,
   ParseUUIDPipe,
   Patch,
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiNoContentResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from '@nestjs/swagger';
 import { type CurrentUser, LoggedInUser } from '@api/common/auth/current-user';
 import { ROLES } from '@api/common/auth/role';
 import { Roles } from '@api/common/auth/roles.decorator';
@@ -23,6 +30,10 @@ import {
 } from '@api/common/openapi/api-envelope.decorators';
 import { AllowanceTypeQueries } from './allowance-type.queries';
 import { AllowanceTypeService } from './allowance-type.service';
+import { ContractTemplateKind } from '@api/generated/prisma/enums';
+import { ContractFileService } from './contract-file.service';
+import { ContractTemplateQueries } from './contract-template.queries';
+import { ContractTemplateService } from './contract-template.service';
 import { ContractQueries } from './contract.queries';
 import { ContractService } from './contract.service';
 import {
@@ -46,6 +57,12 @@ import {
   SignedCopyUploadDto,
   UpdateContractDto,
 } from './dto/contract.dto';
+import {
+  ContractTemplateDto,
+  CreateTemplateUploadDto,
+  ListContractTemplatesQueryDto,
+  ReplaceTemplateDto,
+} from './dto/contract-template.dto';
 
 @ApiTags('contracts')
 @ApiBearerAuth()
@@ -56,6 +73,9 @@ export class ContractsController {
     private readonly allowanceTypeQueries: AllowanceTypeQueries,
     private readonly contracts: ContractService,
     private readonly contractQueries: ContractQueries,
+    private readonly templates: ContractTemplateService,
+    private readonly templateQueries: ContractTemplateQueries,
+    private readonly contractFiles: ContractFileService,
   ) {}
 
   @Get('allowance-types')
@@ -111,6 +131,65 @@ export class ContractsController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<AllowanceTypeDto> {
     return this.allowanceTypes.setActive(id, true, user);
+  }
+
+  @Get('templates')
+  @Roles(ROLES.ADMIN)
+  @ApiOperation({ summary: 'List the Word template of each contract type and of appendices' })
+  @ApiPagedEnvelope(ContractTemplateDto)
+  listTemplates(
+    @Query() query: ListContractTemplatesQueryDto,
+  ): Promise<Paged<ContractTemplateDto>> {
+    return this.templateQueries.list(query);
+  }
+
+  @Post('template-uploads')
+  @Roles(ROLES.ADMIN)
+  @ApiOperation({ summary: 'Get a 5-minute form to upload a template to S3 (step 1 of 2)' })
+  @ApiCreatedEnvelope(SignedCopyUploadDto)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only its file name is checked, by the DTO.
+  createTemplateUpload(@Body() _body: CreateTemplateUploadDto): Promise<SignedCopyUploadDto> {
+    return this.templates.createUpload();
+  }
+
+  @Post('templates/:kind/replace')
+  @HttpCode(HttpStatus.OK)
+  @Roles(ROLES.ADMIN)
+  @ApiOperation({
+    summary: 'Use an uploaded file and its tag map as the template of a kind (step 2 of 2)',
+  })
+  @ApiParam({ name: 'kind', enum: ContractTemplateKind, enumName: 'ContractTemplateKind' })
+  @ApiOkEnvelope(ContractTemplateDto)
+  replaceTemplate(
+    @Param('kind', new ParseEnumPipe(ContractTemplateKind)) kind: ContractTemplateKind,
+    @Body() body: ReplaceTemplateDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<ContractTemplateDto> {
+    return this.templates.replace(kind, body, user);
+  }
+
+  @Post('templates/:kind/make-zip')
+  @HttpCode(HttpStatus.OK)
+  @Roles(ROLES.ADMIN)
+  @ApiOperation({ summary: 'Zip the two files of a template and get a link to the zip' })
+  @ApiParam({ name: 'kind', enum: ContractTemplateKind, enumName: 'ContractTemplateKind' })
+  @ApiOkEnvelope(SignedCopyDownloadLinkDto)
+  makeTemplateZip(
+    @Param('kind', new ParseEnumPipe(ContractTemplateKind)) kind: ContractTemplateKind,
+  ): Promise<SignedCopyDownloadLinkDto> {
+    return this.contractFiles.makeTemplateZip(kind);
+  }
+
+  @Post('templates/:kind/try')
+  @HttpCode(HttpStatus.OK)
+  @Roles(ROLES.ADMIN)
+  @ApiOperation({ summary: 'Fill a template in with made-up data and get a link to the file' })
+  @ApiParam({ name: 'kind', enum: ContractTemplateKind, enumName: 'ContractTemplateKind' })
+  @ApiOkEnvelope(SignedCopyDownloadLinkDto)
+  tryTemplate(
+    @Param('kind', new ParseEnumPipe(ContractTemplateKind)) kind: ContractTemplateKind,
+  ): Promise<SignedCopyDownloadLinkDto> {
+    return this.contractFiles.makeTrialFile(kind);
   }
 
   @Get('next-number')
@@ -192,6 +271,29 @@ export class ContractsController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<void> {
     return this.contracts.deletePaper({ contractId: id, appendixId: null }, user);
+  }
+
+  @Post(':id/make-file')
+  @HttpCode(HttpStatus.OK)
+  @Roles(ROLES.HR, ROLES.MANAGER)
+  @ApiOperation({ summary: 'Fill the template in with an unsigned contract and get a link' })
+  @ApiOkEnvelope(SignedCopyDownloadLinkDto)
+  makeContractFile(
+    @Param('id', ParseUUIDPipe) contractId: string,
+  ): Promise<SignedCopyDownloadLinkDto> {
+    return this.contractFiles.makeFile({ contractId, appendixId: null });
+  }
+
+  @Post(':id/appendices/:appendixId/make-file')
+  @HttpCode(HttpStatus.OK)
+  @Roles(ROLES.HR, ROLES.MANAGER)
+  @ApiOperation({ summary: 'Fill the template in with an unsigned appendix and get a link' })
+  @ApiOkEnvelope(SignedCopyDownloadLinkDto)
+  makeAppendixFile(
+    @Param('id', ParseUUIDPipe) contractId: string,
+    @Param('appendixId', ParseUUIDPipe) appendixId: string,
+  ): Promise<SignedCopyDownloadLinkDto> {
+    return this.contractFiles.makeFile({ contractId, appendixId });
   }
 
   @Post(':id/attach-signed-copy')

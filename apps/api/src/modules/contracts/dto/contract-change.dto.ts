@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsUUID, ValidateIf, ValidateNested } from 'class-validator';
-import { ContractException, ContractType } from '@api/generated/prisma/enums';
+import { ContractException, ContractType, ProbationJobGroup } from '@api/generated/prisma/enums';
 import {
   AttachSignedCopyDto,
   ContractFormDto,
@@ -29,15 +29,12 @@ export interface KeptSignedCopy {
   readonly sizeBytes: number;
 }
 
-export type ContractForm = Omit<ContractFormDto, 'probationJobGroup'> &
-  Partial<Pick<ContractFormDto, 'probationJobGroup'>>;
-
 export type ContractChange =
-  | { action: 'ADD_CONTRACT'; contract: ContractForm; signedCopy: KeptSignedCopy | null }
+  | { action: 'ADD_CONTRACT'; contract: ContractFormDto; signedCopy: KeptSignedCopy | null }
   | {
       action: 'UPDATE_CONTRACT';
       contractId: string;
-      contract: ContractForm;
+      contract: ContractFormDto;
       signedCopy: KeptSignedCopy | null;
     }
   | { action: 'DELETE_CONTRACT'; contractId: string }
@@ -126,6 +123,9 @@ export class ProposedContractDto extends ContractTermsDto {
 
   @ApiProperty({ format: 'date', nullable: true, type: String })
   readonly endDate!: string | null;
+
+  @ApiProperty({ enum: ProbationJobGroup, enumName: 'ProbationJobGroup', nullable: true })
+  readonly probationJobGroup!: ProbationJobGroup | null;
 
   @ApiProperty({ enum: ContractException, enumName: 'ContractException', nullable: true })
   readonly legalException!: ContractException | null;

@@ -392,6 +392,7 @@ describe('AC-14.13 a change of one’s own contract waits for a Manager', () => 
           type: 'DEFINITE_TERM',
           startDate: '2027-03-05',
           endDate: '2028-03-04',
+          probationJobGroup: null,
           legalException: null,
           jobTitle: 'Nhân viên kinh doanh',
           salary: '12000000',
@@ -550,6 +551,10 @@ describe('AC-14.13 a change of one’s own contract waits for a Manager', () => 
     });
 
     it('when an appendix is approved, then the contract has it', async () => {
+      await world.prisma.contractVersion.updateMany({
+        where: { contractId },
+        data: { signedCopyFileId: UNKNOWN_ID },
+      });
       const request = await submitted(lan, {
         action: 'ADD_APPENDIX',
         contractId,

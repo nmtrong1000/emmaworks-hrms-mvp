@@ -13,6 +13,8 @@
       }
     },
     "actions": {
+      "choose": "Choose",
+      "change": "Change",
       "save": "Save",
       "cancel": "Cancel",
       "delete": "Delete",
@@ -124,10 +126,10 @@
       "UNION_OFFICER": "Union officer during the term of office"
     },
     "ProbationJobGroup": {
-      "ENTERPRISE_MANAGER": "Enterprise manager: 180 days at most",
-      "COLLEGE_LEVEL": "College level or higher: 60 days at most",
-      "INTERMEDIATE_LEVEL": "Intermediate level, technical worker, office staff: 30 days at most",
-      "OTHER": "Other jobs: 6 working days at most"
+      "ENTERPRISE_MANAGER": "180 days: enterprise manager",
+      "COLLEGE_LEVEL": "60 days: job that needs a college degree or higher",
+      "INTERMEDIATE_LEVEL": "30 days: job that needs an intermediate diploma, technical worker, office staff",
+      "OTHER": "6 working days: other jobs"
     },
     "ContractChangeAction": {
       "ADD_CONTRACT": "Add contract",
@@ -175,7 +177,9 @@
       "LEAVE_REQUEST": "leave request",
       "ALLOWANCE_TYPE": "allowance type",
       "CONTRACT": "contract",
-      "CONTRACT_APPENDIX": "contract appendix"
+      "CONTRACT_APPENDIX": "contract appendix",
+      "COMPANY_DETAILS": "company details",
+      "CONTRACT_TEMPLATE": "contract template"
     },
     "DocumentType": {
       "ID_CARD_COPY": "ID card copy",
@@ -237,6 +241,10 @@
       "HR": "Cancelled by HR or a Manager",
       "RESIGNATION": "Cancelled on resignation"
     },
+    "LeaveEntitlementSource": {
+      "CALCULATED": "Calculated",
+      "OPENING_BALANCE": "Opening balance"
+    },
     "LeaveDayPart": {
       "FULL_DAY": "Full day",
       "MORNING": "Morning off",
@@ -245,6 +253,12 @@
     "ProfileChangeDocumentAction": {
       "ADD": "Add",
       "DELETE": "Delete"
+    },
+    "ContractTemplateKind": {
+      "PROBATION": "Probation",
+      "DEFINITE_TERM": "Definite term",
+      "INDEFINITE_TERM": "Indefinite term",
+      "APPENDIX": "Appendix"
     }
   },
   "errors": {
@@ -308,11 +322,13 @@
     "CONTRACTS_DEFINITE_TERM_TOO_LONG": "A definite-term contract lasts 36 months at most.",
     "CONTRACTS_DEFINITE_TERM_LIMIT": "At most 2 definite-term contracts are allowed.",
     "CONTRACTS_PROBATION_REPEATED": "The employee already had a probation contract.",
-    "CONTRACTS_PROBATION_TOO_LONG": "The probation is longer than the limit of the job group.",
+    "CONTRACTS_PROBATION_TOO_LONG": "The probation is longer than the limit for this job.",
     "CONTRACTS_OFFICIAL_START_REQUIRED": "Enter the official contract date of the employee.",
     "CONTRACTS_ALLOWANCE_TYPE_INACTIVE": "An allowance type is no longer in use. Please pick another one.",
     "CONTRACTS_SIGNED": "A signed contract or appendix cannot be edited or deleted.",
     "CONTRACTS_HAS_APPENDICES": "Delete the appendices before the contract.",
+    "CONTRACTS_NOT_SIGNED": "This contract is not signed yet: edit the contract itself instead of adding an appendix.",
+    "CONTRACTS_APPENDIX_UNSIGNED": "The contract has an appendix that is not signed yet. Edit or delete that one first.",
     "CONTRACTS_APPENDIX_EMPTY": "The appendix changes no terms.",
     "CONTRACTS_APPENDIX_DATE": "An appendix must apply after the start date, within the contract, and from a day no other appendix has.",
     "CONTRACTS_SIGNED_COPY_INVALID": "Invalid file: only PDF, JPG, PNG up to 10 MB.",
@@ -349,7 +365,11 @@
     "ATTENDANCE_NOT_EDITABLE": "You may not change the attendance of this person.",
     "LEAVE_NOT_EDITABLE": "You may not change the leave of this person.",
     "EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED": "You can only ask to change your personal details.",
-    "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "The document to delete is no longer on the profile. Reject this request."
+    "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "The document to delete is no longer on the profile. Reject this request.",
+    "CONTRACTS_TEMPLATE_INVALID": "The template cannot be read: the Word file must be a .docx without macros, up to 5 MB, and the .map.json file must come from the template tool.",
+    "CONTRACTS_TEMPLATE_MISMATCH": "The two files do not match. Choose the .map.json file made together with this Word file.",
+    "CONTRACTS_TEMPLATE_FIELD_UNKNOWN": "The template has fields the system has no data for: {names}",
+    "CONTRACTS_TEMPLATE_MISSING": "There is no template for this contract type yet. Ask Admin to upload one."
   },
   "validation": {
     "invalid": "Invalid value.",

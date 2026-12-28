@@ -5,6 +5,11 @@ export const HALF_DAYS_PATTERN = /^\d{1,2}([.,][05])?$/;
 
 /** Plain functions, so forms do not pass unbound methods. */
 export const required: ValidatorFn = (control) => Validators.required(control);
+/** Like `required`, but spaces alone are nothing. */
+export const requiredText: ValidatorFn = (control) => {
+  const value: unknown = control.value;
+  return typeof value === 'string' && value.trim() === '' ? { required: true } : null;
+};
 /** Angular's email rule plus a dot in the domain, as the API's `IsEmail` asks. */
 export const email: ValidatorFn = (control) => {
   const error = Validators.email(control);

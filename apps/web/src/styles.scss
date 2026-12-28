@@ -121,6 +121,12 @@ body {
   color: var(--mat-sys-on-surface);
 }
 
+// A button that waits for its answer is disabled but keeps its color, so it does not flash.
+.mat-mdc-button-base[aria-busy='true'] {
+  --mat-button-filled-disabled-container-color: var(--mat-sys-primary);
+  --mat-button-filled-disabled-label-text-color: var(--mat-sys-on-primary);
+}
+
 .busy-spinner {
   display: inline-block;
   margin-inline-end: 8px;

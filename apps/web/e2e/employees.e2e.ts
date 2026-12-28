@@ -217,15 +217,20 @@ test.describe('AC-3.01 HR views the company policies Admin set', () => {
       });
     });
 
-    test('when HR opens the policies, then the departments open without changes allowed', async ({
+    test('when HR opens the policies, then the company details open first', async ({ page }) => {
+      await page.goto('/policies');
+
+      await expect(page).toHaveURL('/policies/company-details');
+      await expect(page.getByRole('heading', { name: 'Quy định công ty' })).toBeVisible();
+      await expect(page).toHaveTitle(/Quy định công ty/);
+    });
+
+    test('when HR opens the departments, then nothing can be changed', async ({
       page,
       isMobile,
     }) => {
-      await page.goto('/policies');
+      await page.goto('/policies/departments');
 
-      await expect(page).toHaveURL('/policies/departments');
-      await expect(page.getByRole('heading', { name: 'Quy định công ty' })).toBeVisible();
-      await expect(page).toHaveTitle(/Quy định công ty/);
       await expect(getRecord(page, isMobile, 'Kỹ thuật')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Thêm phòng ban' })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Xoá' })).toHaveCount(0);

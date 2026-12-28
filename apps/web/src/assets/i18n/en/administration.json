@@ -63,6 +63,8 @@
       "system": "System",
       "deletedAccount": "Deleted account",
       "deletedEmployee": "Deleted profile",
+      "yes": "Yes",
+      "no": "No",
       "fields": {
         "active": "Active",
         "address": "Address",
@@ -132,15 +134,22 @@
         "leaveRequestId": "Leave request",
         "contractNumber": "Contract number",
         "number": "Contract number",
+        "probationJobGroup": "Longest probation",
         "legalException": "Legal exception",
         "jobTitle": "Job title",
-        "workplace": "Workplace",
         "salary": "Salary",
         "allowances": "Allowances",
         "otherTerms": "Other terms",
         "signedCopy": "Signed copy",
         "priorDefiniteTerms": "Earlier definite-term contracts",
-        "contractChange": "Contract change"
+        "contractChange": "Contract change",
+        "companyName": "Company name",
+        "taxCode": "Tax code",
+        "companyAddress": "Company address",
+        "legalRepresentative": "Legal representative",
+        "legalRepresentativeTitle": "Title of the legal representative",
+        "templateKind": "Template type",
+        "templateFile": "Template file"
       },
       "entityType": "Kind of record"
     },
@@ -287,6 +296,38 @@
       "activate": "Use again",
       "deactivate": "Stop using",
       "saved": "Saved."
+    },
+    "company": {
+      "title": "Company details",
+      "saved": "Company details saved.",
+      "missing": "Not set",
+      "taxCodeFormat": "A tax code has 10 digits, or 10 digits, a - and 3 digits.",
+      "fields": {
+        "name": "Company name",
+        "taxCode": "Tax code",
+        "address": "Address",
+        "legalRepresentative": "Legal representative",
+        "legalRepresentativeTitle": "Title of the legal representative"
+      }
+    },
+    "templates": {
+      "title": "Contract templates",
+      "kind": "Template type",
+      "file": "Template file",
+      "none": "No template yet",
+      "uploadedAt": "Uploaded at",
+      "upload": "Upload template",
+      "replace": "Replace template",
+      "download": "Download",
+      "saved": "Template saved.",
+      "fileType": "Only a Word file (.docx) is accepted.",
+      "fileSize": "The file is larger than 5 MB.",
+      "try": "Try it",
+      "wordFile": "Word file",
+      "tagMapFile": ".map.json file",
+      "fileHint": "Word (.docx), up to 5 MB",
+      "tagMapHint": "The JSON file made with the Word file",
+      "tagMapInvalid": "This file cannot be read. Choose the .map.json file made with the Word file."
     }
   }
 }

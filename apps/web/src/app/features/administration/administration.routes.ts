@@ -59,6 +59,27 @@ export const ALLOWANCE_TYPES_ROUTES: Routes = [
   },
 ];
 
+export const COMPANY_DETAILS_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.companyDetails',
+    canActivate: [roleGuard],
+    data: allowRoles(ROLES.ADMIN),
+    loadComponent: () => import('./pages/company-details-page').then((m) => m.CompanyDetailsPage),
+  },
+];
+
+export const CONTRACT_TEMPLATES_ROUTES: Routes = [
+  {
+    path: '',
+    title: 'shell.menu.contractTemplates',
+    canActivate: [roleGuard],
+    data: allowRoles(ROLES.ADMIN),
+    loadComponent: () =>
+      import('./pages/contract-templates-page').then((m) => m.ContractTemplatesPage),
+  },
+];
+
 export const DEPARTMENTS_ROUTES: Routes = [
   {
     path: '',

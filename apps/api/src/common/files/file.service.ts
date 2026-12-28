@@ -42,6 +42,7 @@ export abstract class FileService {
     maxBytes: number,
   ): Promise<UploadForm>;
   abstract saveFile(key: string, contentType: string, content: Buffer): Promise<void>;
+  abstract readFile(key: string): Promise<Buffer>;
   abstract findFile(key: string): Promise<StoredFile | null>;
   abstract moveFile(from: string, to: string): Promise<void>;
   abstract createDownloadUrl(key: string, fileName: string): Promise<string>;
@@ -81,6 +82,16 @@ export class S3FileService extends FileService {
         Body: content,
       }),
     );
+  }
+
+  async readFile(key: string): Promise<Buffer> {
+    const { Body } = await this.client.send(
+      new GetObjectCommand({ Bucket: this.config.documentsBucket, Key: key }),
+    );
+    if (Body === undefined) {
+      throw new Error(`The file ${key} came back without a body`);
+    }
+    return Buffer.from(await Body.transformToByteArray());
   }
 
   async findFile(key: string): Promise<StoredFile | null> {

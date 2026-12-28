@@ -191,7 +191,7 @@ These rules hold for the rows of a table and for its cards alike.
 
 ### Files
 
-- A file is added or replaced in a dialog: its type when it has one, then a button to choose the file, with the allowed types and size shown until one is chosen. A wrong type or size shows under the file before anything is sent.
+- A file is added or replaced in a dialog: its type when it has one, then a full-width field to choose the file (`app-file-picker`), with the allowed types and size shown until one is chosen. A wrong type or size shows under the file before anything is sent.
 - A file is downloaded from the menu of its row; it opens directly.
 
 ## Feedback
@@ -199,7 +199,7 @@ These rules hold for the rows of a table and for its cards alike.
 ### Loading
 
 - A list or page that loads shows a progress bar; the first load keeps room for a few rows so the page does not jump.
-- A button that sends a request shows a small spinner before its label (`appBusy`) and is disabled until the answer comes.
+- A button that sends a request is disabled until the answer comes and keeps its color (`appBusy`). After 300 ms it shows a small spinner before its label.
 
 ### Errors
 

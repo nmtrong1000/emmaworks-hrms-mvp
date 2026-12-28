@@ -30,7 +30,9 @@
       "calendar": "Holidays & make-up days",
       "leaveSettings": "Leave types",
       "allowanceTypes": "Allowance types",
-      "auditLog": "Audit log"
+      "auditLog": "Audit log",
+      "companyDetails": "Company details",
+      "contractTemplates": "Contract templates"
     },
     "footer": {
       "copyright": "© {year} Emmaworks HRMS",

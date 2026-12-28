@@ -22,7 +22,10 @@ import {
   ApiPagedEnvelope,
 } from '@api/common/openapi/api-envelope.decorators';
 import { AdministrationService } from './administration.service';
+import { CompanyDetailsQueries } from './company-details.queries';
+import { CompanyDetailsService } from './company-details.service';
 import { DepartmentService } from './department.service';
+import { CompanyDetailsDto, SaveCompanyDetailsDto } from './dto/company-details.dto';
 import { DepartmentDto, SaveDepartmentDto } from './dto/department.dto';
 import { ListUnitsQueryDto } from './dto/list-units.dto';
 import { PositionDto, SavePositionDto } from './dto/position.dto';
@@ -58,15 +61,36 @@ export class AdministrationController {
   constructor(
     private readonly administration: AdministrationService,
     private readonly calendar: WorkingCalendarService,
+    private readonly companyDetails: CompanyDetailsService,
     private readonly departments: DepartmentService,
     private readonly positions: PositionService,
     private readonly shifts: ShiftService,
     private readonly administrationQueries: AdministrationQueries,
     private readonly shiftQueries: ShiftQueries,
+    private readonly companyDetailsQueries: CompanyDetailsQueries,
     private readonly departmentQueries: DepartmentQueries,
     private readonly positionQueries: PositionQueries,
     private readonly workingCalendarQueries: WorkingCalendarQueries,
   ) {}
+
+  @Get('company-details')
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.ADMIN)
+  @ApiOperation({ summary: 'Get the company details' })
+  @ApiOkEnvelope(CompanyDetailsDto)
+  getCompanyDetails(): Promise<CompanyDetailsDto> {
+    return this.companyDetailsQueries.get();
+  }
+
+  @Patch('company-details')
+  @Roles(ROLES.ADMIN)
+  @ApiOperation({ summary: 'Save the company details' })
+  @ApiOkEnvelope(CompanyDetailsDto)
+  saveCompanyDetails(
+    @Body() body: SaveCompanyDetailsDto,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<CompanyDetailsDto> {
+    return this.companyDetails.save(body, user);
+  }
 
   @Get('departments')
   @Roles(ROLES.HR, ROLES.MANAGER, ROLES.ADMIN)

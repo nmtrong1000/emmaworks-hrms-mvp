@@ -13,6 +13,7 @@ const DEFINITE: ContractConditions = {
   type: 'DEFINITE_TERM',
   startDate: '2027-03-05',
   endDate: '2028-03-04',
+  probationJobGroup: null,
   legalException: null,
 };
 const PROBATION: ContractConditions = {
@@ -42,9 +43,10 @@ describe('AC-14.01 each contract type has its own fields', () => {
       }).toThrow(RequestValidationException);
     });
 
-    it('when a probation keeps its dates, then the job group is not needed', () => {
+    it('when an old probation without a job group keeps its dates, then none is needed', () => {
       expect(() => {
-        checkContractFields({ ...PROBATION, probationJobGroup: null }, PROBATION);
+        const old = { ...PROBATION, probationJobGroup: null };
+        checkContractFields(old, old);
       }).not.toThrow();
     });
   });

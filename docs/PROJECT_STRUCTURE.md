@@ -41,7 +41,7 @@ emmaworks-hrms/
 │           │       ├── dto/                # request and response shapes, validation
 │           │       ├── adapter/            # wrappers around an outside service the module calls
 │           │       └── helpers/            # pure functions and constants of the module's rules
-│           └── common/                     # Role Guard, Audit Log, Mail Service, File Service, config, logger, exception filter
+│           └── common/                     # Role Guard, Audit Log, Mail Service, File Service, Word templates, config, logger, exception filter
 │
 ├── infra/                                  # AWS CDK app (TypeScript)
 │   ├── docs/                               # docs that concern only the infrastructure

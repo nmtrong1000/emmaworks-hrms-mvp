@@ -63,6 +63,8 @@
       "system": "Hệ thống",
       "deletedAccount": "Tài khoản đã xoá",
       "deletedEmployee": "Hồ sơ đã xoá",
+      "yes": "Có",
+      "no": "Không",
       "fields": {
         "active": "Đang dùng",
         "address": "Địa chỉ",
@@ -132,15 +134,22 @@
         "leaveRequestId": "Yêu cầu nghỉ phép",
         "contractNumber": "Số hợp đồng",
         "number": "Số hợp đồng",
+        "probationJobGroup": "Thời gian thử việc tối đa",
         "legalException": "Trường hợp ngoại lệ",
         "jobTitle": "Chức danh",
-        "workplace": "Nơi làm việc",
         "salary": "Lương",
         "allowances": "Phụ cấp",
         "otherTerms": "Nội dung khác",
         "signedCopy": "Bản đã ký",
         "priorDefiniteTerms": "Số hợp đồng xác định thời hạn đã ký trước đó",
-        "contractChange": "Thay đổi hợp đồng"
+        "contractChange": "Thay đổi hợp đồng",
+        "companyName": "Tên công ty",
+        "taxCode": "Mã số thuế",
+        "companyAddress": "Địa chỉ công ty",
+        "legalRepresentative": "Người đại diện theo pháp luật",
+        "legalRepresentativeTitle": "Chức vụ người đại diện",
+        "templateKind": "Loại mẫu",
+        "templateFile": "Tệp mẫu"
       },
       "entityType": "Loại bản ghi"
     },
@@ -287,6 +296,38 @@
       "activate": "Dùng lại",
       "deactivate": "Ngừng dùng",
       "saved": "Đã lưu."
+    },
+    "company": {
+      "title": "Thông tin công ty",
+      "saved": "Đã lưu thông tin công ty.",
+      "missing": "Chưa nhập",
+      "taxCodeFormat": "Mã số thuế gồm 10 chữ số, hoặc 10 chữ số, dấu - và 3 chữ số.",
+      "fields": {
+        "name": "Tên công ty",
+        "taxCode": "Mã số thuế",
+        "address": "Địa chỉ",
+        "legalRepresentative": "Người đại diện theo pháp luật",
+        "legalRepresentativeTitle": "Chức vụ người đại diện"
+      }
+    },
+    "templates": {
+      "title": "Mẫu hợp đồng",
+      "kind": "Loại mẫu",
+      "file": "Tệp mẫu",
+      "none": "Chưa có mẫu",
+      "uploadedAt": "Tải lên lúc",
+      "upload": "Tải mẫu lên",
+      "replace": "Thay mẫu",
+      "download": "Tải về",
+      "saved": "Đã lưu mẫu.",
+      "fileType": "Chỉ nhận tệp Word (.docx).",
+      "fileSize": "Tệp lớn hơn 5 MB.",
+      "try": "Xem thử",
+      "wordFile": "Tệp Word",
+      "tagMapFile": "Tệp .map.json",
+      "fileHint": "Word (.docx), tối đa 5 MB",
+      "tagMapHint": "Tệp JSON đi cùng tệp Word",
+      "tagMapInvalid": "Không đọc được tệp này. Hãy chọn tệp .map.json đi cùng tệp Word."
     }
   }
 }

@@ -16,6 +16,7 @@ export const APPROVAL_TABS: readonly PageTab[] = [
 ];
 
 export const POLICY_TABS: readonly PageTab[] = [
+  { path: '/policies/company-details', label: 'shell.menu.companyDetails' },
   { path: '/policies/departments', label: 'shell.menu.departments' },
   { path: '/policies/positions', label: 'shell.menu.positions' },
   { path: '/policies/shifts', label: 'shell.menu.shifts' },

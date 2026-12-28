@@ -45,6 +45,112 @@
         ]
       }
     },
+    "/administration/company-details": {
+      "get": {
+        "operationId": "AdministrationController_getCompanyDetails",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CompanyDetailsDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the company details",
+        "tags": [
+          "administration"
+        ]
+      },
+      "patch": {
+        "operationId": "AdministrationController_saveCompanyDetails",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCompanyDetailsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CompanyDetailsDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save the company details",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
     "/administration/departments": {
       "get": {
         "operationId": "AdministrationController_listDepartments",
@@ -3574,6 +3680,323 @@
         ]
       }
     },
+    "/contracts/templates": {
+      "get": {
+        "operationId": "ContractsController_listTemplates",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ContractTemplateDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the Word template of each contract type and of appendices",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/template-uploads": {
+      "post": {
+        "operationId": "ContractsController_createTemplateUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplateUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyUploadDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a 5-minute form to upload a template to S3 (step 1 of 2)",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/templates/{kind}/replace": {
+      "post": {
+        "operationId": "ContractsController_replaceTemplate",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/ContractTemplateKind"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContractTemplateDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Use an uploaded file and its tag map as the template of a kind (step 2 of 2)",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/templates/{kind}/make-zip": {
+      "post": {
+        "operationId": "ContractsController_makeTemplateZip",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/ContractTemplateKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Zip the two files of a template and get a link to the zip",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/templates/{kind}/try": {
+      "post": {
+        "operationId": "ContractsController_tryTemplate",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/ContractTemplateKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fill a template in with made-up data and get a link to the file",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
     "/contracts/next-number": {
       "get": {
         "operationId": "ContractsController_getNextNumber",
@@ -4126,6 +4549,130 @@
           }
         ],
         "summary": "Delete a contract without a signed copy and without appendices",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/make-file": {
+      "post": {
+        "operationId": "ContractsController_makeContractFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fill the template in with an unsigned contract and get a link",
+        "tags": [
+          "contracts"
+        ]
+      }
+    },
+    "/contracts/{id}/appendices/{appendixId}/make-file": {
+      "post": {
+        "operationId": "ContractsController_makeAppendixFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "appendixId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignedCopyDownloadLinkDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Fill the template in with an unsigned appendix and get a link",
         "tags": [
           "contracts"
         ]
@@ -9252,6 +9799,75 @@
           "meta"
         ]
       },
+      "CompanyDetailsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "taxCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "legalRepresentative": {
+            "type": "string",
+            "nullable": true
+          },
+          "legalRepresentativeTitle": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "taxCode",
+          "address",
+          "legalRepresentative",
+          "legalRepresentativeTitle"
+        ]
+      },
+      "SaveCompanyDetailsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Công ty TNHH Emmaworks"
+          },
+          "taxCode": {
+            "type": "string",
+            "pattern": "^\\d{10}(-\\d{3})?$",
+            "example": "0101234567"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "12 Lý Thường Kiệt, Hà Nội"
+          },
+          "legalRepresentative": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Trần Văn Hùng"
+          },
+          "legalRepresentativeTitle": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Giám đốc"
+          }
+        },
+        "required": [
+          "name",
+          "taxCode",
+          "address",
+          "legalRepresentative",
+          "legalRepresentativeTitle"
+        ]
+      },
       "DepartmentDto": {
         "type": "object",
         "properties": {
@@ -9637,7 +10253,9 @@
           "LEAVE_REQUEST",
           "ALLOWANCE_TYPE",
           "CONTRACT",
-          "CONTRACT_APPENDIX"
+          "CONTRACT_APPENDIX",
+          "COMPANY_DETAILS",
+          "CONTRACT_TEMPLATE"
         ]
       },
       "AuditChangeDto": {
@@ -9903,6 +10521,15 @@
           "INDEFINITE_TERM"
         ]
       },
+      "ProbationJobGroup": {
+        "type": "string",
+        "enum": [
+          "ENTERPRISE_MANAGER",
+          "COLLEGE_LEVEL",
+          "INTERMEDIATE_LEVEL",
+          "OTHER"
+        ]
+      },
       "ContractException": {
         "type": "string",
         "enum": [
@@ -9946,6 +10573,14 @@
             "format": "date",
             "nullable": true
           },
+          "probationJobGroup": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProbationJobGroup"
+              }
+            ]
+          },
           "legalException": {
             "nullable": true,
             "allOf": [
@@ -9963,6 +10598,7 @@
           "type",
           "startDate",
           "endDate",
+          "probationJobGroup",
           "legalException"
         ]
       },
@@ -10946,6 +11582,142 @@
           "name"
         ]
       },
+      "ContractTemplateKind": {
+        "type": "string",
+        "enum": [
+          "PROBATION",
+          "DEFINITE_TERM",
+          "INDEFINITE_TERM",
+          "APPENDIX"
+        ]
+      },
+      "ContractTemplateFileDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "example": "probation.template.docx"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "fileName",
+          "uploadedAt"
+        ]
+      },
+      "ContractTemplateDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractTemplateKind"
+              }
+            ]
+          },
+          "file": {
+            "nullable": true,
+            "description": "Null: no template yet.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ContractTemplateFileDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "file"
+        ]
+      },
+      "SignedCopyUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadKey": {
+            "type": "string",
+            "example": "uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Form fields to post with the file, before it."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "uploadKey",
+          "url",
+          "fields",
+          "expiresAt"
+        ]
+      },
+      "CreateTemplateUploadDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "probation.template.docx"
+          }
+        },
+        "required": [
+          "fileName"
+        ]
+      },
+      "ReplaceTemplateDto": {
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "probation.template.docx"
+          },
+          "uploadKey": {
+            "type": "string",
+            "pattern": "^uploads/[0-9a-f-]{36}$"
+          },
+          "tagMap": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The content of the `.map.json` file, made together with the Word file."
+          }
+        },
+        "required": [
+          "fileName",
+          "uploadKey",
+          "tagMap"
+        ]
+      },
+      "SignedCopyDownloadLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ]
+      },
       "NextContractNumberDto": {
         "type": "object",
         "properties": {
@@ -11040,36 +11812,6 @@
           "positionName",
           "isOwn",
           "latestContract"
-        ]
-      },
-      "SignedCopyUploadDto": {
-        "type": "object",
-        "properties": {
-          "uploadKey": {
-            "type": "string",
-            "example": "uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "fields": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Form fields to post with the file, before it."
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "uploadKey",
-          "url",
-          "fields",
-          "expiresAt"
         ]
       },
       "CreateSignedCopyUploadDto": {
@@ -11303,6 +12045,14 @@
             "nullable": true,
             "description": "The last day in fact, which a newer contract or a resignation may bring forward."
           },
+          "probationJobGroup": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProbationJobGroup"
+              }
+            ]
+          },
           "legalException": {
             "nullable": true,
             "allOf": [
@@ -11365,6 +12115,7 @@
           "startDate",
           "endDate",
           "effectiveEndDate",
+          "probationJobGroup",
           "legalException",
           "status",
           "currentTerms",
@@ -11392,16 +12143,6 @@
           "allowanceTypeId",
           "amount"
         ]
-      },
-      "ProbationJobGroup": {
-        "type": "string",
-        "enum": [
-          "ENTERPRISE_MANAGER",
-          "COLLEGE_LEVEL",
-          "INTERMEDIATE_LEVEL",
-          "OTHER"
-        ],
-        "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again."
       },
       "CreateContractDto": {
         "type": "object",
@@ -11447,7 +12188,7 @@
           },
           "probationJobGroup": {
             "nullable": true,
-            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "description": "For probation only: it sets the longest probation.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProbationJobGroup"
@@ -11525,7 +12266,7 @@
           },
           "probationJobGroup": {
             "nullable": true,
-            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "description": "For probation only: it sets the longest probation.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProbationJobGroup"
@@ -11559,23 +12300,6 @@
         "required": [
           "fileName",
           "uploadKey"
-        ]
-      },
-      "SignedCopyDownloadLinkDto": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "url",
-          "expiresAt"
         ]
       },
       "SaveAppendixDto": {
@@ -13201,7 +13925,7 @@
           },
           "probationJobGroup": {
             "nullable": true,
-            "description": "For probation only. It sets the longest probation and is not saved, so an edit of the dates needs it again.",
+            "description": "For probation only: it sets the longest probation.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ProbationJobGroup"

@@ -1,0 +1,39 @@
+<div class="page-head">
+  <h1>
+    {{ (canEdit ? 'administration.company.title' : 'shell.menu.policies') | translate }}
+  </h1>
+</div>
+
+@if (!canEdit) {
+  <app-page-tabs [tabs]="policyTabs" />
+}
+
+@let current = state();
+@switch (current.kind) {
+  @case ('loading') {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @case ('failed') {
+    <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+  }
+  @case ('loaded') {
+    @if (canEdit) {
+      <app-company-details-form [details]="current.value" />
+    } @else {
+      <section class="form-card">
+        <dl class="details">
+          @for (field of fields; track field.name) {
+            <div [class.whole-row]="field.name === 'address'">
+              <dt>{{ 'administration.company.fields.' + field.name | translate }}</dt>
+              @if (current.value[field.name]; as value) {
+                <dd>{{ value }}</dd>
+              } @else {
+                <dd class="muted">{{ 'administration.company.missing' | translate }}</dd>
+              }
+            </div>
+          }
+        </dl>
+      </section>
+    }
+  }
+}

@@ -1,7 +1,7 @@
 dl {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 16px;
+  gap: 16px;
   margin: 0;
 }
 dt {
@@ -11,10 +11,18 @@ dt {
 dd {
   margin: 2px 0 0;
   overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
+  font: var(--mat-sys-body-large);
 }
-@media (max-width: 899px) {
+// Free text of up to 2000 characters, with its own line breaks.
+.other-terms {
+  grid-column: 1 / -1;
+
+  dd {
+    white-space: pre-line;
+  }
+}
+@media (max-width: 599px) {
   dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 }

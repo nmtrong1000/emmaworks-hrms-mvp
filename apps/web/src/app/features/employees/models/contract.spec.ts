@@ -35,6 +35,7 @@ function createContract(fields: Partial<Contract> = {}): Contract {
     startDate: '2027-01-04',
     endDate: '2028-01-03',
     effectiveEndDate: '2028-01-03',
+    probationJobGroup: null,
     legalException: null,
     status: 'IN_EFFECT',
     currentTerms: TERMS,
@@ -50,21 +51,31 @@ function createContract(fields: Partial<Contract> = {}): Contract {
 describe('AC-14.06 a signed paper is locked', () => {
   describe('given a contract and its appendix', () => {
     it.each([
-      [
-        'an unsigned contract',
-        createContract(),
-        null,
-        ['ADD_SIGNED_COPY', 'ADD_APPENDIX', 'DELETE_CONTRACT'],
-      ],
+      ['an unsigned contract', createContract(), null, ['ADD_SIGNED_COPY', 'DELETE_CONTRACT']],
       [
         'an unsigned contract with an appendix',
         createContract({ appendices: [createAppendix()] }),
         null,
-        ['ADD_SIGNED_COPY', 'ADD_APPENDIX'],
+        ['ADD_SIGNED_COPY'],
       ],
       [
         'a signed contract',
         createContract({ signedCopy: SIGNED_COPY }),
+        null,
+        ['DELETE_SIGNED_COPY', 'ADD_APPENDIX'],
+      ],
+      [
+        'a signed contract with an unsigned appendix',
+        createContract({ signedCopy: SIGNED_COPY, appendices: [createAppendix()] }),
+        null,
+        ['DELETE_SIGNED_COPY'],
+      ],
+      [
+        'a signed contract with a signed appendix',
+        createContract({
+          signedCopy: SIGNED_COPY,
+          appendices: [createAppendix({ signedCopy: SIGNED_COPY })],
+        }),
         null,
         ['DELETE_SIGNED_COPY', 'ADD_APPENDIX'],
       ],

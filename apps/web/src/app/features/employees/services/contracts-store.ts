@@ -136,6 +136,17 @@ export class ContractsStore {
     );
   }
 
+  /** Downloads the Word file, filled in now from its template. */
+  downloadWordFile({ contractId: id, appendixId }: PaperId): Observable<void> {
+    return this.openLink(
+      appendixId === null
+        ? this.api.post('/contracts/{id}/make-file', null, { path: { id } })
+        : this.api.post('/contracts/{id}/appendices/{appendixId}/make-file', null, {
+            path: { id, appendixId },
+          }),
+    );
+  }
+
   /** Sends a change of one's own contracts to a Manager. */
   requestChange(
     change: Omit<ContractChangeInput, 'signedCopy'>,

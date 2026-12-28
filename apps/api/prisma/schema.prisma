@@ -524,19 +524,32 @@ enum ContractException {
   @@schema("hrms")
 }
 
+// How demanding the job is, which sets the longest probation.
+enum ProbationJobGroup {
+  ENTERPRISE_MANAGER
+  COLLEGE_LEVEL
+  INTERMEDIATE_LEVEL
+  OTHER
+
+  @@map("probation_job_group")
+  @@schema("hrms")
+}
+
 model Contract {
-  id             String             @id @default(uuid()) @db.Uuid
-  employee       Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  employeeId     String             @map("employee_id") @db.Uuid
-  number         String             @unique
-  type           ContractType
-  startDate      DateTime           @map("start_date") @db.Date
+  id                String             @id @default(uuid()) @db.Uuid
+  employee          Employee           @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId        String             @map("employee_id") @db.Uuid
+  number            String             @unique
+  type              ContractType
+  startDate         DateTime           @map("start_date") @db.Date
   // As signed. A newer contract or a resignation may end the contract earlier.
-  endDate        DateTime?          @map("end_date") @db.Date
-  legalException ContractException? @map("legal_exception")
-  versions       ContractVersion[]
-  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  endDate           DateTime?          @map("end_date") @db.Date
+  // For probation only. Null too on a probation from before it was stored.
+  probationJobGroup ProbationJobGroup? @map("probation_job_group")
+  legalException    ContractException? @map("legal_exception")
+  versions          ContractVersion[]
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@unique([employeeId, startDate])
   @@map("contracts")
@@ -552,7 +565,6 @@ model ContractVersion {
   sequence              Int
   effectiveFrom         DateTime            @map("effective_from") @db.Date
   jobTitle              String              @map("job_title")
-  workplace             String
   // Encrypted by the API, never stored in clear.
   salary                String
   otherTerms            String?             @map("other_terms")
@@ -588,6 +600,45 @@ model ContractAllowance {
   @@schema("hrms")
 }
 
+// At most one row, always saved under the same id.
+model CompanyDetails {
+  id                       String   @id @db.Uuid
+  name                     String
+  taxCode                  String   @map("tax_code")
+  address                  String
+  legalRepresentative      String   @map("legal_representative")
+  legalRepresentativeTitle String   @map("legal_representative_title")
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("company_details")
+  @@schema("hrms")
+}
+
+enum ContractTemplateKind {
+  PROBATION
+  DEFINITE_TERM
+  INDEFINITE_TERM
+  APPENDIX
+
+  @@map("contract_template_kind")
+  @@schema("hrms")
+}
+
+model ContractTemplate {
+  id        String               @id @default(uuid()) @db.Uuid
+  kind      ContractTemplateKind @unique
+  fileId    String               @map("file_id") @db.Uuid
+  fileName  String               @map("file_name")
+  // Lists each tag of the file; the two were made together and change together.
+  tagMap    Json                 @map("tag_map")
+  createdAt DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("contract_templates")
+  @@schema("hrms")
+}
+
 enum AuditAction {
   CREATE
   UPDATE
@@ -616,6 +667,8 @@ enum AuditEntityType {
   ALLOWANCE_TYPE
   CONTRACT
   CONTRACT_APPENDIX
+  COMPANY_DETAILS
+  CONTRACT_TEMPLATE
 
   @@map("audit_entity_type")
   @@schema("hrms")
