@@ -65,10 +65,10 @@ describe('FileTransfer', () => {
         names.push(this.download);
       });
 
-      files.saveJson('tag-map.json', { version: 1 });
+      files.saveJson('probation.map.json', { version: 1 });
       click.mockRestore();
 
-      expect(names).toEqual(['tag-map.json']);
+      expect(names).toEqual(['probation.map.json']);
       expect(blobs.map(({ type }) => type)).toEqual(['application/json']);
       expect(blobs[0]?.size).toBe(JSON.stringify({ version: 1 }, null, 2).length);
     });

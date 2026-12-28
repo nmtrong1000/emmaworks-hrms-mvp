@@ -122,7 +122,7 @@ test.describe('The Word templates', () => {
   async function upload(page: Page, name: string, tagMap = JSON.stringify(TAG_MAP)): Promise<void> {
     await probation.getByRole('button', { name: /^(Tải mẫu lên|Thay mẫu): Thử việc/ }).click();
     await pick(page, 'Chọn tệp Word', name, 'PK');
-    await pick(page, 'Chọn tag-map.json', 'tag-map.json', tagMap);
+    await pick(page, 'Chọn tệp .map.json', 'thu-viec.map.json', tagMap);
     await dialog.getByRole('button', { name: 'Lưu' }).click();
   }
 
@@ -184,7 +184,7 @@ test.describe('The Word templates', () => {
       await upload(page, 'thu-viec-2.docx', 'PK');
 
       await expect(dialog.getByRole('alert')).toHaveText(
-        'Không đọc được tệp này. Hãy chọn tag-map.json đi cùng tệp Word.',
+        'Không đọc được tệp này. Hãy chọn tệp .map.json đi cùng tệp Word.',
       );
       expect(api.calls).not.toContain('POST /contracts/template-uploads');
     });
@@ -199,7 +199,7 @@ test.describe('The Word templates', () => {
 
       await expect
         .poll(() => [...names].sort())
-        .toEqual([`${S3}/contract-templates/PROBATION`, 'tag-map.json']);
+        .toEqual([`${S3}/contract-templates/PROBATION`, 'thu-viec.map.json']);
     });
 
     test('AC-15.11 when Admin tries it, then the trial file downloads', async ({ page }) => {
@@ -224,7 +224,7 @@ test.describe('The Word templates', () => {
       await upload(page, 'thu-viec-2.docx');
 
       await expect(dialog.getByRole('alert')).toHaveText(
-        'Hai tệp không khớp nhau. Hãy chọn tag-map.json được tạo cùng lúc với tệp Word này.',
+        'Hai tệp không khớp nhau. Hãy chọn tệp .map.json được tạo cùng lúc với tệp Word này.',
       );
       await dialog.getByRole('button', { name: 'Huỷ' }).click();
       await expect(probation).toContainText('thu-viec.docx');

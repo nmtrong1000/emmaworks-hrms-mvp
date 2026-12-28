@@ -2456,7 +2456,7 @@ export interface components {
         /** @enum {string} */
         ContractTemplateKind: "PROBATION" | "DEFINITE_TERM" | "INDEFINITE_TERM" | "APPENDIX";
         ContractTemplateFileDto: {
-            /** @example thu-viec.docx */
+            /** @example probation.template.docx */
             fileName: string;
             /** Format: date-time */
             uploadedAt: string;
@@ -2479,14 +2479,14 @@ export interface components {
             expiresAt: string;
         };
         CreateTemplateUploadDto: {
-            /** @example thu-viec.docx */
+            /** @example probation.template.docx */
             fileName: string;
         };
         ReplaceTemplateDto: {
-            /** @example thu-viec.docx */
+            /** @example probation.template.docx */
             fileName: string;
             uploadKey: string;
-            /** @description The content of `tag-map.json`, made together with the Word file. */
+            /** @description The content of the `.map.json` file, made together with the Word file. */
             tagMap: {
                 [key: string]: unknown;
             };
@@ -2496,7 +2496,7 @@ export interface components {
             url: string;
             /** Format: date-time */
             expiresAt: string;
-            /** @description The content of `tag-map.json`; the link is only for the Word file. */
+            /** @description The content of the `.map.json` file; the link is only for the Word file. */
             tagMap: {
                 [key: string]: unknown;
             };

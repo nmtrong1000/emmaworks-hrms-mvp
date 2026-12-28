@@ -321,10 +321,10 @@
       "fileSize": "Tệp lớn hơn 5 MB.",
       "try": "Xem thử",
       "chooseFile": "Chọn tệp Word",
-      "chooseTagMap": "Chọn tag-map.json",
+      "chooseTagMap": "Chọn tệp .map.json",
       "fileHint": "Word (.docx), tối đa 5 MB",
       "tagMapHint": "Tệp JSON đi cùng tệp Word",
-      "tagMapInvalid": "Không đọc được tệp này. Hãy chọn tag-map.json đi cùng tệp Word."
+      "tagMapInvalid": "Không đọc được tệp này. Hãy chọn tệp .map.json đi cùng tệp Word."
     }
   }
 }

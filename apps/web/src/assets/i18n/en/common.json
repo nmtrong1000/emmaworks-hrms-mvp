@@ -358,8 +358,8 @@
     "LEAVE_NOT_EDITABLE": "You may not change the leave of this person.",
     "EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED": "You can only ask to change your personal details.",
     "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "The document to delete is no longer on the profile. Reject this request.",
-    "CONTRACTS_TEMPLATE_INVALID": "The template cannot be read: the Word file must be a .docx without macros, up to 5 MB, and tag-map.json must come from the template tool.",
-    "CONTRACTS_TEMPLATE_MISMATCH": "The two files do not match. Choose the tag-map.json made together with this Word file.",
+    "CONTRACTS_TEMPLATE_INVALID": "The template cannot be read: the Word file must be a .docx without macros, up to 5 MB, and the .map.json file must come from the template tool.",
+    "CONTRACTS_TEMPLATE_MISMATCH": "The two files do not match. Choose the .map.json file made together with this Word file.",
     "CONTRACTS_TEMPLATE_FIELD_UNKNOWN": "The template has fields the system has no data for: {names}",
     "CONTRACTS_TEMPLATE_MISSING": "There is no template for this contract type yet. Ask Admin to upload one."
   },

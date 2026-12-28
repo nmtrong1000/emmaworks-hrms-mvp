@@ -2,9 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map, switchMap } from 'rxjs';
 import { ApiClient, type Page, type QueryParams } from '@app/core/api/api-client';
 import { FileTransfer } from '@app/core/files/file-transfer';
-import type {
-  ContractTemplate,
-  ContractTemplateKind,
+import {
+  type ContractTemplate,
+  type ContractTemplateKind,
+  getTagMapFileName,
 } from '@app/features/administration/models/contract-template';
 
 @Injectable({ providedIn: 'root' })
@@ -31,11 +32,11 @@ export class ContractTemplatesStore {
   }
 
   /** Downloads the Word file and its tag map, as uploaded. */
-  download(kind: ContractTemplateKind): Observable<void> {
+  download(kind: ContractTemplateKind, fileName: string): Observable<void> {
     return this.api.get('/contracts/templates/{kind}/download-url', { path: { kind } }).pipe(
       map(({ url, tagMap }) => {
         this.files.download(url);
-        this.files.saveJson('tag-map.json', tagMap);
+        this.files.saveJson(getTagMapFileName(fileName), tagMap);
       }),
     );
   }
