@@ -10,6 +10,7 @@ import { TableCell } from '@app/shared/components/table-cell';
 import { toEnumOptions } from '@app/shared/table-config';
 import { createTable } from '@app/shared/table-state';
 import { type AuditLogEntry, type UserAccount } from '@app/features/administration/models/account';
+import { getAuditValueKey } from '@app/features/administration/models/audit-log';
 
 interface Lookups {
   readonly accounts: readonly UserAccount[];
@@ -104,9 +105,14 @@ export class AuditLogPage {
   }
 
   /** An old or new value; values of employee profile changes come as null and are not shown. */
-  protected formatValue(field: string, value: AuditLogEntry['changes'][number]['old']): string {
-    if (field === 'templateKind') {
-      return String(this.translate.instant(`enums.ContractTemplateKind.${String(value)}`));
+  protected formatValue(
+    { entityType }: AuditLogEntry,
+    field: string,
+    value: string | number | boolean,
+  ): string {
+    const key = getAuditValueKey(entityType, field, value);
+    if (key !== null) {
+      return String(this.translate.instant(key));
     }
     if (typeof value === 'string' && DATE_TIME.test(value)) {
       return this.datePipe.transform(value) ?? value;

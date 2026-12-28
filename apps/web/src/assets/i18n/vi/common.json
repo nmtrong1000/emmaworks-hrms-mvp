@@ -241,6 +241,10 @@
       "HR": "Nhân sự hoặc Quản lý huỷ",
       "RESIGNATION": "Huỷ do nghỉ việc"
     },
+    "LeaveEntitlementSource": {
+      "CALCULATED": "Hệ thống tính",
+      "OPENING_BALANCE": "Nhập số dư đầu kỳ"
+    },
     "LeaveDayPart": {
       "FULL_DAY": "Cả ngày",
       "MORNING": "Nghỉ sáng",

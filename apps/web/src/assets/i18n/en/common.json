@@ -241,6 +241,10 @@
       "HR": "Cancelled by HR or a Manager",
       "RESIGNATION": "Cancelled on resignation"
     },
+    "LeaveEntitlementSource": {
+      "CALCULATED": "Calculated",
+      "OPENING_BALANCE": "Opening balance"
+    },
     "LeaveDayPart": {
       "FULL_DAY": "Full day",
       "MORNING": "Morning off",

@@ -63,6 +63,8 @@
       "system": "Hệ thống",
       "deletedAccount": "Tài khoản đã xoá",
       "deletedEmployee": "Hồ sơ đã xoá",
+      "yes": "Có",
+      "no": "Không",
       "fields": {
         "active": "Đang dùng",
         "address": "Địa chỉ",

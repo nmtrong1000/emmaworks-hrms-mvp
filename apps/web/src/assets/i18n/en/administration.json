@@ -63,6 +63,8 @@
       "system": "System",
       "deletedAccount": "Deleted account",
       "deletedEmployee": "Deleted profile",
+      "yes": "Yes",
+      "no": "No",
       "fields": {
         "active": "Active",
         "address": "Address",

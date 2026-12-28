@@ -379,6 +379,13 @@ test.describe('AC-15.08 the audit log of the company details and the templates',
             { field: 'templateFile', old: 'thu-viec.docx', new: 'thu-viec-2.docx' },
           ],
         },
+        {
+          ...entry,
+          id: 'entry-3',
+          entityId: 'contract',
+          entityType: 'CONTRACT',
+          changes: [{ field: 'contractType', old: null, new: 'DEFINITE_TERM' }],
+        },
       );
       await page.goto('/audit-log');
 
@@ -389,6 +396,9 @@ test.describe('AC-15.08 the audit log of the company details and the templates',
       await expect(template).toContainText(USERS.admin.email);
       await expect(template).toContainText('Loại mẫu: Thử việc');
       await expect(template).toContainText('Tệp mẫu: thu-viec.docx → thu-viec-2.docx');
+      await expect(getRecord(page, isMobile, 'Sửa hợp đồng')).toContainText(
+        'Loại hợp đồng: Không có → Xác định thời hạn',
+      );
     });
   });
 });
