@@ -32,13 +32,13 @@ export const FILL_ERRORS = {
     code: ERROR_CODES.VALIDATION_FAILED,
     step: 'fill',
     message: 'a tag is not in the tag map',
-    hint: 'Rebuild the template so tag-map.json matches tagged.docx.',
+    hint: 'Rebuild the template so its .map.json matches its .template.docx.',
   },
   FILL_TOO_MANY_PLACES: {
     code: ERROR_CODES.VALIDATION_FAILED,
     step: 'fill',
     message: 'the template has more places than the tag map',
-    hint: 'Rebuild the template so tag-map.json matches tagged.docx.',
+    hint: 'Rebuild the template so its .map.json matches its .template.docx.',
   },
 } as const satisfies Readonly<Record<string, TemplateErrorEntry>>;
 

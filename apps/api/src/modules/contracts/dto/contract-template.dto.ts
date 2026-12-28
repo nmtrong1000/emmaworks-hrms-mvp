@@ -14,7 +14,7 @@ const TEMPLATE_FILE_NAME = /^[^\\/\p{Cc}]+\.docx$/iu;
 export class ListContractTemplatesQueryDto extends ListQueryDto {}
 
 export class CreateTemplateUploadDto {
-  @ApiProperty({ maxLength: 200, example: 'thu-viec.docx' })
+  @ApiProperty({ maxLength: 200, example: 'probation.template.docx' })
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MaxLength(200)
@@ -30,14 +30,14 @@ export class ReplaceTemplateDto extends CreateTemplateUploadDto {
   @ApiProperty({
     type: 'object',
     additionalProperties: true,
-    description: 'The content of `tag-map.json`, made together with the Word file.',
+    description: 'The content of the `.map.json` file, made together with the Word file.',
   })
   @IsObject()
   readonly tagMap!: object;
 }
 
 export class ContractTemplateFileDto {
-  @ApiProperty({ example: 'thu-viec.docx' })
+  @ApiProperty({ example: 'probation.template.docx' })
   readonly fileName!: string;
 
   @ApiProperty({ format: 'date-time' })
@@ -60,7 +60,7 @@ export class TemplateDownloadDto extends SignedCopyDownloadLinkDto {
   @ApiProperty({
     type: 'object',
     additionalProperties: true,
-    description: 'The content of `tag-map.json`; the link is only for the Word file.',
+    description: 'The content of the `.map.json` file; the link is only for the Word file.',
   })
   readonly tagMap!: unknown;
 }

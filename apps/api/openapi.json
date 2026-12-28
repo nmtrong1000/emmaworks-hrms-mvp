@@ -11578,7 +11578,7 @@
         "properties": {
           "fileName": {
             "type": "string",
-            "example": "thu-viec.docx"
+            "example": "probation.template.docx"
           },
           "uploadedAt": {
             "type": "string",
@@ -11652,7 +11652,7 @@
           "fileName": {
             "type": "string",
             "maxLength": 200,
-            "example": "thu-viec.docx"
+            "example": "probation.template.docx"
           }
         },
         "required": [
@@ -11665,7 +11665,7 @@
           "fileName": {
             "type": "string",
             "maxLength": 200,
-            "example": "thu-viec.docx"
+            "example": "probation.template.docx"
           },
           "uploadKey": {
             "type": "string",
@@ -11674,7 +11674,7 @@
           "tagMap": {
             "type": "object",
             "additionalProperties": true,
-            "description": "The content of `tag-map.json`, made together with the Word file."
+            "description": "The content of the `.map.json` file, made together with the Word file."
           }
         },
         "required": [
@@ -11697,7 +11697,7 @@
           "tagMap": {
             "type": "object",
             "additionalProperties": true,
-            "description": "The content of `tag-map.json`; the link is only for the Word file."
+            "description": "The content of the `.map.json` file; the link is only for the Word file."
           }
         },
         "required": [

@@ -8,7 +8,7 @@ export const LOAD_ERRORS = {
     code: ERROR_CODES.VALIDATION_FAILED,
     step: 'load',
     message: 'the tag map has the wrong shape',
-    hint: 'Use tag-map.json from template:build. Do not edit it by hand.',
+    hint: 'Use the .map.json from template:build. Do not edit it by hand.',
   },
   LOAD_TAG_NAME_MISMATCH: {
     code: ERROR_CODES.VALIDATION_FAILED,
@@ -32,18 +32,18 @@ export const LOAD_ERRORS = {
     code: ERROR_CODES.VALIDATION_FAILED,
     step: 'load',
     message: 'the template has a tag that is not in the tag map',
-    hint: 'Rebuild the template so tagged.docx and tag-map.json match.',
+    hint: 'Rebuild the template so its .template.docx and .map.json match.',
   },
   LOAD_MAP_TAG_NOT_IN_DOCX: {
     code: ERROR_CODES.VALIDATION_FAILED,
     step: 'load',
     message: 'the tag map has a tag that is not in the template',
-    hint: 'Rebuild the template so tagged.docx and tag-map.json match.',
+    hint: 'Rebuild the template so its .template.docx and .map.json match.',
   },
   LOAD_OCCURRENCE_COUNT_MISMATCH: {
     code: ERROR_CODES.VALIDATION_FAILED,
     step: 'load',
     message: 'a tag does not have the same number of places as the tag map',
-    hint: 'Rebuild the template. Do not edit tagged.docx by hand.',
+    hint: 'Rebuild the template. Do not edit the .template.docx by hand.',
   },
 } as const satisfies Readonly<Record<string, TemplateErrorEntry>>;
