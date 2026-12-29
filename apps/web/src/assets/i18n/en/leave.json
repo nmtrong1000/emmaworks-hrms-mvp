@@ -18,14 +18,8 @@
     },
     "balance": {
       "title": "Annual leave {year}",
-      "available": "Available",
-      "entitled": "Granted",
-      "opening": "Opening balance",
-      "carriedOver": "Carried over",
-      "used": "Taken",
-      "pending": "Pending",
       "notCalculated": "No annual leave yet: it counts from the start of your official contract. If you have signed one and still see this, please contact HR.",
-      "asOf": "From the full months worked up to the last working day, {date}."
+      "year": "Year of the balance"
     },
     "request": {
       "new": "Request leave",

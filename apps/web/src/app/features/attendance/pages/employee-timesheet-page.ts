@@ -25,7 +25,6 @@ import { StatusChip } from '@app/shared/components/status-chip';
 import { AttendanceStatus } from '@app/features/attendance/components/attendance-status';
 import { LeaveChip } from '@app/features/attendance/components/leave-chip';
 import { LeaveCheckIns } from '@app/features/attendance/components/leave-check-ins';
-import { TimesheetPeriod } from '@app/features/attendance/components/timesheet-period';
 import { TimesheetTotals } from '@app/features/attendance/components/timesheet-totals';
 import {
   ATTENDANCE_STATUS_OPTIONS,
@@ -58,7 +57,6 @@ interface TimesheetDayQuery extends Omit<DayQuery, 'sort'> {
     MatProgressBarModule,
     MonthNav,
     StatusChip,
-    TimesheetPeriod,
     TimesheetTotals,
     TranslatePipe,
   ],

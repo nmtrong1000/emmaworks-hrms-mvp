@@ -18,14 +18,8 @@
     },
     "balance": {
       "title": "Phép năm {year}",
-      "available": "Còn lại",
-      "entitled": "Được cấp",
-      "opening": "Số dư đầu kỳ",
-      "carriedOver": "Chuyển từ năm trước",
-      "used": "Đã nghỉ",
-      "pending": "Chờ duyệt",
       "notCalculated": "Chưa có phép năm: phép năm tính từ ngày ký hợp đồng chính thức. Nếu bạn đã ký hợp đồng chính thức mà vẫn thấy dòng này, hãy liên hệ nhân sự.",
-      "asOf": "Tính theo các tháng làm việc trọn vẹn đến ngày làm việc cuối {date}."
+      "year": "Năm xem phép"
     },
     "request": {
       "new": "Gửi yêu cầu nghỉ",

@@ -18,17 +18,16 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { type Observable, catchError, map, of, scan, startWith, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import type { components } from '@app/core/api/schema';
 import { getCompanyToday } from '@app/core/i18n/date-format';
 import { LanguageService } from '@app/core/i18n/language';
 import { Notifier } from '@app/core/ui/notifier';
+import { LeaveBalanceFigures } from '@app/shared/components/leave-balance-figures';
+import { type LeaveBalance, formatDays } from '@app/shared/models/leave-balance';
 import { Busy } from '@app/shared/directives/busy';
 import { ServerError } from '@app/shared/directives/server-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { HALF_DAYS_PATTERN, required } from '@app/shared/validators';
 import type { Employee } from '@app/features/employees/models/employee';
-
-type LeaveBalance = components['schemas']['LeaveBalanceDto'];
 
 type BalanceState =
   | { readonly kind: 'loading' }
@@ -43,6 +42,7 @@ let nextId = 0;
   selector: 'app-employee-leave-balance',
   imports: [
     Busy,
+    LeaveBalanceFigures,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -91,48 +91,7 @@ let nextId = 0;
               }}
             </p>
           } @else {
-            <!-- What is left, worked out term by term: granted (+ carried over) − used − pending. -->
-            <dl class="sum">
-              <div class="term">
-                <dt>
-                  {{
-                    (value.openingBalance
-                      ? 'employees.leaveBalance.opening'
-                      : 'employees.leaveBalance.entitled'
-                    ) | translate
-                  }}
-                </dt>
-                <dd>{{ formatDays(value.entitledDays) }}</dd>
-              </div>
-              @if (!value.openingBalance) {
-                <div class="term" data-sign="+">
-                  <dt>{{ 'employees.leaveBalance.carriedOver' | translate }}</dt>
-                  <dd>{{ formatDays(value.carriedOverDays) }}</dd>
-                </div>
-              }
-              <div class="term" data-sign="−">
-                <dt>{{ 'employees.leaveBalance.used' | translate }}</dt>
-                <dd>{{ formatDays(value.usedDays) }}</dd>
-              </div>
-              <div class="term" data-sign="−">
-                <dt>{{ 'employees.leaveBalance.pending' | translate }}</dt>
-                <dd>{{ formatDays(value.pendingDays) }}</dd>
-              </div>
-              <div class="term result" data-sign="=">
-                <dt>{{ 'employees.leaveBalance.available' | translate }}</dt>
-                <dd>
-                  {{
-                    'employees.leaveBalance.days'
-                      | translate: { days: formatDays(value.availableDays) }
-                  }}
-                </dd>
-              </div>
-            </dl>
-          }
-          @if (value.asOf !== null) {
-            <p class="muted note">
-              {{ 'employees.leaveBalance.asOf' | translate: { date: value.asOf } }}
-            </p>
+            <app-leave-balance-figures [balance]="value" />
           }
           @if (editing() && value.openingBalanceEditable) {
             <div class="opening-panel">
@@ -208,7 +167,7 @@ export class EmployeeLeaveBalance {
   }
 
   protected formatDays(value: string): string {
-    return this.language.current() === 'vi' ? value.replace('.', ',') : value;
+    return formatDays(value, this.language.current());
   }
 
   protected saveOpening(): void {

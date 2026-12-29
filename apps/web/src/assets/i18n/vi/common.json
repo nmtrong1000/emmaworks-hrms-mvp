@@ -93,6 +93,16 @@
         "overtime": "Tăng ca",
         "leave": "Nghỉ phép"
       }
+    },
+    "leaveBalance": {
+      "available": "Còn lại",
+      "ofTotal": "/ {days} ngày",
+      "pending": "Chờ duyệt",
+      "used": "Đã nghỉ",
+      "entitled": "Được cấp {days}",
+      "opening": "Số dư đầu kỳ {days}",
+      "carriedOver": "+ chuyển từ năm trước {days}",
+      "asOf": "Tính theo các tháng làm việc trọn vẹn đến ngày làm việc cuối {date}."
     }
   },
   "enums": {

@@ -39,18 +39,28 @@
       "checkedInOnLeave": "Checked in on leave",
       "checkedInOnLeaveHint": "These days count as leave. If the employee did work, open the leave request and cancel it.",
       "overtimeMinutes": "Overtime (minutes)",
+      "ofWorkingDays": "/ {count} working days",
+      "groups": {
+        "leave": "Off",
+        "overtime": "Overtime",
+        "attention": "To check"
+      },
+      "units": {
+        "days": "{count} days",
+        "hours": "{count} hours",
+        "times": "{count} times"
+      },
       "totals": {
-        "workingDays": "Employee's working days",
         "publicHolidays": "Public holidays",
         "workedDays": "Days worked",
-        "lateArrivals": "Late arrivals",
-        "absentDays": "Days absent",
-        "incompleteDays": "Days without check-out",
+        "lateArrivals": "Late",
+        "absentDays": "Absent",
+        "incompleteDays": "No check-out",
         "paidLeaveDays": "Paid leave",
         "unpaidLeaveDays": "Unpaid leave",
-        "weekdayOvertimeHours": "Weekday overtime (hours)",
-        "restDayOvertimeHours": "Rest day overtime (hours)",
-        "publicHolidayOvertimeHours": "Public holiday overtime (hours)"
+        "weekdayOvertimeHours": "Weekdays",
+        "restDayOvertimeHours": "Rest days",
+        "publicHolidayOvertimeHours": "Public holidays"
       },
       "list": {
         "workedDays": "Worked / working days",

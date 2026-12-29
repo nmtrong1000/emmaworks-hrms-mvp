@@ -1,11 +1,9 @@
 import { DAY_HALVES } from '@app/core/api/enums';
 import type { components } from '@app/core/api/schema';
-import type { Language } from '@app/core/i18n/translation-loader';
 import type { StatusTone } from '@app/shared/components/status-chip';
 
 type Schemas = components['schemas'];
 
-export type LeaveBalance = Schemas['LeaveBalanceDto'];
 export type LeaveRequest = Schemas['LeaveRequestDto'];
 export type LeaveRequestStatus = Schemas['LeaveRequestStatus'];
 export type LeaveType = Schemas['LeaveTypeDto'];
@@ -36,10 +34,6 @@ export function getAttachmentContentType(
 
 export function getMonth(day: string): string {
   return day.slice(0, 7);
-}
-
-export function formatDays(days: string, language: Language): string {
-  return language === 'vi' ? days.replace('.', ',') : days;
 }
 
 export function describePeriod(

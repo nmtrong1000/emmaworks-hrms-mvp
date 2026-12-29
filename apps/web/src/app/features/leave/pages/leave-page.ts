@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -28,6 +29,8 @@ import { TableCell } from '@app/shared/components/table-cell';
 import { toEnumOptions, toRecordOptions } from '@app/shared/table-config';
 import { createTable } from '@app/shared/table-state';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
+import { LeaveBalanceFigures } from '@app/shared/components/leave-balance-figures';
+import { type LeaveBalance, formatDays } from '@app/shared/models/leave-balance';
 import { StatusChip } from '@app/shared/components/status-chip';
 import {
   LeaveRequestDialog,
@@ -38,11 +41,9 @@ import {
   type AttachmentDialogData,
 } from '@app/features/leave/components/attachment-dialog';
 import {
-  type LeaveBalance,
   type LeaveRequest,
   LEAVE_STATUS_TONE,
   describePeriod,
-  formatDays,
 } from '@app/features/leave/models/leave';
 import { LeaveTypesStore } from '@app/features/leave/services/leave-types-store';
 
@@ -56,6 +57,8 @@ const INITIAL_BALANCESTATE: BalanceState = { kind: 'loading' };
 @Component({
   selector: 'app-leave-page',
   imports: [
+    LeaveBalanceFigures,
+    MatButtonToggleModule,
     DataTable,
     TableCell,
     DatePipe,

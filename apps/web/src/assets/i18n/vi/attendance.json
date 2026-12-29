@@ -39,18 +39,28 @@
       "checkedInOnLeave": "Chấm công khi nghỉ phép",
       "checkedInOnLeaveHint": "Những ngày này đang tính là nghỉ phép. Nếu nhân viên có đi làm, hãy mở yêu cầu nghỉ phép và huỷ.",
       "overtimeMinutes": "Tăng ca (phút)",
+      "ofWorkingDays": "/ {count} ngày công",
+      "groups": {
+        "leave": "Nghỉ",
+        "overtime": "Tăng ca",
+        "attention": "Cần chú ý"
+      },
+      "units": {
+        "days": "{count} ngày",
+        "hours": "{count} giờ",
+        "times": "{count} lần"
+      },
       "totals": {
-        "workingDays": "Ngày công của nhân viên",
         "publicHolidays": "Ngày lễ",
         "workedDays": "Ngày đi làm",
-        "lateArrivals": "Số lần đi muộn",
-        "absentDays": "Ngày vắng",
-        "incompleteDays": "Ngày thiếu giờ ra",
-        "paidLeaveDays": "Nghỉ có lương",
-        "unpaidLeaveDays": "Nghỉ không lương",
-        "weekdayOvertimeHours": "Tăng ca ngày thường (giờ)",
-        "restDayOvertimeHours": "Tăng ca ngày nghỉ (giờ)",
-        "publicHolidayOvertimeHours": "Tăng ca ngày lễ (giờ)"
+        "lateArrivals": "Đi muộn",
+        "absentDays": "Vắng",
+        "incompleteDays": "Thiếu giờ ra",
+        "paidLeaveDays": "Có lương",
+        "unpaidLeaveDays": "Không lương",
+        "weekdayOvertimeHours": "Ngày thường",
+        "restDayOvertimeHours": "Ngày nghỉ",
+        "publicHolidayOvertimeHours": "Ngày lễ"
       },
       "list": {
         "workedDays": "Đi làm / ngày công",

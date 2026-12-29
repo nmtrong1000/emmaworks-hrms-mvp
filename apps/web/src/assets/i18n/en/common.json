@@ -93,6 +93,16 @@
         "overtime": "Overtime",
         "leave": "Leave"
       }
+    },
+    "leaveBalance": {
+      "available": "Available",
+      "ofTotal": "/ {days} days",
+      "pending": "Pending",
+      "used": "Taken",
+      "entitled": "Granted {days}",
+      "opening": "Opening balance {days}",
+      "carriedOver": "+ carried over {days}",
+      "asOf": "From the full months worked up to the last working day, {date}."
     }
   },
   "enums": {

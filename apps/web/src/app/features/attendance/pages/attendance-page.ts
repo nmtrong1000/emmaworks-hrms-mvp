@@ -36,7 +36,6 @@ import {
   type AttendanceTimesDialogData,
 } from '@app/features/attendance/components/attendance-times-dialog';
 import { OwnRequests } from '@app/features/attendance/components/own-requests';
-import { TimesheetPeriod } from '@app/features/attendance/components/timesheet-period';
 import { TimesheetTotals } from '@app/features/attendance/components/timesheet-totals';
 import {
   ATTENDANCE_STATUS_OPTIONS,
@@ -59,7 +58,6 @@ import type { Timesheet } from '@app/features/attendance/models/timesheet';
     MatIconModule,
     MatProgressBarModule,
     OwnRequests,
-    TimesheetPeriod,
     TimesheetTotals,
     TranslatePipe,
   ],

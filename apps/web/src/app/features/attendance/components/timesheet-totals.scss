@@ -1,8 +1,82 @@
 :host {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 2fr;
+  gap: 16px 32px;
+  align-items: center;
 }
-.figures + .figures {
-  margin-top: 16px;
-  padding-top: 8px;
-  border-top: 1px solid var(--mat-sys-outline-variant);
+app-timesheet-period {
+  margin: 12px 0 0;
+}
+.groups {
+  padding-left: 32px;
+  border-left: 1px solid var(--mat-sys-outline-variant);
+}
+.group {
+  display: grid;
+  grid-template-columns: 24px 96px 1fr;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 12px 0;
+
+  & + & {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+  > mat-icon {
+    color: var(--mat-sys-on-surface-variant);
+  }
+  h3,
+  p {
+    margin: 0;
+    font: var(--mat-sys-body-medium);
+    line-height: 24px;
+  }
+  h3 {
+    font-weight: 500;
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin: 0;
+  }
+  dl > div {
+    display: flex;
+    gap: 6px;
+    line-height: 24px;
+  }
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.warning {
+  > mat-icon,
+  h3,
+  dd {
+    color: var(--mat-sys-error);
+  }
+}
+@media (max-width: 1099px) {
+  :host {
+    grid-template-columns: 1fr;
+  }
+  .groups {
+    padding: 4px 0 0;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+    border-left: 0;
+  }
+}
+@media (max-width: 599px) {
+  .group {
+    grid-template-columns: 24px 1fr;
+
+    dl,
+    p {
+      grid-column: 2;
+    }
+  }
 }

@@ -21,24 +21,16 @@
     <h2 class="form-title" id="balance-title">
       {{ 'leave.balance.title' | translate: { year: year() } }}
     </h2>
-    <div class="year-switch">
-      <button
-        mat-button
-        type="button"
-        [disabled]="year() === thisYear"
-        (click)="showYear(thisYear)"
-      >
-        {{ thisYear }}
-      </button>
-      <button
-        mat-button
-        type="button"
-        [disabled]="year() === thisYear + 1"
-        (click)="showYear(thisYear + 1)"
-      >
-        {{ thisYear + 1 }}
-      </button>
-    </div>
+    <mat-button-toggle-group
+      hideSingleSelectionIndicator
+      [value]="year()"
+      (change)="showYear($event.value)"
+      [attr.aria-label]="'leave.balance.year' | translate"
+    >
+      @for (option of [thisYear, thisYear + 1]; track option) {
+        <mat-button-toggle [value]="option">{{ option }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
   </div>
   <div class="balance-body">
     @if (balanceState.kind === 'failed') {
@@ -48,36 +40,7 @@
       @if (value.status === entitlementStatuses.NOT_CALCULATED) {
         <p class="muted not-calculated">{{ 'leave.balance.notCalculated' | translate }}</p>
       } @else {
-        <dl class="figures">
-          <div class="main">
-            <dt>{{ 'leave.balance.available' | translate }}</dt>
-            <dd>{{ formatDays(value.availableDays) }}</dd>
-          </div>
-          <div>
-            <dt>
-              {{
-                (value.openingBalance ? 'leave.balance.opening' : 'leave.balance.entitled')
-                  | translate
-              }}
-            </dt>
-            <dd>{{ formatDays(value.entitledDays) }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'leave.balance.carriedOver' | translate }}</dt>
-            <dd>{{ formatDays(value.carriedOverDays) }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'leave.balance.used' | translate }}</dt>
-            <dd>{{ formatDays(value.usedDays) }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'leave.balance.pending' | translate }}</dt>
-            <dd>{{ formatDays(value.pendingDays) }}</dd>
-          </div>
-        </dl>
-        @if (value.asOf !== null) {
-          <p class="muted note">{{ 'leave.balance.asOf' | translate: { date: value.asOf } }}</p>
-        }
+        <app-leave-balance-figures [balance]="value" />
       }
     }
   </div>

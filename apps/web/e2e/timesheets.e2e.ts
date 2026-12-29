@@ -369,8 +369,9 @@ test.describe('AC-10.05 an employee sees their own timesheet', () => {
 
       await expect.poll(() => api.calls).toContain('GET /me/timesheets/2027-03');
       await expect(getTotal(page, 'Ngày đi làm')).toBeVisible();
-      await expect(getTotal(page, 'Ngày đi làm')).toHaveText('19.5');
-      await expect(getTotal(page, 'Tăng ca ngày thường \\(giờ\\)')).toHaveText('6.83');
+      await expect(getTotal(page, 'Ngày đi làm')).toHaveText('19.5 / 23 ngày công');
+      await expect(getTotal(page, 'Ngày thường')).toHaveText('6.83 giờ');
+      await expect(page.getByRole('term').filter({ hasText: 'Không lương' })).toHaveCount(0);
     });
 
     test('when Mai opens the timesheet of HR, then it does not open', async ({ page }) => {

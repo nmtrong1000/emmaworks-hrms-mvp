@@ -1,4 +1,4 @@
-import { describePeriod, formatDays, getAttachmentContentType } from './leave';
+import { describePeriod, getAttachmentContentType } from './leave';
 
 const HALVES = { MORNING: 'sáng', AFTERNOON: 'chiều' } as const;
 const getHalfLabel = (half: keyof typeof HALVES) => HALVES[half];
@@ -17,19 +17,6 @@ describe('AC-7.05 a request shows the half only where a day is not whole', () =>
         expect(result).toBe(text);
       },
     );
-  });
-});
-
-describe('formatDays', () => {
-  describe('given the API sends 16.5 days as "16.5"', () => {
-    it.each([
-      ['vi', '16,5'],
-      ['en', '16.5'],
-    ] as const)('when 16.5 days are written in %s, then they read %s', (language, text) => {
-      const result = formatDays('16.5', language);
-
-      expect(result).toBe(text);
-    });
   });
 });
 

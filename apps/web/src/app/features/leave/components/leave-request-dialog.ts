@@ -18,6 +18,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { formatDays } from '@app/shared/models/leave-balance';
 import { type Observable, catchError, debounceTime, map, of, startWith, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
@@ -32,7 +33,6 @@ import {
   type DayHalf,
   type LeaveType,
   describePeriod,
-  formatDays,
   getMonth,
 } from '@app/features/leave/models/leave';
 

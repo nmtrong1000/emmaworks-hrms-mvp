@@ -121,7 +121,6 @@
     [class.old]="own.value.month !== month()"
     [attr.aria-label]="'shell.menu.timesheets' | translate"
   >
-    <app-timesheet-period [period]="own.value" />
     <app-timesheet-totals [timesheet]="own.value" />
   </section>
 } @else if (own.kind === 'failed' && list.kind !== 'failed') {
