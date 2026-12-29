@@ -22,7 +22,6 @@
       {{ 'leave.balance.title' | translate: { year: year() } }}
     </h2>
     <mat-button-toggle-group
-      hideSingleSelectionIndicator
       [value]="year()"
       (change)="showYear($event.value)"
       [attr.aria-label]="'leave.balance.year' | translate"

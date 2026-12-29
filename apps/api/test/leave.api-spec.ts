@@ -18,6 +18,7 @@ interface LeaveRequest {
   id: string;
   status: string;
   days: string;
+  reason: string;
   canCancel: boolean;
   canDecide: boolean;
   history: {
@@ -688,6 +689,25 @@ describe('AC-7.06 a request that breaks a rule is refused', () => {
       });
 
       expect(request.status).toBe('PENDING');
+    });
+  });
+
+  describe('given An gives no reason', () => {
+    const NO_REASON = { startDate: '2027-09-14', endDate: '2027-09-14', reason: ' ' };
+
+    it.each(['ANNUAL', 'UNPAID'])('when he asks for %s leave, then it is refused', async (type) => {
+      const response = await submit(staff.an.actor, {
+        ...NO_REASON,
+        leaveTypeId: typeId(type),
+      }).expect(422);
+
+      expect(readError(response).code).toBe('LEAVE_REASON_REQUIRED');
+    });
+
+    it('when he asks for sick leave, then it is pending without a reason', async () => {
+      const request = await submitOk(staff.an.actor, { ...NO_REASON, leaveTypeId: typeId('SICK') });
+
+      expect(request).toMatchObject({ status: 'PENDING', reason: '' });
     });
   });
 

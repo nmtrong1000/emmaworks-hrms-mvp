@@ -171,6 +171,7 @@ These rules hold for the rows of a table and for its cards alike.
   - Under each field one line is kept for its hint or error, even when it has none, so fields side by side stay aligned. A longer hint or error pushes what is below it down; it never overlaps the next field.
   - After that line comes a 16px gap (`--form-field-gap`) to the next field, row or text.
   - So two fields one under the other are 32px apart, border to border, with or without a message.
+- A choice between two or three short options is a switch (`mat-button-toggle-group`), set once in `src/styles.scss`: as high as a field, choices equally wide, no tick, the chosen one filled inside the border. Next to a field it stays on the same row; below 600px it takes the full width.
 - Dates are typed with a date picker.
 - Times are typed, or picked from a column of hours and a column of minutes (`appTimeInput` with `app-time-picker`), in 24 hours whatever the computer is set to: `8`, `830` and `8:30` all become `HH:mm`.
 - A page form is a `.form-card`: groups with a heading, each a grid of three columns, two below 1100px, one below 600px. The actions are at the bottom right, under a line: the main action as a filled button, then the others; an action that ends the record (such as delete) is at the left.
@@ -181,7 +182,7 @@ These rules hold for the rows of a table and for its cards alike.
 - Three widths, each at most 96% of the screen, set by a class on the dialog component's host:
   - `dialog-small`, 400px: one or two fields, or a message, such as a confirmation or a reason to reject.
   - `dialog-medium`, 560px: one column of fields; a from–to pair (dates, times) side by side.
-  - `dialog-large`, 760px: groups with a heading, laid out as a page form.
+  - `dialog-large`, 760px: groups with a heading, laid out as a page form, or a long form such as a leave request.
 - The content of every dialog shows its fields and texts one under the other with the gap of "Fields"; a dialog does not set its own spacing. A 760px dialog laid out as a page form (`.form-card`) uses the page form's spacing.
 - Below 600px every dialog has one column.
 

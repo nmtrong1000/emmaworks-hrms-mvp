@@ -1,14 +1,21 @@
 import { DOCUMENT_TYPES } from '@app/core/api/enums';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
+import { FilePicker } from '@app/shared/components/file-picker';
 import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
@@ -34,11 +41,11 @@ export interface DocumentUploadDialogData {
   host: { class: 'dialog-small' },
   imports: [
     Busy,
+    FilePicker,
     ServerError,
     MatButtonModule,
     MatDialogModule,
     MatFormFieldModule,
-    MatIconModule,
     MatSelectModule,
     ReactiveFormsModule,
     TranslatePipe,
@@ -47,7 +54,7 @@ export interface DocumentUploadDialogData {
     <form [formGroup]="form" (ngSubmit)="upload()">
       <h2 mat-dialog-title>{{ data.title | translate }}</h2>
       <mat-dialog-content>
-        <mat-form-field class="field">
+        <mat-form-field>
           <mat-label>{{ 'employees.documents.type' | translate }}</mat-label>
           <mat-select formControlName="type">
             @for (type of types; track type) {
@@ -60,29 +67,15 @@ export interface DocumentUploadDialogData {
           <mat-error [appServerError]="form.controls.type" />
         </mat-form-field>
 
-        <div class="file">
-          <input
-            #picker
-            class="file-input"
-            type="file"
-            [accept]="accept"
-            (change)="choose(picker.files)"
-          />
-          <button mat-stroked-button type="button" [disabled]="busy()" (click)="picker.click()">
-            <mat-icon>attach_file</mat-icon>
-            {{ 'employees.documents.chooseFile' | translate }}
-          </button>
-          <span class="file-name">
-            @if (file(); as chosen) {
-              {{ chosen.name }} · {{ size(chosen.size) }}
-            } @else {
-              <span class="muted">{{ 'employees.documents.fileHint' | translate }}</span>
-            }
-          </span>
-        </div>
-        @if (fileErrorKey(); as key) {
-          <p class="file-error" role="alert">{{ key | translate }}</p>
-        }
+        <app-file-picker
+          [label]="'employees.documents.file' | translate"
+          [hint]="'employees.documents.fileHint' | translate"
+          [accept]="accept"
+          [fileName]="fileName()"
+          [errorKey]="fileErrorKey()"
+          [disabled]="busy()"
+          (fileChosen)="choose($event)"
+        />
       </mat-dialog-content>
       <mat-dialog-actions align="end">
         <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
@@ -94,7 +87,6 @@ export interface DocumentUploadDialogData {
       </mat-dialog-actions>
     </form>
   `,
-  styleUrl: './document-upload-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocumentUploadDialog {
@@ -105,6 +97,10 @@ export class DocumentUploadDialog {
   protected readonly types = Object.values(DOCUMENT_TYPES);
   protected readonly accept = DOCUMENT_ACCEPT;
   protected readonly file = signal<File | null>(null);
+  protected readonly fileName = computed(() => {
+    const file = this.file();
+    return file === null ? null : `${file.name} · ${formatFileSize(file.size)}`;
+  });
   protected readonly fileErrorKey = signal<string | null>(null);
   private readonly errorToast = inject(FormErrorToast);
   protected readonly busy = signal(false);
@@ -114,14 +110,9 @@ export class DocumentUploadDialog {
     type: this.formBuilder.control<DocumentType | ''>('', required),
   });
 
-  protected size(bytes: number): string {
-    return formatFileSize(bytes);
-  }
-
-  protected choose(files: FileList | null): void {
-    const file = files?.item(0) ?? null;
+  protected choose(file: File): void {
     this.file.set(file);
-    this.fileErrorKey.set(file === null ? null : this.checkFile(file));
+    this.fileErrorKey.set(this.checkFile(file));
   }
 
   protected upload(): void {

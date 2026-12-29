@@ -7,14 +7,15 @@
       "date": "Date",
       "startDate": "From",
       "startHalf": "Start half",
-      "endDate": "To",
+      "endDate": "To the end of",
       "endHalf": "End half",
       "reason": "Reason",
       "employee": "Employee",
       "period": "Dates",
       "status": "Status",
       "leaveTypeId": "Leave type",
-      "history": "History"
+      "history": "History",
+      "optionalReason": "Reason (optional)"
     },
     "balance": {
       "title": "Annual leave {year}",
@@ -33,18 +34,52 @@
         "DAYS": "Several days"
       },
       "half": "Half",
-      "startAfternoon": "First day: afternoon only",
-      "endMorning": "Last day: morning only",
       "summary": "{days} working days: {period}.",
       "notWorkingDay": "Pick a working day.",
       "tooLate": "The start cannot be before today.",
       "endBeforeStart": "The end date must be after the start date.",
-      "availableAfter": "Annual leave left after this request: {days} days.",
-      "attachLater": "You can attach documents after sending, until the last day of leave.",
+      "availableAfter": "Annual leave left: {days} days.",
       "cancel": "Cancel request",
       "cancelTitle": "Cancel the leave request?",
       "cancelMessage": "{type}, {period}. The days will be returned.",
-      "cancelled": "Leave request cancelled."
+      "cancelled": "Leave request cancelled.",
+      "sentWithoutFile": "Leave request sent, but the file was not saved. Add it again from the list below.",
+      "group": "Paid or unpaid leave",
+      "groups": {
+        "PAID": "Paid leave",
+        "UNPAID": "Unpaid leave"
+      },
+      "spans": {
+        "day": "all day {date}",
+        "half": {
+          "MORNING": "the morning of {date}",
+          "AFTERNOON": "the afternoon of {date}"
+        },
+        "start": {
+          "MORNING": "from the morning of {date}",
+          "AFTERNOON": "from the afternoon of {date}"
+        },
+        "end": {
+          "MORNING": "to the end of the morning of {date}",
+          "AFTERNOON": "to the end of {date}"
+        }
+      },
+      "back": {
+        "MORNING": "Back to work on the morning of {date}.",
+        "AFTERNOON": "Back to work on the afternoon of {date}."
+      },
+      "hints": {
+        "noneLeft": "Chosen for you: no annual leave left for {year}.",
+        "notCalculated": "Chosen for you: you have no annual leave yet.",
+        "socialInsurance": "Not paid by the company. Social insurance pays if you qualify."
+      },
+      "problems": {
+        "notCalculated": "You have no annual leave yet: it counts from the start of your official contract.",
+        "noneLeft": "You have no annual leave left for {year}; this request needs {days} days.",
+        "overBalance": "You have {left} days of annual leave left; this request needs {days}.",
+        "maxDays": "{type} allows up to {max} days each time; this request is {days} days."
+      },
+      "switchToUnpaid": "Change to unpaid leave"
     },
     "requests": {
       "mine": "My requests",
@@ -57,17 +92,19 @@
       "approved": "Leave request approved."
     },
     "attachments": {
-      "chooseFile": "Choose file",
       "fileHint": "PDF, JPG or PNG, up to 10 MB",
       "add": "Add file",
       "added": "Attachment saved.",
       "fileType": "PDF, JPG or PNG only.",
-      "replace": "Replace file"
+      "replace": "Replace file",
+      "file": "Document",
+      "optionalFile": "Document (optional)"
     },
     "types": {
-      "paid": "Paid",
       "unpaid": "Unpaid",
-      "maxDays": "up to {days} days each time"
+      "maxDays": "Up to {days} days",
+      "left": "{days} days left",
+      "notCalculated": "None yet"
     },
     "team": {
       "onLeave": "On leave"

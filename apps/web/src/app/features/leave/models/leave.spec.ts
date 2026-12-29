@@ -1,4 +1,4 @@
-import { describePeriod, getAttachmentContentType } from './leave';
+import { describePeriod, findReturn, getAttachmentContentType } from './leave';
 
 const HALVES = { MORNING: 'sáng', AFTERNOON: 'chiều' } as const;
 const getHalfLabel = (half: keyof typeof HALVES) => HALVES[half];
@@ -30,6 +30,37 @@ describe('getAttachmentContentType', () => {
       const result = getAttachmentContentType(fileName);
 
       expect(result).toBe(contentType);
+    });
+  });
+});
+
+describe('findReturn', () => {
+  const MARCH = new Map([['2027-03', new Set(['2027-03-13', '2027-03-14'])]]);
+
+  describe('given 13 and 14 March are a weekend', () => {
+    it.each([
+      ['the end of Friday the 12th', '2027-03-12', 'AFTERNOON', '2027-03-15', 'MORNING'],
+      ['noon of Friday the 12th', '2027-03-12', 'MORNING', '2027-03-12', 'AFTERNOON'],
+    ] as const)(
+      'when leave lasts to %s, then work starts again on the next working half day',
+      (_case, endDate, endHalf, date, half) => {
+        const period = { startDate: '2027-03-10', startHalf: 'MORNING', endDate, endHalf } as const;
+
+        expect(findReturn(period, MARCH)).toEqual({ date, half });
+      },
+    );
+  });
+
+  describe('given the calendar of April is not known', () => {
+    it('when leave lasts to 31 March, then the return is not known', () => {
+      const period = {
+        startDate: '2027-03-31',
+        startHalf: 'MORNING',
+        endDate: '2027-03-31',
+        endHalf: 'AFTERNOON',
+      } as const;
+
+      expect(findReturn(period, MARCH)).toBeNull();
     });
   });
 });

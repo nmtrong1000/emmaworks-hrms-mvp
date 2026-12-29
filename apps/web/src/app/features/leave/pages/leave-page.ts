@@ -17,7 +17,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { type Observable, catchError, filter, map, of, scan, startWith, switchMap } from 'rxjs';
+import {
+  type Observable,
+  catchError,
+  filter,
+  forkJoin,
+  map,
+  of,
+  scan,
+  startWith,
+  switchMap,
+} from 'rxjs';
 import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { FileTransfer } from '@app/core/files/file-transfer';
@@ -35,6 +45,7 @@ import { StatusChip } from '@app/shared/components/status-chip';
 import {
   LeaveRequestDialog,
   type LeaveRequestDialogData,
+  type LeaveRequestSent,
 } from '@app/features/leave/components/leave-request-dialog';
 import {
   AttachmentDialog,
@@ -45,6 +56,7 @@ import {
   LEAVE_STATUS_TONE,
   describePeriod,
 } from '@app/features/leave/models/leave';
+import { LeaveAttachmentUploader } from '@app/features/leave/services/leave-attachment-uploader';
 import { LeaveTypesStore } from '@app/features/leave/services/leave-types-store';
 
 type BalanceState =
@@ -82,6 +94,7 @@ export class LeavePage {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
   private readonly files = inject(FileTransfer);
+  private readonly attachments = inject(LeaveAttachmentUploader);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly thisYear = Number(getCompanyToday().slice(0, 4));
@@ -164,22 +177,34 @@ export class LeavePage {
 
   protected newRequest(): void {
     this.errorKey.set(null);
-    this.leaveTypes
-      .load()
+    forkJoin([
+      this.leaveTypes.load(),
+      this.api.get('/me/leave-balance', { query: { year: this.thisYear } }),
+    ])
       .pipe(
-        map(() => this.leaveTypes.items().filter((type) => type.active)),
-        switchMap((types) => {
-          const config = createDialogConfig<LeaveRequestDialogData>({ types }, this.injector);
+        switchMap(([, balance]) => {
+          const types = this.leaveTypes.items().filter((type) => type.active);
+          const config = createDialogConfig<LeaveRequestDialogData>(
+            { types, balance },
+            this.injector,
+          );
           return this.dialog
-            .open<LeaveRequestDialog, LeaveRequestDialogData, true>(LeaveRequestDialog, config)
+            .open<LeaveRequestDialog, LeaveRequestDialogData, LeaveRequestSent>(
+              LeaveRequestDialog,
+              config,
+            )
             .afterClosed();
         }),
-        filter((sent) => sent === true),
+        filter((sent) => sent !== undefined),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: () => {
-          this.notifier.show('leave.request.sent');
+        next: ({ fileSaved }) => {
+          if (fileSaved) {
+            this.notifier.show('leave.request.sent');
+          } else {
+            this.notifier.showError('leave.request.sentWithoutFile');
+          }
           this.reload();
         },
         error: (error: unknown) => {
@@ -217,33 +242,10 @@ export class LeavePage {
 
   protected attach(request: LeaveRequest): void {
     this.errorKey.set(null);
-    const path = { id: request.id };
     const title =
       request.attachment === null ? 'leave.attachments.add' : 'leave.attachments.replace';
-    const upload: AttachmentDialogData['upload'] = (file, contentType) =>
-      this.api
-        .post(
-          '/me/leave-requests/{id}/attachment-uploads',
-          { fileName: file.name, contentType },
-          {
-            path,
-          },
-        )
-        .pipe(
-          switchMap((target) =>
-            this.files
-              .upload(target, file)
-              .pipe(
-                switchMap(() =>
-                  this.api.post(
-                    '/me/leave-requests/{id}/attach',
-                    { uploadKey: target.uploadKey, fileName: file.name },
-                    { path },
-                  ),
-                ),
-              ),
-          ),
-        );
+    const upload: AttachmentDialogData['upload'] = (file) =>
+      this.attachments.upload(request.id, file);
     this.dialog
       .open<AttachmentDialog, AttachmentDialogData, true>(
         AttachmentDialog,

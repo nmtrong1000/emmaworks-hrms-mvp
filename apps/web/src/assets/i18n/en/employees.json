@@ -88,7 +88,6 @@
       "emptyOwn": "Documents of the profile appear here.",
       "type": "Document type",
       "file": "File",
-      "chooseFile": "Choose file",
       "fileHint": "PDF, DOC, DOCX, JPG, PNG, up to 10 MB",
       "uploadTitle": "Upload document",
       "uploaded": "Document uploaded.",

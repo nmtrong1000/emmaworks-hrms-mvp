@@ -13279,6 +13279,10 @@
             "type": "string",
             "example": "#c25700"
           },
+          "reasonRequired": {
+            "type": "boolean",
+            "description": "True when a request of this type needs a reason."
+          },
           "balanceRule": {
             "nullable": true,
             "description": "Set for annual leave only: the type with a balance, which cannot be deactivated. Null: no balance.",
@@ -13300,6 +13304,7 @@
           "active",
           "sortOrder",
           "color",
+          "reasonRequired",
           "balanceRule"
         ]
       },
@@ -13528,7 +13533,8 @@
             "description": "Working days, counted now: a public holiday added later is not counted."
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "description": "Empty when none was given."
           },
           "status": {
             "allOf": [
@@ -14362,7 +14368,8 @@
           "reason": {
             "type": "string",
             "maxLength": 500,
-            "example": "Việc gia đình"
+            "example": "Việc gia đình",
+            "description": "Required when the leave type says so."
           }
         },
         "required": [
@@ -14370,8 +14377,7 @@
           "startDate",
           "startHalf",
           "endDate",
-          "endHalf",
-          "reason"
+          "endHalf"
         ]
       },
       "AttachmentUploadDto": {

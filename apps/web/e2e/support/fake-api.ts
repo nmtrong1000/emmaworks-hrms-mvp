@@ -198,6 +198,7 @@ export class FakeApi {
       active: true,
       sortOrder: 1,
       color: '#0b6bcb',
+      reasonRequired: true,
       balanceRule: {
         daysPerMonth: '1',
         carryOverCap: '6',
@@ -217,6 +218,20 @@ export class FakeApi {
       active: true,
       sortOrder: 5,
       color: '#c25700',
+      reasonRequired: false,
+      balanceRule: null,
+    },
+    {
+      id: randomUUID(),
+      code: 'UNPAID',
+      name: 'Nghỉ không lương',
+      maxDaysPerRequest: null,
+      paid: false,
+      attachmentsAllowed: false,
+      active: true,
+      sortOrder: 7,
+      color: '#5f6368',
+      reasonRequired: true,
       balanceRule: null,
     },
   ];
@@ -1335,7 +1350,10 @@ export class FakeApi {
       const days = countLeaveDays(body as Parameters<typeof countLeaveDays>[0]);
       return ok(route, {
         days,
-        availableAfterDays: String(Number(this.leaveBalance.availableDays) - Number(days)),
+        availableAfterDays:
+          body['leaveTypeId'] === this.leaveTypes[0].id && this.leaveBalance.status === 'CALCULATED'
+            ? String(Number(this.leaveBalance.availableDays) - Number(days))
+            : null,
       });
     }
     if (resource === 'leave-requests') {
@@ -1530,8 +1548,10 @@ export class FakeApi {
       );
     }
     if (id === undefined && own !== undefined) {
-      const fields = body as Parameters<FakeApi['addLeaveRequest']>[1];
-      return ok(route, this.addLeaveRequest(own, fields), 201);
+      const fields = body as Omit<Parameters<FakeApi['addLeaveRequest']>[1], 'reason'> & {
+        reason?: string;
+      };
+      return ok(route, this.addLeaveRequest(own, { ...fields, reason: fields.reason ?? '' }), 201);
     }
     const request = this.leaveRequests.find((item) => item.id === id);
     if (request === undefined) {

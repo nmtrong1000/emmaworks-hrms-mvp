@@ -360,6 +360,7 @@
     "LEAVE_INVALID_PERIOD": "Thời gian nghỉ không hợp lệ: ngày kết thúc phải từ ngày bắt đầu trở đi.",
     "LEAVE_NOT_EMPLOYED": "Thời gian nghỉ nằm ngoài thời gian làm việc của bạn.",
     "LEAVE_MAX_DAYS_EXCEEDED": "Số ngày nghỉ vượt quá mức tối đa của loại nghỉ này.",
+    "LEAVE_REASON_REQUIRED": "Vui lòng nhập lý do nghỉ.",
     "LEAVE_TYPE_INACTIVE": "Loại nghỉ này đã ngừng sử dụng.",
     "LEAVE_NOT_PENDING": "Yêu cầu này đã được xử lý.",
     "LEAVE_NOT_CANCELLABLE": "Không huỷ được: yêu cầu đã bắt đầu hoặc đã được xử lý. Hãy liên hệ nhân sự.",

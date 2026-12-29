@@ -360,6 +360,7 @@
     "LEAVE_INVALID_PERIOD": "The dates are not valid: the end must be on or after the start.",
     "LEAVE_NOT_EMPLOYED": "The dates are outside your employment.",
     "LEAVE_MAX_DAYS_EXCEEDED": "The request is longer than this leave type allows.",
+    "LEAVE_REASON_REQUIRED": "Enter the reason for the leave.",
     "LEAVE_TYPE_INACTIVE": "This leave type is no longer in use.",
     "LEAVE_NOT_PENDING": "This request has already been handled.",
     "LEAVE_NOT_CANCELLABLE": "It cannot be cancelled: the request has started or been handled. Please contact HR.",

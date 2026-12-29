@@ -88,7 +88,6 @@
       "emptyOwn": "Tài liệu của hồ sơ sẽ hiện ở đây.",
       "type": "Loại tài liệu",
       "file": "Tệp",
-      "chooseFile": "Chọn tệp",
       "fileHint": "PDF, DOC, DOCX, JPG, PNG, tối đa 10 MB",
       "uploadTitle": "Tải lên tài liệu",
       "uploaded": "Đã tải lên tài liệu.",

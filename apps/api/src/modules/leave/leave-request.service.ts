@@ -104,6 +104,13 @@ export class LeaveRequestService {
     const period: LeavePeriod = input;
     const today = getToday();
     this.refuseInvalidRequest(profile, type, period, today);
+    const reason = input.reason ?? '';
+    if (type.reasonRequired && reason === '') {
+      throw new BusinessException(
+        LeaveErrorCode.REASON_REQUIRED,
+        'A request of this leave type needs a reason',
+      );
+    }
     const workingDates = await this.entitlementQueries.getWorkingDates(
       period.startDate,
       period.endDate,
@@ -152,7 +159,7 @@ export class LeaveRequestService {
           startHalf: period.startHalf,
           endDate: parseDay(period.endDate),
           endHalf: period.endHalf,
-          reason: input.reason,
+          reason,
         },
       });
       await this.auditLog.record({

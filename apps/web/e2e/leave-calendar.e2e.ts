@@ -130,6 +130,7 @@ test.describe('AC-8.03 only HR sees the leave type', () => {
       await expect(legend.getByRole('listitem')).toHaveText([
         'Phép năm',
         'Nghỉ ốm',
+        'Nghỉ không lương',
         'Ngày lễ',
         'Làm bù',
         'Sinh nhật',

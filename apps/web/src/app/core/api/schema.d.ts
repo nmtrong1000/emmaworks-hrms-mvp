@@ -3033,6 +3033,8 @@ export interface components {
             sortOrder: number;
             /** @example #c25700 */
             color: string;
+            /** @description True when a request of this type needs a reason. */
+            reasonRequired: boolean;
             /** @description Set for annual leave only: the type with a balance, which cannot be deactivated. Null: no balance. */
             balanceRule: components["schemas"]["BalanceRuleDto"] | null;
         };
@@ -3112,6 +3114,7 @@ export interface components {
              * @example 1.5
              */
             days: string;
+            /** @description Empty when none was given. */
             reason: string;
             status: components["schemas"]["LeaveRequestStatus"];
             rejectionReason: string | null;
@@ -3415,8 +3418,11 @@ export interface components {
             endDate: string;
             /** @description MORNING: until the end of the morning of the end date. */
             endHalf: components["schemas"]["DayHalf"];
-            /** @example Việc gia đình */
-            reason: string;
+            /**
+             * @description Required when the leave type says so.
+             * @example Việc gia đình
+             */
+            reason?: string;
         };
         AttachmentUploadDto: {
             /** @example uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c */

@@ -33,9 +33,12 @@ async function fillMondayAfternoonToTuesday(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Gửi yêu cầu nghỉ' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: 'Nhiều ngày' }).click();
-  await pickDay(page, 'Từ ngày', MONDAY);
-  await pickDay(page, 'Đến ngày', TUESDAY);
-  await dialog.getByLabel('Ngày đầu chỉ nghỉ buổi chiều').check();
+  await pickDay(page, 'Nghỉ từ', MONDAY);
+  await pickDay(page, 'Đến hết', TUESDAY);
+  await dialog
+    .getByRole('radiogroup', { name: 'Buổi bắt đầu' })
+    .getByRole('radio', { name: 'Buổi chiều' })
+    .click();
   await dialog.getByLabel('Lý do').fill('Việc gia đình');
 }
 
@@ -68,8 +71,14 @@ test.describe('AC-7.05 an employee requests leave and follows it', () => {
       await fillMondayAfternoonToTuesday(page);
 
       const dialog = page.getByRole('dialog');
-      await expect(dialog.getByText(/Nghỉ 1,5 ngày làm việc: /)).toBeVisible();
-      await expect(dialog.getByText('Phép năm còn lại sau yêu cầu: 10,5 ngày.')).toBeVisible();
+      await expect(
+        dialog.getByText(
+          'Nghỉ 1,5 ngày làm việc: từ chiều T2 2027-03-15 đến hết ngày T3 2027-03-16.',
+        ),
+      ).toBeVisible();
+      await expect(
+        dialog.getByText('Đi làm lại từ sáng T4 2027-03-17. Phép năm còn lại 10,5 ngày.'),
+      ).toBeVisible();
     });
 
     test('when the employee sends Monday afternoon to Tuesday, then it shows as pending', async ({
@@ -192,10 +201,115 @@ test.describe('AC-7.06 a leave request is refused when it breaks a rule', () => 
     });
 
     test('when they pick a Saturday, then the form asks for a working day', async ({ page }) => {
-      await pickDay(page, 'Ngày', SATURDAY);
+      await pickDay(page, 'Ngày nghỉ', SATURDAY);
       await page.getByRole('dialog').getByLabel('Lý do').click();
 
       await expect(page.getByText('Hãy chọn một ngày làm việc.')).toBeVisible();
+    });
+  });
+});
+
+test.describe('the leave form fits the leave that is left', () => {
+  async function openForm(page: Page, balance: Partial<FakeApi['leaveBalance']>): Promise<Locator> {
+    await start(page, USERS.employee, 'EMPLOYEE');
+    api.leaveBalance = { ...api.leaveBalance, ...balance };
+    await page.goto('/leave');
+    await page.getByRole('button', { name: 'Gửi yêu cầu nghỉ' }).click();
+    return page.getByRole('dialog');
+  }
+
+  for (const { given, balance, hint } of [
+    {
+      given: 'no annual leave is left',
+      balance: { availableDays: '0' },
+      hint: 'Đã chọn sẵn vì bạn hết phép năm 2027.',
+    },
+    {
+      given: 'annual leave is not calculated yet',
+      balance: { status: 'NOT_CALCULATED', availableDays: '0' },
+      hint: 'Đã chọn sẵn vì bạn chưa có phép năm.',
+    },
+  ] as const) {
+    test.describe(`given ${given}`, () => {
+      test('when the employee opens the form, then unpaid leave is chosen and says why', async ({
+        page,
+      }) => {
+        const dialog = await openForm(page, balance);
+
+        await expect(dialog.getByRole('radio', { name: 'Nghỉ không lương' })).toBeChecked();
+        await expect(dialog.getByRole('combobox', { name: 'Loại nghỉ' })).toContainText(
+          'Nghỉ không lương',
+        );
+        await expect(dialog.getByText(hint)).toBeVisible();
+      });
+    });
+  }
+
+  test.describe('given 1 day of annual leave is left', () => {
+    test('when the employee asks for 2 days, then the form offers unpaid leave instead', async ({
+      page,
+    }) => {
+      const dialog = await openForm(page, { availableDays: '1' });
+      await dialog.getByRole('radio', { name: 'Nhiều ngày' }).click();
+      await pickDay(page, 'Nghỉ từ', MONDAY);
+      await pickDay(page, 'Đến hết', TUESDAY);
+      await dialog.getByLabel('Lý do').fill('Du lịch');
+
+      await expect(
+        dialog.getByText('Bạn chỉ còn 1 ngày phép, yêu cầu này cần 2 ngày.'),
+      ).toBeVisible();
+      await expect(dialog.getByRole('button', { name: 'Gửi yêu cầu' })).toBeDisabled();
+
+      await dialog.getByRole('button', { name: 'Chuyển sang nghỉ không lương' }).click();
+      await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(page.getByText('Đã gửi yêu cầu nghỉ phép.')).toBeVisible();
+      expect(api.leaveRequests[0]).toMatchObject({
+        leaveTypeName: 'Nghỉ không lương',
+        reason: 'Du lịch',
+      });
+    });
+  });
+
+  test.describe('given the employee fills sick leave with a medical certificate', () => {
+    let dialog: Locator;
+
+    test.beforeEach(async ({ page }) => {
+      dialog = await openForm(page, {});
+      await dialog.getByRole('radio', { name: 'Nghỉ không lương' }).click();
+      await dialog.getByRole('combobox', { name: 'Loại nghỉ' }).click();
+      await page.getByRole('option', { name: 'Nghỉ ốm' }).click();
+      await pickDay(page, 'Ngày nghỉ', MONDAY);
+      await dialog.locator('input[type=file]').setInputFiles({
+        name: 'giay-kham.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4 visit'),
+      });
+    });
+
+    test('when they send it without a reason, then the request is sent with the file', async ({
+      page,
+    }) => {
+      await expect(dialog.getByLabel('Lý do (không bắt buộc)')).toBeVisible();
+      await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(page.getByText('Đã gửi yêu cầu nghỉ phép.')).toBeVisible();
+      expect(api.leaveRequests[0]).toMatchObject({
+        leaveTypeName: 'Nghỉ ốm',
+        reason: '',
+        attachment: { fileName: 'giay-kham.pdf' },
+      });
+    });
+
+    test('when the file cannot be saved, then the request is sent once and the page says so', async ({
+      page,
+    }) => {
+      await page.route('**/me/leave-requests/*/attachment-uploads', (route) => route.abort());
+      await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(page.locator('mat-snack-bar-container')).toContainText('chưa lưu được tệp');
+      await expect(dialog).toHaveCount(0);
+      expect(api.leaveRequests).toHaveLength(1);
     });
   });
 });
