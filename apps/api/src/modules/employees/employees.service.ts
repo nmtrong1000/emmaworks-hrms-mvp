@@ -1,7 +1,13 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { type Approver, canEdit, canResign, isSelfApproval } from '@api/common/auth/approver';
 import { findAccountId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
+import { ROLES } from '@api/common/auth/role';
 import {
   AuditLogService,
   type AuditValue,
@@ -15,6 +21,7 @@ import { BusinessException } from '@api/common/http/http-exception.filter';
 import type { Employee } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType, EmployeeStatus } from '@api/generated/prisma/enums';
 import { AdministrationService } from '@api/modules/administration/administration.service';
+import type { UserAccountDto } from '@api/modules/administration/dto/user-account.dto';
 import type {
   CreateEmployeeDto,
   EmployeeDto,
@@ -89,6 +96,18 @@ export class EmployeesService {
     private readonly employeesQueries: EmployeesQueries,
   ) {}
 
+  async getEmployee(id: string, actor: CurrentUser): Promise<EmployeeDto> {
+    const employee = await this.employeesQueries.getEmployee(id, actor);
+    const { account, canEdit: isEditable } = employee;
+    return {
+      ...employee,
+      canResendInvitation:
+        account !== null &&
+        isEditable &&
+        (await this.administration.isInvitationPending(account.id)),
+    };
+  }
+
   async createEmployee(input: CreateEmployeeDto, actor: CurrentUser): Promise<EmployeeDto> {
     if (await this.employeesQueries.isLoginEmailTaken(input.workEmail)) {
       throw new ConflictException('An account already uses this email');
@@ -121,7 +140,7 @@ export class EmployeesService {
         });
         return created;
       });
-      return await this.employeesQueries.getEmployee(employee.id, actor);
+      return await this.getEmployee(employee.id, actor);
     } catch (error) {
       // Another save took the number between the check and the write.
       if (isUniqueViolationOn(error, 'national_id_index')) {
@@ -191,7 +210,7 @@ export class EmployeesService {
         });
         return updated;
       });
-      return await this.employeesQueries.getEmployee(employee.id, actor);
+      return await this.getEmployee(employee.id, actor);
     } catch (error) {
       // Another save took the number between the check and the write.
       if (isUniqueViolationOn(error, 'national_id_index')) {
@@ -240,7 +259,7 @@ export class EmployeesService {
       });
       return updated;
     });
-    return this.employeesQueries.getEmployee(employee.id, actor);
+    return this.getEmployee(employee.id, actor);
   }
 
   async deleteEmployee(id: string, actor: CurrentUser): Promise<void> {
@@ -275,6 +294,9 @@ export class EmployeesService {
     input: InviteEmployeeDto,
     actor: CurrentUser,
   ): Promise<EmployeeListItemDto> {
+    if (actor.role !== ROLES.ADMIN && input.role !== ROLES.EMPLOYEE) {
+      throw new ForbiddenException('Only Admin invites an HR user or a Manager');
+    }
     const employee = await this.employeesQueries.findEmployee(id);
     if (employee.status === EmployeeStatus.RESIGNED) {
       throw new BusinessException(EmployeesErrorCode.RESIGNED, 'The employee has resigned');
@@ -297,6 +319,15 @@ export class EmployeesService {
       positionName: null,
       status: null,
     };
+  }
+
+  async resendInvitation(id: string, actor: CurrentUser): Promise<UserAccountDto> {
+    const account = (await this.employeesQueries.findAccounts([id])).get(id);
+    if (account === undefined) {
+      throw new NotFoundException('The employee has no account');
+    }
+    await this.refuseNotAllowed(id, actor, canEdit);
+    return this.administration.resendInvitation(account.id, actor);
   }
 
   async deleteExpiredEmployees(today: string = getToday()): Promise<number> {

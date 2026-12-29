@@ -137,9 +137,113 @@ describe('AC-3.03 Admin invites an employee by email', () => {
         .set('Authorization', hr.token)
         .expect(403);
     });
+  });
+});
 
-    it('when HR invites An, then it is forbidden', async () => {
-      await postInvite(hr, employeeId, { role: 'EMPLOYEE', language: 'VI' }).expect(403);
+describe('HR and Managers invite the employees they add', () => {
+  function resend(actor: Actor, id: string) {
+    return world
+      .http()
+      .post(`/employees/${id}/account/resend-invitation`)
+      .set('Authorization', actor.token);
+  }
+
+  async function canResend(actor: Actor, id: string): Promise<boolean> {
+    const response = await world
+      .http()
+      .get(`/employees/${id}`)
+      .set('Authorization', actor.token)
+      .expect(200);
+    return readData<{ canResendInvitation: boolean }>(response).canResendInvitation;
+  }
+
+  describe.each(['HR', 'MANAGER'] as const)('given a user with the role %s', (role) => {
+    let actor: Actor;
+
+    beforeEach(async () => {
+      actor = await world.addActor('lan@emmaworks.store', role);
+    });
+
+    it('when they invite An, then he gets the email and an Employee account', async () => {
+      await postInvite(actor, employeeId, { role: 'EMPLOYEE', language: 'EN' }).expect(201);
+
+      const account = await world.prisma.userAccount.findUniqueOrThrow({ where: { employeeId } });
+      expect(account).toMatchObject({ role: 'EMPLOYEE', language: 'EN' });
+      expect(world.mail.sent.map(({ to }) => to)).toEqual(['an@emmaworks.store']);
+    });
+
+    it.each(['HR', 'MANAGER'])(
+      'when they invite An as %s, then it is forbidden and no account is made',
+      async (invitedRole) => {
+        await postInvite(actor, employeeId, { role: invitedRole, language: 'VI' }).expect(403);
+
+        expect(await world.prisma.userAccount.count({ where: { employeeId } })).toBe(0);
+        expect(world.mail.sent).toHaveLength(0);
+      },
+    );
+  });
+
+  describe('given HR invited An, who has not logged in', () => {
+    let hr: Actor;
+
+    beforeEach(async () => {
+      hr = await world.addActor('lan@emmaworks.store', 'HR');
+      await postInvite(hr, employeeId, { role: 'EMPLOYEE', language: 'VI' }).expect(201);
+    });
+
+    it('when HR opens the profile, then the invitation can be sent again', async () => {
+      expect(await canResend(hr, employeeId)).toBe(true);
+    });
+
+    it('when HR sends it again, then An gets a second email', async () => {
+      await resend(hr, employeeId).expect(200);
+
+      expect(world.mail.sent).toHaveLength(2);
+    });
+
+    it('when Cognito fails, then HR still opens the profile', async () => {
+      world.directory.failNext = new Error('Cognito is down');
+
+      expect(await canResend(hr, employeeId)).toBe(false);
+    });
+
+    it('when An has logged in, then the invitation can no longer be sent again', async () => {
+      const user = world.directory.findByEmail('an@emmaworks.store');
+      if (user !== undefined) user.invitationPending = false;
+
+      expect(await canResend(hr, employeeId)).toBe(false);
+      const response = await resend(hr, employeeId).expect(422);
+      expect(readError(response).code).toBe('ADMINISTRATION_INVITATION_ACCEPTED');
+    });
+  });
+
+  describe('given Admin invited An as HR, who has not logged in', () => {
+    beforeEach(async () => {
+      await postInvite(admin, employeeId, { role: 'HR', language: 'VI' }).expect(201);
+    });
+
+    it('when another HR user sends it again, then it is refused', async () => {
+      const hr = await world.addActor('lan@emmaworks.store', 'HR');
+
+      expect(await canResend(hr, employeeId)).toBe(false);
+      await resend(hr, employeeId).expect(422);
+      expect(world.mail.sent).toHaveLength(1);
+    });
+
+    it('when a Manager sends it again, then a second email is sent', async () => {
+      const manager = await world.addActor('hung@emmaworks.store', 'MANAGER');
+
+      await resend(manager, employeeId).expect(200);
+
+      expect(world.mail.sent).toHaveLength(2);
+    });
+  });
+
+  describe('given An has no account', () => {
+    it('when HR sends the invitation again, then it is not found', async () => {
+      const hr = await world.addActor('lan@emmaworks.store', 'HR');
+
+      await resend(hr, employeeId).expect(404);
     });
   });
 });

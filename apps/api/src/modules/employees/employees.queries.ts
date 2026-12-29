@@ -138,12 +138,15 @@ function getAccountFilter(
   return filters;
 }
 
+/** Whether an invitation is still open is known by Cognito, not by the database. */
+export type StoredEmployee = Omit<EmployeeDto, 'canResendInvitation'>;
+
 export function toEmployeeDto(
   employee: EmployeeWithDetails,
   details: PersonalDetails,
   account: EmployeeAccount | undefined,
   approver: Approver,
-): EmployeeDto {
+): StoredEmployee {
   return {
     id: employee.id,
     code: employee.code,
@@ -263,7 +266,7 @@ export class EmployeesQueries {
     return { employees, total };
   }
 
-  async getEmployee(id: string, user: CurrentUser): Promise<EmployeeDto> {
+  async getEmployee(id: string, user: CurrentUser): Promise<StoredEmployee> {
     const [employee, accounts, approver] = await Promise.all([
       this.findEmployee(id),
       this.findAccounts([id]),
@@ -288,12 +291,13 @@ export class EmployeesQueries {
       this.findAccounts([id]),
       getApprover(this.prisma, user),
     ]);
-    return toEmployeeDto(
+    const profile = toEmployeeDto(
       employee,
       readPersonalDetails(employee, this.cipher),
       accounts.get(id),
       approver,
     );
+    return { ...profile, canResendInvitation: false };
   }
 
   async listExpiredEmployeeIds(today: string = getToday()): Promise<string[]> {

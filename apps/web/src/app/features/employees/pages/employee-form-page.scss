@@ -1,6 +1,11 @@
 :host {
   display: block;
 }
+.invitation mat-checkbox {
+  align-self: start;
+  margin-top: 8px;
+}
+
 .from-contracts {
   display: grid;
   gap: 16px;

@@ -210,6 +210,12 @@ export class EmployeeDto {
 
   @ApiProperty({ description: 'True when the logged-in user may set the employee to resigned.' })
   readonly canResign!: boolean;
+
+  @ApiProperty({
+    description:
+      'True when the logged-in user may send the invitation again: the employee has not set their own password.',
+  })
+  readonly canResendInvitation!: boolean;
 }
 
 export class ListEmployeesQueryDto extends buildSearchQuery(SORT_FIELDS) {

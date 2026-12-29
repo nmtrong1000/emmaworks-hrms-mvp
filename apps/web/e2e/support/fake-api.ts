@@ -251,6 +251,9 @@ export class FakeApi {
   readonly uploadedFiles = new Map<string, number>();
   ownEmployeeId: string | null = null;
   viewerRole: Role = 'HR';
+  /** The next invitation is refused after the account is made, as when the email fails. */
+  failNextInvitation = false;
+  readonly pendingInvitations = new Set<string>();
 
   private canApprove(employeeId: string): boolean {
     return (
@@ -278,6 +281,7 @@ export class FakeApi {
       isOwnProfile: employee.id === this.ownEmployeeId,
       canEdit: this.canEdit(employee.id),
       canResign: employee.status === 'ACTIVE' && this.canResign(employee.id),
+      canResendInvitation: this.canEdit(employee.id) && this.pendingInvitations.has(employee.id),
     };
   }
 
@@ -345,6 +349,7 @@ export class FakeApi {
       isOwnProfile: false,
       canEdit: true,
       canResign: true,
+      canResendInvitation: false,
       ...fields,
     };
     this.employees.push(employee);
@@ -1183,8 +1188,20 @@ export class FakeApi {
       }
       return ok(route, this.withRights(employee));
     }
+    if (action === 'account' && subId === 'resend-invitation') {
+      return ok(
+        route,
+        this.accounts.find((account) => account.employeeId === employee.id),
+      );
+    }
     if (action === 'account') {
-      this.addAccount(employee.workEmail, body['role'] as Role, employee.id);
+      const account = this.addAccount(employee.workEmail, body['role'] as Role, employee.id);
+      account.language = body['language'] as Account['language'];
+      this.pendingInvitations.add(employee.id);
+      if (this.failNextInvitation) {
+        this.failNextInvitation = false;
+        return fail(route, 422, 'ADMINISTRATION_INVITATION_NOT_SENT');
+      }
       return ok(
         route,
         { ...employee, code: null, departmentName: null, positionName: null, status: null },

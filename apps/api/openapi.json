@@ -2714,7 +2714,65 @@
             "bearer": []
           }
         ],
-        "summary": "Invite the employee as Employee, HR or Manager",
+        "summary": "Invite the employee as Employee, HR or Manager; HR and Managers only as Employee",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/employees/{id}/account/resend-invitation": {
+      "post": {
+        "operationId": "EmployeesController_resendInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/UserAccountDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send the invitation again with a new temporary password",
         "tags": [
           "employees"
         ]
@@ -11100,6 +11158,10 @@
           "canResign": {
             "type": "boolean",
             "description": "True when the logged-in user may set the employee to resigned."
+          },
+          "canResendInvitation": {
+            "type": "boolean",
+            "description": "True when the logged-in user may send the invitation again: the employee has not set their own password."
           }
         },
         "required": [
@@ -11131,7 +11193,8 @@
           "account",
           "isOwnProfile",
           "canEdit",
-          "canResign"
+          "canResign",
+          "canResendInvitation"
         ]
       },
       "CreateEmployeeDto": {

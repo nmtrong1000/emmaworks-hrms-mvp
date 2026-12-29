@@ -451,8 +451,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Invite the employee as Employee, HR or Manager */
+        /** Invite the employee as Employee, HR or Manager; HR and Managers only as Employee */
         post: operations["EmployeesController_inviteEmployee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/account/resend-invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the invitation again with a new temporary password */
+        post: operations["EmployeesController_resendInvitation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2298,6 +2315,8 @@ export interface components {
             canEdit: boolean;
             /** @description True when the logged-in user may set the employee to resigned. */
             canResign: boolean;
+            /** @description True when the logged-in user may send the invitation again: the employee has not set their own password. */
+            canResendInvitation: boolean;
         };
         CreateEmployeeDto: {
             /** Format: date */
@@ -4740,6 +4759,39 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["EmployeeListItemDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_resendInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserAccountDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

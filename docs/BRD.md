@@ -1,7 +1,7 @@
 ---
-version: 15
+version: 16
 status: active
-date: 2026-12-25
+date: 2026-12-28
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -108,7 +108,7 @@ Rules:
 - Payslip: after the lock, each employee sees their own in the app and gets it by email as a PDF.
 
 ### 4.6 Administration
-- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Manager / Employee) and deactivates.
+- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Manager / Employee) and deactivates. HR also invites a person when creating their profile, or later from the profile, always as Employee, and sends the invitation again until the person has logged in.
 - Company settings: company details (name, tax code, address, legal representative and their title), departments, positions, shifts, public holidays and make-up working days.
 - Audit log: who changed what and when.
 
@@ -117,6 +117,7 @@ Rules:
 | Feature | Admin | HR | Manager | Employee |
 | --- | :---: | :---: | :---: | :---: |
 | Manage user accounts and roles | ✓ | – | – | – |
+| Invite an employee, as Employee only | ✓ | ✓² | ✓³ | – |
 | Manage company settings (company details, departments, positions, shifts, holidays, leave types, leave policy, allowance types) | ✓ | – | – | – |
 | View company settings | ✓ | ✓ | ✓ | – |
 | Assign shifts to employees | – | ✓² | ✓³ | – |
@@ -314,6 +315,10 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 16 — 2026-12-28
+
+- **User accounts:** HR invites the employees they add, always as Employee, without waiting for Admin. Admin still invites, and alone gives the role HR or Manager.
 
 ### Version 15 — 2026-12-25
 

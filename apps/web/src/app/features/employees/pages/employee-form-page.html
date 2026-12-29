@@ -193,12 +193,43 @@
 
   <app-identity-bank-fields [group]="form.controls.identityBank" />
 
+  @if (isNew()) {
+    <h3 class="form-group">{{ 'employees.invitation.group' | translate }}</h3>
+    <div class="form-grid invitation" [formGroup]="invitation">
+      <mat-checkbox formControlName="send">
+        {{ 'employees.invitation.sendOnSave' | translate }}
+      </mat-checkbox>
+      @if (invitation.controls.send.value) {
+        <mat-form-field>
+          <mat-label>{{ 'employees.invitation.language' | translate }}</mat-label>
+          <mat-select formControlName="language">
+            @for (language of languages; track language) {
+              <mat-option [value]="language">
+                {{ 'enums.Language.' + language | translate }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+  }
+
   @if (!isReadOnly() || employee()?.canResign) {
     <div class="form-actions">
       @if (employee(); as current) {
         @if (!current.account && !isReadOnly()) {
           <button mat-button class="start" type="button" [disabled]="busy()" (click)="remove()">
             {{ 'employees.form.delete' | translate }}
+          </button>
+        }
+        @if (!current.account && !isReadOnly()) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="invite()">
+            {{ 'employees.invitation.action' | translate }}
+          </button>
+        }
+        @if (current.canResendInvitation) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="resendInvitation()">
+            {{ 'employees.invitation.resend.action' | translate }}
           </button>
         }
         @if (current.canResign) {

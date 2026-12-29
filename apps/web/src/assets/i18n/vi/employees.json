@@ -55,6 +55,24 @@
         "other": "Tài khoản của bạn không có quyền sửa hồ sơ này."
       }
     },
+    "invitation": {
+      "group": "Tài khoản đăng nhập",
+      "sendOnSave": "Gửi email mời khi lưu",
+      "language": "Ngôn ngữ email",
+      "action": "Gửi email mời",
+      "title": "Gửi email mời đăng nhập",
+      "confirm": "Gửi",
+      "sent": "Đã gửi email mời.",
+      "savedAndSent": "Đã lưu hồ sơ và gửi email mời.",
+      "notSent": "Đã lưu hồ sơ nhưng chưa gửi được email mời. Hãy gửi lại từ hồ sơ này.",
+      "resend": {
+        "action": "Gửi lại email mời",
+        "title": "Gửi lại email mời cho {email}?",
+        "message": "Một mật khẩu tạm mới được gửi; mật khẩu tạm cũ hết hiệu lực.",
+        "confirm": "Gửi lại",
+        "done": "Đã gửi lại email mời."
+      }
+    },
     "resign": {
       "action": "Cho nghỉ việc",
       "title": "{fullName} nghỉ việc",

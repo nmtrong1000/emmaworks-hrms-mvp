@@ -55,6 +55,24 @@
         "other": "Your account may not edit this profile."
       }
     },
+    "invitation": {
+      "group": "Login account",
+      "sendOnSave": "Send the invitation email when saving",
+      "language": "Email language",
+      "action": "Send invitation email",
+      "title": "Send the login invitation",
+      "confirm": "Send",
+      "sent": "Invitation sent.",
+      "savedAndSent": "Profile saved and invitation sent.",
+      "notSent": "The profile is saved but the invitation was not sent. Send it again from this profile.",
+      "resend": {
+        "action": "Resend invitation email",
+        "title": "Send the invitation to {email} again?",
+        "message": "A new temporary password is sent; the old one stops working.",
+        "confirm": "Send again",
+        "done": "Invitation sent again."
+      }
+    },
     "resign": {
       "action": "Set resigned",
       "title": "{fullName} resigns",

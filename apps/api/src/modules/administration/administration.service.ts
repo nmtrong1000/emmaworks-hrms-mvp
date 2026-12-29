@@ -164,6 +164,28 @@ export class AdministrationService {
     return toUserAccountDto(account);
   }
 
+  /** Whether an active user still has to set their own password; false when Cognito cannot tell. */
+  async isInvitationPending(id: string): Promise<boolean> {
+    const account = await this.findAccount(id);
+    if (account.status !== AccountStatus.ACTIVE) {
+      return false;
+    }
+    try {
+      return await this.directory.isInvitationPending(account.cognitoSub);
+    } catch (error) {
+      this.logger.writeLogEntry('warn', {
+        module: 'administration',
+        event: 'invitation.status_unknown',
+        message: 'The state of the invitation could not be read',
+        fields: {
+          userAccountId: id,
+          errorName: error instanceof Error ? error.name : 'UnknownError',
+        },
+      });
+      return false;
+    }
+  }
+
   /** Moves a user between Employee, HR and Manager; applies when their token is renewed. */
   async changeRole(id: string, role: StaffRole, actor: CurrentUser): Promise<UserAccountDto> {
     const account = await this.findAccount(id);

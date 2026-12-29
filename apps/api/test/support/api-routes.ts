@@ -171,7 +171,18 @@ export const API_ROUTES: readonly ApiRoute[] = [
   { module: 'employees', method: 'GET', path: '/employees/:id', roles: ['HR', 'MANAGER'] },
   { module: 'employees', method: 'PATCH', path: '/employees/:id', roles: ['HR', 'MANAGER'] },
   { module: 'employees', method: 'DELETE', path: '/employees/:id', roles: ['HR', 'MANAGER'] },
-  { module: 'employees', method: 'POST', path: '/employees/:id/account', roles: ['ADMIN'] },
+  {
+    module: 'employees',
+    method: 'POST',
+    path: '/employees/:id/account',
+    roles: ['ADMIN', 'HR', 'MANAGER'],
+  },
+  {
+    module: 'employees',
+    method: 'POST',
+    path: '/employees/:id/account/resend-invitation',
+    roles: ['HR', 'MANAGER'],
+  },
   {
     module: 'employees',
     method: 'POST',

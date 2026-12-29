@@ -175,6 +175,98 @@ test.describe('AC-3.02 HR manages employee profiles', () => {
   });
 });
 
+test.describe('HR invites the employees they add', () => {
+  test.describe('given HR filled in a new profile', () => {
+    test.beforeEach(async ({ page }) => {
+      addCompanySetup();
+      await page.goto('/employees/new');
+      await fillNewProfile(page, 'an@emmaworks.store');
+    });
+
+    test('when HR saves it in English, then An is invited as Employee in English', async ({
+      page,
+    }) => {
+      await page.getByRole('combobox', { name: 'Ngôn ngữ email' }).click();
+      await page.getByRole('option', { name: 'English' }).click();
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText('Đã lưu hồ sơ và gửi email mời.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Gửi lại email mời' })).toBeVisible();
+      expect(api.accounts).toMatchObject([
+        { email: 'an@emmaworks.store', role: 'EMPLOYEE', language: 'EN' },
+      ]);
+    });
+
+    test('when HR unticks the invitation and saves, then An is not invited', async ({ page }) => {
+      await page.getByRole('checkbox', { name: 'Gửi email mời khi lưu' }).uncheck();
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByRole('button', { name: 'Gửi email mời', exact: true })).toBeVisible();
+      expect(api.accounts).toHaveLength(0);
+    });
+
+    test('when the email fails, then the profile opens with the invitation to send again', async ({
+      page,
+    }) => {
+      api.failNextInvitation = true;
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText(/Đã lưu hồ sơ nhưng chưa gửi được email mời/)).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Gửi lại email mời' })).toBeVisible();
+      expect(api.employees).toHaveLength(1);
+    });
+  });
+
+  test.describe('given An has a profile and no account', () => {
+    let anId: string;
+
+    test.beforeEach(async ({ page }) => {
+      anId = api.addEmployee({
+        code: 'NV001',
+        fullName: 'Nguyễn Văn An',
+        workEmail: 'an@emmaworks.store',
+      }).id;
+      await page.goto(`/employees/${anId}`);
+    });
+
+    test('when HR invites him from the profile, then unsaved changes stay', async ({ page }) => {
+      await page.getByLabel('Điện thoại').fill('0901234567');
+      await page.getByRole('button', { name: 'Gửi email mời', exact: true }).click();
+      await page.getByRole('button', { name: 'Gửi', exact: true }).click();
+
+      await expect(page.getByText('Đã gửi email mời.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Gửi lại email mời' })).toBeVisible();
+      await expect(page.getByLabel('Điện thoại')).toHaveValue('0901234567');
+      expect(api.accounts).toMatchObject([{ role: 'EMPLOYEE', language: 'VI' }]);
+    });
+
+    test('when HR sends the invitation again, then it is sent', async ({ page }) => {
+      await page.getByRole('button', { name: 'Gửi email mời', exact: true }).click();
+      await page.getByRole('button', { name: 'Gửi', exact: true }).click();
+      await page.getByRole('button', { name: 'Gửi lại email mời' }).click();
+      await page.getByRole('button', { name: 'Gửi lại', exact: true }).click();
+
+      await expect(page.getByText('Đã gửi lại email mời.')).toBeVisible();
+      expect(api.calls).toContain(`POST /employees/${anId}/account/resend-invitation`);
+    });
+  });
+
+  test.describe('given An has logged in', () => {
+    test('when HR opens his profile, then there is no invitation to send', async ({ page }) => {
+      const an = api.addEmployee({
+        code: 'NV001',
+        fullName: 'Nguyễn Văn An',
+        workEmail: 'an@emmaworks.store',
+      });
+      api.addAccount(an.workEmail, 'EMPLOYEE', an.id);
+      await page.goto(`/employees/${an.id}`);
+
+      await expect(page.getByRole('button', { name: 'Cho nghỉ việc' })).toBeVisible();
+      await expect(page.getByRole('button', { name: /mời/i })).toHaveCount(0);
+    });
+  });
+});
+
 test.describe('AC-3.07 HR sets an employee to resigned', () => {
   test.describe('given An has an account', () => {
     let an: ReturnType<FakeApi['addEmployee']>;
