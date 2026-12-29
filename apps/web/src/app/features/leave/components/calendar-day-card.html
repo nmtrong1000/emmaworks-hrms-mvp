@@ -1,0 +1,124 @@
+@let date = day().date;
+<section
+  role="dialog"
+  cdkTrapFocus
+  cdkTrapFocusAutoCapture
+  [attr.aria-label]="('leave.calendar.weekdayNames.' + weekday() | translate) + ', ' + date"
+>
+  <header>
+    <span class="day-number" aria-hidden="true">{{ dayNumber() }}</span>
+    <div class="when" aria-live="polite" cdkFocusInitial tabindex="-1">
+      <strong>{{ 'leave.calendar.weekdayNames.' + weekday() | translate }}</strong>
+      <span
+        >{{ date }}{{ date === today() ? ', ' + ('leave.calendar.today' | translate) : '' }}</span
+      >
+    </div>
+    <div class="buttons">
+      <button
+        mat-icon-button
+        type="button"
+        disabledInteractive
+        [disabled]="date === firstDate()"
+        [attr.aria-label]="'leave.calendar.previousDay' | translate"
+        (click)="moved.emit(-1)"
+      >
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        disabledInteractive
+        [disabled]="date === lastDate()"
+        [attr.aria-label]="'leave.calendar.nextDay' | translate"
+        (click)="moved.emit(1)"
+      >
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="'common.actions.close' | translate"
+        (click)="closed.emit()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    @if (day().namedDay; as named) {
+      <p class="named">
+        <strong>{{ 'leave.calendar.kinds.' + named.kind | translate }}: {{ named.name }}</strong>
+        @if (named.startDate !== named.endDate) {
+          <span>{{
+            'leave.calendar.period' | translate: { start: named.startDate, end: named.endDate }
+          }}</span>
+        }
+      </p>
+    }
+  </header>
+
+  <div class="content">
+    @if (leaves().length > 0) {
+      <h3>
+        {{ 'leave.calendar.off' | translate }}
+        <span>{{ 'leave.calendar.people' | translate: { count: leaves().length } }}</span>
+      </h3>
+      <ul>
+        @for (leave of leaves(); track leave.event.id) {
+          @let event = leave.event;
+          <li [style.--event-color]="getThemedColor(event.color)">
+            <app-avatar [name]="event.name" />
+            <div class="text">
+              <span class="name">{{ event.name }}</span>
+              <span>{{ event.leaveTypeName ?? ('leave.calendar.kinds.LEAVE' | translate) }}</span>
+              @if (event.startDate !== event.endDate) {
+                <span>{{
+                  'leave.calendar.period'
+                    | translate: { start: event.startDate, end: event.endDate }
+                }}</span>
+              }
+            </div>
+            @if (leave.progress; as progress) {
+              <div class="progress">
+                <span class="steps" aria-hidden="true">
+                  @for (isReached of progress.steps; track $index) {
+                    <span [class.reached]="isReached"></span>
+                  }
+                </span>
+                {{ 'leave.calendar.progress' | translate: progress }}
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @if (birthdays().length > 0) {
+      <h3>{{ 'leave.calendar.kinds.BIRTHDAY' | translate }}</h3>
+      <ul>
+        @for (event of birthdays(); track event.id) {
+          <li [style.--event-color]="getThemedColor(event.color)">
+            <mat-icon class="cake" aria-hidden="true">cake</mat-icon>
+            <span class="name">{{ event.name }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @if (leaves().length + birthdays().length === 0) {
+      <p class="empty">
+        <mat-icon aria-hidden="true">{{ emptyState().icon }}</mat-icon>
+        {{ 'leave.calendar.' + emptyState().key | translate }}
+      </p>
+    }
+  </div>
+
+  @if (obstacle() === null) {
+    <footer>
+      <button mat-flat-button type="button" (click)="leaveRequested.emit()">
+        <mat-icon>add</mat-icon>
+        {{ 'leave.request.new' | translate }}
+      </button>
+    </footer>
+  } @else if (obstacle() === 'tooLate') {
+    <footer>
+      <p>{{ 'leave.calendar.tooLate' | translate: { date: firstRequestDay() } }}</p>
+    </footer>
+  }
+</section>

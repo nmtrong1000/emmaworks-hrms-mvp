@@ -1,0 +1,69 @@
+@if (tags().length > 0) {
+  <div class="tags" role="group" [attr.aria-label]="'leave.calendar.tags' | translate">
+    <button
+      type="button"
+      class="tag"
+      [attr.aria-pressed]="picked().length === 0"
+      (click)="pickedChange.emit([])"
+    >
+      {{ 'leave.calendar.all' | translate }}
+    </button>
+    @for (tag of shown(); track tag.key) {
+      <button type="button" class="tag" [attr.aria-pressed]="isPicked(tag)" (click)="toggle(tag)">
+        <app-color-dot [color]="tag.color" />
+        {{ tag.leaveTypeName ?? ('leave.calendar.kinds.' + tag.kind | translate) }}
+        <span class="count">{{ tag.count }}</span>
+      </button>
+    }
+    @if (others().length > 0) {
+      <button
+        type="button"
+        class="tag"
+        cdkOverlayOrigin
+        #origin="cdkOverlayOrigin"
+        aria-haspopup="dialog"
+        [class.picked]="pickedOthers() > 0"
+        [attr.aria-expanded]="isOpen()"
+        (click)="isOpen.set(true)"
+      >
+        @if (pickedOthers() > 0) {
+          {{ 'leave.calendar.otherTypesPicked' | translate: { count: pickedOthers() } }}
+        } @else {
+          {{ 'leave.calendar.otherTypes' | translate: { count: others().length } }}
+        }
+        <mat-icon>keyboard_arrow_down</mat-icon>
+      </button>
+      <ng-template
+        cdkConnectedOverlay
+        cdkConnectedOverlayHasBackdrop
+        cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+        [cdkConnectedOverlayOrigin]="origin"
+        [cdkConnectedOverlayOpen]="isOpen()"
+        [cdkConnectedOverlayPositions]="positions"
+        [cdkConnectedOverlayPush]="true"
+        [cdkConnectedOverlayViewportMargin]="16"
+        (backdropClick)="isOpen.set(false)"
+        (detach)="isOpen.set(false)"
+      >
+        <div
+          class="panel"
+          role="dialog"
+          cdkTrapFocus
+          cdkTrapFocusAutoCapture
+          [attr.aria-label]="'leave.calendar.tags' | translate"
+        >
+          @for (tag of others(); track tag.key) {
+            <div class="option">
+              <mat-checkbox [checked]="isPicked(tag)" (change)="toggle(tag)">
+                <span class="type"
+                  ><app-color-dot [color]="tag.color" />{{ tag.leaveTypeName }}</span
+                >
+              </mat-checkbox>
+              <span class="count">{{ tag.count }}</span>
+            </div>
+          }
+        </div>
+      </ng-template>
+    }
+  </div>
+}

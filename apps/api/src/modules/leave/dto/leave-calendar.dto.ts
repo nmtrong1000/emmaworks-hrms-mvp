@@ -41,6 +41,22 @@ export class LeaveCalendarItemDto {
   @ApiProperty()
   readonly employeeName!: string;
 
+  @ApiProperty({
+    format: 'uuid',
+    type: String,
+    nullable: true,
+    description: 'Null when an Employee asks.',
+  })
+  readonly departmentId!: string | null;
+
+  @ApiProperty({
+    format: 'uuid',
+    type: String,
+    nullable: true,
+    description: 'Null when an Employee asks.',
+  })
+  readonly positionId!: string | null;
+
   @ApiProperty({ format: 'date' })
   readonly startDate!: string;
 
@@ -61,6 +77,22 @@ export class LeaveCalendarBirthdayDto {
 
   @ApiProperty()
   readonly employeeName!: string;
+
+  @ApiProperty({
+    format: 'uuid',
+    type: String,
+    nullable: true,
+    description: 'Null when an Employee asks.',
+  })
+  readonly departmentId!: string | null;
+
+  @ApiProperty({
+    format: 'uuid',
+    type: String,
+    nullable: true,
+    description: 'Null when an Employee asks.',
+  })
+  readonly positionId!: string | null;
 }
 
 export class LeaveCalendarMonthDto {

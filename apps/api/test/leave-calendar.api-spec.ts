@@ -13,11 +13,18 @@ interface CalendarMonth {
   leaves: {
     leaveRequestId: string;
     employeeName: string;
+    departmentId: string | null;
+    positionId: string | null;
     startDate: string;
     endDate: string;
     leaveType: { name: string; color: string } | null;
   }[];
-  birthdays: { date: string; employeeName: string }[];
+  birthdays: {
+    date: string;
+    employeeName: string;
+    departmentId: string | null;
+    positionId: string | null;
+  }[];
 }
 
 interface Leave {
@@ -174,6 +181,16 @@ describe('AC-8.03 only HR gets the leave type', () => {
       expect(leaves[0].leaveType).toEqual({ name: 'Nghỉ ốm', color: '#c25700' });
     });
 
+    it('when HR opens September, then the leave has the department and position of Bình', async () => {
+      const { departmentId, positionId } = await world.prisma.employee.findUniqueOrThrow({
+        where: { id: binhId },
+      });
+
+      const { leaves } = await getMonth(hr);
+
+      expect(leaves[0]).toMatchObject({ departmentId, positionId });
+    });
+
     it('when An opens September, then the answer has no trace of the type', async () => {
       const response = await askMonth(an, '2027-09').expect(200);
 
@@ -181,6 +198,8 @@ describe('AC-8.03 only HR gets the leave type', () => {
         {
           leaveRequestId: expect.any(String) as string,
           employeeName: 'Phạm Văn Bình',
+          departmentId: null,
+          positionId: null,
           startDate: '2027-09-06',
           endDate: '2027-09-07',
           leaveType: null,
@@ -305,7 +324,24 @@ describe('AC-8.09 everyone sees the birthdays of active employees', () => {
     it('when An opens September, then the only birthday is on 2027-09-15', async () => {
       const { birthdays } = await getMonth(an);
 
-      expect(birthdays).toEqual([{ date: '2027-09-15', employeeName: 'Phạm Văn Bình' }]);
+      expect(birthdays).toEqual([
+        {
+          date: '2027-09-15',
+          employeeName: 'Phạm Văn Bình',
+          departmentId: null,
+          positionId: null,
+        },
+      ]);
+    });
+
+    it('when HR opens September, then the birthday has the department and position of Bình', async () => {
+      const { departmentId, positionId } = await world.prisma.employee.findUniqueOrThrow({
+        where: { id: binhId },
+      });
+
+      const { birthdays } = await getMonth(hr);
+
+      expect(birthdays[0]).toMatchObject({ departmentId, positionId });
     });
 
     it('when An opens September, then the answer never has the year of birth', async () => {
@@ -317,7 +353,7 @@ describe('AC-8.09 everyone sees the birthdays of active employees', () => {
     it('when HR opens September 2028, then the birthday is in that year', async () => {
       const { birthdays } = await getMonth(hr, '2028-09');
 
-      expect(birthdays).toEqual([{ date: '2028-09-15', employeeName: 'Phạm Văn Bình' }]);
+      expect(birthdays).toMatchObject([{ date: '2028-09-15', employeeName: 'Phạm Văn Bình' }]);
     });
 
     it('when HR sets Bình to resigned, then the birthday is gone', async () => {
@@ -341,7 +377,7 @@ describe('AC-8.09 everyone sees the birthdays of active employees', () => {
     it('when An opens December 2027, then the last week has both, by date', async () => {
       const { birthdays } = await getMonth(an, '2027-12');
 
-      expect(birthdays).toEqual([
+      expect(birthdays).toMatchObject([
         { date: '2027-12-31', employeeName: 'Phạm Văn Bình' },
         { date: '2028-01-01', employeeName: 'Nguyễn Văn An' },
       ]);

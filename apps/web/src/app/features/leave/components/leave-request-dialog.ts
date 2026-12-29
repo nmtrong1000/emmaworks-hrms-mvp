@@ -36,6 +36,7 @@ import {
   type LeaveType,
   findAttachmentError,
   findReturn,
+  getFirstRequestDay,
   getMonth,
 } from '@app/features/leave/models/leave';
 import { LeaveAttachmentUploader } from '@app/features/leave/services/leave-attachment-uploader';
@@ -44,6 +45,7 @@ export interface LeaveRequestDialogData {
   readonly types: readonly LeaveType[];
   /** Annual leave of this year. */
   readonly balance: LeaveBalance;
+  readonly startDate: string | null;
 }
 
 export interface LeaveRequestSent {
@@ -180,7 +182,7 @@ function isAnnual({ balanceRule }: LeaveType): boolean {
             } @else if (form.controls.startDate.hasError('matDatepickerFilter')) {
               <mat-error>{{ 'leave.request.notWorkingDay' | translate }}</mat-error>
             } @else if (form.controls.startDate.hasError('matDatepickerMin')) {
-              <mat-error>{{ 'leave.request.tooLate' | translate }}</mat-error>
+              <mat-error>{{ 'leave.calendar.tooLate' | translate: { date: firstDay } }}</mat-error>
             } @else if (form.controls.startDate.hasError('required')) {
               <mat-error>{{ 'validation.required' | translate }}</mat-error>
             }
@@ -324,7 +326,8 @@ export class LeaveRequestDialog {
   private readonly errorToast = inject(FormErrorToast);
   private readonly attachments = inject(LeaveAttachmentUploader);
   protected readonly busy = signal(false);
-  protected readonly minDate = fromDay(getCompanyToday());
+  protected readonly firstDay = getFirstRequestDay(getCompanyToday());
+  protected readonly minDate = fromDay(this.firstDay);
 
   private readonly closedDays = signal<ReadonlyMap<string, ReadonlySet<string>>>(new Map());
   private readonly loadingMonths = new Set<string>();
@@ -350,7 +353,10 @@ export class LeaveRequestDialog {
     group: this.formBuilder.control<LeaveGroup>(this.initialGroup),
     leaveTypeId: [this.typesOf[this.initialGroup][0]?.id ?? '', required],
     length: this.formBuilder.control<LeaveLength>(LEAVE_LENGTHS.DAY),
-    startDate: this.formBuilder.control<Date | null>(null, required),
+    startDate: this.formBuilder.control<Date | null>(
+      this.data.startDate === null ? null : fromDay(this.data.startDate),
+      required,
+    ),
     half: this.formBuilder.control<DayHalf>(DAY_HALVES.MORNING),
     endDate: this.formBuilder.control<Date | null>({ value: null, disabled: true }, required),
     startHalf: this.formBuilder.control<DayHalf>(DAY_HALVES.MORNING),
@@ -407,6 +413,7 @@ export class LeaveRequestDialog {
 
   protected readonly dayCount = toSignal(
     this.form.valueChanges.pipe(
+      startWith(null),
       debounceTime(300),
       map(() => this.readPeriod()),
       switchMap((period) =>

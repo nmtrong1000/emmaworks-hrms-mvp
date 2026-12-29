@@ -1456,6 +1456,13 @@ export class FakeApi {
     }
     const isShown = (from: string, to: string) =>
       from <= days[days.length - 1].date && days[0].date <= to;
+    const getUnit = (name: string) => {
+      const employee = isHr ? this.employees.find(({ fullName }) => fullName === name) : undefined;
+      return {
+        departmentId: employee?.departmentId ?? null,
+        positionId: employee?.positionId ?? null,
+      };
+    };
     return {
       month,
       days,
@@ -1466,6 +1473,7 @@ export class FakeApi {
         .map((request) => ({
           leaveRequestId: request.id,
           employeeName: request.employeeName,
+          ...getUnit(request.employeeName),
           startDate: request.startDate,
           endDate: request.endDate,
           leaveType: isHr

@@ -1,5 +1,6 @@
 import { DAY_HALVES } from '@app/core/api/enums';
 import type { components } from '@app/core/api/schema';
+import { shiftMonth } from '@app/core/i18n/date-format';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
 import type { StatusTone } from '@app/shared/components/status-chip';
 
@@ -44,6 +45,11 @@ export function findAttachmentError(file: File): string | null {
 
 export function getMonth(day: string): string {
   return day.slice(0, 7);
+}
+
+/** The same rule as the API: leave is requested back to the first day of last month. */
+export function getFirstRequestDay(today: string): string {
+  return `${shiftMonth(getMonth(today), -1)}-01`;
 }
 
 export function describePeriod(request: LeavePeriod, halfLabel: (half: DayHalf) => string): string {

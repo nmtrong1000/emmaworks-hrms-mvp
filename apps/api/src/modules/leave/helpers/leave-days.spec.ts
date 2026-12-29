@@ -1,4 +1,4 @@
-import { countHalfDays, isValidPeriod } from './leave-days';
+import { countHalfDays, getFirstRequestDay, isValidPeriod } from './leave-days';
 
 // 2027-09-10 is a Friday and 2027-09-13 a Monday.
 const WORKING_DATES = new Set(['2027-09-09', '2027-09-10', '2027-09-13', '2027-09-14']);
@@ -86,5 +86,15 @@ describe('isValidPeriod', () => {
         expect(result).toBe(valid);
       },
     );
+  });
+});
+
+describe('getFirstRequestDay', () => {
+  it.each([
+    ['2027-09-01', '2027-08-01'],
+    ['2027-03-31', '2027-02-01'],
+    ['2028-01-15', '2027-12-01'],
+  ])('when today is %s, then a request starts on %s at the earliest', (today, expected) => {
+    expect(getFirstRequestDay(today)).toBe(expected);
   });
 });

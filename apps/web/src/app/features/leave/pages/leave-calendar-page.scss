@@ -1,25 +1,27 @@
 :host {
   display: block;
 }
-.month-bar {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+app-month-nav {
+  --month-font: var(--mat-sys-title-large);
   margin-left: auto;
 }
-.legend {
+.filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-small);
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 16px;
+}
+app-calendar-tags {
+  flex: 1;
+}
+app-filter-button {
+  margin-left: auto;
+}
 
-  li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+@media (max-width: 599px) {
+  app-calendar-tags {
+    flex-basis: 100%;
   }
 }

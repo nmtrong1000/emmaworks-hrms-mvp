@@ -3175,6 +3175,16 @@ export interface components {
             /** Format: uuid */
             leaveRequestId: string;
             employeeName: string;
+            /**
+             * Format: uuid
+             * @description Null when an Employee asks.
+             */
+            departmentId: string | null;
+            /**
+             * Format: uuid
+             * @description Null when an Employee asks.
+             */
+            positionId: string | null;
             /** Format: date */
             startDate: string;
             /** Format: date */
@@ -3189,6 +3199,16 @@ export interface components {
              */
             date: string;
             employeeName: string;
+            /**
+             * Format: uuid
+             * @description Null when an Employee asks.
+             */
+            departmentId: string | null;
+            /**
+             * Format: uuid
+             * @description Null when an Employee asks.
+             */
+            positionId: string | null;
         };
         LeaveCalendarMonthDto: {
             /** @example 2027-09 */

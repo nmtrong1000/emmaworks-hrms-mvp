@@ -26,14 +26,12 @@ import { MatSortModule, type Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
-import { ACTIONS_COLUMN, type FilterValues, PAGE_SIZES } from '@app/shared/table-config';
+import { ACTIONS_COLUMN, PAGE_SIZES } from '@app/shared/table-config';
 import type { TableState } from '@app/shared/table-state';
 import { EmptyState } from './empty-state';
+import { FilterButton, PHONE_LAYOUT } from './filter-button';
 import { TableCard, TableCell } from './table-cell';
 import { TableColumns } from './table-columns';
-import { TableFilters } from './table-filters';
-
-const PHONE_LAYOUT = '(max-width: 599px)';
 
 /** The one table of the app: search, filters, sorting, columns and paging over a `TableState`. */
 @Component({
@@ -41,6 +39,7 @@ const PHONE_LAYOUT = '(max-width: 599px)';
   imports: [
     A11yModule,
     EmptyState,
+    FilterButton,
     FormsModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -54,7 +53,6 @@ const PHONE_LAYOUT = '(max-width: 599px)';
     NgTemplateOutlet,
     OverlayModule,
     TableColumns,
-    TableFilters,
     TranslatePipe,
   ],
   templateUrl: './data-table.html',
@@ -81,7 +79,7 @@ export class DataTable<Row> implements OnInit {
     { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
     { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
   ];
-  protected readonly openPanel = signal<'filters' | 'settings' | null>(null);
+  protected readonly isSettingsOpen = signal(false);
   protected readonly isPhone = toSignal(
     inject(BreakpointObserver)
       .observe(PHONE_LAYOUT)
@@ -108,15 +106,5 @@ export class DataTable<Row> implements OnInit {
 
   protected setSort({ active, direction }: Sort): void {
     this.table().setSort(direction === '' ? null : { field: active, direction });
-  }
-
-  protected applyFilters(filters: FilterValues): void {
-    this.openPanel.set(null);
-    this.table().setFilters(filters);
-  }
-
-  protected resetFilters(): void {
-    this.openPanel.set(null);
-    this.table().resetFilters();
   }
 }

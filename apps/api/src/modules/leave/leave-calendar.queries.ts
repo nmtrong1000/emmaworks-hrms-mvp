@@ -25,10 +25,11 @@ export class LeaveCalendarQueries {
     const dates = listMonthWeekDays(month);
     const from = dates[0];
     const to = dates[dates.length - 1];
+    const isHr = hasHrPermissions(user.role);
     const [entries, leaves, birthdays] = await Promise.all([
       this.prisma.workingCalendarEntry.findMany({ where: buildOverlapFilter(from, to) }),
-      this.listLeaves(from, to, hasHrPermissions(user.role)),
-      this.listBirthdays(from, to),
+      this.listLeaves(from, to, isHr),
+      this.listBirthdays(from, to, isHr),
     ]);
     return { month, days: toCalendarDays(entries, from, to), leaves, birthdays };
   }
@@ -36,7 +37,7 @@ export class LeaveCalendarQueries {
   private async listLeaves(
     from: string,
     to: string,
-    withType: boolean,
+    isHr: boolean,
   ): Promise<LeaveCalendarItemDto[]> {
     const requests = await this.prisma.leaveRequest.findMany({
       where: {
@@ -48,7 +49,7 @@ export class LeaveCalendarQueries {
         id: true,
         startDate: true,
         endDate: true,
-        employee: { select: { fullName: true } },
+        employee: { select: { fullName: true, departmentId: true, positionId: true } },
         leaveType: { select: { name: true, color: true } },
       },
       orderBy: [{ startDate: 'asc' }, { employee: { fullName: 'asc' } }, { id: 'asc' }],
@@ -56,28 +57,33 @@ export class LeaveCalendarQueries {
     return requests.map((request) => ({
       leaveRequestId: request.id,
       employeeName: request.employee.fullName,
+      departmentId: isHr ? request.employee.departmentId : null,
+      positionId: isHr ? request.employee.positionId : null,
       startDate: formatDay(request.startDate),
       endDate: formatDay(request.endDate),
-      leaveType: withType ? request.leaveType : null,
+      leaveType: isHr ? request.leaveType : null,
     }));
   }
 
   private async listBirthdays(
     from: string,
     to: string,
+    isHr: boolean,
   ): Promise<LeaveCalendarMonthDto['birthdays']> {
     const employees = await this.prisma.employee.findMany({
       where: { status: EmployeeStatus.ACTIVE, dateOfBirth: { not: null } },
-      select: { fullName: true, dateOfBirth: true },
+      select: { fullName: true, dateOfBirth: true, departmentId: true, positionId: true },
       orderBy: { fullName: 'asc' },
     });
     return employees
-      .flatMap(({ fullName, dateOfBirth }) =>
+      .flatMap(({ fullName, dateOfBirth, departmentId, positionId }) =>
         dateOfBirth === null
           ? []
           : listBirthdays(formatDay(dateOfBirth), from, to).map((date) => ({
               date,
               employeeName: fullName,
+              departmentId: isHr ? departmentId : null,
+              positionId: isHr ? positionId : null,
             })),
       )
       .sort((a, b) => a.date.localeCompare(b.date));

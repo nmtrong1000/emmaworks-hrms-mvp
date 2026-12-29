@@ -1,7 +1,7 @@
 ---
-version: 16
+version: 17
 status: active
-date: 2026-12-28
+date: 2026-12-29
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -191,14 +191,14 @@ Rules:
 - **Within the balance:** an annual leave request cannot be larger than the remaining balance; pending requests count as used. A half day counts as 0.5 day. The employee sends the extra days as a separate unpaid leave request.
 - **Carry-over:** on 1 January, up to **6 days** of unused annual leave move to the new year; the rest is lost. Carried-over days **do not expire**, and the total carried never exceeds the cap. A request still pending on 1 January counts as used; if it is later rejected or cancelled, the carry-over is recalculated.
 - **Next year:** a request for next year sent before 1 January uses next year's entitlement calculated ahead; the 1 January recalculation confirms it.
-- **Submission time:** a request is sent on its start date at the latest. For sudden leave, it can be sent during the leave day. A request is never accepted after the leave day.
+- **Submission time:** a request can be sent before, during or after the leave. For sudden leave, it can start as far back as the first day of last month; an earlier day is refused. A late request for annual leave of last year takes days off the carry-over, and is refused when they are already used this year.
 - **Validation:** the dates of a request are checked before it is accepted: it starts and ends on a working day, does not overlap another pending or approved request and, for annual leave, stays within one calendar year.
 - **Public holiday added later:** the days of a request are recalculated, and a new holiday inside it returns to the balance.
 - **Resignation:** the remaining balance is settled as the Labour Code requires. Emmaworks shows HR the balance on the last working day, from the full months worked that year. HR works out the pay for it and enters it as an added item of the last payroll.
 - **Policy change:** a change applies to entitlements calculated afterwards (new joiners, the next 1 January); entitlements already granted stay. A change to an employee's official contract start date or gender recalculates the current year's entitlement at once.
 - **Changes:** a pending request cannot be edited; the employee cancels it and sends a new one. The requester can attach one file, and replace it, until the last day of the request.
 - **Cancellation:** the employee can cancel a pending request at any time. They can cancel an approved request **before its start date**, and the days are refunded. After the start date, only HR can cancel; the leave of an HR user or a Manager, only a Manager (3).
-- **Sick leave:** an attachment (medical certificate) is allowed but not required.
+- **Sick leave:** an attachment (medical certificate) is allowed but not required. It can be added while the request is pending, and until the last day of the leave once approved.
 - **Leave calendar:** every employee sees names and dates; HR also sees the leave type. It has only approved leave, and a resigned employee is not on it, past leave included. It runs from January of last year to December of next year.
 - **Birthdays:** the leave calendar shows the birthday of every active employee to everyone, never the year of birth or the age. A birthday on 29 February shows on 28 February in a year without that day.
 
@@ -315,6 +315,11 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 17 — 2026-12-29
+
+- **Late leave requests:** an employee can ask for leave after the leave day, back to the first day of last month, not only until the start date. HR still approves it.
+- **Attachments:** a file can be added to a request as long as it is pending, also after the leave has ended.
 
 ### Version 16 — 2026-12-28
 

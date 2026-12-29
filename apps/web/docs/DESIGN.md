@@ -61,7 +61,7 @@ Status colors are fixed and do not follow the primary or tertiary color. A statu
 
 ### Event colors
 
-An event on the calendar has its color (`app-color-dot`) at its start, as a strip in a bar or a list and as a dot in a phone cell and the legend; the kind is always written, never shown by color alone. Every color is a hex code; the dark theme mixes it with white (`getThemedColor`).
+An event on the calendar has its color in its bar and its avatar, and as a dot (`app-color-dot`) in a phone cell and a filter tag; the kind is always written, never shown by color alone. Every color is a hex code; the dark theme mixes it with white (`getThemedColor`).
 
 - Admin picks the color of a leave type in a select that opens 20 preset swatches, never a free color; the list is `LEAVE_TYPE_COLORS`. A type starts gray, `#5f6368`.
 - Fixed colors: public holidays `#c62828`, make-up working days `#8a6d00`, birthdays `#4355b9`, and every leave `#0b6bcb` when an employee looks at it. They are not among the presets, except the last one.
@@ -141,11 +141,15 @@ These rules hold for the rows of a table and for its cards alike.
 
 ### Calendar
 
-- A month is a grid of whole weeks, Monday to Sunday, in a `.table-card`. Days that are not working days have a darker background, days of other months a lighter number, and today a filled circle.
-- The month is chosen at the right of the title: "Hôm nay", then the month (`yyyy-MM`) between the previous and next buttons. The month is a text button that opens a picker of the twelve months, with buttons for the year.
-- An event is a light bar over its days, tinted with its color (14% on the surface), with a strip of the color at the start and two lines: the kind in light text, then the name in bold. It does not open anything.
-- A day shows two bars, then "+n", which opens a dialog with every event of the day.
-- Below 600px a day shows up to three dots instead of bars, and a tap on a day with events opens the same dialog. A day without events cannot be tapped.
+- A month is a grid of whole weeks, Monday to Sunday, in a `.table-card`, with lines between the weeks only. Days that are not working days have a darker background, days of other months a lighter number, and today a filled circle.
+- A public holiday or make-up working day has the number in a filled circle of its color and its name below, on a plain background. It always shows; no filter hides it. When it is today, the circle has the color of today.
+- The month is chosen at the right of the title: the month (`yyyy-MM`, `title-large`) between the previous and next buttons. The month is a text button that opens a picker of the twelve months, with buttons for the year.
+- An event is a light bar over its days, tinted with its color (16% on the surface), with the avatar of the employee (24px, filled with that color) at the start and two lines: the kind (the leave type for HR and Manager) in light text, then the name in bold. A birthday has a cake icon before its kind. Each line that is too long is cut with "…"; the card of the day shows it whole.
+- Above the calendar, at the left, is a row of tags: "Tất cả", up to three leave types with the most leave in the month, then birthdays, each with its color and count. The other types are in a list under "+n loại khác". A tag filters at once, and several can be picked. An employee has one tag for all leave.
+- At the right of the tags, HR and Manager have the filter button of the tables (`app-filter-button`), with department and position.
+- A day shows two events, then "+n sự kiện". A click anywhere in a day, with or without events, opens the card of the day and outlines the day.
+- The card of a day (360px) is beside the day, over a calendar that is not dimmed; below 600px it is a sheet at the bottom, over a dimmed one. Its header is tinted with the color of the holiday or make-up day, or else the main color, and has the day as a large number, the weekday, the date and buttons to the day before and after. Then come who is off (40px avatar, leave type, dates, and which day of the leave it is), and the birthdays. An empty day has an icon and one line that says why. At the bottom is a button that opens the leave request form with that day, or, on a day too long ago, a line with the first day that can be requested. A day that is not a working day has neither.
+- Below 1100px an event has no avatar. Below 600px a day shows up to three dots instead of events, and the tags are one row that scrolls sideways.
 
 ### Values
 

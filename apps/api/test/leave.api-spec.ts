@@ -608,11 +608,11 @@ describe('AC-7.06 a request that breaks a rule is refused', () => {
         'LEAVE_PROBATION_ANNUAL',
       ],
       [
-        'An asks for yesterday',
+        'An asks for a day before last month',
         'an',
         'ANNUAL',
-        '2027-09-08',
-        '2027-09-08',
+        '2027-07-30',
+        '2027-07-30',
         'LEAVE_SUBMITTED_TOO_LATE',
       ],
       [
@@ -679,6 +679,13 @@ describe('AC-7.06 a request that breaks a rule is refused', () => {
         '2027-09-20',
       ],
       ['Lan asks for unpaid leave on probation', 'lan', 'UNPAID', '2027-09-14', '2027-09-14'],
+      [
+        'An asks for the first working day of last month',
+        'an',
+        'ANNUAL',
+        '2027-08-02',
+        '2027-08-02',
+      ],
       ['An asks for today', 'an', 'ANNUAL', '2027-09-09', '2027-09-09'],
       ['An asks for exactly the 5 days left', 'an', 'ANNUAL', '2027-09-13', '2027-09-17'],
     ] as const)('when %s, then it is pending', async (_case, who, type, startDate, endDate) => {
@@ -748,6 +755,39 @@ describe('AC-7.06 a request that breaks a rule is refused', () => {
       });
 
       expect(request.status).toBe('PENDING');
+    });
+  });
+});
+
+describe('leave of last year is requested in January', () => {
+  describe('given An carried 5 days of 2027 over to 2028', () => {
+    let an: Staff;
+
+    beforeEach(async () => {
+      an = await addAn();
+      world.setNow('2028-01-03T09:00:00+07:00');
+      await grantYear(2028);
+    });
+
+    it('when he asks for 2 days of December, then 3 days stay carried over', async () => {
+      await submitOk(an.actor, { startDate: '2027-12-30', endDate: '2027-12-31' });
+
+      expect(await getBalance(an.actor, 2028)).toMatchObject({
+        carriedOverDays: '3',
+        availableDays: '15',
+      });
+    });
+
+    it('when he used them all in 2028, then a day of December is refused', async () => {
+      await submitOk(an.actor, { startDate: '2028-06-05', endDate: '2028-06-27' });
+
+      const response = await submit(an.actor, {
+        startDate: '2027-12-31',
+        endDate: '2027-12-31',
+      }).expect(422);
+
+      expect(readError(response).code).toBe('LEAVE_BALANCE_INSUFFICIENT');
+      expect(await getBalance(an.actor, 2028)).toMatchObject({ availableDays: '0' });
     });
   });
 });
@@ -984,7 +1024,17 @@ describe('leave attachments', () => {
       expect(url).toContain('giay-ra-vien.pdf');
     });
 
-    it('when An attaches a file after the last day, then it is refused', async () => {
+    it('when An attaches a file after the last day while it is pending, then it is on the request', async () => {
+      world.setNow('2027-08-04T09:00:00+07:00');
+
+      const result = await attach(an.actor, sick.id, 'giay-kham.pdf');
+
+      expect(result.attachment).toMatchObject({ fileName: 'giay-kham.pdf' });
+      expect(result.canUploadAttachment).toBe(true);
+    });
+
+    it('when An attaches a file after the last day of approved leave, then it is refused', async () => {
+      await decide(sick.id, 'approve').expect(200);
       world.setNow('2027-08-04T09:00:00+07:00');
 
       const response = await requestUpload(an.actor, sick.id, 'a.pdf').expect(422);

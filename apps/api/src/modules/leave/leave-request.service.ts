@@ -23,7 +23,7 @@ import {
   type AccountContact,
   AdministrationQueries,
 } from '@api/modules/administration/administration.queries';
-import { countHalfDays } from './helpers/leave-days';
+import { countHalfDays, getFirstRequestDay } from './helpers/leave-days';
 import {
   LeaveDayPart,
   type LeavePeriod,
@@ -54,6 +54,7 @@ import {
   getExpiry,
   getAttachmentFolder,
   getAttachmentKey,
+  isOpenForAttachment,
 } from './leave-request.queries';
 import { EntitlementQueries } from './entitlement.queries';
 import { LockArea, takeLock } from '@api/common/database/advisory-lock';
@@ -162,6 +163,17 @@ export class LeaveRequestService {
           reason,
         },
       });
+      const thisYear = getYear(today);
+      if (type.isAnnual && getYear(period.startDate) < thisYear) {
+        // Days left last year were carried over, so they can be used already this year.
+        const balance = await this.entitlementQueries.getBalance(profile, thisYear);
+        if (balance.available < 0) {
+          throw new BusinessException(
+            LeaveErrorCode.BALANCE_INSUFFICIENT,
+            'The days of last year were carried over and are used',
+          );
+        }
+      }
       await this.auditLog.record({
         actorAccountId: approver.accountId,
         action: AuditAction.CREATE,
@@ -434,10 +446,10 @@ export class LeaveRequestService {
       throw new BusinessException(LeaveErrorCode.TYPE_INACTIVE, 'The leave type is deactivated');
     }
     this.leaveRequestQueries.refuseInvalidPeriod(period);
-    if (period.startDate < today) {
+    if (period.startDate < getFirstRequestDay(today)) {
       throw new BusinessException(
         LeaveErrorCode.SUBMITTED_TOO_LATE,
-        'A request is sent on its start date at the latest',
+        'A request starts on the first day of last month at the earliest',
       );
     }
     if (period.startDate < profile.startDate || profile.status !== EmployeeStatus.ACTIVE) {
@@ -515,11 +527,10 @@ export class LeaveRequestService {
         'The leave type does not accept attachments',
       );
     }
-    const open = OPEN_STATUSES.some((status) => status === request.status);
-    if (!open || getToday() > formatDay(request.endDate)) {
+    if (!isOpenForAttachment(request, getToday())) {
       throw new BusinessException(
         LeaveErrorCode.REQUEST_ENDED,
-        'Attachments are added until the last day of an open request',
+        'Attachments are added while the request is pending, or until its last day once approved',
       );
     }
     return request;

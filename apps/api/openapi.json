@@ -13741,6 +13741,18 @@
           "employeeName": {
             "type": "string"
           },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null when an Employee asks."
+          },
+          "positionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null when an Employee asks."
+          },
           "startDate": {
             "type": "string",
             "format": "date"
@@ -13763,6 +13775,8 @@
         "required": [
           "leaveRequestId",
           "employeeName",
+          "departmentId",
+          "positionId",
           "startDate",
           "endDate",
           "leaveType"
@@ -13778,11 +13792,25 @@
           },
           "employeeName": {
             "type": "string"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null when an Employee asks."
+          },
+          "positionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null when an Employee asks."
           }
         },
         "required": [
           "date",
-          "employeeName"
+          "employeeName",
+          "departmentId",
+          "positionId"
         ]
       },
       "LeaveCalendarMonthDto": {

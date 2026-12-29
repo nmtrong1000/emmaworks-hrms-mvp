@@ -1,0 +1,83 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tag {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 6px;
+  background: none;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+  &[aria-pressed='true'],
+  &.picked {
+    border-color: transparent;
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    margin: 0 -4px;
+    font-size: 18px;
+  }
+}
+.count {
+  font: var(--mat-sys-body-small);
+  font-variant-numeric: tabular-nums;
+}
+.panel {
+  display: grid;
+  box-sizing: border-box;
+  width: 300px;
+  max-height: min(400px, calc(100vh - 32px));
+  padding: 8px;
+  overflow-y: auto;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+  box-shadow: var(--mat-sys-level2);
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 8px;
+}
+.type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 599px) {
+  // One row that scrolls to the edges of the screen.
+  .tags {
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 2px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .panel {
+    width: calc(100vw - 32px);
+  }
+}

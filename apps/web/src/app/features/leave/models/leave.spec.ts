@@ -1,4 +1,4 @@
-import { describePeriod, findReturn, getAttachmentContentType } from './leave';
+import { describePeriod, findReturn, getAttachmentContentType, getFirstRequestDay } from './leave';
 
 const HALVES = { MORNING: 'sáng', AFTERNOON: 'chiều' } as const;
 const getHalfLabel = (half: keyof typeof HALVES) => HALVES[half];
@@ -62,5 +62,15 @@ describe('findReturn', () => {
 
       expect(findReturn(period, MARCH)).toBeNull();
     });
+  });
+});
+
+describe('getFirstRequestDay', () => {
+  it.each([
+    ['2027-09-01', '2027-08-01'],
+    ['2027-03-31', '2027-02-01'],
+    ['2028-01-15', '2027-12-01'],
+  ])('when today is %s, then a request starts on %s at the earliest', (today, expected) => {
+    expect(getFirstRequestDay(today)).toBe(expected);
   });
 });
