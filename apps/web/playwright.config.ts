@@ -17,6 +17,12 @@ export default defineConfig({
     timezoneId: 'Asia/Ho_Chi_Minh',
     // A dialog takes the focus once its opening motion ends, away from the field a test is filling.
     contextOptions: { reducedMotion: 'reduce' },
+    // Without this, a page waits for Google Fonts, and a slow answer fails the test.
+    launchOptions: {
+      args: [
+        '--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND, MAP fonts.gstatic.com ~NOTFOUND',
+      ],
+    },
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
