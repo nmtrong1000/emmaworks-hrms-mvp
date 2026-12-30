@@ -40,7 +40,8 @@ export type ProfileChangeSortField = (typeof SORT_FIELDS)[number];
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-const MAX_ADDED_DOCUMENTS = 10;
+// The web app has the same limit, in MAX_REQUEST_DOCUMENTS.
+const MAX_DOCUMENTS = 100;
 
 export class CreateProfileChangeRequestDto extends IntersectionType(
   PersonalDetailsDto,
@@ -65,17 +66,23 @@ export class CreateProfileChangeRequestDto extends IntersectionType(
   @Type(() => AssignShiftDto)
   readonly shift?: AssignShiftDto;
 
-  @ApiPropertyOptional({ type: [CreateDocumentDto], maxItems: MAX_ADDED_DOCUMENTS })
+  @ApiPropertyOptional({ type: [CreateDocumentDto], maxItems: MAX_DOCUMENTS })
   @ValidateIf((_object, value) => value !== undefined)
   @IsArray()
-  @ArrayMaxSize(MAX_ADDED_DOCUMENTS)
+  @ArrayMaxSize(MAX_DOCUMENTS)
   @ValidateNested({ each: true })
   @Type(() => CreateDocumentDto)
   readonly addDocuments?: CreateDocumentDto[];
 
-  @ApiPropertyOptional({ type: [String], format: 'uuid', description: 'Your own documents.' })
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    maxItems: MAX_DOCUMENTS,
+    description: 'Your own documents.',
+  })
   @ValidateIf((_object, value) => value !== undefined)
   @IsArray()
+  @ArrayMaxSize(MAX_DOCUMENTS)
   @ArrayUnique()
   @IsUUID(undefined, { each: true })
   readonly deleteDocumentIds?: string[];
@@ -185,4 +192,13 @@ export class ProfileChangeRequestDto {
     description: 'True when the logged-in user may approve or reject it now.',
   })
   readonly canDecide!: boolean;
+}
+
+export class ProfileChangeResultDto {
+  @ApiProperty({
+    type: ProfileChangeRequestDto,
+    nullable: true,
+    description: 'Null when every change was saved at once.',
+  })
+  readonly request!: ProfileChangeRequestDto | null;
 }

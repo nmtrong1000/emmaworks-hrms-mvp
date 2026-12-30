@@ -9,6 +9,13 @@
   gap: 8px;
   margin-bottom: 16px;
 }
+.selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+}
 .documents {
   margin: 0;
   padding: 0;
@@ -18,7 +25,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 0;
+    padding: 8px;
     border-top: 1px solid var(--mat-sys-outline-variant);
   }
 }
@@ -38,7 +45,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.document-actions {
-  display: flex;
-  flex: none;
+// Above the link that covers the whole row.
+li mat-checkbox {
+  position: relative;
+  z-index: 1;
 }

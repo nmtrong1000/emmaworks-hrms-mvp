@@ -273,7 +273,7 @@ export class EmployeesService {
     }
     const actorAccountId = await findAccountId(this.prisma, actor);
     // Files first: if this fails, the profile stays and the delete can be tried again.
-    await this.documents.deleteFilesOf([id]);
+    await this.documents.deleteAllFilesOfEmployees([id]);
     await this.prisma.transaction(async () => {
       await this.prisma.employee.delete({ where: { id } });
       await this.auditLog.record({
@@ -337,7 +337,7 @@ export class EmployeesService {
     }
     await this.administration.deleteForEmployees(ids);
     // Files first: if this fails, the rows stay and the next run tries again.
-    await this.documents.deleteFilesOf(ids);
+    await this.documents.deleteAllFilesOfEmployees(ids);
     await this.prisma.transaction(async () => {
       await this.prisma.employee.deleteMany({ where: { id: { in: ids } } });
       await this.auditLog.recordMany(

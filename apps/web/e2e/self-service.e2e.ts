@@ -82,6 +82,24 @@ test.describe('AC-4.01 HR keeps documents on a profile', () => {
       expect(api.uploadedFiles.size).toBe(1);
     });
 
+    test('when HR uploads two files of different types, then both are listed', async ({ page }) => {
+      await page.getByRole('button', { name: 'Tải lên tài liệu' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('combobox', { name: 'Loại tài liệu' }).click();
+      await page.getByRole('option', { name: 'Bản sao CCCD' }).click();
+      await dialog
+        .locator('input[type=file]')
+        .setInputFiles([buildPicture('cccd.png'), buildPicture('bang.png')]);
+      await dialog.getByRole('combobox', { name: 'Loại tài liệu: bang.png' }).click();
+      await page.getByRole('option', { name: 'Bằng cấp' }).click();
+      await dialog.getByRole('button', { name: 'Tải lên', exact: true }).click();
+
+      await expect(page.getByText('Đã tải lên tài liệu.')).toBeVisible();
+      expect(
+        Object.fromEntries(api.documents.map(({ fileName, type }) => [fileName, type])),
+      ).toEqual({ 'cccd.png': 'ID_CARD_COPY', 'bang.png': 'DEGREE_OR_CERTIFICATE' });
+    });
+
     for (const file of [
       {
         name: 'tai-lieu.zip',
@@ -125,7 +143,8 @@ test.describe('AC-4.01 HR keeps documents on a profile', () => {
 
     test('when HR deletes the contract, then no document is left', async ({ page }) => {
       const contract = page.getByRole('listitem').filter({ hasText: 'hop-dong.pdf' });
-      await contract.getByRole('button', { name: 'Xoá' }).click();
+      await contract.getByRole('checkbox').check();
+      await page.getByRole('button', { name: 'Xoá (1)' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Xoá' }).click();
 
       await expect(page.getByText('Chưa có tài liệu nào')).toBeVisible();
@@ -246,6 +265,10 @@ test.describe('AC-4.07 HR changes their own profile through a request', () => {
   });
 });
 
+function buildPicture(name: string): { name: string; mimeType: string; buffer: Buffer } {
+  return { name, mimeType: 'image/png', buffer: Buffer.from('png') };
+}
+
 test.describe('AC-4.05 an employee asks for changes to their profile', () => {
   test.describe('given the employee has their own profile with the phone 0900000000', () => {
     let own: ReturnType<FakeApi['addEmployee']>;
@@ -309,7 +332,7 @@ test.describe('AC-4.05 an employee asks for changes to their profile', () => {
       expect(api.changeRequests).toEqual([]);
     });
 
-    test('when the employee asks for a new phone, then the profile shows the old and the pending value', async ({
+    test('when the employee changes the phone, then it is saved without a request', async ({
       page,
     }) => {
       await page.goto('/profile');
@@ -317,21 +340,75 @@ test.describe('AC-4.05 an employee asks for changes to their profile', () => {
       await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
       const dialog = page.getByRole('dialog');
       await dialog.getByLabel('Số điện thoại').fill('0901234567');
+      await dialog.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText('Đã lưu hồ sơ.')).toBeVisible();
+      await expect(page.getByRole('definition').filter({ hasText: '0901234567' })).toBeVisible();
+      expect(api.changeRequests).toEqual([]);
+    });
+
+    test('when the employee changes the bank, then it waits for approval without a file', async ({
+      page,
+    }) => {
+      await page.goto('/profile');
+
+      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByLabel('Ngân hàng').fill('Vietcombank');
       await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
 
       await expect(page.getByText('Đã gửi yêu cầu, đang chờ duyệt.')).toBeVisible();
-      expect(api.changeRequests[0].changes).toEqual([
-        { field: 'phone', currentValue: '0900000000', proposedValue: '0901234567' },
-      ]);
-      await expect(page.getByText('Bạn có một yêu cầu thay đổi đang chờ duyệt.')).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Yêu cầu thay đổi' })).toBeDisabled();
-      const phone = page.getByRole('definition').filter({ hasText: '0901234567' });
-      await expect(phone.getByRole('deletion')).toHaveText('0900000000');
-      await expect(phone.getByRole('insertion')).toHaveText('0901234567 (Chờ duyệt)');
+      expect(api.changeRequests[0]).toMatchObject({
+        changes: [{ field: 'bankName', proposedValue: 'Vietcombank' }],
+        documents: [],
+      });
+      const bank = page.getByRole('definition').filter({ hasText: 'Vietcombank' });
+      await expect(bank.getByRole('insertion')).toHaveText('Vietcombank (Chờ duyệt)');
+    });
+
+    test('when the employee changes the ID number without pictures, then both sides are asked for', async ({
+      page,
+    }) => {
+      await page.goto('/profile');
+
+      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByLabel('Số CCCD').fill('001095012345');
+      await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(dialog.getByText('Vui lòng nhập thông tin này.')).toHaveCount(2);
+      expect(api.changeRequests).toEqual([]);
+    });
+
+    test('when the employee changes the phone and the ID number with pictures, then only the ID number waits', async ({
+      page,
+    }) => {
+      await page.goto('/profile');
+
+      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByLabel('Số điện thoại').fill('0901234567');
+      await dialog.getByLabel('Số CCCD').fill('001095012345');
+      const sides = dialog.locator('input[type=file]');
+      await sides.first().setInputFiles(buildPicture('mat-truoc.png'));
+      await sides.last().setInputFiles(buildPicture('mat-sau.png'));
+      await dialog.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(
+        page.getByText('Đã lưu hồ sơ. Các thay đổi còn lại đang chờ duyệt.'),
+      ).toBeVisible();
+      expect(api.changeRequests[0]).toMatchObject({
+        changes: [{ field: 'nationalIdNumber', proposedValue: '001095012345' }],
+        documents: [
+          { action: 'ADD', type: 'ID_CARD_COPY', fileName: 'mat-truoc.png' },
+          { action: 'ADD', type: 'ID_CARD_COPY', fileName: 'mat-sau.png' },
+        ],
+      });
+      await expect(page.getByRole('definition').filter({ hasText: '0901234567' })).toBeVisible();
     });
   });
 
-  test.describe('given the employee has a pending change of the phone 0900000000 to 0901234567', () => {
+  test.describe('given the employee has the phone 0900000000 and a pending change of the ID number', () => {
     test.beforeEach(async ({ page }) => {
       await start(page, USERS.employee);
       const own = api.addEmployee({
@@ -341,20 +418,28 @@ test.describe('AC-4.05 an employee asks for changes to their profile', () => {
         phone: '0900000000',
       });
       api.ownEmployeeId = own.id;
-      api.addChangeRequest(own, { phone: '0901234567' });
+      api.addChangeRequest(own, { nationalIdNumber: '001095012345' });
       await page.goto('/profile');
     });
 
-    test('when the employee cancels it, then the profile shows the old value', async ({ page }) => {
+    test('when the employee cancels it, then no change waits', async ({ page }) => {
       await page.getByRole('button', { name: 'Huỷ yêu cầu' }).click();
       await page.getByRole('dialog').getByRole('button', { name: 'Huỷ yêu cầu' }).click();
 
       await expect(page.getByText('Đã huỷ yêu cầu.')).toBeVisible();
       await expect(page.getByText('Bạn có một yêu cầu thay đổi đang chờ duyệt.')).toHaveCount(0);
-      await expect(page.getByRole('definition').filter({ hasText: '0900000000' })).toHaveText(
-        '0900000000',
-      );
-      await expect(page.getByRole('button', { name: 'Yêu cầu thay đổi' })).toBeEnabled();
+      await expect(page.getByRole('insertion')).toHaveCount(0);
+    });
+
+    test('when the employee opens the form, then only what is saved at once can change', async ({
+      page,
+    }) => {
+      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).click();
+      const dialog = page.getByRole('dialog');
+
+      await expect(dialog.getByLabel('Số điện thoại')).toBeEnabled();
+      await expect(dialog.getByLabel('Ngân hàng')).toBeDisabled();
+      await expect(dialog.getByLabel('Số CCCD')).toBeDisabled();
     });
   });
 });

@@ -1,5 +1,6 @@
 import request from 'supertest';
 import type { Role } from '@api/common/auth/role';
+import { uploadIdCard } from './support/proofs';
 import { type Actor, TestWorld, readData, readError } from './support/world';
 
 interface Person {
@@ -81,7 +82,11 @@ function patch(actor: Actor, path: string, body: object) {
 async function sendRequest(kind: RequestKind, by: Name): Promise<string> {
   const { actor } = people[by];
   const response = await {
-    'profile change': () => post(actor, '/me/profile-change-requests', { phone: '0901234567' }),
+    'profile change': async () =>
+      post(actor, '/me/profile-change-requests', {
+        dateOfBirth: '1995-04-12',
+        addDocuments: await uploadIdCard(world, actor),
+      }),
     leave: () =>
       post(actor, '/me/leave-requests', {
         leaveTypeId: unpaidLeaveId,
@@ -107,7 +112,9 @@ async function sendRequest(kind: RequestKind, by: Name): Promise<string> {
       }),
   }[kind]();
   expect(response.status).toBe(201);
-  return readData<{ id: string }>(response).id;
+  return kind === 'profile change'
+    ? readData<{ request: { id: string } }>(response).request.id
+    : readData<{ id: string }>(response).id;
 }
 
 async function setStatus(name: Name, status: 'ACTIVE' | 'DEACTIVATED'): Promise<void> {

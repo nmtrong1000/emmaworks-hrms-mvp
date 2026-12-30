@@ -127,13 +127,13 @@ export const API_ROUTES: readonly ApiRoute[] = [
     module: 'me',
     method: 'POST',
     path: '/me/document-uploads',
-    roles: ['HR', 'MANAGER'],
+    roles: ['HR', 'MANAGER', 'EMPLOYEE'],
   },
   {
     module: 'me',
     method: 'GET',
     path: '/me/profile-change-requests/:id/documents/:documentId/download-url',
-    roles: ['HR', 'MANAGER'],
+    roles: ['HR', 'MANAGER', 'EMPLOYEE'],
   },
   {
     module: 'employees',

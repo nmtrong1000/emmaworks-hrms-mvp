@@ -1566,7 +1566,7 @@ export interface paths {
         /** List your own profile change requests */
         get: operations["MeController_listOwnRequests"];
         put?: never;
-        /** Ask to change your profile; HR and Managers also their shift, documents and contracts */
+        /** Save your contact details at once and ask to change the rest of your profile; HR and Managers also their shift, documents and contracts */
         post: operations["MeController_submitRequest"];
         delete?: never;
         options?: never;
@@ -3281,6 +3281,10 @@ export interface components {
              */
             id: string;
             role: components["schemas"]["Role"];
+        };
+        ProfileChangeResultDto: {
+            /** @description Null when every change was saved at once. */
+            request: components["schemas"]["ProfileChangeRequestDto"] | null;
         };
         ContractFormDto: {
             /** @example Nhân viên kinh doanh */
@@ -7374,7 +7378,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        data: components["schemas"]["ProfileChangeResultDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

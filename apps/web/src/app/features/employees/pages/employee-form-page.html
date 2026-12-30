@@ -269,7 +269,7 @@
     [canManage]="current.canEdit"
     [busy]="documents.busy()"
     [errorKey]="documents.errorKey()"
-    (uploadClick)="documents.upload()"
+    (uploadClick)="documents.upload($event)"
     (downloadClick)="documents.download($event)"
     (deleteClick)="documents.delete($event)"
   />

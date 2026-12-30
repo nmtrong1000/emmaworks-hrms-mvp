@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { uploadIdCard } from './support/proofs';
 import { type Actor, TestWorld, readData, readError } from './support/world';
 
 interface ChangeRequest {
@@ -10,6 +11,12 @@ interface ChangeRequest {
   canDecide: boolean;
   documents: { id: string; action: string; type: string; fileName: string; sizeBytes: number }[];
 }
+
+const BANK = {
+  bankName: 'Vietcombank',
+  bankAccountNumber: '0123456789',
+  bankAccountHolder: 'NGUYEN VAN A',
+};
 
 const world = new TestWorld();
 let hr: Actor;
@@ -49,7 +56,19 @@ function submit(actor: Actor, body: Record<string, unknown>) {
 }
 
 async function submitted(actor: Actor, body: Record<string, unknown>): Promise<ChangeRequest> {
-  return readData<ChangeRequest>(await submit(actor, body).expect(201));
+  const response = await submit(actor, body).expect(201);
+  return readData<{ request: ChangeRequest }>(response).request;
+}
+
+async function askForBirthDate(actor: Actor): Promise<ChangeRequest> {
+  return submitted(actor, {
+    dateOfBirth: '1995-04-12',
+    addDocuments: await uploadIdCard(world, actor),
+  });
+}
+
+function readAn() {
+  return world.prisma.employee.findUniqueOrThrow({ where: { id: anEmployeeId } });
 }
 
 function decide(actor: Actor, id: string, action: 'approve' | 'reject', body = {}) {
@@ -71,14 +90,77 @@ async function listPending(actor: Actor): Promise<ChangeRequest[]> {
 
 describe('AC-4.05 an employee asks to change their profile', () => {
   describe('given An has no pending request', () => {
-    it('when An asks to change his phone and bank, then the request is pending with each change', async () => {
-      const request = await submitted(an, { phone: '0901234567', bankName: 'Vietcombank' });
+    it('when An changes his phone and address, then they are saved at once without a request', async () => {
+      const response = await submit(an, { phone: '0901234567', address: 'Hà Nội' }).expect(201);
+
+      expect(readData(response)).toEqual({ request: null });
+      expect(await readAn()).toMatchObject({ phone: '0901234567', address: 'Hà Nội' });
+      expect(await world.prisma.profileChangeRequest.count()).toBe(0);
+    });
+
+    it('when An changes his phone, then the audit log has the change under his name', async () => {
+      await submit(an, { phone: '0901234567' }).expect(201);
+
+      const audit = await world.prisma.auditLogEntry.findFirstOrThrow({
+        where: { entityType: 'EMPLOYEE', entityId: anEmployeeId },
+      });
+      expect(audit.actorAccountId).toBe(an.accountId);
+      expect(audit.changes).toEqual([{ field: 'phone', old: null, new: '0901234567' }]);
+    });
+
+    it('when An changes his bank account without a file, then it waits for approval', async () => {
+      const request = await submitted(an, BANK);
+
+      expect(request).toMatchObject({ status: 'PENDING', documents: [] });
+      expect(request.changes.map(({ field }) => field).sort()).toEqual(Object.keys(BANK).sort());
+      expect((await readAn()).bankName).toBeNull();
+    });
+
+    it('when An adds an ID card copy to a change of his bank only, then it is refused', async () => {
+      const response = await submit(an, {
+        ...BANK,
+        addDocuments: await uploadIdCard(world, an),
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED');
+    });
+
+    it('when An changes his phone and birth date, then only the birth date waits for approval', async () => {
+      const request = await submitted(an, {
+        phone: '0901234567',
+        dateOfBirth: '1995-04-12',
+        addDocuments: await uploadIdCard(world, an),
+      });
 
       expect(request).toMatchObject({ status: 'PENDING', canDecide: false });
       expect(request.changes).toEqual([
-        { field: 'phone', currentValue: null, proposedValue: '0901234567' },
-        { field: 'bankName', currentValue: null, proposedValue: 'Vietcombank' },
+        { field: 'dateOfBirth', currentValue: null, proposedValue: '1995-04-12' },
       ]);
+      expect(await readAn()).toMatchObject({ phone: '0901234567', dateOfBirth: null });
+    });
+
+    it('when An changes his phone, and his birth date with one side of the card, then nothing is saved', async () => {
+      const [front] = await uploadIdCard(world, an);
+
+      const response = await submit(an, {
+        phone: '0901234567',
+        dateOfBirth: '1995-04-12',
+        addDocuments: [front],
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_PROOF_MISSING');
+      expect((await readAn()).phone).toBeNull();
+    });
+
+    it('when An gives one side of the card as a Word file, then it is refused', async () => {
+      const [front, back] = await uploadIdCard(world, an);
+
+      const response = await submit(an, {
+        dateOfBirth: '1995-04-12',
+        addDocuments: [front, { ...back, fileName: 'mat-sau.docx' }],
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_PROOF_MISSING');
     });
 
     it('when An asks to change nothing, then it is refused', async () => {
@@ -92,6 +174,7 @@ describe('AC-4.05 an employee asks to change their profile', () => {
         dateOfBirth: '1995-04-12',
         gender: 'MALE',
         nationalIdNumber: '001195012345',
+        addDocuments: await uploadIdCard(world, an),
       }).expect(422);
 
       expect(readError(response).code).toBe('EMPLOYEES_NATIONAL_ID_MISMATCH');
@@ -102,13 +185,35 @@ describe('AC-4.05 an employee asks to change their profile', () => {
     let request: ChangeRequest;
 
     beforeEach(async () => {
-      request = await submitted(an, { phone: '0901234567', bankName: 'Vietcombank' });
+      request = await askForBirthDate(an);
     });
 
     it('when An asks for another change, then it is refused', async () => {
-      const response = await submit(an, { address: 'Hà Nội' }).expect(422);
+      const response = await submit(an, {
+        gender: 'FEMALE',
+        addDocuments: await uploadIdCard(world, an),
+      }).expect(422);
 
       expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS');
+    });
+
+    it('when An changes his address, then it is saved and the request still waits', async () => {
+      await submit(an, { address: 'Hà Nội' }).expect(201);
+
+      expect((await readAn()).address).toBe('Hà Nội');
+      expect(await listPending(hr)).toHaveLength(1);
+    });
+
+    it('when An opens his proof, then the link points to it', async () => {
+      const response = await world
+        .http()
+        .get(
+          `/me/profile-change-requests/${request.id}/documents/${request.documents[0].id}/download-url`,
+        )
+        .set('Authorization', an.token)
+        .expect(200);
+
+      expect(readData<{ url: string }>(response).url).toContain(request.documents[0].id);
     });
 
     it('when An lists his requests, then it is there as pending', async () => {
@@ -138,7 +243,7 @@ describe('AC-4.05 an employee asks to change their profile', () => {
         .set('Authorization', an.token)
         .expect(200);
 
-      await submit(an, { address: 'Hà Nội' }).expect(201);
+      expect((await askForBirthDate(an)).status).toBe('PENDING');
     });
   });
 
@@ -152,7 +257,7 @@ describe('AC-4.05 an employee asks to change their profile', () => {
 });
 
 describe('AC-4.06 HR approves or rejects a profile change', () => {
-  describe('given An asked to change his birth date, national ID and bank account', () => {
+  describe('given An asked to change his birth date and national ID', () => {
     let request: ChangeRequest;
 
     beforeEach(async () => {
@@ -160,7 +265,7 @@ describe('AC-4.06 HR approves or rejects a profile change', () => {
         dateOfBirth: '1995-04-12',
         gender: 'MALE',
         nationalIdNumber: '001095012345',
-        bankAccountNumber: '0123456789',
+        addDocuments: await uploadIdCard(world, an),
       });
     });
 
@@ -190,8 +295,19 @@ describe('AC-4.06 HR approves or rejects a profile change', () => {
       expect(readData(response)).toMatchObject({
         dateOfBirth: '1995-04-12',
         nationalIdNumber: '001095012345',
-        bankAccountNumber: '0123456789',
       });
+    });
+
+    it('when HR approves it, then both sides of the card are among An’s documents', async () => {
+      await decide(hr, request.id, 'approve').expect(200);
+
+      const documents = await world.prisma.employeeDocument.findMany({
+        where: { employeeId: anEmployeeId },
+      });
+      expect(documents.map(({ fileName }) => fileName).sort()).toEqual([
+        'mat-sau.jpg',
+        'mat-truoc.jpg',
+      ]);
     });
 
     it('when HR approves it, then the audit log masks the national ID', async () => {
@@ -213,11 +329,11 @@ describe('AC-4.06 HR approves or rejects a profile change', () => {
     });
   });
 
-  describe('given An asked to change his phone', () => {
+  describe('given An asked to change his birth date', () => {
     let request: ChangeRequest;
 
     beforeEach(async () => {
-      request = await submitted(an, { phone: '0901234567' });
+      request = await askForBirthDate(an);
     });
 
     it.each([
@@ -229,17 +345,15 @@ describe('AC-4.06 HR approves or rejects a profile change', () => {
 
     it('when HR rejects it with a reason, then it is rejected and the profile stays', async () => {
       const response = await decide(hr, request.id, 'reject', {
-        reason: 'Số điện thoại sai',
+        reason: 'Ngày sinh sai',
       }).expect(200);
 
       expect(readData<ChangeRequest>(response)).toMatchObject({
         status: 'REJECTED',
-        rejectionReason: 'Số điện thoại sai',
+        rejectionReason: 'Ngày sinh sai',
       });
-      const employee = await world.prisma.employee.findUniqueOrThrow({
-        where: { id: anEmployeeId },
-      });
-      expect(employee.phone).toBeNull();
+      expect((await readAn()).dateOfBirth).toBeNull();
+      expect([...world.files.files.keys()]).toEqual([]);
     });
 
     it.each([
@@ -301,7 +415,7 @@ describe('AC-4.07 an HR request is decided by a Manager', () => {
 describe('AC-4.09 the requester gets the decision in their own language', () => {
   describe('given An reads English', () => {
     it('when HR rejects An’s request, then An gets one email in English with the reason', async () => {
-      const request = await submitted(an, { phone: '0901234567' });
+      const request = await askForBirthDate(an);
       world.mail.reset();
 
       await decide(hr, request.id, 'reject', { reason: 'Wrong number' }).expect(200);
@@ -317,7 +431,7 @@ describe('AC-4.09 the requester gets the decision in their own language', () => 
 
   describe('given An sent a request and the next email fails', () => {
     it('when HR approves it, then the request is approved', async () => {
-      const request = await submitted(an, { phone: '0901234567' });
+      const request = await askForBirthDate(an);
       world.mail.failNext = true;
 
       await decide(hr, request.id, 'approve').expect(200);
@@ -721,8 +835,50 @@ describe('AC-18.11 an HR user or a Manager changes their own documents by a requ
       expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED');
     });
 
-    it('when An asks for an upload form, then it is forbidden', async () => {
-      await requestUpload(an).expect(403);
+    it('when An adds another document to a change of his birth date, then it is refused', async () => {
+      const response = await submit(an, {
+        dateOfBirth: '1995-04-12',
+        addDocuments: [
+          ...(await uploadIdCard(world, an)),
+          { uploadKey: `uploads/${randomUUID()}`, type: 'OTHER', fileName: 'khac.pdf' },
+        ],
+      }).expect(422);
+
+      expect(readError(response).code).toBe('EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED');
+    });
+  });
+});
+
+describe('BRD v1.4.1 one request adds and deletes many documents', () => {
+  describe('given Chi has 100 documents and Hùng is the Manager', () => {
+    it('when she asks to delete them all and add 100, then one approval does it', async () => {
+      const hung = await world.addActor('hung@emmaworks.store', 'MANAGER');
+      const file = { contentType: 'application/pdf', sizeBytes: 1000 };
+      const old = Array.from({ length: 100 }, (_item, index) => ({
+        ...file,
+        id: randomUUID(),
+        employeeId: hrEmployeeId,
+        type: 'OTHER' as const,
+        fileName: `cu-${index}.pdf`,
+      }));
+      await world.prisma.employeeDocument.createMany({ data: old });
+      const added = old.map((_item, index) => {
+        const uploadKey = `uploads/${randomUUID()}`;
+        world.files.files.set(uploadKey, file);
+        return { uploadKey, type: 'OTHER', fileName: `moi-${index}.pdf` };
+      });
+
+      const request = await submitted(hr, {
+        addDocuments: added,
+        deleteDocumentIds: old.map(({ id }) => id),
+      });
+      await decide(hung, request.id, 'approve').expect(200);
+
+      const documents = await world.prisma.employeeDocument.findMany();
+      expect(documents.map(({ fileName }) => fileName).sort()).toEqual(
+        added.map(({ fileName }) => fileName).sort(),
+      );
+      expect(world.files.files.size).toBe(100);
     });
   });
 });

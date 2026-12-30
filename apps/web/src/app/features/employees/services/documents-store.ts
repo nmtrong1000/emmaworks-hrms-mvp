@@ -1,15 +1,28 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, switchMap } from 'rxjs';
-import { ApiClient, type ResponseData } from '@app/core/api/api-client';
+import {
+  Observable,
+  catchError,
+  forkJoin,
+  from,
+  map,
+  mergeMap,
+  of,
+  switchMap,
+  toArray,
+} from 'rxjs';
+import { ApiClient, type Page, type ResponseData } from '@app/core/api/api-client';
 import { type ListState, keepRowsWhileLoading, loadList } from '@app/core/api/list-state';
 import { FileTransfer } from '@app/core/files/file-transfer';
 import type {
   ChosenDocument,
   EmployeeDocument,
+  UploadOutcome,
 } from '@app/features/employees/models/employee-document';
 import type { ProfileChangeInput } from '@app/features/employees/models/employee';
 
 const PAGE_SIZE = 100;
+/** Below what a browser and the API's rate limit take from one user. */
+const FILES_AT_ONCE = 5;
 
 export type DocumentSource =
   { readonly kind: 'employee'; readonly employeeId: string } | { readonly kind: 'own' };
@@ -24,7 +37,7 @@ export class DocumentsStore {
 
   watch(sources: Observable<DocumentSource>): Observable<ListState<EmployeeDocument>> {
     return sources.pipe(
-      switchMap((source) => loadList<EmployeeDocument>(this.list(source))),
+      switchMap((source) => loadList<EmployeeDocument>(this.listAll(source))),
       keepRowsWhileLoading<EmployeeDocument>(),
     );
   }
@@ -43,10 +56,17 @@ export class DocumentsStore {
     );
   }
 
-  delete(employeeId: string, documentId: string): Observable<void> {
-    return this.api.delete('/employees/{id}/documents/{documentId}', {
-      path: { id: employeeId, documentId },
-    });
+  deleteAll(employeeId: string, documentIds: readonly string[]): Observable<unknown> {
+    return from(documentIds).pipe(
+      mergeMap(
+        (documentId) =>
+          this.api.delete('/employees/{id}/documents/{documentId}', {
+            path: { id: employeeId, documentId },
+          }),
+        FILES_AT_ONCE,
+      ),
+      toArray(),
+    );
   }
 
   /** The file waits in S3 for the profile change request that names it. */
@@ -60,6 +80,24 @@ export class DocumentsStore {
             .pipe(map(() => ({ uploadKey: target.uploadKey, type, fileName: file.name }))),
         ),
       );
+  }
+
+  /** Asks to add and delete documents of one's own profile, in one request. */
+  requestChange(
+    added: readonly ChosenDocument[],
+    deleteDocumentIds: readonly string[],
+  ): Observable<UploadOutcome> {
+    return from(added).pipe(
+      mergeMap((document) => this.uploadProposed(document), FILES_AT_ONCE),
+      toArray(),
+      switchMap((addDocuments) =>
+        this.api.post('/me/profile-change-requests', {
+          addDocuments,
+          deleteDocumentIds: [...deleteDocumentIds],
+        }),
+      ),
+      map(() => ({ failed: [], error: null })),
+    );
   }
 
   downloadProposed(
@@ -108,8 +146,49 @@ export class DocumentsStore {
       );
   }
 
-  private list(source: DocumentSource) {
-    const query = { page: 1, pageSize: PAGE_SIZE };
+  /** One file that fails does not stop the others. */
+  uploadAll(employeeId: string, documents: readonly ChosenDocument[]): Observable<UploadOutcome> {
+    return from(documents).pipe(
+      mergeMap(
+        (document) =>
+          this.upload(employeeId, document).pipe(
+            map(() => null),
+            catchError((error: unknown) => of({ document, error })),
+          ),
+        FILES_AT_ONCE,
+      ),
+      toArray(),
+      map((results) => {
+        const failures = results.filter((result) => result !== null);
+        return {
+          failed: failures.map(({ document }) => document),
+          error: failures.at(0)?.error ?? null,
+        };
+      }),
+    );
+  }
+
+  private listAll(source: DocumentSource): Observable<Page<readonly EmployeeDocument[]>> {
+    return this.list(source, 1).pipe(
+      switchMap((first) => {
+        const pages = Math.ceil(first.pagination.total / PAGE_SIZE);
+        const others = Array.from({ length: Math.max(0, pages - 1) }, (_item, index) =>
+          this.list(source, index + 2),
+        );
+        return others.length === 0
+          ? of(first)
+          : forkJoin(others).pipe(
+              map((rest) => ({
+                ...first,
+                items: [first, ...rest].flatMap(({ items }) => items),
+              })),
+            );
+      }),
+    );
+  }
+
+  private list(source: DocumentSource, page: number) {
+    const query = { page, pageSize: PAGE_SIZE };
     return source.kind === 'own'
       ? this.api.getPage('/me/documents', { query })
       : this.api.getPage('/employees/{id}/documents', {

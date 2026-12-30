@@ -1,0 +1,50 @@
+.files {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  li + li {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+.file {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font: var(--mat-sys-body-small);
+}
+.name {
+  overflow: hidden;
+  font: var(--mat-sys-body-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.error {
+  color: var(--mat-sys-error);
+}
+.file-type {
+  flex: none;
+  width: 200px;
+}
+.delete-count {
+  margin: 0 0 16px;
+}
+@media (max-width: 599px) {
+  .files li {
+    flex-wrap: wrap;
+  }
+  .file {
+    flex-basis: calc(100% - 56px);
+  }
+  .file-type {
+    order: 1;
+    width: 100%;
+  }
+}

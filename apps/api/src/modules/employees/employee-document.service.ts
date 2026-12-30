@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { canEdit, isSelfApproval } from '@api/common/auth/approver';
 import { findAccountId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
@@ -29,10 +29,13 @@ import {
 } from './employee-document.queries';
 
 /** A file in the employee's folder; its id is the id of the document it is or becomes. */
-export type KeptFile = Pick<
+export type StoredFile = Pick<
   EmployeeDocument,
   'id' | 'type' | 'fileName' | 'contentType' | 'sizeBytes'
 >;
+
+// Each file takes three calls to S3; a request must end within the 10 seconds of the Lambda.
+const FILES_AT_ONCE = 25;
 
 function isAllowedContentType(value: string): value is DocumentContentType {
   return Object.hasOwn(DOCUMENT_CONTENT_TYPES, value);
@@ -94,21 +97,22 @@ export class EmployeeDocumentService {
   ): Promise<EmployeeDocumentDto> {
     await this.employeeDocumentQueries.findEmployeeId(employeeId);
     await this.refuseNotEditable(employeeId, actor);
-    const file = await this.keepUpload(employeeId, input);
+    const file = await this.storeUploadedFile(employeeId, input);
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
-      return toDocumentDto(
-        await this.prisma.transaction(() => this.addDocument(employeeId, file, actorAccountId)),
+      await this.prisma.transaction(() =>
+        this.createDocumentRecords(employeeId, [file], actorAccountId),
       );
     } catch (error) {
       // No row points at the file, so it would never be shown or deleted.
       await this.files.deleteFile(getDocumentKey(employeeId, file.id));
       throw error;
     }
+    return toDocumentDto(await this.employeeDocumentQueries.findDocument(employeeId, file.id));
   }
 
   /** Checks an uploaded file and moves it to the employee's folder, under a new document id. */
-  async keepUpload(employeeId: string, input: CreateDocumentDto): Promise<KeptFile> {
+  async storeUploadedFile(employeeId: string, input: CreateDocumentDto): Promise<StoredFile> {
     const file = await this.files.findFile(input.uploadKey);
     if (file === null) {
       throw new BusinessException(
@@ -139,14 +143,44 @@ export class EmployeeDocumentService {
     };
   }
 
-  async addDocument(
+  /** Checks and moves the uploaded files side by side; stores every file or none. */
+  async storeUploadedFiles(
     employeeId: string,
-    file: KeptFile,
+    inputs: readonly CreateDocumentDto[],
+  ): Promise<StoredFile[]> {
+    const stored: StoredFile[] = [];
+    for (let start = 0; start < inputs.length; start += FILES_AT_ONCE) {
+      const results = await Promise.allSettled(
+        inputs
+          .slice(start, start + FILES_AT_ONCE)
+          .map((input) => this.storeUploadedFile(employeeId, input)),
+      );
+      stored.push(
+        ...results.flatMap((result) => (result.status === 'fulfilled' ? result.value : [])),
+      );
+      const failed = results.find((result) => result.status === 'rejected');
+      if (failed !== undefined) {
+        await this.deleteStoredFiles(employeeId, stored);
+        throw failed.reason;
+      }
+    }
+    return stored;
+  }
+
+  async deleteStoredFiles(
+    employeeId: string,
+    files: readonly { readonly id: string }[],
+  ): Promise<void> {
+    await this.files.deleteFiles(files.map(({ id }) => getDocumentKey(employeeId, id)));
+  }
+
+  async createDocumentRecords(
+    employeeId: string,
+    files: readonly StoredFile[],
     actorAccountId: string | null,
-  ): Promise<EmployeeDocument> {
-    const { id, type, fileName, contentType, sizeBytes } = file;
-    const created = await this.prisma.employeeDocument.create({
-      data: {
+  ): Promise<void> {
+    await this.prisma.employeeDocument.createMany({
+      data: files.map(({ id, type, fileName, contentType, sizeBytes }) => ({
         id,
         employeeId,
         type,
@@ -154,39 +188,47 @@ export class EmployeeDocumentService {
         contentType,
         sizeBytes,
         uploadedByAccountId: actorAccountId,
-      },
+      })),
     });
-    await this.auditLog.record({
-      actorAccountId,
-      action: AuditAction.CREATE,
-      entityType: AuditEntityType.EMPLOYEE_DOCUMENT,
-      entityId: id,
-      employeeId,
-      changes: [
-        { field: 'type', old: null, new: type },
-        { field: 'fileName', old: null, new: fileName },
-      ],
-    });
-    return created;
+    await this.auditLog.recordMany(
+      files.map(({ id, type, fileName }) => ({
+        actorAccountId,
+        action: AuditAction.CREATE,
+        entityType: AuditEntityType.EMPLOYEE_DOCUMENT,
+        entityId: id,
+        employeeId,
+        changes: [
+          { field: 'type', old: null, new: type },
+          { field: 'fileName', old: null, new: fileName },
+        ],
+      })),
+    );
   }
 
-  /** Deletes the row, not the file. */
-  async removeDocument(
-    document: Pick<EmployeeDocument, 'id' | 'employeeId' | 'type' | 'fileName'>,
+  /** Deletes only the database rows; the files stay in S3. */
+  async deleteDocumentRecords(
+    documents: readonly Pick<EmployeeDocument, 'id' | 'employeeId' | 'type' | 'fileName'>[],
     actorAccountId: string | null,
   ): Promise<void> {
-    await this.prisma.employeeDocument.delete({ where: { id: document.id } });
-    await this.auditLog.record({
-      actorAccountId,
-      action: AuditAction.DELETE,
-      entityType: AuditEntityType.EMPLOYEE_DOCUMENT,
-      entityId: document.id,
-      employeeId: document.employeeId,
-      changes: [
-        { field: 'type', old: document.type, new: null },
-        { field: 'fileName', old: document.fileName, new: null },
-      ],
+    const { count } = await this.prisma.employeeDocument.deleteMany({
+      where: { id: { in: documents.map(({ id }) => id) } },
     });
+    if (count < documents.length) {
+      throw new NotFoundException('No such document');
+    }
+    await this.auditLog.recordMany(
+      documents.map(({ id, employeeId, type, fileName }) => ({
+        actorAccountId,
+        action: AuditAction.DELETE,
+        entityType: AuditEntityType.EMPLOYEE_DOCUMENT,
+        entityId: id,
+        employeeId,
+        changes: [
+          { field: 'type', old: type, new: null },
+          { field: 'fileName', old: fileName, new: null },
+        ],
+      })),
+    );
   }
 
   async deleteDocument(employeeId: string, documentId: string, actor: CurrentUser): Promise<void> {
@@ -194,12 +236,12 @@ export class EmployeeDocumentService {
     await this.refuseNotEditable(employeeId, actor);
     const actorAccountId = await findAccountId(this.prisma, actor);
     // The file first: if S3 fails, the document stays and HR tries again. So a profile has a file
-    // only while it has its row, which deleteFilesOf relies on.
+    // only while it has its row, which deleteAllFilesOfEmployees relies on.
     await this.files.deleteFile(getDocumentKey(employeeId, document.id));
-    await this.prisma.transaction(() => this.removeDocument(document, actorAccountId));
+    await this.prisma.transaction(() => this.deleteDocumentRecords([document], actorAccountId));
   }
 
-  async deleteFilesOf(employeeIds: readonly string[]): Promise<void> {
+  async deleteAllFilesOfEmployees(employeeIds: readonly string[]): Promise<void> {
     // A file reaches a profile's folder only together with the row of a document, of a contract or of
     // a profile change request, so a profile without them has no files and needs no call to S3.
     const withFiles = await this.prisma.employee.findMany({

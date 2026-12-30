@@ -8136,7 +8136,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/ProfileChangeRequestDto"
+                      "$ref": "#/components/schemas/ProfileChangeResultDto"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/ResponseMetaDto"
@@ -8162,7 +8162,7 @@
             "bearer": []
           }
         ],
-        "summary": "Ask to change your profile; HR and Managers also their shift, documents and contracts",
+        "summary": "Save your contact details at once and ask to change the rest of your profile; HR and Managers also their shift, documents and contracts",
         "tags": [
           "me"
         ]
@@ -13978,6 +13978,24 @@
           "role"
         ]
       },
+      "ProfileChangeResultDto": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "nullable": true,
+            "description": "Null when every change was saved at once.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileChangeRequestDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ]
+      },
       "ContractFormDto": {
         "type": "object",
         "properties": {
@@ -14202,13 +14220,14 @@
             "$ref": "#/components/schemas/AssignShiftDto"
           },
           "addDocuments": {
-            "maxItems": 10,
+            "maxItems": 100,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CreateDocumentDto"
             }
           },
           "deleteDocumentIds": {
+            "maxItems": 100,
             "description": "Your own documents.",
             "type": "array",
             "items": {

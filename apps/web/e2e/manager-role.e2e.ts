@@ -361,21 +361,16 @@ test.describe('AC-18.10 HR asks to change every field and the shift of their own
 });
 
 test.describe('AC-18.11 documents of HR and Managers change through a request', () => {
-  test.describe('given HR user Lan has an old ID copy and opened the request', () => {
+  test.describe('given HR user Lan has an old ID copy on her profile', () => {
     test.beforeEach(async ({ page }) => {
       await start(page, 'HR');
       api.addDocument(getOwn().id, 'cccd-cu.pdf');
       await page.goto('/profile');
-      await page.getByRole('button', { name: 'Yêu cầu thay đổi' }).first().click();
     });
 
-    test('when she adds a new copy and deletes the old one, then both wait for approval', async ({
-      page,
-    }) => {
-      const request = page.getByRole('dialog').first();
-      await request.getByRole('checkbox', { name: 'Xoá cccd-cu.pdf' }).check();
-      await request.getByRole('button', { name: 'Thêm tài liệu' }).click();
-      const upload = page.getByRole('dialog').last();
+    test('when she uploads a new copy, then it waits for approval', async ({ page }) => {
+      await page.getByRole('button', { name: 'Tải lên tài liệu' }).click();
+      const upload = page.getByRole('dialog');
       await upload.getByRole('combobox', { name: 'Loại tài liệu' }).click();
       await page.getByRole('option', { name: 'Bản sao CCCD' }).click();
       await upload.locator('input[type=file]').setInputFiles({
@@ -383,18 +378,47 @@ test.describe('AC-18.11 documents of HR and Managers change through a request', 
         mimeType: 'application/pdf',
         buffer: Buffer.from('%PDF-1.4 id'),
       });
-      await upload.getByRole('button', { name: 'Thêm', exact: true }).click();
-      await expect(request.getByText('cccd-moi.pdf')).toBeVisible();
-      await request.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+      await upload.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(page.getByText('Đã gửi yêu cầu, đang chờ duyệt.')).toBeVisible();
+      const pending = page.getByRole('region', { name: 'Tài liệu chờ duyệt' });
+      await expect(pending.getByRole('listitem')).toHaveText([/cccd-moi\.pdf/]);
+      expect(api.documents.map(({ fileName }) => fileName)).toEqual(['cccd-cu.pdf']);
+      await expect(page.getByRole('button', { name: 'Tải lên tài liệu' })).toHaveCount(0);
+    });
+
+    test('when she deletes the old copy, then it stays until the approval', async ({ page }) => {
+      await page.getByRole('checkbox', { name: 'Chọn cccd-cu.pdf' }).check();
+      await page.getByRole('button', { name: 'Xoá (1)' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Gửi yêu cầu' }).click();
 
       await expect(page.getByText('Đã gửi yêu cầu, đang chờ duyệt.')).toBeVisible();
       expect(api.changeRequests[0].documents).toMatchObject([
-        { action: 'ADD', type: 'ID_CARD_COPY', fileName: 'cccd-moi.pdf' },
         { action: 'DELETE', fileName: 'cccd-cu.pdf' },
       ]);
-      const pending = page.getByRole('region', { name: 'Tài liệu chờ duyệt' });
-      await expect(pending.getByRole('listitem')).toHaveText([/cccd-moi\.pdf/, /cccd-cu\.pdf/]);
       expect(api.documents.map(({ fileName }) => fileName)).toEqual(['cccd-cu.pdf']);
+    });
+
+    test('when she replaces the old copy, then one request adds and deletes', async ({ page }) => {
+      await page.getByRole('checkbox', { name: 'Chọn cccd-cu.pdf' }).check();
+      await page.getByRole('button', { name: 'Tải lên tài liệu' }).click();
+      const upload = page.getByRole('dialog');
+      await expect(upload.getByText('Xoá 1 tài liệu đã chọn.')).toBeVisible();
+      await upload.getByRole('combobox', { name: 'Loại tài liệu' }).click();
+      await page.getByRole('option', { name: 'Bản sao CCCD' }).click();
+      await upload.locator('input[type=file]').setInputFiles({
+        name: 'cccd-moi.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4 id'),
+      });
+      await upload.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(page.getByText('Đã gửi yêu cầu, đang chờ duyệt.')).toBeVisible();
+      expect(api.changeRequests).toHaveLength(1);
+      expect(api.changeRequests[0].documents).toMatchObject([
+        { action: 'ADD', fileName: 'cccd-moi.pdf' },
+        { action: 'DELETE', fileName: 'cccd-cu.pdf' },
+      ]);
     });
   });
 

@@ -12,7 +12,6 @@ import {
   isUniqueViolation,
   isUniqueViolationOn,
 } from '@api/common/database/prisma-errors';
-import { FileService } from '@api/common/files/file.service';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { JsonLogger } from '@api/common/logging/json-logger';
 import { MailService } from '@api/common/mail/mail.service';
@@ -28,10 +27,10 @@ import {
   type AccountContact,
   AdministrationQueries,
 } from '@api/modules/administration/administration.queries';
-import type { CreateDocumentDto } from './dto/employee-document.dto';
 import type {
   CreateProfileChangeRequestDto,
   ProfileChangeRequestDto,
+  ProfileChangeResultDto,
   RejectProfileChangeRequestDto,
 } from './dto/profile-change-request.dto';
 import { EmployeesErrorCode } from './employees.errors';
@@ -41,6 +40,11 @@ import type {
   ContractChangeInputDto,
 } from '@api/modules/contracts/dto/contract-change.dto';
 import { ContractService, type ProposedProfile } from '@api/modules/contracts/contract.service';
+import {
+  isAllowedForEmployee,
+  refuseMissingIdCard,
+  splitByApproval,
+} from '@api/modules/employees/helpers/change-approval';
 import {
   encryptContractChange,
   getProposedSignedCopy,
@@ -53,7 +57,6 @@ import {
   ENCRYPTED_FIELDS,
   type ProfileChange,
   type ProfileChangeValues,
-  isPersonalField,
   keepChangedDetails,
   listGivenFields,
   maskAuditChanges,
@@ -66,8 +69,7 @@ import {
   type RequestWithDetails,
   findShiftOn,
 } from './profile-change-request.queries';
-import { getDocumentKey } from './employee-document.queries';
-import { EmployeeDocumentService, type KeptFile } from './employee-document.service';
+import { EmployeeDocumentService } from './employee-document.service';
 import { ShiftAssignmentService, refusePastShiftDate } from './shift-assignment.service';
 import { EmployeesQueries } from './employees.queries';
 
@@ -79,7 +81,6 @@ export class ProfileChangeRequestService {
     private readonly auditLog: AuditLogService,
     private readonly mail: MailService,
     private readonly logger: JsonLogger,
-    private readonly files: FileService,
     private readonly administration: AdministrationService,
     private readonly documents: EmployeeDocumentService,
     private readonly shifts: ShiftAssignmentService,
@@ -92,7 +93,7 @@ export class ProfileChangeRequestService {
   async submitRequest(
     input: CreateProfileChangeRequestDto,
     user: CurrentUser,
-  ): Promise<ProfileChangeRequestDto> {
+  ): Promise<ProfileChangeResultDto> {
     const employeeId = await this.profileChangeRequestQueries.requireOwnEmployeeId(user);
     const employee = await this.prisma.employee.findUniqueOrThrow({
       where: { id: employeeId },
@@ -101,31 +102,47 @@ export class ProfileChangeRequestService {
     const current = this.profileChangeRequestQueries.readCurrent(employee);
     const { shift, addDocuments = [], deleteDocumentIds = [], contractChange } = input;
     const { priorDefiniteTerms, ...given } = input;
-    const change = keepChangedDetails(current, {
-      ...given,
-      priorDefiniteTerms: priorDefiniteTerms?.toString(),
-    });
+    const { atOnce, toApprove: change } = splitByApproval(
+      keepChangedDetails(current, {
+        ...given,
+        priorDefiniteTerms: priorDefiniteTerms?.toString(),
+      }),
+    );
     if (
       shift !== undefined &&
       findShiftOn(employee, shift.effectiveFrom)?.shiftId !== shift.shiftId
     ) {
       Object.assign(change, { shiftId: shift.shiftId, shiftEffectiveFrom: shift.effectiveFrom });
     }
-    const changesDocuments = addDocuments.length + deleteDocumentIds.length > 0;
-    const onlyPersonal = listGivenFields(change).every((field) => isPersonalField(field));
-    const changesPapers = changesDocuments || contractChange !== undefined;
-    if (!hasHrPermissions(user.role) && (changesPapers || !onlyPersonal)) {
+    if (
+      !hasHrPermissions(user.role) &&
+      (deleteDocumentIds.length > 0 ||
+        contractChange !== undefined ||
+        !isAllowedForEmployee(change, addDocuments))
+    ) {
       throw new BusinessException(
         EmployeesErrorCode.CHANGE_REQUEST_FIELD_NOT_ALLOWED,
         'An Employee asks to change only their personal details',
       );
     }
-    if (Object.keys(change).length === 0 && !changesPapers) {
+    const savesAtOnce = Object.keys(atOnce).length > 0;
+    const needsApproval =
+      Object.keys(change).length + addDocuments.length + deleteDocumentIds.length > 0 ||
+      contractChange !== undefined;
+    if (!needsApproval && !savesAtOnce) {
       throw new BusinessException(
         EmployeesErrorCode.CHANGE_REQUEST_EMPTY,
         'The request changes nothing',
       );
     }
+    if (!needsApproval) {
+      const actorAccountId = await findAccountId(this.prisma, user);
+      await this.prisma.transaction(() =>
+        this.applyChange(employeeId, current, atOnce, {}, actorAccountId),
+      );
+      return { request: null };
+    }
+    refuseMissingIdCard(change, addDocuments);
     // Refuses dates that do not fit, before a Manager decides.
     this.toHistoryColumns(employee, current, change);
     if (change.shiftEffectiveFrom !== undefined && change.shiftEffectiveFrom !== null) {
@@ -145,10 +162,10 @@ export class ProfileChangeRequestService {
     await this.employeesQueries.checkWorkFields(employeeId, change);
     const deleted = await this.findOwnDocuments(employeeId, deleteDocumentIds);
     const actorAccountId = await findAccountId(this.prisma, user);
-    const added = await this.keepUploads(employeeId, addDocuments);
+    const added = await this.documents.storeUploadedFiles(employeeId, addDocuments);
     const ownChange = await this.prepareContractChange(employeeId, contractChange, change).catch(
       async (error: unknown) => {
-        await this.deleteFiles(employeeId, added);
+        await this.documents.deleteStoredFiles(employeeId, added);
         throw error;
       },
     );
@@ -159,17 +176,19 @@ export class ProfileChangeRequestService {
             employeeId,
             proposedValues: this.toStoredValues(change, ownChange),
             documents: {
-              create: [
-                ...added.map((file) => ({ ...file, action: ProfileChangeDocumentAction.ADD })),
-                ...deleted.map(({ id, type, fileName, contentType, sizeBytes }) => ({
-                  action: ProfileChangeDocumentAction.DELETE,
-                  documentId: id,
-                  type,
-                  fileName,
-                  contentType,
-                  sizeBytes,
-                })),
-              ],
+              createMany: {
+                data: [
+                  ...added.map((file) => ({ ...file, action: ProfileChangeDocumentAction.ADD })),
+                  ...deleted.map(({ id, type, fileName, contentType, sizeBytes }) => ({
+                    action: ProfileChangeDocumentAction.DELETE,
+                    documentId: id,
+                    type,
+                    fileName,
+                    contentType,
+                    sizeBytes,
+                  })),
+                ],
+              },
             },
           },
           include: WITH_DETAILS,
@@ -190,11 +209,14 @@ export class ProfileChangeRequestService {
             ...deleted.map(({ fileName }) => ({ field: 'document', old: fileName, new: null })),
           ],
         });
+        if (savesAtOnce) {
+          await this.applyChange(employeeId, current, atOnce, {}, actorAccountId);
+        }
         return created;
       })
       .catch(async (error: unknown) => {
         // No request points at the files, so they would never be shown or deleted.
-        await this.deleteFiles(employeeId, added);
+        await this.documents.deleteStoredFiles(employeeId, added);
         await this.deleteProposedSignedCopy(employeeId, ownChange);
         // Another submit by the same employee won the race (the partial unique index).
         if (isUniqueViolation(error)) {
@@ -205,7 +227,9 @@ export class ProfileChangeRequestService {
         }
         throw error;
       });
-    return this.profileChangeRequestQueries.toProfileChangeRequestDto(request, false);
+    return {
+      request: await this.profileChangeRequestQueries.toProfileChangeRequestDto(request, false),
+    };
   }
 
   async cancelRequest(id: string, user: CurrentUser): Promise<ProfileChangeRequestDto> {
@@ -279,14 +303,12 @@ export class ProfileChangeRequestService {
         if (contractChange !== null) {
           await this.contracts.applyChange(request.employeeId, contractChange, approver.accountId);
         }
-        for (const document of request.documents) {
-          if (document.action === ProfileChangeDocumentAction.ADD) {
-            await this.documents.addDocument(request.employeeId, document, approver.accountId);
-          }
-        }
-        for (const document of deleted) {
-          await this.documents.removeDocument(document, approver.accountId);
-        }
+        await this.documents.createDocumentRecords(
+          request.employeeId,
+          request.documents.filter(({ action }) => action === ProfileChangeDocumentAction.ADD),
+          approver.accountId,
+        );
+        await this.documents.deleteDocumentRecords(deleted, approver.accountId);
         await this.recordStatusChange(request, updated, approver.accountId, [
           { field: 'selfApproved', old: false, new: selfApproved },
         ]);
@@ -414,32 +436,6 @@ export class ProfileChangeRequestService {
     return documents;
   }
 
-  /** Keeps every file or none. */
-  private async keepUploads(
-    employeeId: string,
-    inputs: readonly CreateDocumentDto[],
-  ): Promise<KeptFile[]> {
-    const kept: KeptFile[] = [];
-    try {
-      for (const input of inputs) {
-        kept.push(await this.documents.keepUpload(employeeId, input));
-      }
-    } catch (error) {
-      await this.deleteFiles(employeeId, kept);
-      throw error;
-    }
-    return kept;
-  }
-
-  private async deleteFiles(
-    employeeId: string,
-    files: readonly { readonly id: string }[],
-  ): Promise<void> {
-    for (const { id } of files) {
-      await this.files.deleteFile(getDocumentKey(employeeId, id));
-    }
-  }
-
   /** Keeps the signed copy and checks the change now, though a Manager decides only later. */
   private async prepareContractChange(
     employeeId: string,
@@ -494,7 +490,7 @@ export class ProfileChangeRequestService {
       .filter((document) => document.action === action)
       .map((document) => ({ id: document.documentId ?? document.id }));
     try {
-      await this.deleteFiles(request.employeeId, files);
+      await this.documents.deleteStoredFiles(request.employeeId, files);
       if (signedCopyFileId !== null) {
         await this.contracts.deleteSignedCopyFile(request.employeeId, signedCopyFileId);
       }

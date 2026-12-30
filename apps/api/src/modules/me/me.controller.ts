@@ -50,6 +50,7 @@ import {
   CreateProfileChangeRequestDto,
   ListProfileChangeRequestsQueryDto,
   ProfileChangeRequestDto,
+  ProfileChangeResultDto,
 } from '@api/modules/employees/dto/profile-change-request.dto';
 import { ProfileChangeRequestService } from '@api/modules/employees/profile-change-request.service';
 import {
@@ -191,7 +192,7 @@ export class MeController {
   }
 
   @Post('document-uploads')
-  @Roles(ROLES.HR, ROLES.MANAGER)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get a 5-minute form to upload a document for your change request' })
   @ApiCreatedEnvelope(DocumentUploadDto)
   createOwnUpload(
@@ -216,18 +217,18 @@ export class MeController {
   @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({
     summary:
-      'Ask to change your profile; HR and Managers also their shift, documents and contracts',
+      'Save your contact details at once and ask to change the rest of your profile; HR and Managers also their shift, documents and contracts',
   })
-  @ApiCreatedEnvelope(ProfileChangeRequestDto)
+  @ApiCreatedEnvelope(ProfileChangeResultDto)
   submitRequest(
     @Body() body: CreateProfileChangeRequestDto,
     @LoggedInUser() user: CurrentUser,
-  ): Promise<ProfileChangeRequestDto> {
+  ): Promise<ProfileChangeResultDto> {
     return this.profileChanges.submitRequest(body, user);
   }
 
   @Get('profile-change-requests/:id/documents/:documentId/download-url')
-  @Roles(ROLES.HR, ROLES.MANAGER)
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
   @ApiOperation({ summary: 'Get a 5-minute link to a document of your pending request' })
   @ApiOkEnvelope(DownloadLinkDto)
   getOwnRequestDocumentLink(

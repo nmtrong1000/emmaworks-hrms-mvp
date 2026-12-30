@@ -32,6 +32,7 @@ import { EmployeeDocuments } from '@app/features/employees/components/employee-d
 import {
   ProfileChangeDialog,
   type ProfileChangeDialogData,
+  type ProfileChangeOutcome,
   type WorkChoices,
 } from '@app/features/employees/components/profile-change-dialog';
 import { ProfileValue } from '@app/features/employees/components/profile-value';
@@ -43,6 +44,12 @@ import type {
   ProposedDocument,
 } from '@app/features/employees/models/profile-change-request';
 import { DocumentsStore } from '@app/features/employees/services/documents-store';
+
+const OUTCOME_KEYS: Readonly<Record<ProfileChangeOutcome, string>> = {
+  saved: 'employees.form.saved',
+  submitted: 'employees.profile.submitted',
+  savedAndSubmitted: 'employees.profile.savedAndSubmitted',
+};
 
 type ProfileState =
   | { readonly kind: 'loading' }
@@ -79,7 +86,7 @@ export class ProfilePage {
   private readonly departments = inject(DepartmentsStore);
   private readonly positions = inject(PositionsStore);
   private readonly shifts = inject(ShiftsStore);
-  private readonly isHr = hasHrPermissions(inject(AuthService).user()?.role);
+  protected readonly isHr = hasHrPermissions(inject(AuthService).user()?.role);
   protected readonly documents = inject(DocumentsSection);
 
   protected readonly busy = signal(false);
@@ -108,24 +115,33 @@ export class ProfilePage {
     this.pending()?.changes.find(({ field }) => field === 'shiftId'),
   );
 
+  constructor() {
+    this.documents.requested.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.reload();
+    });
+  }
+
   protected requestChange(profile: Employee): void {
     this.errorKey.set(null);
     this.loadWorkChoices()
       .pipe(
         switchMap((work) =>
           this.dialog
-            .open<ProfileChangeDialog, ProfileChangeDialogData, ProfileChangeRequest>(
+            .open<ProfileChangeDialog, ProfileChangeDialogData, ProfileChangeOutcome>(
               ProfileChangeDialog,
-              createDialogConfig<ProfileChangeDialogData>({ profile, work }, this.injector),
+              createDialogConfig<ProfileChangeDialogData>(
+                { profile, work, hasPending: this.pending() !== null },
+                this.injector,
+              ),
             )
             .afterClosed(),
         ),
-        filter((request) => request !== undefined),
+        filter((outcome) => outcome !== undefined),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: () => {
-          this.notifier.show('employees.profile.submitted');
+        next: (outcome) => {
+          this.notifier.show(OUTCOME_KEYS[outcome]);
           this.reload();
         },
         error: (error: unknown) => {
@@ -199,16 +215,12 @@ export class ProfilePage {
       return of(null);
     }
     return forkJoin([this.departments.load(), this.positions.load(), this.shifts.load()]).pipe(
-      map(() => {
-        const documents = this.documents.state();
-        return {
-          departments: this.departments.items(),
-          positions: this.positions.items(),
-          shifts: this.shifts.items(),
-          documents: documents.kind === 'loaded' ? documents.items : [],
-          today: getCompanyToday(),
-        };
-      }),
+      map(() => ({
+        departments: this.departments.items(),
+        positions: this.positions.items(),
+        shifts: this.shifts.items(),
+        today: getCompanyToday(),
+      })),
     );
   }
 

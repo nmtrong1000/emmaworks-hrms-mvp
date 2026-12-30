@@ -220,6 +220,12 @@ export class FakeFileService extends FileService {
     return Promise.resolve(`https://documents.s3.ap-southeast-1.amazonaws.com/${key}?${query}`);
   }
 
+  async deleteFiles(keys: readonly string[]): Promise<void> {
+    for (const key of keys) {
+      await this.deleteFile(key);
+    }
+  }
+
   failNextDelete = false;
 
   deleteFile(key: string): Promise<void> {

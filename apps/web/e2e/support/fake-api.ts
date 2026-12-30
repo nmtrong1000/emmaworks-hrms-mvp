@@ -1381,12 +1381,18 @@ export class FakeApi {
       );
     }
     if (id === undefined) {
+      const { phone = own.phone, address = own.address, ...toApprove } = body as Partial<Employee>;
+      if (Object.keys(toApprove).length === 0) {
+        Object.assign(own, { phone, address });
+        return ok(route, { request: null }, 201);
+      }
       if (
         this.changeRequests.some((item) => item.employeeId === own.id && item.status === 'PENDING')
       ) {
         return fail(route, 422, 'EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS');
       }
-      return ok(route, this.createChangeRequest(own, body), 201);
+      Object.assign(own, { phone, address });
+      return ok(route, { request: this.createChangeRequest(own, toApprove) }, 201);
     }
     const request = this.changeRequests.find((item) => item.id === id);
     if (request === undefined) {

@@ -16,6 +16,9 @@ import { APP_CONFIG, type AppConfig } from '@api/common/config/app-config';
 
 export const LINK_VALID_SECONDS = 5 * 60;
 
+/** The most files S3 deletes in one call. */
+const DELETE_BATCH_SIZE = 1000;
+
 export interface UploadForm {
   readonly url: string;
   readonly fields: Readonly<Record<string, string>>;
@@ -47,6 +50,7 @@ export abstract class FileService {
   abstract moveFile(from: string, to: string): Promise<void>;
   abstract createDownloadUrl(key: string, fileName: string): Promise<string>;
   abstract deleteFile(key: string): Promise<void>;
+  abstract deleteFiles(keys: readonly string[]): Promise<void>;
   abstract deleteFolder(prefix: string): Promise<void>;
 }
 
@@ -132,6 +136,24 @@ export class S3FileService extends FileService {
     await this.client.send(
       new DeleteObjectCommand({ Bucket: this.config.documentsBucket, Key: key }),
     );
+  }
+
+  async deleteFiles(keys: readonly string[]): Promise<void> {
+    for (let start = 0; start < keys.length; start += DELETE_BATCH_SIZE) {
+      const { Errors = [] } = await this.client.send(
+        new DeleteObjectsCommand({
+          Bucket: this.config.documentsBucket,
+          Delete: {
+            Objects: keys.slice(start, start + DELETE_BATCH_SIZE).map((Key) => ({ Key })),
+            Quiet: true,
+          },
+        }),
+      );
+      // S3 answers 200 even when it could not delete some of the files.
+      if (Errors.length > 0) {
+        throw new Error(`S3 did not delete ${Errors.length} files: ${Errors[0].Code ?? 'unknown'}`);
+      }
+    }
   }
 
   async deleteFolder(prefix: string): Promise<void> {

@@ -348,7 +348,8 @@ describe('AC-14.13 a change of one’s own contract waits for a Manager', () => 
   }
 
   async function submitted(actor: Actor, contractChange: object): Promise<ChangeRequest> {
-    return readData<ChangeRequest>(await submit(actor, { contractChange }).expect(201));
+    const response = await submit(actor, { contractChange }).expect(201);
+    return readData<{ request: ChangeRequest }>(response).request;
   }
 
   function decide(id: string, action: 'approve' | 'reject') {
@@ -610,7 +611,9 @@ describe('AC-14.13 a change of one’s own contract waits for a Manager', () => 
         priorDefiniteTerms: 1,
         contractChange: { action: 'ADD_CONTRACT', contract: DEFINITE },
       }).expect(201);
-      await decide(readData<ChangeRequest>(response).id, 'approve').expect(200);
+      await decide(readData<{ request: ChangeRequest }>(response).request.id, 'approve').expect(
+        200,
+      );
       world.setNow('2027-03-05T03:00:00.000Z');
 
       expect(await getProfile(lanId, hung)).toMatchObject({

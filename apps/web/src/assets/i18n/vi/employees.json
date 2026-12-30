@@ -92,10 +92,18 @@
       "uploadTitle": "Tải lên tài liệu",
       "uploaded": "Đã tải lên tài liệu.",
       "deleted": "Đã xoá tài liệu.",
-      "deleteTitle": "Xoá tài liệu {name}?",
-      "deleteConfirm": "Tệp sẽ bị xoá hẳn.",
+      "deleteTitle": "Xoá {count} tài liệu?",
+      "deleteConfirm": "Các tệp sẽ bị xoá hẳn.",
+      "deleteOwnConfirm": "Các tệp bị xoá khi yêu cầu được duyệt.",
       "addedOn": "Ngày thêm",
-      "size": "Dung lượng"
+      "size": "Dung lượng",
+      "selectAll": "Chọn tất cả",
+      "select": "Chọn {name}",
+      "deleteSelected": "Xoá ({count})",
+      "removeFile": "Bỏ {name}",
+      "deletesToo": "Xoá {count} tài liệu đã chọn.",
+      "showAll": "Xem tất cả ({count})",
+      "tooMany": "Mỗi yêu cầu thêm hoặc xoá tối đa 100 tài liệu."
     },
     "contracts": {
       "title": "Hợp đồng",
@@ -191,9 +199,9 @@
       "noProfile": "Tài khoản của bạn chưa gắn với hồ sơ nhân viên.",
       "requestChange": "Yêu cầu thay đổi",
       "requestTitle": "Yêu cầu thay đổi thông tin",
-      "requestHint": "Sửa những thông tin cần đổi. Hồ sơ chỉ được cập nhật sau khi yêu cầu được duyệt.",
       "submit": "Gửi yêu cầu",
       "submitted": "Đã gửi yêu cầu, đang chờ duyệt.",
+      "savedAndSubmitted": "Đã lưu hồ sơ. Các thay đổi còn lại đang chờ duyệt.",
       "pendingNotice": "Bạn có một yêu cầu thay đổi đang chờ duyệt.",
       "pending": "Chờ duyệt",
       "cancelRequest": "Huỷ yêu cầu",
@@ -205,12 +213,14 @@
       "work": "Công việc",
       "personal": "Thông tin cá nhân",
       "keepShift": "Giữ ca hiện tại",
-      "addDocument": "Thêm tài liệu",
-      "documentsHint": "Đánh dấu tài liệu cần xoá hoặc thêm tài liệu mới.",
       "pendingDocuments": "Tài liệu chờ duyệt",
-      "shiftFrom": "{name} từ {date}",
-      "removeAdded": "Bỏ {name}",
-      "deleteDocument": "Xoá {name}"
+      "shiftFrom": "{name} từ {date}"
+    },
+    "proofs": {
+      "idFront": "Mặt trước CCCD",
+      "idBack": "Mặt sau CCCD",
+      "fileHint": "PDF, JPG, PNG, tối đa 10 MB",
+      "fileType": "Chỉ nhận tệp PDF, JPG, PNG."
     },
     "approvals": {
       "empty": "Không có yêu cầu nào",

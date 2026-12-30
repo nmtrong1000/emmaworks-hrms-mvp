@@ -1,5 +1,5 @@
 ---
-version: 17
+version: 18
 status: active
 date: 2026-12-29
 ---
@@ -54,7 +54,7 @@ Rules:
   - An HR user's request is approved by a Manager only. No HR user approves a request of their own or of another HR user.
   - A Manager approves any request, their own included; only a Manager approves the request of a Manager. The audit log marks a Manager's approval of their own request as self-approved.
   - The approver sees the same request details whatever their role.
-- **Own data:** an HR user or a Manager never changes their own data directly. Every change is a request with the new values: employee record, shift, documents, attendance, contracts and appendices, number of dependants, insurance salary, added items and other deductions.
+- **Own data:** an HR user or a Manager never changes their own data directly, except their phone and address. Every other change is a request with the new values: employee record, shift, documents, attendance, contracts and appendices, number of dependants, insurance salary, added items and other deductions.
   - The change applies when the request is approved, by the approval rules above: an HR user's by a Manager, a Manager's by any Manager, themselves included.
   - **Data of others:** an HR user changes directly only the data of Employees, never that of another HR user or of a Manager. A Manager changes the data of Employees and HR users directly.
 - **Opening leave balance and started leave:** these are never requests. An HR user enters the opening leave balance and cancels approved leave after its start date only for Employees; a Manager does it for anyone, themselves included. The audit log records who did it.
@@ -77,7 +77,12 @@ Rules:
 - **Scan from file:** HR fills the employee form from the national ID card or a degree instead of typing each field (5.10).
 - Departments and positions, set by Admin.
 - Upload documents to the profile (ID copy, degrees). Signed copies of contracts belong to Contracts. The employee can view and download their own documents but cannot change them.
-- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user or a Manager can propose every field of their own profile, their shift and their documents.
+- **Changing one's own profile:**
+  - Phone and address are saved at once, without approval, also while a request waits. The audit log records the change.
+  - Date of birth, gender and the national ID (number, issue date, issue place) change through a profile change request with a picture of both sides of the card.
+  - The bank account changes through a profile change request, without a file.
+  - Employee code, full name, work email, department, position, shift and start date: an Employee cannot ask to change them. An HR user or a Manager can, and can also ask to change their documents; no picture is needed.
+- **Profile change request:** HR compares the new values with the files, then approves (the change is applied at once and the files are kept in the employee's documents) or rejects it with a reason (the files are deleted). An employee has one waiting request at a time; one request can add and delete many documents.
 
 ### 4.2 Attendance
 - Check in / check out from the web, from any location.
@@ -315,6 +320,12 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 18 — 2026-12-29
+
+- **Own profile:** phone and address are saved at once, without approval, for HR users and Managers too. A change of the ID card details needs pictures of both sides of the card.
+- **Bank account:** a change needs approval but no file. Reason: any picture can be uploaded, so it proves nothing.
+- **Documents:** one request can add and delete many documents.
 
 ### Version 17 — 2026-12-29
 

@@ -92,10 +92,18 @@
       "uploadTitle": "Upload document",
       "uploaded": "Document uploaded.",
       "deleted": "Document deleted.",
-      "deleteTitle": "Delete document {name}?",
-      "deleteConfirm": "The file will be deleted for good.",
+      "deleteTitle": "Delete the selected documents ({count})?",
+      "deleteConfirm": "The files will be deleted for good.",
+      "deleteOwnConfirm": "The files are deleted once the request is approved.",
       "addedOn": "Added on",
-      "size": "Size"
+      "size": "Size",
+      "selectAll": "Select all",
+      "select": "Select {name}",
+      "deleteSelected": "Delete ({count})",
+      "removeFile": "Remove {name}",
+      "deletesToo": "Selected documents to delete: {count}.",
+      "showAll": "Show all ({count})",
+      "tooMany": "One request adds or deletes at most 100 documents."
     },
     "contracts": {
       "title": "Contracts",
@@ -191,9 +199,9 @@
       "noProfile": "Your account is not linked to an employee profile.",
       "requestChange": "Request a change",
       "requestTitle": "Request a change to your details",
-      "requestHint": "Change the details that are wrong. Your profile changes once the request is approved.",
       "submit": "Send request",
       "submitted": "Request sent, waiting for approval.",
+      "savedAndSubmitted": "Profile saved. The other changes are waiting for approval.",
       "pendingNotice": "You have a change request waiting for approval.",
       "pending": "Pending",
       "cancelRequest": "Cancel request",
@@ -205,12 +213,14 @@
       "work": "Work",
       "personal": "Personal details",
       "keepShift": "Keep the current shift",
-      "addDocument": "Add document",
-      "documentsHint": "Tick the documents to delete, or add new ones.",
       "pendingDocuments": "Documents waiting for approval",
-      "shiftFrom": "{name} from {date}",
-      "removeAdded": "Remove {name}",
-      "deleteDocument": "Delete {name}"
+      "shiftFrom": "{name} from {date}"
+    },
+    "proofs": {
+      "idFront": "Front of the ID card",
+      "idBack": "Back of the ID card",
+      "fileHint": "PDF, JPG or PNG, up to 10 MB",
+      "fileType": "PDF, JPG or PNG only."
     },
     "approvals": {
       "empty": "No requests",
