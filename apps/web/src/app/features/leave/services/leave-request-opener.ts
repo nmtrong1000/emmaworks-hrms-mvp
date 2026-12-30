@@ -2,6 +2,7 @@ import { Injectable, type Injector, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { type Observable, filter, forkJoin, map, switchMap, tap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
+import { REQUEST_STATUSES } from '@app/core/api/enums';
 import { getCompanyToday } from '@app/core/i18n/date-format';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import {
@@ -36,9 +37,13 @@ export class LeaveRequestOpener {
           .afterClosed();
       }),
       filter((sent) => sent !== undefined),
-      tap(({ fileSaved }) => {
+      tap(({ status, fileSaved }) => {
         if (fileSaved) {
-          this.notifier.show('leave.request.sent');
+          this.notifier.show(
+            status === REQUEST_STATUSES.APPROVED
+              ? 'leave.request.autoApproved'
+              : 'leave.request.sent',
+          );
         } else {
           this.notifier.showError('leave.request.sentWithoutFile');
         }

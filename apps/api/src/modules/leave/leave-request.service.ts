@@ -130,6 +130,8 @@ export class LeaveRequestService {
       );
     }
     const approver = await getApprover(this.prisma, user);
+    // A past day waits for HR, so a request sent afterwards does not remove an absence by itself.
+    const autoApproved = type.isAnnual && period.startDate >= today;
     const saved = await this.prisma.transaction(async () => {
       // One leave change per employee at a time, so two cannot both pass the balance check.
       await takeLock(this.prisma, LockArea.LEAVE, profile.id);
@@ -161,6 +163,7 @@ export class LeaveRequestService {
           endDate: parseDay(period.endDate),
           endHalf: period.endHalf,
           reason,
+          ...(autoApproved ? { status: LeaveRequestStatus.APPROVED, decidedAt: new Date() } : {}),
         },
       });
       const thisYear = getYear(today);
@@ -188,6 +191,7 @@ export class LeaveRequestService {
           { field: 'endDate', old: null, new: period.endDate },
           { field: 'endHalf', old: null, new: period.endHalf },
           { field: 'reason', old: null, new: request.reason },
+          ...(autoApproved ? [{ field: 'autoApproved', old: null, new: true }] : []),
         ],
       });
       return request;

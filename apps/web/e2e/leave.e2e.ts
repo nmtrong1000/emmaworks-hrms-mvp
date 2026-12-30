@@ -14,6 +14,7 @@ const TUESDAY = '2027-03-16';
 async function start(page: Page, user: FakeUser, role: 'HR' | 'EMPLOYEE'): Promise<void> {
   await page.clock.install({ time: NOW });
   api = new FakeApi();
+  api.companyToday = TODAY;
   const own = api.addEmployee({ code: 'NV900', fullName: 'Trần Thị Chi', workEmail: user.email });
   api.ownEmployeeId = own.id;
   api.addAccount(user.email, role, own.id);
@@ -81,18 +82,19 @@ test.describe('AC-7.05 an employee requests leave and follows it', () => {
       ).toBeVisible();
     });
 
-    test('when the employee sends Monday afternoon to Tuesday, then it shows as pending', async ({
+    test('when the employee sends Monday afternoon to Tuesday, then it is approved automatically', async ({
       page,
       isMobile,
     }) => {
       await fillMondayAfternoonToTuesday(page);
       await page.getByRole('dialog').getByRole('button', { name: 'Gửi yêu cầu' }).click();
 
-      await expect(page.getByText('Đã gửi yêu cầu nghỉ phép.')).toBeVisible();
+      await expect(page.getByText('Yêu cầu nghỉ phép đã được duyệt.')).toBeVisible();
       const record = getRecord(page, isMobile, 'Việc gia đình');
       await expect(record).toContainText('Phép năm');
       await expect(record).toContainText('1,5 ngày');
-      await expect(record.getByText('Chờ duyệt', { exact: true }).first()).toBeVisible();
+      await expect(record.getByText('Đã duyệt', { exact: true }).first()).toBeVisible();
+      await expect(record).toContainText('Tự động duyệt');
       expect(api.leaveRequests[0]).toMatchObject({
         startDate: MONDAY,
         startHalf: 'AFTERNOON',

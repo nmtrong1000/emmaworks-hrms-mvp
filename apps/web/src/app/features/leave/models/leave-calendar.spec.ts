@@ -70,7 +70,7 @@ function build(
   birthdays: CalendarMonth['birthdays'] = [],
 ): readonly CalendarWeek[] {
   const month = createMonth(leaves, birthdays);
-  return buildWeeks(month, listEvents(month));
+  return buildWeeks(month, listEvents(month), []);
 }
 
 function describeBars(week: CalendarWeek): string[] {
@@ -315,6 +315,35 @@ describe('findRequestObstacle', () => {
 
     expect(findRequestObstacle(cell, today)).toBe(expected);
   });
+
+  const MORNING_8 = ['2027-09-08', 'MORNING', '2027-09-08', 'MORNING'] as const;
+  const AFTERNOON_8 = ['2027-09-08', 'AFTERNOON', '2027-09-08', 'AFTERNOON'] as const;
+  const FROM_AFTERNOON_8_TO_10 = ['2027-09-08', 'AFTERNOON', '2027-09-10', 'AFTERNOON'] as const;
+
+  it.each([
+    ['the whole day', '2027-09-08', [['2027-09-08', 'MORNING', '2027-09-08', 'AFTERNOON']], true],
+    ['its morning', '2027-09-08', [MORNING_8], false],
+    ['its afternoon', '2027-09-08', [AFTERNOON_8], false],
+    ['both halves apart', '2027-09-08', [MORNING_8, AFTERNOON_8], true],
+    ['the afternoon to the 10th', '2027-09-08', [FROM_AFTERNOON_8_TO_10], false],
+    ['days around it', '2027-09-09', [FROM_AFTERNOON_8_TO_10], true],
+    ['another day', '2027-09-13', [FROM_AFTERNOON_8_TO_10], false],
+  ] as const)(
+    'when the user asked for %s, then %s is requested: %s',
+    (_what, date, own, isTaken) => {
+      const month = createMonth([]);
+      const ownLeave = own.map(([startDate, startHalf, endDate, endHalf]) => ({
+        startDate,
+        startHalf,
+        endDate,
+        endHalf,
+      }));
+      const cell = findCell(buildWeeks(month, [], ownLeave), date);
+      if (cell === undefined) throw new Error(`No day ${date}`);
+
+      expect(findRequestObstacle(cell, '2027-09-08')).toBe(isTaken ? 'alreadyRequested' : null);
+    },
+  );
 });
 
 describe('findLeaveProgress', () => {

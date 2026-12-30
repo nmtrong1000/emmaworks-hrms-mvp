@@ -10,6 +10,7 @@ const NOW = new Date('2027-09-08T09:00:00+07:00');
 async function start(page: Page, user: FakeUser, role: 'HR' | 'EMPLOYEE'): Promise<void> {
   await page.clock.install({ time: NOW });
   api = new FakeApi();
+  api.companyToday = '2027-09-08';
   const own = api.addEmployee({ code: 'NV900', fullName: 'Trần Thị Mai', workEmail: user.email });
   api.ownEmployeeId = own.id;
   api.addAccount(user.email, role, own.id);
@@ -467,6 +468,22 @@ test.describe('leave is requested from a day', () => {
 
       const form = page.getByRole('dialog', { name: 'Gửi yêu cầu nghỉ' });
       await expect(form.getByRole('textbox', { name: /^Ngày/ })).toHaveValue('2027-09-14');
+    });
+
+    test('when the user asks for annual leave on 2027-09-14, then the calendar shows it and does not offer the day again', async ({
+      page,
+    }) => {
+      await page.getByRole('button', { name: '2027-09-14, 0 sự kiện' }).click();
+      await page.getByRole('button', { name: 'Gửi yêu cầu nghỉ' }).click();
+      const form = page.getByRole('dialog', { name: 'Gửi yêu cầu nghỉ' });
+      await form.getByLabel('Lý do').fill('Việc gia đình');
+      await form.getByRole('button', { name: 'Gửi yêu cầu' }).click();
+
+      await expect(page.getByText('Yêu cầu nghỉ phép đã được duyệt.')).toBeVisible();
+      await page.getByRole('button', { name: '2027-09-14, 1 sự kiện' }).click();
+      const card = page.getByRole('dialog', { name: '2027-09-14' });
+      await expect(card.getByText('Trần Thị Mai')).toBeVisible();
+      await expect(card.getByRole('button', { name: 'Gửi yêu cầu nghỉ' })).toHaveCount(0);
     });
 
     test('when the user asks for leave on a past day, then the request is sent', async ({

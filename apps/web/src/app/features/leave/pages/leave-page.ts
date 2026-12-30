@@ -104,6 +104,7 @@ export class LeavePage {
 
   protected readonly entitlementStatuses = ENTITLEMENT_STATUSES;
   protected readonly statusTone = LEAVE_STATUS_TONE;
+  protected readonly statuses = REQUEST_STATUSES;
 
   protected readonly table = createTable({
     name: 'own-leave',

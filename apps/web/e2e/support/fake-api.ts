@@ -263,6 +263,8 @@ export class FakeApi {
     asOf: null,
   };
   today: AttendanceDay | null = null;
+  /** The day of the page clock. From it on, annual leave is approved as it is sent. */
+  companyToday: string | null = null;
   readonly uploadedFiles = new Map<string, number>();
   ownEmployeeId: string | null = null;
   viewerRole: Role = 'HR';
@@ -1545,7 +1547,7 @@ export class FakeApi {
     own?: Employee,
   ): Promise<void> {
     if (method === 'GET') {
-      const status = url.searchParams.get('status');
+      const statuses = url.searchParams.getAll('status');
       const employeeId = url.searchParams.get('employeeId');
       const from = url.searchParams.get('from');
       const to = url.searchParams.get('to');
@@ -1553,7 +1555,7 @@ export class FakeApi {
         route,
         this.leaveRequests.filter(
           (item) =>
-            (status === null || item.status === status) &&
+            (statuses.length === 0 || statuses.includes(item.status)) &&
             (employeeId === null || item.employeeId === employeeId) &&
             (from === null || item.endDate >= from) &&
             (to === null || item.startDate <= to) &&
@@ -1565,7 +1567,17 @@ export class FakeApi {
       const fields = body as Omit<Parameters<FakeApi['addLeaveRequest']>[1], 'reason'> & {
         reason?: string;
       };
-      return ok(route, this.addLeaveRequest(own, { ...fields, reason: fields.reason ?? '' }), 201);
+      const request = this.addLeaveRequest(own, { ...fields, reason: fields.reason ?? '' });
+      if (
+        request.leaveTypeId === this.leaveTypes[0].id &&
+        this.companyToday !== null &&
+        request.startDate >= this.companyToday
+      ) {
+        request.status = 'APPROVED';
+        request.canDecide = false;
+        request.history.splice(0, 1, { ...request.history[0], status: 'APPROVED', byName: null });
+      }
+      return ok(route, request, 201);
     }
     const request = this.leaveRequests.find((item) => item.id === id);
     if (request === undefined) {

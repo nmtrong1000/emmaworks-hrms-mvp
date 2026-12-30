@@ -27,6 +27,7 @@
       "title": "Request leave",
       "send": "Send request",
       "sent": "Leave request sent.",
+      "autoApproved": "Leave request approved.",
       "length": "Leave length",
       "lengths": {
         "HALF": "Half day",
@@ -85,6 +86,7 @@
       "emptyMine": "You have no leave requests yet",
       "emptyMineHint": "Requests you send appear here with their status.",
       "rejectionReason": "Rejected: {reason}",
+      "autoApproved": "Approved automatically",
       "empty": "No leave requests",
       "emptyReview": "No requests are waiting for you.",
       "confirmMessage": "{name}: {type}, {period}.",

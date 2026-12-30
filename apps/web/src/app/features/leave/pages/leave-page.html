@@ -84,6 +84,8 @@
             · {{ 'enums.LeaveCancelCause.' + step.cancelCause | translate }}
           } @else if (step.byName !== null) {
             · {{ step.byName }}
+          } @else if (step.status === statuses.APPROVED) {
+            · {{ 'leave.requests.autoApproved' | translate }}
           }
         </li>
       }

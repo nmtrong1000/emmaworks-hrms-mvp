@@ -33,6 +33,7 @@ import {
   ATTACHMENT_ACCEPT,
   type DayHalf,
   type LeavePeriod,
+  type LeaveRequestStatus,
   type LeaveType,
   findAttachmentError,
   findReturn,
@@ -49,6 +50,7 @@ export interface LeaveRequestDialogData {
 }
 
 export interface LeaveRequestSent {
+  readonly status: LeaveRequestStatus;
   readonly fileSaved: boolean;
 }
 
@@ -554,12 +556,14 @@ export class LeaveRequestDialog {
     this.api
       .post('/me/leave-requests', { ...period, ...(reason === '' ? {} : { reason }) })
       .pipe(
-        switchMap(({ id }) => this.attach(id, file)),
+        switchMap(({ id, status }) =>
+          this.attach(id, file).pipe(map((fileSaved) => ({ status, fileSaved }))),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (fileSaved) => {
-          this.dialogRef.close({ fileSaved });
+        next: (sent) => {
+          this.dialogRef.close(sent);
         },
         error: (error: unknown) => {
           this.busy.set(false);

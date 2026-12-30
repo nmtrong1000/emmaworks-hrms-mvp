@@ -301,15 +301,17 @@ export class LeaveRequestQueries {
   ): LeaveRequestHistoryItemDto[] {
     const getName = (accountId: string | null) =>
       accountId === null ? null : (names.get(accountId) ?? null);
-    const history: LeaveRequestHistoryItemDto[] = [
-      {
+    const autoApproved = request.decidedAt !== null && request.decidedByAccountId === null;
+    const history: LeaveRequestHistoryItemDto[] = [];
+    if (!autoApproved) {
+      history.push({
         status: LeaveRequestStatus.PENDING,
         at: request.createdAt.toISOString(),
         byName: request.employee.fullName,
         note: null,
         cancelCause: null,
-      },
-    ];
+      });
+    }
     if (request.decidedAt !== null) {
       const approved = request.rejectionReason === null;
       history.push({

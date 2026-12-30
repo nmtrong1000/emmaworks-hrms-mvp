@@ -10,9 +10,10 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, map, merge, of, scan, startWith, switchMap } from 'rxjs';
+import { catchError, filter, map, merge, of, scan, startWith, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
+import { REQUEST_STATUSES } from '@app/core/api/enums';
 import { AuthService } from '@app/core/auth/auth.service';
 import { hasHrPermissions } from '@app/core/auth/role';
 import { getCompanyToday } from '@app/core/i18n/date-format';
@@ -24,6 +25,7 @@ import { PositionsStore } from '@app/shared/services/positions-store';
 import { type FilterValues, type TableFilter, toRecordOptions } from '@app/shared/table-config';
 import { CalendarTags } from '@app/features/leave/components/calendar-tags';
 import { MonthGrid } from '@app/features/leave/components/month-grid';
+import type { LeavePeriod } from '@app/features/leave/models/leave';
 import {
   type CalendarMonth,
   type CalendarTag,
@@ -62,11 +64,12 @@ export class LeaveCalendarPage {
   protected readonly firstMonth = `${String(this.currentYear - 1)}-01`;
   protected readonly lastMonth = `${String(this.currentYear + 1)}-12`;
   protected readonly month = signal(this.today.slice(0, 7));
+  private readonly version = signal(0);
 
   // The old month stays on screen while the next one loads, so the page does not jump.
   protected readonly state = toSignal(
-    toObservable(this.month).pipe(
-      switchMap((month) =>
+    toObservable(computed(() => ({ month: this.month(), version: this.version() }))).pipe(
+      switchMap(({ month }) =>
         this.api.get('/leave/calendar-months/{month}', { path: { month } }).pipe(
           map((value): MonthState => ({ kind: 'loaded', value, isLoading: false })),
           catchError((error: unknown) =>
@@ -88,6 +91,29 @@ export class LeaveCalendarPage {
     const state = this.state();
     return state.kind === 'loaded' ? state.value : null;
   });
+  /** Pending leave is not on the calendar, so the user's own requests are read apart. */
+  private readonly ownLeave = toSignal(
+    toObservable(this.loadedMonth).pipe(
+      filter((month) => month !== null),
+      switchMap(({ days }) =>
+        this.api
+          .getPage('/me/leave-requests', {
+            query: {
+              status: [REQUEST_STATUSES.PENDING, REQUEST_STATUSES.APPROVED],
+              from: days[0].date,
+              to: days[days.length - 1].date,
+              pageSize: 100,
+            },
+          })
+          .pipe(
+            map(({ items }): readonly LeavePeriod[] => items),
+            // Without them each day offers a request, and the API refuses one that overlaps.
+            catchError(() => of<readonly LeavePeriod[]>([])),
+          ),
+      ),
+    ),
+    { initialValue: [] },
+  );
   /** An employee does not get the department and position of the others. */
   protected readonly unitFilters: readonly TableFilter[] = this.isHr
     ? [
@@ -124,7 +150,7 @@ export class LeaveCalendarPage {
     const month = this.loadedMonth();
     return month === null
       ? []
-      : buildWeeks(month, filterByTags(this.unitEvents(), this.pickedTags()));
+      : buildWeeks(month, filterByTags(this.unitEvents(), this.pickedTags()), this.ownLeave());
   });
 
   constructor() {
@@ -141,6 +167,9 @@ export class LeaveCalendarPage {
       .open(this.injector, date)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
+        next: () => {
+          this.version.update((version) => version + 1);
+        },
         error: (error: unknown) => {
           this.notifier.showError(getErrorKey(error));
         },

@@ -1,7 +1,7 @@
-import { CALENDAR_DAY_TYPES } from '@app/core/api/enums';
+import { CALENDAR_DAY_TYPES, DAY_HALVES } from '@app/core/api/enums';
 import type { components } from '@app/core/api/schema';
 import { fromDay } from '@app/core/ui/day-date-adapter';
-import { getFirstRequestDay } from './leave';
+import { type LeavePeriod, getFirstRequestDay } from './leave';
 
 type Schemas = components['schemas'];
 
@@ -51,6 +51,8 @@ export interface CalendarCell {
   readonly date: string;
   readonly inMonth: boolean;
   readonly isWorkingDay: boolean;
+  /** The user asked for leave on both halves of it. */
+  readonly isRequested: boolean;
   /** The public holiday or make-up working day. */
   readonly namedDay: CalendarEvent | null;
   readonly events: readonly CalendarEvent[];
@@ -220,15 +222,26 @@ export function findLeaveProgress(
   return { position: dates.indexOf(date) + 1, total: dates.length };
 }
 
-export type RequestObstacle = 'notWorkingDay' | 'tooLate';
+export type RequestObstacle = 'notWorkingDay' | 'tooLate' | 'alreadyRequested';
 
 /** Why leave cannot start on a day, or null when it can. */
 export function findRequestObstacle(
-  { isWorkingDay, date }: CalendarCell,
+  { isWorkingDay, isRequested, date }: CalendarCell,
   today: string,
 ): RequestObstacle | null {
   if (!isWorkingDay) return 'notWorkingDay';
-  return date < getFirstRequestDay(today) ? 'tooLate' : null;
+  if (date < getFirstRequestDay(today)) return 'tooLate';
+  return isRequested ? 'alreadyRequested' : null;
+}
+
+/** The two halves may come from two requests. */
+function isFullyRequested(date: string, ownLeave: readonly LeavePeriod[]): boolean {
+  const onDate = ownLeave.filter(({ startDate, endDate }) => startDate <= date && date <= endDate);
+  return (
+    onDate.some(
+      ({ startDate, startHalf }) => startDate < date || startHalf === DAY_HALVES.MORNING,
+    ) && onDate.some(({ endDate, endHalf }) => date < endDate || endHalf === DAY_HALVES.AFTERNOON)
+  );
 }
 
 function cutIntoColumns(event: CalendarEvent, dates: readonly string[]): [number, number][] {
@@ -268,6 +281,7 @@ function placeBars(events: readonly CalendarEvent[], dates: readonly string[]): 
 export function buildWeeks(
   month: CalendarMonth,
   events: readonly CalendarEvent[],
+  ownLeave: readonly LeavePeriod[],
 ): readonly CalendarWeek[] {
   const weeks: CalendarWeek[] = [];
   for (let start = 0; start < month.days.length; start += DAYS_PER_WEEK) {
@@ -281,6 +295,7 @@ export function buildWeeks(
         date,
         inMonth: date.startsWith(month.month),
         isWorkingDay: type === CALENDAR_DAY_TYPES.WORKING_DAY,
+        isRequested: isFullyRequested(date, ownLeave),
         namedDay: events.find((event) => isNamedDay(event) && event.dates.includes(date)) ?? null,
         events: events.filter((event) => event.dates.includes(date)),
         hiddenCount: bars.filter(

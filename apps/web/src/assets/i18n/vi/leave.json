@@ -27,6 +27,7 @@
       "title": "Gửi yêu cầu nghỉ",
       "send": "Gửi yêu cầu",
       "sent": "Đã gửi yêu cầu nghỉ phép.",
+      "autoApproved": "Yêu cầu nghỉ phép đã được duyệt.",
       "length": "Thời gian nghỉ",
       "lengths": {
         "HALF": "Nửa ngày",
@@ -85,6 +86,7 @@
       "emptyMine": "Bạn chưa có yêu cầu nghỉ phép nào",
       "emptyMineHint": "Yêu cầu bạn gửi sẽ hiện ở đây cùng trạng thái xử lý.",
       "rejectionReason": "Lý do từ chối: {reason}",
+      "autoApproved": "Tự động duyệt",
       "empty": "Không có yêu cầu nghỉ phép nào",
       "emptyReview": "Không có yêu cầu nào đang chờ duyệt.",
       "confirmMessage": "{name}: {type}, {period}.",
