@@ -37,6 +37,8 @@ export class NewPasswordPage {
 
   readonly returnUrl = input<string>();
 
+  protected readonly email = this.auth.signInEmail;
+
   protected readonly form = inject(NonNullableFormBuilder).group(
     {
       password: ['', [required, passwordRules]],

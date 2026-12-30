@@ -62,6 +62,14 @@ test.describe('AC-2.02 a temporary password is changed at the first login', () =
       await expect(page).toHaveURL(/\/login\/new-password/);
     });
 
+    test('when the page shows, then a password manager can tell whose password it is', async ({
+      page,
+    }) => {
+      await expect(page.locator('form input[autocomplete=username]')).toHaveValue(
+        USERS.newcomer.email,
+      );
+    });
+
     test('when the user sets a password without a capital, then the rules are shown', async ({
       page,
     }) => {
@@ -87,6 +95,14 @@ test.describe('AC-2.03 a user resets a forgotten password', () => {
   test.describe('given the user asked for a code', () => {
     test.beforeEach(async ({ page }) => {
       await askForResetCode(page);
+    });
+
+    test('when the page shows, then a password manager can tell whose password it is', async ({
+      page,
+    }) => {
+      await expect(page.locator('form input[autocomplete=username]')).toHaveValue(
+        USERS.employee.email,
+      );
     });
 
     test('when the user enters a wrong code, then it is refused', async ({ page }) => {
