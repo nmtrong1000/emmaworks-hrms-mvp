@@ -1,4 +1,4 @@
-import { DOCUMENT_TYPES, GENDERS } from '@app/core/api/enums';
+import { GENDERS } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,7 +17,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { type Observable, forkJoin, map, of, switchMap } from 'rxjs';
-import { FilePicker } from '@app/shared/components/file-picker';
 import { Busy } from '@app/shared/directives/busy';
 import { ApiClient } from '@app/core/api/api-client';
 import { FormErrorToast } from '@app/shared/form-error-toast';
@@ -27,6 +26,10 @@ import { email, required } from '@app/shared/validators';
 import type { Department } from '@app/shared/models/department';
 import type { Position } from '@app/shared/models/position';
 import type { Shift } from '@app/shared/models/shift';
+import {
+  ChosenCardPictures,
+  IdCardPictures,
+} from '@app/features/employees/components/id-card-pictures';
 import {
   IdentityBankFields,
   createIdentityBankGroup,
@@ -40,13 +43,7 @@ import {
   PHONE_PATTERN,
   type ProfileChangeInput,
 } from '@app/features/employees/models/employee';
-import {
-  type ChosenDocument,
-  PROOF_ACCEPT,
-  checkProofFile,
-  formatFileSize,
-  getDocumentContentType,
-} from '@app/features/employees/models/employee-document';
+import type { ChosenDocument } from '@app/features/employees/models/employee-document';
 import { DocumentsStore } from '@app/features/employees/services/documents-store';
 
 const SAVED_AT_ONCE: ReadonlySet<string> = new Set(['phone', 'address']);
@@ -57,9 +54,6 @@ const ID_CARD_FIELDS: ReadonlySet<string> = new Set([
   'nationalIdIssueDate',
   'nationalIdIssuePlace',
 ]);
-
-type CardSide = 'idFront' | 'idBack';
-const CARD_SIDES: readonly CardSide[] = ['idFront', 'idBack'];
 
 /** What only HR users and Managers may ask to change. */
 export interface WorkChoices {
@@ -88,7 +82,7 @@ function toText(value: string): string | null {
   host: { class: 'dialog-large' },
   imports: [
     Busy,
-    FilePicker,
+    IdCardPictures,
     ServerError,
     IdentityBankFields,
     MatButtonModule,
@@ -114,13 +108,11 @@ export class ProfileChangeDialog {
   private readonly errorToast = inject(FormErrorToast);
 
   protected readonly genders = Object.values(GENDERS);
-  protected readonly proofAccept = PROOF_ACCEPT;
   protected readonly work = this.data.work;
   protected readonly hasPending = this.data.hasPending;
   protected readonly minShiftDate = this.work === null ? null : fromDay(this.work.today);
   protected readonly busy = signal(false);
-  private readonly proofFiles = signal<Partial<Record<CardSide, File>>>({});
-  private readonly proofErrors = signal<Partial<Record<CardSide, string>>>({});
+  protected readonly cardPictures = new ChosenCardPictures();
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly form = this.formBuilder.group({
@@ -151,8 +143,8 @@ export class ProfileChangeDialog {
     initialValue: {},
   });
   private readonly changedFields = computed(() => Object.keys(this.changes()));
-  protected readonly cardSides = computed(() =>
-    this.changedFields().some((field) => ID_CARD_FIELDS.has(field)) ? CARD_SIDES : [],
+  protected readonly needsCardPictures = computed(() =>
+    this.changedFields().some((field) => ID_CARD_FIELDS.has(field)),
   );
   private readonly changesAtOnce = computed(() =>
     this.changedFields().some((field) => SAVED_AT_ONCE.has(field)),
@@ -183,28 +175,11 @@ export class ProfileChangeDialog {
     }
   }
 
-  protected chooseProof(side: CardSide, file: File): void {
-    this.proofFiles.update((files) => ({ ...files, [side]: file }));
-    this.proofErrors.update((errors) => ({
-      ...errors,
-      [side]: checkProofFile(file) ?? undefined,
-    }));
-  }
-
-  protected getProofName(side: CardSide): string | null {
-    const file = this.proofFiles()[side];
-    return file === undefined ? null : `${file.name} · ${formatFileSize(file.size)}`;
-  }
-
-  protected getProofError(side: CardSide): string | null {
-    return this.proofErrors()[side] ?? null;
-  }
-
   protected submit(): void {
     if (this.busy()) {
       return;
     }
-    const proofs = this.readProofs();
+    const proofs = this.needsCardPictures() ? this.cardPictures.read('required') : [];
     if (this.form.invalid || proofs === null) {
       this.form.markAllAsTouched();
       return;
@@ -232,23 +207,6 @@ export class ProfileChangeDialog {
           this.errorToast.show(error, { form: this.form, labelPrefix: 'employees.fields.' });
         },
       });
-  }
-
-  /** Null when a file that the changes need is missing or wrong. */
-  private readProofs(): ChosenDocument[] | null {
-    const needed = this.cardSides();
-    const chosen = needed.flatMap((side): ChosenDocument[] => {
-      const file = this.proofFiles()[side];
-      const contentType = file === undefined ? null : getDocumentContentType(file.name);
-      if (file === undefined || contentType === null) {
-        this.proofErrors.update((errors) => ({ [side]: 'validation.required', ...errors }));
-        return [];
-      }
-      return this.getProofError(side) === null
-        ? [{ type: DOCUMENT_TYPES.ID_CARD_COPY, file, contentType }]
-        : [];
-    });
-    return chosen.length === needed.length ? chosen : null;
   }
 
   private addUploads(

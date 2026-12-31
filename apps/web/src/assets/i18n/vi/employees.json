@@ -36,6 +36,8 @@
       "newTitle": "Thêm nhân viên",
       "editTitle": "Hồ sơ nhân viên",
       "saved": "Đã lưu hồ sơ.",
+      "picturesNotSaved": "Đã lưu hồ sơ nhưng chưa tải lên được đủ ảnh CCCD. Hãy tải lại ở mục Tài liệu của hồ sơ này.",
+      "savedOnlyProfile": "Đã lưu hồ sơ nhưng chưa gửi được email mời và chưa tải lên được đủ ảnh CCCD. Hãy làm lại từ hồ sơ này.",
       "ownProfile": "Đây là hồ sơ của bạn. Bạn không thể tự sửa; hãy gửi yêu cầu thay đổi.",
       "resignedOn": "Đã nghỉ việc, ngày làm việc cuối {day}.",
       "emailIsLogin": "Đổi email này sẽ đổi luôn email đăng nhập.",

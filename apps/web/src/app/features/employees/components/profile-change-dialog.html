@@ -79,19 +79,9 @@
     </div>
 
     <app-identity-bank-fields [group]="form.controls.identityBank">
-      <div identityProof class="proofs">
-        @for (side of cardSides(); track side) {
-          <app-file-picker
-            [label]="'employees.proofs.' + side | translate"
-            [hint]="'employees.proofs.fileHint' | translate"
-            [accept]="proofAccept"
-            [fileName]="getProofName(side)"
-            [errorKey]="getProofError(side)"
-            [disabled]="busy()"
-            (fileChosen)="chooseProof(side, $event)"
-          />
-        }
-      </div>
+      @if (needsCardPictures()) {
+        <app-id-card-pictures identityProof [pictures]="cardPictures" [disabled]="busy()" />
+      }
     </app-identity-bank-fields>
     @if (work; as choices) {
       <h3 class="form-group">{{ 'employees.form.work' | translate }}</h3>

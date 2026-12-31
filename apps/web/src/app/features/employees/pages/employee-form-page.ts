@@ -39,6 +39,10 @@ import { EmployeeDocuments } from '@app/features/employees/components/employee-d
 import { EmployeeLeaveBalance } from '@app/features/employees/components/employee-leave-balance';
 import { EmployeeShifts } from '@app/features/employees/components/employee-shifts';
 import {
+  ChosenCardPictures,
+  IdCardPictures,
+} from '@app/features/employees/components/id-card-pictures';
+import {
   IdentityBankFields,
   createIdentityBankGroup,
   readIdentityBank,
@@ -62,7 +66,9 @@ import {
   type SaveEmployee,
 } from '@app/features/employees/models/employee';
 import { DepartmentsStore } from '@app/shared/services/departments-store';
+import type { ChosenDocument } from '@app/features/employees/models/employee-document';
 import { DocumentsSection } from '@app/features/employees/services/documents-section';
+import { DocumentsStore } from '@app/features/employees/services/documents-store';
 import { PositionsStore } from '@app/shared/services/positions-store';
 import { ShiftSection } from '@app/features/employees/services/shift-section';
 import { ShiftsStore } from '@app/shared/services/shifts-store';
@@ -77,6 +83,7 @@ import { ShiftsStore } from '@app/shared/services/shifts-store';
     ServerError,
     EmployeeContracts,
     EmployeeDocuments,
+    IdCardPictures,
     IdentityBankFields,
     MatButtonModule,
     MatCheckboxModule,
@@ -103,6 +110,7 @@ export class EmployeeFormPage implements OnInit {
   protected readonly departments = inject(DepartmentsStore);
   protected readonly positions = inject(PositionsStore);
   protected readonly documents = inject(DocumentsSection);
+  private readonly documentsStore = inject(DocumentsStore);
   protected readonly shifts = inject(ShiftsStore);
   protected readonly shiftSection = inject(ShiftSection);
 
@@ -153,6 +161,9 @@ export class EmployeeFormPage implements OnInit {
     identityBank: createIdentityBankGroup(this.formBuilder),
   });
 
+  /** Only for a new profile: later, the documents section takes them. */
+  protected readonly cardPictures = new ChosenCardPictures();
+
   /** Only for a new profile: whether saving also invites the employee. */
   protected readonly invitation = this.formBuilder.group({
     send: true,
@@ -191,7 +202,8 @@ export class EmployeeFormPage implements OnInit {
   }
 
   protected save(): void {
-    if (this.form.invalid || this.busy() || this.isReadOnly()) {
+    const pictures = this.isNew() ? this.cardPictures.read('optional') : [];
+    if (this.form.invalid || pictures === null || this.busy() || this.isReadOnly()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -213,7 +225,7 @@ export class EmployeeFormPage implements OnInit {
     this.busy.set(true);
     this.saving.set(true);
     if (id === undefined) {
-      this.create({ ...body, shiftId: value.shiftId });
+      this.create({ ...body, shiftId: value.shiftId }, pictures);
       return;
     }
     this.api
@@ -232,20 +244,32 @@ export class EmployeeFormPage implements OnInit {
       });
   }
 
-  private create(body: SaveEmployee): void {
+  private create(body: SaveEmployee, pictures: readonly ChosenDocument[]): void {
     this.api
       .post('/employees', body)
       .pipe(
-        switchMap(({ id }) => this.inviteOnSave(id).pipe(map((outcome) => ({ id, outcome })))),
+        switchMap(({ id }) =>
+          forkJoin({
+            id: of(id),
+            invitation: this.inviteOnSave(id),
+            upload: this.documentsStore.uploadAll(id, pictures),
+          }),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: ({ id, outcome }) => {
-          if (outcome === 'notSent') {
+        next: ({ id, invitation, upload }) => {
+          if (upload.failed.length > 0) {
+            this.notifier.showError(
+              invitation === 'notSent'
+                ? 'employees.form.savedOnlyProfile'
+                : 'employees.form.picturesNotSaved',
+            );
+          } else if (invitation === 'notSent') {
             this.notifier.showError('employees.invitation.notSent');
           } else {
             this.notify(
-              outcome === 'sent' ? 'employees.invitation.savedAndSent' : 'employees.form.saved',
+              invitation === 'sent' ? 'employees.invitation.savedAndSent' : 'employees.form.saved',
             );
           }
           void this.router.navigate(['/employees', id], { replaceUrl: true });

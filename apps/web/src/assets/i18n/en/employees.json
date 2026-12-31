@@ -36,6 +36,8 @@
       "newTitle": "Add employee",
       "editTitle": "Employee profile",
       "saved": "Profile saved.",
+      "picturesNotSaved": "The profile is saved but not every ID card picture was uploaded. Upload them again in the documents of this profile.",
+      "savedOnlyProfile": "The profile is saved but the invitation was not sent and not every ID card picture was uploaded. Do both again from this profile.",
       "ownProfile": "This is your own profile. You cannot edit it; send a change request instead.",
       "resignedOn": "Resigned, last working day {day}.",
       "emailIsLogin": "Changing this email also changes the login email.",

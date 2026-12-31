@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FakeApi } from './support/fake-api';
+import { FakeApi, S3 } from './support/fake-api';
 import { FakeCognito, USERS, logIn } from './support/fake-cognito';
 import { getRecord } from './support/records';
 
@@ -16,6 +16,10 @@ test.beforeEach(async ({ page }) => {
   await logIn(page, USERS.hr);
   await expect(page).toHaveURL('/');
 });
+
+function buildPicture(name: string): { name: string; mimeType: string; buffer: Buffer } {
+  return { name, mimeType: 'image/png', buffer: Buffer.from('png') };
+}
 
 async function fillNewProfile(page: Page, workEmail: string): Promise<void> {
   await page.getByLabel('Mã nhân viên').fill('NV001');
@@ -54,6 +58,47 @@ test.describe('AC-3.02 HR manages employee profiles', () => {
         code: 'NV001',
         gender: 'MALE',
       });
+    });
+
+    test('when HR adds both sides of the ID card, then they are in the documents of the profile', async ({
+      page,
+    }) => {
+      await fillNewProfile(page, 'an@emmaworks.store');
+      const sides = page.locator('app-id-card-pictures input[type=file]');
+      await sides.first().setInputFiles(buildPicture('mat-truoc.png'));
+      await sides.last().setInputFiles(buildPicture('mat-sau.png'));
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText('Đã lưu hồ sơ và gửi email mời.')).toBeVisible();
+      await expect(page.getByText('mat-truoc.png')).toBeVisible();
+      await expect(page.getByText('mat-sau.png')).toBeVisible();
+      expect(api.documents.map(({ type }) => type)).toEqual(['ID_CARD_COPY', 'ID_CARD_COPY']);
+    });
+
+    test('when a picture cannot be uploaded, then the profile opens and HR is told', async ({
+      page,
+    }) => {
+      await page.route(`${S3}/**`, (route) => route.abort());
+      await fillNewProfile(page, 'an@emmaworks.store');
+      const sides = page.locator('app-id-card-pictures input[type=file]');
+      await sides.first().setInputFiles(buildPicture('mat-truoc.png'));
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText(/chưa tải lên được đủ ảnh CCCD/)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Nguyễn Văn An' })).toBeVisible();
+      expect(api.employees).toHaveLength(1);
+    });
+
+    test('when HR picks a Word file as a side of the card, then nothing is saved', async ({
+      page,
+    }) => {
+      await fillNewProfile(page, 'an@emmaworks.store');
+      const sides = page.locator('app-id-card-pictures input[type=file]');
+      await sides.first().setInputFiles(buildPicture('cccd.docx'));
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText('Chỉ nhận tệp PDF, JPG, PNG.')).toBeVisible();
+      expect(api.employees).toHaveLength(0);
     });
 
     test('when HR saves a wrong email, then the form marks the field', async ({ page }) => {

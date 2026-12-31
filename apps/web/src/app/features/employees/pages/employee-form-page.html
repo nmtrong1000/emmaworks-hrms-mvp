@@ -191,7 +191,11 @@
     }
   </div>
 
-  <app-identity-bank-fields [group]="form.controls.identityBank" />
+  <app-identity-bank-fields [group]="form.controls.identityBank">
+    @if (isNew()) {
+      <app-id-card-pictures identityProof [pictures]="cardPictures" [disabled]="busy()" />
+    }
+  </app-identity-bank-fields>
 
   @if (isNew()) {
     <h3 class="form-group">{{ 'employees.invitation.group' | translate }}</h3>
