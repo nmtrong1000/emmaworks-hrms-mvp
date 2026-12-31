@@ -1,5 +1,12 @@
 import { DOCUMENT_TYPES } from '@app/core/api/enums';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,6 +16,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Observable } from 'rxjs';
+import { FilePicker } from '@app/shared/components/file-picker';
 import { Busy } from '@app/shared/directives/busy';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
@@ -18,22 +26,34 @@ import {
   DOCUMENT_MAX_BYTES,
   type ChosenDocument,
   type DocumentType,
+  type UploadOutcome,
   formatFileSize,
   getDocumentContentType,
 } from '@app/features/employees/models/employee-document';
 
 export interface DocumentUploadDialogData {
-  /** Translation keys. */
-  readonly title: string;
+  /** A translation key. */
   readonly confirm: string;
-  readonly save: (document: ChosenDocument) => Observable<unknown>;
+  /** Documents that the same request deletes. */
+  readonly deleteCount: number;
+  /** Null when each file is saved by itself. */
+  readonly maxFiles: number | null;
+  readonly save: (documents: readonly ChosenDocument[]) => Observable<UploadOutcome>;
+}
+
+interface PickedFile {
+  readonly file: File;
+  /** Null follows the type chosen for all files. */
+  readonly type: DocumentType | null;
+  readonly errorKey: string | null;
 }
 
 @Component({
   selector: 'app-document-upload-dialog',
-  host: { class: 'dialog-small' },
+  host: { class: 'dialog-medium' },
   imports: [
     Busy,
+    FilePicker,
     ServerError,
     MatButtonModule,
     MatDialogModule,
@@ -43,57 +63,7 @@ export interface DocumentUploadDialogData {
     ReactiveFormsModule,
     TranslatePipe,
   ],
-  template: `
-    <form [formGroup]="form" (ngSubmit)="upload()">
-      <h2 mat-dialog-title>{{ data.title | translate }}</h2>
-      <mat-dialog-content>
-        <mat-form-field class="field">
-          <mat-label>{{ 'employees.documents.type' | translate }}</mat-label>
-          <mat-select formControlName="type">
-            @for (type of types; track type) {
-              <mat-option [value]="type">{{ 'enums.DocumentType.' + type | translate }}</mat-option>
-            }
-          </mat-select>
-          @if (form.controls.type.hasError('required')) {
-            <mat-error>{{ 'validation.required' | translate }}</mat-error>
-          }
-          <mat-error [appServerError]="form.controls.type" />
-        </mat-form-field>
-
-        <div class="file">
-          <input
-            #picker
-            class="file-input"
-            type="file"
-            [accept]="accept"
-            (change)="choose(picker.files)"
-          />
-          <button mat-stroked-button type="button" [disabled]="busy()" (click)="picker.click()">
-            <mat-icon>attach_file</mat-icon>
-            {{ 'employees.documents.chooseFile' | translate }}
-          </button>
-          <span class="file-name">
-            @if (file(); as chosen) {
-              {{ chosen.name }} · {{ size(chosen.size) }}
-            } @else {
-              <span class="muted">{{ 'employees.documents.fileHint' | translate }}</span>
-            }
-          </span>
-        </div>
-        @if (fileErrorKey(); as key) {
-          <p class="file-error" role="alert">{{ key | translate }}</p>
-        }
-      </mat-dialog-content>
-      <mat-dialog-actions align="end">
-        <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
-          {{ 'common.actions.cancel' | translate }}
-        </button>
-        <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
-          {{ data.confirm | translate }}
-        </button>
-      </mat-dialog-actions>
-    </form>
-  `,
+  templateUrl: './document-upload-dialog.html',
   styleUrl: './document-upload-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -101,12 +71,15 @@ export class DocumentUploadDialog {
   protected readonly data = inject<DocumentUploadDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject<MatDialogRef<DocumentUploadDialog, true>>(MatDialogRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly errorToast = inject(FormErrorToast);
 
   protected readonly types = Object.values(DOCUMENT_TYPES);
   protected readonly accept = DOCUMENT_ACCEPT;
-  protected readonly file = signal<File | null>(null);
-  protected readonly fileErrorKey = signal<string | null>(null);
-  private readonly errorToast = inject(FormErrorToast);
+  protected readonly files = signal<readonly PickedFile[]>([]);
+  protected readonly isMissingFile = signal(false);
+  protected readonly hasTooManyFiles = computed(
+    () => this.data.maxFiles !== null && this.files().length > this.data.maxFiles,
+  );
   protected readonly busy = signal(false);
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
@@ -114,46 +87,64 @@ export class DocumentUploadDialog {
     type: this.formBuilder.control<DocumentType | ''>('', required),
   });
 
-  protected size(bytes: number): string {
-    return formatFileSize(bytes);
+  protected add(file: File): void {
+    this.isMissingFile.set(false);
+    this.files.update((files) => [...files, { file, type: null, errorKey: this.checkFile(file) }]);
   }
 
-  protected choose(files: FileList | null): void {
-    const file = files?.item(0) ?? null;
-    this.file.set(file);
-    this.fileErrorKey.set(file === null ? null : this.checkFile(file));
+  protected remove(picked: PickedFile): void {
+    this.files.update((files) => files.filter((item) => item !== picked));
+  }
+
+  protected setType(picked: PickedFile, type: DocumentType): void {
+    this.files.update((files) => files.map((item) => (item === picked ? { ...item, type } : item)));
+  }
+
+  protected getSize({ file }: PickedFile): string {
+    return formatFileSize(file.size);
   }
 
   protected upload(): void {
-    const file = this.file();
     const type = this.form.controls.type.value;
-    if (file === null) {
-      this.fileErrorKey.set('validation.required');
-    }
-    const contentType = file === null ? null : getDocumentContentType(file.name);
+    const documents = this.files().flatMap((picked): ChosenDocument[] => {
+      const contentType = getDocumentContentType(picked.file.name);
+      return type === '' || contentType === null || picked.errorKey !== null
+        ? []
+        : [{ type: picked.type ?? type, file: picked.file, contentType }];
+    });
+    this.isMissingFile.set(this.files().length === 0);
     if (
-      this.form.invalid ||
-      type === '' ||
-      file === null ||
-      contentType === null ||
-      this.fileErrorKey() !== null
+      documents.length === 0 ||
+      documents.length < this.files().length ||
+      this.hasTooManyFiles()
     ) {
       this.form.markAllAsTouched();
       return;
     }
     this.busy.set(true);
     this.data
-      .save({ type, file, contentType })
+      .save(documents)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.dialogRef.close(true);
+        next: ({ failed, error }) => {
+          if (failed.length === 0) {
+            this.dialogRef.close(true);
+            return;
+          }
+          this.files.update((files) =>
+            files.filter(({ file }) => failed.some((document) => document.file === file)),
+          );
+          this.showError(error);
         },
         error: (error: unknown) => {
-          this.busy.set(false);
-          this.errorToast.show(error, { form: this.form, labelPrefix: 'employees.fields.' });
+          this.showError(error);
         },
       });
+  }
+
+  private showError(error: unknown): void {
+    this.busy.set(false);
+    this.errorToast.show(error, { form: this.form, labelPrefix: 'employees.fields.' });
   }
 
   /** The same rules as the API and S3, so a wrong file is refused before it is sent. */

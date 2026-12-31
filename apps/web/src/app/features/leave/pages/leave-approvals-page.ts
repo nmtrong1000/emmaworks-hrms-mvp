@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { formatDays } from '@app/shared/models/leave-balance';
 import { type Observable, filter, map, switchMap } from 'rxjs';
 import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
@@ -32,7 +33,6 @@ import {
   LEAVE_STATUS_TONE,
   type LeaveRequest,
   describePeriod,
-  formatDays,
 } from '@app/features/leave/models/leave';
 import { LeaveTypesStore } from '@app/features/leave/services/leave-types-store';
 

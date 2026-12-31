@@ -1,8 +1,6 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
   <h2 mat-dialog-title>{{ 'employees.profile.requestTitle' | translate }}</h2>
   <mat-dialog-content class="form-card">
-    <p class="muted hint">{{ 'employees.profile.requestHint' | translate }}</p>
-
     <h3 class="form-group">{{ 'employees.form.personal' | translate }}</h3>
     <div class="form-grid">
       @if (work) {
@@ -69,19 +67,22 @@
           @if (form.controls.workEmail.hasError('email')) {
             <mat-error>{{ 'validation.email' | translate }}</mat-error>
           }
-          <mat-hint>{{ 'employees.form.emailIsLogin' | translate }}</mat-hint>
           <mat-error [appServerError]="form.controls.workEmail" />
         </mat-form-field>
       }
 
-      <mat-form-field class="span-3">
+      <mat-form-field [class]="work ? 'span-2' : 'span-3'">
         <mat-label>{{ 'employees.fields.address' | translate }}</mat-label>
         <input matInput formControlName="address" maxlength="255" />
         <mat-error [appServerError]="form.controls.address" />
       </mat-form-field>
     </div>
 
-    <app-identity-bank-fields [group]="form.controls.identityBank" />
+    <app-identity-bank-fields [group]="form.controls.identityBank">
+      @if (needsCardPictures()) {
+        <app-id-card-pictures identityProof [pictures]="cardPictures" [disabled]="busy()" />
+      }
+    </app-identity-bank-fields>
     @if (work; as choices) {
       <h3 class="form-group">{{ 'employees.form.work' | translate }}</h3>
       <div class="form-grid">
@@ -152,46 +153,6 @@
           </mat-form-field>
         }
       </div>
-
-      <h3 class="form-group">{{ 'employees.documents.title' | translate }}</h3>
-      <p class="muted hint">{{ 'employees.profile.documentsHint' | translate }}</p>
-      <ul class="documents">
-        @for (document of choices.documents; track document.id) {
-          <li>
-            <mat-checkbox
-              [checked]="deletedIds().includes(document.id)"
-              (change)="markDeleted(document.id, $event.checked)"
-            >
-              {{ 'employees.profile.deleteDocument' | translate: { name: document.fileName } }}
-            </mat-checkbox>
-          </li>
-        }
-        @for (document of added(); track document) {
-          <li class="added">
-            <span>
-              {{ document.file.name }}
-              <span class="muted">({{ 'enums.DocumentType.' + document.type | translate }})</span>
-            </span>
-            <button
-              mat-icon-button
-              type="button"
-              [disabled]="busy()"
-              [attr.aria-label]="
-                'employees.profile.removeAdded' | translate: { name: document.file.name }
-              "
-              (click)="removeAdded(document)"
-            >
-              <mat-icon>close</mat-icon>
-            </button>
-          </li>
-        }
-      </ul>
-      @if (added().length < maxAdded) {
-        <button mat-stroked-button type="button" [disabled]="busy()" (click)="addDocument()">
-          <mat-icon>attach_file</mat-icon>
-          {{ 'employees.profile.addDocument' | translate }}
-        </button>
-      }
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
@@ -199,7 +160,7 @@
       {{ 'common.actions.cancel' | translate }}
     </button>
     <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
-      {{ 'employees.profile.submit' | translate }}
+      {{ (savesAtOnce() ? 'common.actions.save' : 'employees.profile.submit') | translate }}
     </button>
   </mat-dialog-actions>
 </form>

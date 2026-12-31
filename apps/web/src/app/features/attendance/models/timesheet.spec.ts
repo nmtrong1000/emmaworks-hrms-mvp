@@ -2,6 +2,7 @@ import {
   type Timesheet,
   type TimesheetDay,
   getMonthRange,
+  getWorkedPercent,
   isWorthShowing,
   readMonth,
   toTimesheetRow,
@@ -46,6 +47,19 @@ describe('the overtime of a row in the list', () => {
       } as Timesheet;
 
       expect(toTimesheetRow(timesheet).overtimeHours).toBe(expected);
+    },
+  );
+});
+
+describe('the share of days worked', () => {
+  it.each([
+    ['18', 23, 78.26],
+    ['24', 23, 100],
+    ['0', 0, 0],
+  ])(
+    'given %s days worked of %s, when the bar is drawn, then it is %s percent',
+    (workedDays, workingDays, percent) => {
+      expect(getWorkedPercent({ workedDays, workingDays })).toBeCloseTo(percent, 2);
     },
   );
 });

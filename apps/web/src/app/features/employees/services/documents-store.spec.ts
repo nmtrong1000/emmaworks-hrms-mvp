@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, of } from 'rxjs';
 import { DocumentsStore } from './documents-store';
 
 const API = 'http://localhost:3000';
@@ -116,6 +116,46 @@ describe('AC-18.11 a proposed document waits in S3 for its request', () => {
 });
 
 describe('DocumentsStore', () => {
+  describe('given two files for the profile e1', () => {
+    it('when one of them fails, then the other is added and the failed one comes back', async () => {
+      const [good, bad] = ['a.pdf', 'b.pdf'].map((name) => ({
+        type: 'OTHER' as const,
+        file: new File(['x'], name),
+        contentType: 'application/pdf' as const,
+      }));
+
+      const result = firstValueFrom(store.uploadAll('e1', [good, bad]));
+      const [goodForm, badForm] = http.match(`${API}/employees/e1/document-uploads`);
+      badForm.flush(null, { status: 500, statusText: 'Server Error' });
+      goodForm.flush(
+        buildEnvelope({ uploadKey: 'uploads/1', url: 'https://documents.s3.test/', fields: {} }),
+      );
+      http.expectOne('https://documents.s3.test/').flush('', { status: 204, statusText: 'OK' });
+      http.expectOne(`${API}/employees/e1/documents`).flush(buildEnvelope({ id: 'd1' }));
+
+      expect((await result).failed).toEqual([bad]);
+    });
+  });
+
+  describe('given a profile with 150 documents', () => {
+    it('when the list loads, then it has the documents of both pages', async () => {
+      const result = firstValueFrom(
+        store.watch(of({ kind: 'own' as const })).pipe(filter(({ kind }) => kind === 'loaded')),
+      );
+      for (const page of [1, 2]) {
+        const count = page === 1 ? 100 : 50;
+        http
+          .expectOne((request) => request.params.get('page') === String(page))
+          .flush({
+            data: Array.from({ length: count }, (_item, index) => ({ id: `${page}-${index}` })),
+            meta: { requestId: 'r', pagination: { page, pageSize: 100, total: 150 } },
+          });
+      }
+
+      await expect(result).resolves.toMatchObject({ items: { length: 150 }, total: 150 });
+    });
+  });
+
   describe('given the logged-in user has the document d1', () => {
     it('when the logged-in user downloads their own document, then the link comes from the own route', async () => {
       const result = firstValueFrom(store.download({ kind: 'own' }, 'd1'));

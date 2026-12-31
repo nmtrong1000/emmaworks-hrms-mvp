@@ -11,7 +11,7 @@ import { FileService, LINK_VALID_SECONDS } from '@api/common/files/file.service'
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type SortColumns, buildOrderBy } from '@api/common/http/list-query';
 import { Paged, getPageWindow } from '@api/common/http/paged';
-import type { Prisma } from '@api/generated/prisma/client';
+import type { LeaveRequest, Prisma } from '@api/generated/prisma/client';
 import { LeaveRequestStatus } from '@api/generated/prisma/enums';
 import { countHalfDays, isValidPeriod } from './helpers/leave-days';
 import { type LeaveTypeInfo, toLeaveTypeInfo, LeaveTypeQueries } from './leave-type.queries';
@@ -66,6 +66,17 @@ export function getExpiry(): string {
 
 export function getAttachmentFolder(requestId: string): string {
   return `leave-requests/${requestId}/`;
+}
+
+/** A late request is sent after its last day, so its file can still be added until it is decided. */
+export function isOpenForAttachment(
+  { status, endDate }: Pick<LeaveRequest, 'status' | 'endDate'>,
+  today: string,
+): boolean {
+  return (
+    status === LeaveRequestStatus.PENDING ||
+    (status === LeaveRequestStatus.APPROVED && today <= formatDay(endDate))
+  );
 }
 
 export function getAttachmentKey(requestId: string): string {
@@ -245,7 +256,6 @@ export class LeaveRequestQueries {
     return requests.map((request) => {
       const type = toLeaveTypeInfo(request.leaveType);
       const period = toPeriod(request);
-      const open = OPEN_STATUSES.some((status) => status === request.status);
       return {
         id: request.id,
         employeeId: request.employeeId,
@@ -280,7 +290,7 @@ export class LeaveRequestQueries {
           : request.status === LeaveRequestStatus.APPROVED &&
             canApprove(viewer.approver, request.employeeId),
         canUploadAttachment:
-          viewer.own && open && type.attachmentsAllowed && viewer.today <= period.endDate,
+          viewer.own && type.attachmentsAllowed && isOpenForAttachment(request, viewer.today),
       };
     });
   }
@@ -291,15 +301,17 @@ export class LeaveRequestQueries {
   ): LeaveRequestHistoryItemDto[] {
     const getName = (accountId: string | null) =>
       accountId === null ? null : (names.get(accountId) ?? null);
-    const history: LeaveRequestHistoryItemDto[] = [
-      {
+    const autoApproved = request.decidedAt !== null && request.decidedByAccountId === null;
+    const history: LeaveRequestHistoryItemDto[] = [];
+    if (!autoApproved) {
+      history.push({
         status: LeaveRequestStatus.PENDING,
         at: request.createdAt.toISOString(),
         byName: request.employee.fullName,
         note: null,
         cancelCause: null,
-      },
-    ];
+      });
+    }
     if (request.decidedAt !== null) {
       const approved = request.rejectionReason === null;
       history.push({

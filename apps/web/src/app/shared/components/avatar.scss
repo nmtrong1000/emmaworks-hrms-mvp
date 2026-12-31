@@ -1,10 +1,12 @@
+// A page can set the size and the colors.
 .avatar {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--avatar-size, 32px);
+  height: var(--avatar-size, 32px);
   border-radius: 50%;
-  background: var(--mat-sys-tertiary-container);
-  color: var(--mat-sys-on-tertiary-container);
+  background: var(--avatar-background, var(--mat-sys-tertiary-container));
+  color: var(--avatar-color, var(--mat-sys-on-tertiary-container));
   font: var(--mat-sys-label-medium);
+  font-size: var(--avatar-font-size, var(--mat-sys-label-medium-size));
 }

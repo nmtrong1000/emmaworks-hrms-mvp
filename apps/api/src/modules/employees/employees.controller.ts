@@ -21,6 +21,7 @@ import {
   ApiOkEnvelope,
   ApiPagedEnvelope,
 } from '@api/common/openapi/api-envelope.decorators';
+import { UserAccountDto } from '@api/modules/administration/dto/user-account.dto';
 import {
   CreateEmployeeDto,
   EmployeeDto,
@@ -149,7 +150,7 @@ export class EmployeesController {
     @Param('id', ParseUUIDPipe) id: string,
     @LoggedInUser() user: CurrentUser,
   ): Promise<EmployeeDto> {
-    return this.employeesQueries.getEmployee(id, user);
+    return this.employees.getEmployee(id, user);
   }
 
   @Post()
@@ -201,8 +202,10 @@ export class EmployeesController {
   }
 
   @Post(':id/account')
-  @Roles(ROLES.ADMIN)
-  @ApiOperation({ summary: 'Invite the employee as Employee, HR or Manager' })
+  @Roles(ROLES.ADMIN, ROLES.HR, ROLES.MANAGER)
+  @ApiOperation({
+    summary: 'Invite the employee as Employee, HR or Manager; HR and Managers only as Employee',
+  })
   @ApiCreatedEnvelope(EmployeeListItemDto)
   inviteEmployee(
     @Param('id', ParseUUIDPipe) id: string,
@@ -210,6 +213,18 @@ export class EmployeesController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<EmployeeListItemDto> {
     return this.employees.inviteEmployee(id, body, user);
+  }
+
+  @Post(':id/account/resend-invitation')
+  @Roles(ROLES.HR, ROLES.MANAGER)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Send the invitation again with a new temporary password' })
+  @ApiOkEnvelope(UserAccountDto)
+  resendInvitation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @LoggedInUser() user: CurrentUser,
+  ): Promise<UserAccountDto> {
+    return this.employees.resendInvitation(id, user);
   }
 
   @Get(':id/shift-assignments')

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -28,22 +29,20 @@ import { TableCell } from '@app/shared/components/table-cell';
 import { toEnumOptions, toRecordOptions } from '@app/shared/table-config';
 import { createTable } from '@app/shared/table-state';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
+import { LeaveBalanceFigures } from '@app/shared/components/leave-balance-figures';
+import { type LeaveBalance, formatDays } from '@app/shared/models/leave-balance';
 import { StatusChip } from '@app/shared/components/status-chip';
-import {
-  LeaveRequestDialog,
-  type LeaveRequestDialogData,
-} from '@app/features/leave/components/leave-request-dialog';
 import {
   AttachmentDialog,
   type AttachmentDialogData,
 } from '@app/features/leave/components/attachment-dialog';
 import {
-  type LeaveBalance,
   type LeaveRequest,
   LEAVE_STATUS_TONE,
   describePeriod,
-  formatDays,
 } from '@app/features/leave/models/leave';
+import { LeaveAttachmentUploader } from '@app/features/leave/services/leave-attachment-uploader';
+import { LeaveRequestOpener } from '@app/features/leave/services/leave-request-opener';
 import { LeaveTypesStore } from '@app/features/leave/services/leave-types-store';
 
 type BalanceState =
@@ -56,6 +55,8 @@ const INITIAL_BALANCESTATE: BalanceState = { kind: 'loading' };
 @Component({
   selector: 'app-leave-page',
   imports: [
+    LeaveBalanceFigures,
+    MatButtonToggleModule,
     DataTable,
     TableCell,
     DatePipe,
@@ -79,6 +80,8 @@ export class LeavePage {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
   private readonly files = inject(FileTransfer);
+  private readonly requestOpener = inject(LeaveRequestOpener);
+  private readonly attachments = inject(LeaveAttachmentUploader);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly thisYear = Number(getCompanyToday().slice(0, 4));
@@ -101,6 +104,7 @@ export class LeavePage {
 
   protected readonly entitlementStatuses = ENTITLEMENT_STATUSES;
   protected readonly statusTone = LEAVE_STATUS_TONE;
+  protected readonly statuses = REQUEST_STATUSES;
 
   protected readonly table = createTable({
     name: 'own-leave',
@@ -161,22 +165,11 @@ export class LeavePage {
 
   protected newRequest(): void {
     this.errorKey.set(null);
-    this.leaveTypes
-      .load()
-      .pipe(
-        map(() => this.leaveTypes.items().filter((type) => type.active)),
-        switchMap((types) => {
-          const config = createDialogConfig<LeaveRequestDialogData>({ types }, this.injector);
-          return this.dialog
-            .open<LeaveRequestDialog, LeaveRequestDialogData, true>(LeaveRequestDialog, config)
-            .afterClosed();
-        }),
-        filter((sent) => sent === true),
-        takeUntilDestroyed(this.destroyRef),
-      )
+    this.requestOpener
+      .open(this.injector)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.notifier.show('leave.request.sent');
           this.reload();
         },
         error: (error: unknown) => {
@@ -214,33 +207,10 @@ export class LeavePage {
 
   protected attach(request: LeaveRequest): void {
     this.errorKey.set(null);
-    const path = { id: request.id };
     const title =
       request.attachment === null ? 'leave.attachments.add' : 'leave.attachments.replace';
-    const upload: AttachmentDialogData['upload'] = (file, contentType) =>
-      this.api
-        .post(
-          '/me/leave-requests/{id}/attachment-uploads',
-          { fileName: file.name, contentType },
-          {
-            path,
-          },
-        )
-        .pipe(
-          switchMap((target) =>
-            this.files
-              .upload(target, file)
-              .pipe(
-                switchMap(() =>
-                  this.api.post(
-                    '/me/leave-requests/{id}/attach',
-                    { uploadKey: target.uploadKey, fileName: file.name },
-                    { path },
-                  ),
-                ),
-              ),
-          ),
-        );
+    const upload: AttachmentDialogData['upload'] = (file) =>
+      this.attachments.upload(request.id, file);
     this.dialog
       .open<AttachmentDialog, AttachmentDialogData, true>(
         AttachmentDialog,

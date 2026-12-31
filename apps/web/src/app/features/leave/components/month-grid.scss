@@ -8,34 +8,39 @@
 }
 .weekdays {
   align-items: center;
-  // As tall as the buttons above the calendar.
   height: 40px;
 }
 .weekdays span {
   color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-label-medium);
+  font: var(--mat-sys-label-large);
   text-align: center;
 }
+// The number, two rows of events, "+n", then what is left.
 .week {
-  grid-template-rows: 36px repeat(2, 42px) 26px;
+  grid-template-rows: 40px auto auto auto minmax(6px, 1fr);
+  min-height: 136px;
   border-top: 1px solid var(--mat-sys-outline-variant);
 }
 .cell {
   position: relative;
   grid-row: 1 / -1;
-  padding: 4px;
-
-  & + .cell {
-    border-left: 1px solid var(--mat-sys-outline-variant);
-  }
+  padding: 6px 8px;
 
   &.off {
     background: var(--mat-sys-surface-container-low);
   }
 
+  &.open {
+    box-shadow: inset 0 0 0 2px var(--mat-sys-primary);
+  }
+
+  &.off .number,
   &.outside .number {
     color: var(--mat-sys-on-surface-variant);
-    opacity: 0.7;
+  }
+
+  &.outside .number:not(.named-day) {
+    opacity: 0.6;
   }
 }
 .number {
@@ -47,44 +52,58 @@
   font: var(--mat-sys-label-large);
   font-variant-numeric: tabular-nums;
 
-  &.today {
+  .cell &.named-day {
+    background: var(--event-color);
+    color: var(--mat-sys-surface);
+  }
+
+  .cell &.today {
     background: var(--mat-sys-primary);
     color: var(--mat-sys-on-primary);
   }
 }
+// Covers the cell, under the events, so a click anywhere in a day opens that day.
 .day {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -2px;
+  }
+}
+.dots {
   display: none;
 }
 .bar,
 .more {
-  // Above the cell, which comes first in the same grid area.
   z-index: 1;
   box-sizing: border-box;
   min-width: 0;
-  margin: 2px 4px;
+  margin: 2px 6px;
+  pointer-events: none;
 }
 .more {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   grid-row: 4;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
+  padding: 0 8px 4px;
   color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-small);
-  text-align: start;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--mat-sys-surface-container-highest);
-  }
-}
-button:focus-visible {
-  outline: 2px solid var(--mat-sys-primary);
+  font: var(--mat-sys-label-medium);
 }
 
 @media (max-width: 599px) {
   .week {
     grid-template-rows: 56px;
+    min-height: 0;
   }
   .cell {
     display: grid;
@@ -96,22 +115,11 @@ button:focus-visible {
   .more {
     display: none;
   }
-  // Covers the cell, so the whole day can be tapped.
   .day {
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    position: absolute;
-    inset: 2px;
-    padding: 0 0 6px;
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    cursor: pointer;
-
-    &:active {
-      background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent);
-    }
+    padding: 0 0 8px;
   }
   .dots {
     display: flex;

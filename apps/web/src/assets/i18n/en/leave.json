@@ -7,31 +7,27 @@
       "date": "Date",
       "startDate": "From",
       "startHalf": "Start half",
-      "endDate": "To",
+      "endDate": "To the end of",
       "endHalf": "End half",
       "reason": "Reason",
       "employee": "Employee",
       "period": "Dates",
       "status": "Status",
       "leaveTypeId": "Leave type",
-      "history": "History"
+      "history": "History",
+      "optionalReason": "Reason (optional)"
     },
     "balance": {
       "title": "Annual leave {year}",
-      "available": "Available",
-      "entitled": "Granted",
-      "opening": "Opening balance",
-      "carriedOver": "Carried over",
-      "used": "Taken",
-      "pending": "Pending",
       "notCalculated": "No annual leave yet: it counts from the start of your official contract. If you have signed one and still see this, please contact HR.",
-      "asOf": "From the full months worked up to the last working day, {date}."
+      "year": "Year of the balance"
     },
     "request": {
       "new": "Request leave",
       "title": "Request leave",
       "send": "Send request",
       "sent": "Leave request sent.",
+      "autoApproved": "Leave request approved.",
       "length": "Leave length",
       "lengths": {
         "HALF": "Half day",
@@ -39,50 +35,109 @@
         "DAYS": "Several days"
       },
       "half": "Half",
-      "startAfternoon": "First day: afternoon only",
-      "endMorning": "Last day: morning only",
       "summary": "{days} working days: {period}.",
       "notWorkingDay": "Pick a working day.",
-      "tooLate": "The start cannot be before today.",
       "endBeforeStart": "The end date must be after the start date.",
-      "availableAfter": "Annual leave left after this request: {days} days.",
-      "attachLater": "You can attach documents after sending, until the last day of leave.",
+      "availableAfter": "Annual leave left: {days} days.",
       "cancel": "Cancel request",
       "cancelTitle": "Cancel the leave request?",
       "cancelMessage": "{type}, {period}. The days will be returned.",
-      "cancelled": "Leave request cancelled."
+      "cancelled": "Leave request cancelled.",
+      "sentWithoutFile": "Leave request sent, but the file was not saved. Add it again from the list below.",
+      "group": "Paid or unpaid leave",
+      "groups": {
+        "PAID": "Paid leave",
+        "UNPAID": "Unpaid leave"
+      },
+      "spans": {
+        "day": "all day {date}",
+        "half": {
+          "MORNING": "the morning of {date}",
+          "AFTERNOON": "the afternoon of {date}"
+        },
+        "start": {
+          "MORNING": "from the morning of {date}",
+          "AFTERNOON": "from the afternoon of {date}"
+        },
+        "end": {
+          "MORNING": "to the end of the morning of {date}",
+          "AFTERNOON": "to the end of {date}"
+        }
+      },
+      "back": {
+        "MORNING": "Back to work on the morning of {date}.",
+        "AFTERNOON": "Back to work on the afternoon of {date}."
+      },
+      "hints": {
+        "noneLeft": "Chosen for you: no annual leave left for {year}.",
+        "notCalculated": "Chosen for you: you have no annual leave yet.",
+        "socialInsurance": "Not paid by the company. Social insurance pays if you qualify."
+      },
+      "problems": {
+        "notCalculated": "You have no annual leave yet: it counts from the start of your official contract.",
+        "noneLeft": "You have no annual leave left for {year}; this request needs {days} days.",
+        "overBalance": "You have {left} days of annual leave left; this request needs {days}.",
+        "maxDays": "{type} allows up to {max} days each time; this request is {days} days."
+      },
+      "switchToUnpaid": "Change to unpaid leave"
     },
     "requests": {
       "mine": "My requests",
       "emptyMine": "You have no leave requests yet",
       "emptyMineHint": "Requests you send appear here with their status.",
       "rejectionReason": "Rejected: {reason}",
+      "autoApproved": "Approved automatically",
       "empty": "No leave requests",
       "emptyReview": "No requests are waiting for you.",
       "confirmMessage": "{name}: {type}, {period}.",
       "approved": "Leave request approved."
     },
     "attachments": {
-      "chooseFile": "Choose file",
       "fileHint": "PDF, JPG or PNG, up to 10 MB",
       "add": "Add file",
       "added": "Attachment saved.",
       "fileType": "PDF, JPG or PNG only.",
-      "replace": "Replace file"
+      "replace": "Replace file",
+      "file": "Document",
+      "optionalFile": "Document (optional)"
     },
     "types": {
-      "paid": "Paid",
       "unpaid": "Unpaid",
-      "maxDays": "up to {days} days each time"
+      "maxDays": "Up to {days} days",
+      "left": "{days} days left",
+      "notCalculated": "None yet"
     },
     "team": {
       "onLeave": "On leave"
     },
     "calendar": {
-      "today": "Today",
       "day": "{date}, events: {count}",
-      "more": "Show {count} more events of {date}",
-      "legend": "Color legend",
+      "all": "All",
+      "tags": "Filter by kind of event",
+      "otherTypes": "+{count} other types",
+      "otherTypesPicked": "Other types ({count})",
+      "hidden": "+{count} more",
+      "today": "today",
+      "off": "Off",
+      "people": "{count} people",
+      "progress": "Day {position}/{total}",
+      "noEvents": "No events on this day",
+      "noneFiltered": "No events match the filters",
+      "holiday": "The whole company is off",
+      "restDay": "Weekend",
+      "previousDay": "Previous day",
+      "nextDay": "Next day",
+      "weekdayNames": {
+        "MON": "Monday",
+        "TUE": "Tuesday",
+        "WED": "Wednesday",
+        "THU": "Thursday",
+        "FRI": "Friday",
+        "SAT": "Saturday",
+        "SUN": "Sunday"
+      },
+      "period": "{start} to {end}",
+      "tooLate": "Leave can be requested from {date} on.",
       "kinds": {
         "LEAVE": "On leave",
         "DAY_OFF": "Public holiday",

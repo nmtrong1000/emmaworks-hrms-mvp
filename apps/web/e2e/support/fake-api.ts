@@ -198,6 +198,7 @@ export class FakeApi {
       active: true,
       sortOrder: 1,
       color: '#0b6bcb',
+      reasonRequired: true,
       balanceRule: {
         daysPerMonth: '1',
         carryOverCap: '6',
@@ -217,6 +218,20 @@ export class FakeApi {
       active: true,
       sortOrder: 5,
       color: '#c25700',
+      reasonRequired: false,
+      balanceRule: null,
+    },
+    {
+      id: randomUUID(),
+      code: 'UNPAID',
+      name: 'Nghỉ không lương',
+      maxDaysPerRequest: null,
+      paid: false,
+      attachmentsAllowed: false,
+      active: true,
+      sortOrder: 7,
+      color: '#5f6368',
+      reasonRequired: true,
       balanceRule: null,
     },
   ];
@@ -248,9 +263,14 @@ export class FakeApi {
     asOf: null,
   };
   today: AttendanceDay | null = null;
+  /** The day of the page clock. From it on, annual leave is approved as it is sent. */
+  companyToday: string | null = null;
   readonly uploadedFiles = new Map<string, number>();
   ownEmployeeId: string | null = null;
   viewerRole: Role = 'HR';
+  /** The next invitation is refused after the account is made, as when the email fails. */
+  failNextInvitation = false;
+  readonly pendingInvitations = new Set<string>();
 
   private canApprove(employeeId: string): boolean {
     return (
@@ -278,6 +298,7 @@ export class FakeApi {
       isOwnProfile: employee.id === this.ownEmployeeId,
       canEdit: this.canEdit(employee.id),
       canResign: employee.status === 'ACTIVE' && this.canResign(employee.id),
+      canResendInvitation: this.canEdit(employee.id) && this.pendingInvitations.has(employee.id),
     };
   }
 
@@ -345,6 +366,7 @@ export class FakeApi {
       isOwnProfile: false,
       canEdit: true,
       canResign: true,
+      canResendInvitation: false,
       ...fields,
     };
     this.employees.push(employee);
@@ -1183,8 +1205,20 @@ export class FakeApi {
       }
       return ok(route, this.withRights(employee));
     }
+    if (action === 'account' && subId === 'resend-invitation') {
+      return ok(
+        route,
+        this.accounts.find((account) => account.employeeId === employee.id),
+      );
+    }
     if (action === 'account') {
-      this.addAccount(employee.workEmail, body['role'] as Role, employee.id);
+      const account = this.addAccount(employee.workEmail, body['role'] as Role, employee.id);
+      account.language = body['language'] as Account['language'];
+      this.pendingInvitations.add(employee.id);
+      if (this.failNextInvitation) {
+        this.failNextInvitation = false;
+        return fail(route, 422, 'ADMINISTRATION_INVITATION_NOT_SENT');
+      }
       return ok(
         route,
         { ...employee, code: null, departmentName: null, positionName: null, status: null },
@@ -1318,7 +1352,10 @@ export class FakeApi {
       const days = countLeaveDays(body as Parameters<typeof countLeaveDays>[0]);
       return ok(route, {
         days,
-        availableAfterDays: String(Number(this.leaveBalance.availableDays) - Number(days)),
+        availableAfterDays:
+          body['leaveTypeId'] === this.leaveTypes[0].id && this.leaveBalance.status === 'CALCULATED'
+            ? String(Number(this.leaveBalance.availableDays) - Number(days))
+            : null,
       });
     }
     if (resource === 'leave-requests') {
@@ -1346,12 +1383,18 @@ export class FakeApi {
       );
     }
     if (id === undefined) {
+      const { phone = own.phone, address = own.address, ...toApprove } = body as Partial<Employee>;
+      if (Object.keys(toApprove).length === 0) {
+        Object.assign(own, { phone, address });
+        return ok(route, { request: null }, 201);
+      }
       if (
         this.changeRequests.some((item) => item.employeeId === own.id && item.status === 'PENDING')
       ) {
         return fail(route, 422, 'EMPLOYEES_CHANGE_REQUEST_PENDING_EXISTS');
       }
-      return ok(route, this.createChangeRequest(own, body), 201);
+      Object.assign(own, { phone, address });
+      return ok(route, { request: this.createChangeRequest(own, toApprove) }, 201);
     }
     const request = this.changeRequests.find((item) => item.id === id);
     if (request === undefined) {
@@ -1421,6 +1464,13 @@ export class FakeApi {
     }
     const isShown = (from: string, to: string) =>
       from <= days[days.length - 1].date && days[0].date <= to;
+    const getUnit = (name: string) => {
+      const employee = isHr ? this.employees.find(({ fullName }) => fullName === name) : undefined;
+      return {
+        departmentId: employee?.departmentId ?? null,
+        positionId: employee?.positionId ?? null,
+      };
+    };
     return {
       month,
       days,
@@ -1431,6 +1481,7 @@ export class FakeApi {
         .map((request) => ({
           leaveRequestId: request.id,
           employeeName: request.employeeName,
+          ...getUnit(request.employeeName),
           startDate: request.startDate,
           endDate: request.endDate,
           leaveType: isHr
@@ -1496,7 +1547,7 @@ export class FakeApi {
     own?: Employee,
   ): Promise<void> {
     if (method === 'GET') {
-      const status = url.searchParams.get('status');
+      const statuses = url.searchParams.getAll('status');
       const employeeId = url.searchParams.get('employeeId');
       const from = url.searchParams.get('from');
       const to = url.searchParams.get('to');
@@ -1504,7 +1555,7 @@ export class FakeApi {
         route,
         this.leaveRequests.filter(
           (item) =>
-            (status === null || item.status === status) &&
+            (statuses.length === 0 || statuses.includes(item.status)) &&
             (employeeId === null || item.employeeId === employeeId) &&
             (from === null || item.endDate >= from) &&
             (to === null || item.startDate <= to) &&
@@ -1513,8 +1564,20 @@ export class FakeApi {
       );
     }
     if (id === undefined && own !== undefined) {
-      const fields = body as Parameters<FakeApi['addLeaveRequest']>[1];
-      return ok(route, this.addLeaveRequest(own, fields), 201);
+      const fields = body as Omit<Parameters<FakeApi['addLeaveRequest']>[1], 'reason'> & {
+        reason?: string;
+      };
+      const request = this.addLeaveRequest(own, { ...fields, reason: fields.reason ?? '' });
+      if (
+        request.leaveTypeId === this.leaveTypes[0].id &&
+        this.companyToday !== null &&
+        request.startDate >= this.companyToday
+      ) {
+        request.status = 'APPROVED';
+        request.canDecide = false;
+        request.history.splice(0, 1, { ...request.history[0], status: 'APPROVED', byName: null });
+      }
+      return ok(route, request, 201);
     }
     const request = this.leaveRequests.find((item) => item.id === id);
     if (request === undefined) {

@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+// Pending in the color of its status; used days are gone, so they are gray.
+.share-bar .pending,
+.legend .pending::before {
+  background: light-dark(#e0a100, #ffdf8a);
+}
+.share-bar .used,
+.legend .used::before {
+  background: var(--mat-sys-outline);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 32px;
+  margin-top: 16px;
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 32px;
+    margin: 0;
+  }
+  dl > div {
+    display: flex;
+    gap: 8px;
+  }
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &::before {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--mat-sys-primary);
+      content: '';
+    }
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  p {
+    margin: 0;
+  }
+}
+@media (max-width: 599px) {
+  .legend,
+  .legend dl {
+    display: grid;
+    justify-content: stretch;
+    gap: 8px;
+  }
+  .legend dl > div {
+    justify-content: space-between;
+  }
+}
+.as-of {
+  margin: 8px 0 0;
+  font: var(--mat-sys-body-small);
+}

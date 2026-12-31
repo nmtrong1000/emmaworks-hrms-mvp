@@ -23,10 +23,13 @@ export class AuthService {
   private readonly cognito = inject(CognitoClient);
   private readonly currentUser = signal<AuthUser | null>(null);
   private readonly newPasswordPending = signal(false);
+  private readonly lastSignInEmail = signal('');
 
   readonly user = this.currentUser.asReadonly();
   readonly isLoggedIn = computed(() => this.currentUser() !== null);
   readonly isNewPasswordPending = this.newPasswordPending.asReadonly();
+  /** The email of the last login, which the new password page belongs to. */
+  readonly signInEmail = this.lastSignInEmail.asReadonly();
 
   async restore(): Promise<void> {
     // A session that cannot be renewed (refresh token expired or revoked) means logged out.
@@ -40,6 +43,7 @@ export class AuthService {
   }
 
   async signIn(email: string, password: string): Promise<SignInResult> {
+    this.lastSignInEmail.set(email);
     return this.finish(() => this.cognito.signIn(email, password));
   }
 

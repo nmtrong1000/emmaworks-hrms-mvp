@@ -1,4 +1,4 @@
-import { EMPLOYEE_STATUSES, GENDERS } from '@app/core/api/enums';
+import { ACCOUNT_LANGUAGES, EMPLOYEE_STATUSES, GENDERS } from '@app/core/api/enums';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,6 +13,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,7 +22,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Busy } from '@app/shared/directives/busy';
-import { filter, forkJoin, switchMap } from 'rxjs';
+import { type Observable, catchError, filter, forkJoin, map, of, switchMap } from 'rxjs';
 import { ApiClient } from '@app/core/api/api-client';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
@@ -38,16 +39,25 @@ import { EmployeeDocuments } from '@app/features/employees/components/employee-d
 import { EmployeeLeaveBalance } from '@app/features/employees/components/employee-leave-balance';
 import { EmployeeShifts } from '@app/features/employees/components/employee-shifts';
 import {
+  ChosenCardPictures,
+  IdCardPictures,
+} from '@app/features/employees/components/id-card-pictures';
+import {
   IdentityBankFields,
   createIdentityBankGroup,
   readIdentityBank,
   writeIdentityBank,
 } from '@app/features/employees/components/identity-bank-fields';
 import {
+  InviteEmployeeDialog,
+  type InviteEmployeeDialogData,
+} from '@app/features/employees/components/invite-employee-dialog';
+import {
   ResignDialog,
   type ResignDialogData,
 } from '@app/features/employees/components/resign-dialog';
 import {
+  type AccountLanguage,
   EMPLOYEE_CODE_PATTERN,
   EMPLOYEE_STATUS_TONE,
   type Employee,
@@ -56,7 +66,9 @@ import {
   type SaveEmployee,
 } from '@app/features/employees/models/employee';
 import { DepartmentsStore } from '@app/shared/services/departments-store';
+import type { ChosenDocument } from '@app/features/employees/models/employee-document';
 import { DocumentsSection } from '@app/features/employees/services/documents-section';
+import { DocumentsStore } from '@app/features/employees/services/documents-store';
 import { PositionsStore } from '@app/shared/services/positions-store';
 import { ShiftSection } from '@app/features/employees/services/shift-section';
 import { ShiftsStore } from '@app/shared/services/shifts-store';
@@ -71,8 +83,10 @@ import { ShiftsStore } from '@app/shared/services/shifts-store';
     ServerError,
     EmployeeContracts,
     EmployeeDocuments,
+    IdCardPictures,
     IdentityBankFields,
     MatButtonModule,
+    MatCheckboxModule,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
@@ -96,12 +110,14 @@ export class EmployeeFormPage implements OnInit {
   protected readonly departments = inject(DepartmentsStore);
   protected readonly positions = inject(PositionsStore);
   protected readonly documents = inject(DocumentsSection);
+  private readonly documentsStore = inject(DocumentsStore);
   protected readonly shifts = inject(ShiftsStore);
   protected readonly shiftSection = inject(ShiftSection);
 
   readonly id = input<string>();
 
   protected readonly genders = Object.values(GENDERS);
+  protected readonly languages = Object.values(ACCOUNT_LANGUAGES);
   protected readonly employee = signal<Employee | null>(null);
   protected readonly busy = signal(false);
   protected readonly saving = signal(false);
@@ -145,6 +161,15 @@ export class EmployeeFormPage implements OnInit {
     identityBank: createIdentityBankGroup(this.formBuilder),
   });
 
+  /** Only for a new profile: later, the documents section takes them. */
+  protected readonly cardPictures = new ChosenCardPictures();
+
+  /** Only for a new profile: whether saving also invites the employee. */
+  protected readonly invitation = this.formBuilder.group({
+    send: true,
+    language: this.formBuilder.control<AccountLanguage>(ACCOUNT_LANGUAGES.VI),
+  });
+
   ngOnInit(): void {
     forkJoin([this.departments.load(), this.positions.load(), this.shifts.load()])
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -177,7 +202,8 @@ export class EmployeeFormPage implements OnInit {
   }
 
   protected save(): void {
-    if (this.form.invalid || this.busy() || this.isReadOnly()) {
+    const pictures = this.isNew() ? this.cardPictures.read('optional') : [];
+    if (this.form.invalid || pictures === null || this.busy() || this.isReadOnly()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -198,27 +224,152 @@ export class EmployeeFormPage implements OnInit {
     const id = this.id();
     this.busy.set(true);
     this.saving.set(true);
-    const request =
-      id === undefined
-        ? this.api.post('/employees', { ...body, shiftId: value.shiftId })
-        : this.api.patch('/employees/{id}', body, { path: { id } });
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (employee) => {
-        this.busy.set(false);
-        this.saving.set(false);
-        this.notify('employees.form.saved');
-        if (id === undefined) {
-          void this.router.navigate(['/employees', employee.id], { replaceUrl: true });
-        } else {
+    if (id === undefined) {
+      this.create({ ...body, shiftId: value.shiftId }, pictures);
+      return;
+    }
+    this.api
+      .patch('/employees/{id}', body, { path: { id } })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (employee) => {
+          this.busy.set(false);
+          this.saving.set(false);
+          this.notify('employees.form.saved');
           this.show(employee);
+        },
+        error: (error: unknown) => {
+          this.showSaveError(error);
+        },
+      });
+  }
+
+  private create(body: SaveEmployee, pictures: readonly ChosenDocument[]): void {
+    this.api
+      .post('/employees', body)
+      .pipe(
+        switchMap(({ id }) =>
+          forkJoin({
+            id: of(id),
+            invitation: this.inviteOnSave(id),
+            upload: this.documentsStore.uploadAll(id, pictures),
+          }),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: ({ id, invitation, upload }) => {
+          if (upload.failed.length > 0) {
+            this.notifier.showError(
+              invitation === 'notSent'
+                ? 'employees.form.savedOnlyProfile'
+                : 'employees.form.picturesNotSaved',
+            );
+          } else if (invitation === 'notSent') {
+            this.notifier.showError('employees.invitation.notSent');
+          } else {
+            this.notify(
+              invitation === 'sent' ? 'employees.invitation.savedAndSent' : 'employees.form.saved',
+            );
+          }
+          void this.router.navigate(['/employees', id], { replaceUrl: true });
+        },
+        error: (error: unknown) => {
+          this.showSaveError(error);
+        },
+      });
+  }
+
+  /** The profile is saved by now, so a failure is told on its page, where it can be sent again. */
+  private inviteOnSave(id: string): Observable<'sent' | 'notSent' | 'notAsked'> {
+    const { send, language } = this.invitation.getRawValue();
+    return send
+      ? this.sendInvitation(id, language).pipe(
+          map(() => 'sent' as const),
+          catchError(() => of('notSent' as const)),
+        )
+      : of('notAsked');
+  }
+
+  private sendInvitation(id: string, language: AccountLanguage): Observable<unknown> {
+    return this.api.post(
+      '/employees/{id}/account',
+      { role: ROLES.EMPLOYEE, language },
+      { path: { id } },
+    );
+  }
+
+  private showSaveError(error: unknown): void {
+    this.busy.set(false);
+    this.saving.set(false);
+    this.errorToast.show(error, { form: this.form, labelPrefix: 'employees.fields.' });
+  }
+
+  protected invite(): void {
+    const employee = this.employee();
+    if (employee === null) {
+      return;
+    }
+    const { id, fullName, workEmail } = employee;
+    this.dialog
+      .open<InviteEmployeeDialog, InviteEmployeeDialogData, true>(
+        InviteEmployeeDialog,
+        createDialogConfig(
+          { fullName, workEmail, send: (language) => this.sendInvitation(id, language) },
+          this.injector,
+        ),
+      )
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((sent) => {
+        if (sent === true) {
+          this.notify('employees.invitation.sent');
         }
-      },
-      error: (error: unknown) => {
-        this.busy.set(false);
-        this.saving.set(false);
-        this.errorToast.show(error, { form: this.form, labelPrefix: 'employees.fields.' });
-      },
-    });
+        // A closed dialog may have made the account without sending the email.
+        this.reloadAccount(id);
+      });
+  }
+
+  protected resendInvitation(): void {
+    const employee = this.employee();
+    if (employee === null) {
+      return;
+    }
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(
+        ConfirmDialog,
+        createDialogConfig(
+          {
+            title: 'employees.invitation.resend.title',
+            message: 'employees.invitation.resend.message',
+            confirm: 'employees.invitation.resend.confirm',
+            parameters: { email: employee.workEmail },
+          },
+          this.injector,
+        ),
+      )
+      .afterClosed()
+      .pipe(
+        filter((confirmed) => confirmed === true),
+        switchMap(() => {
+          this.busy.set(true);
+          return this.api.post('/employees/{id}/account/resend-invitation', null, {
+            path: { id: employee.id },
+          });
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.notify('employees.invitation.resend.done');
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.errorToast.show(error);
+          this.reloadAccount(employee.id);
+        },
+      });
   }
 
   protected resign(): void {
@@ -318,6 +469,21 @@ export class EmployeeFormPage implements OnInit {
       this.form.enable();
     }
     this.form.controls.shiftId.disable();
+  }
+
+  /** Leaves the form as it is, so that unsaved changes stay. */
+  private reloadAccount(id: string): void {
+    this.api
+      .get('/employees/{id}', { path: { id } })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (employee) => {
+          this.employee.set(employee);
+        },
+        error: (error: unknown) => {
+          this.notifier.showError(getErrorKey(error));
+        },
+      });
   }
 
   private notify(key: string): void {

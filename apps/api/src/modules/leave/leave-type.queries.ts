@@ -16,6 +16,8 @@ import type {
 import { readBalanceRule } from './helpers/entitlement';
 import { toHalfDays } from './helpers/leave-days';
 
+const UNPAID_LEAVE_CODE = 'UNPAID';
+
 const SORT_COLUMNS: SortColumns<LeaveTypeSortField, Prisma.LeaveTypeOrderByWithRelationInput> = {
   name: (direction) => ({ name: direction }),
   maxDaysPerRequest: (direction) => ({ maxDaysPerRequest: { sort: direction, nulls: 'last' } }),
@@ -28,6 +30,7 @@ export interface LeaveTypeInfo {
   readonly id: string;
   readonly name: string;
   readonly isAnnual: boolean;
+  readonly reasonRequired: boolean;
   readonly maxHalfDaysPerRequest: number | null;
   readonly paid: boolean;
   readonly attachmentsAllowed: boolean;
@@ -44,11 +47,17 @@ export interface LeavePolicyValues {
   }[];
 }
 
+/** The name of every other type, such as sick leave, is the reason. */
+function isReasonRequired(type: LeaveType): boolean {
+  return type.balanceRule !== null || type.code === UNPAID_LEAVE_CODE;
+}
+
 export function toLeaveTypeInfo(type: LeaveType): LeaveTypeInfo {
   return {
     id: type.id,
     name: type.name,
     isAnnual: type.balanceRule !== null,
+    reasonRequired: isReasonRequired(type),
     maxHalfDaysPerRequest:
       type.maxDaysPerRequest === null ? null : toHalfDays(type.maxDaysPerRequest),
     paid: type.paid,
@@ -69,6 +78,7 @@ export function toLeaveTypeDto(type: LeaveType): LeaveTypeDto {
     active: type.active,
     sortOrder: type.sortOrder,
     color: type.color,
+    reasonRequired: isReasonRequired(type),
     balanceRule: readBalanceRule(type.balanceRule),
   };
 }

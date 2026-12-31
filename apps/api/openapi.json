@@ -2714,7 +2714,65 @@
             "bearer": []
           }
         ],
-        "summary": "Invite the employee as Employee, HR or Manager",
+        "summary": "Invite the employee as Employee, HR or Manager; HR and Managers only as Employee",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/employees/{id}/account/resend-invitation": {
+      "post": {
+        "operationId": "EmployeesController_resendInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/UserAccountDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send the invitation again with a new temporary password",
         "tags": [
           "employees"
         ]
@@ -8078,7 +8136,7 @@
                   ],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/ProfileChangeRequestDto"
+                      "$ref": "#/components/schemas/ProfileChangeResultDto"
                     },
                     "meta": {
                       "$ref": "#/components/schemas/ResponseMetaDto"
@@ -8104,7 +8162,7 @@
             "bearer": []
           }
         ],
-        "summary": "Ask to change your profile; HR and Managers also their shift, documents and contracts",
+        "summary": "Save your contact details at once and ask to change the rest of your profile; HR and Managers also their shift, documents and contracts",
         "tags": [
           "me"
         ]
@@ -11100,6 +11158,10 @@
           "canResign": {
             "type": "boolean",
             "description": "True when the logged-in user may set the employee to resigned."
+          },
+          "canResendInvitation": {
+            "type": "boolean",
+            "description": "True when the logged-in user may send the invitation again: the employee has not set their own password."
           }
         },
         "required": [
@@ -11131,7 +11193,8 @@
           "account",
           "isOwnProfile",
           "canEdit",
-          "canResign"
+          "canResign",
+          "canResendInvitation"
         ]
       },
       "CreateEmployeeDto": {
@@ -13216,6 +13279,10 @@
             "type": "string",
             "example": "#c25700"
           },
+          "reasonRequired": {
+            "type": "boolean",
+            "description": "True when a request of this type needs a reason."
+          },
           "balanceRule": {
             "nullable": true,
             "description": "Set for annual leave only: the type with a balance, which cannot be deactivated. Null: no balance.",
@@ -13237,6 +13304,7 @@
           "active",
           "sortOrder",
           "color",
+          "reasonRequired",
           "balanceRule"
         ]
       },
@@ -13465,7 +13533,8 @@
             "description": "Working days, counted now: a public holiday added later is not counted."
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "description": "Empty when none was given."
           },
           "status": {
             "allOf": [
@@ -13672,6 +13741,18 @@
           "employeeName": {
             "type": "string"
           },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null when an Employee asks."
+          },
+          "positionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null when an Employee asks."
+          },
           "startDate": {
             "type": "string",
             "format": "date"
@@ -13694,6 +13775,8 @@
         "required": [
           "leaveRequestId",
           "employeeName",
+          "departmentId",
+          "positionId",
           "startDate",
           "endDate",
           "leaveType"
@@ -13709,11 +13792,25 @@
           },
           "employeeName": {
             "type": "string"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null when an Employee asks."
+          },
+          "positionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null when an Employee asks."
           }
         },
         "required": [
           "date",
-          "employeeName"
+          "employeeName",
+          "departmentId",
+          "positionId"
         ]
       },
       "LeaveCalendarMonthDto": {
@@ -13879,6 +13976,24 @@
         "required": [
           "id",
           "role"
+        ]
+      },
+      "ProfileChangeResultDto": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "nullable": true,
+            "description": "Null when every change was saved at once.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileChangeRequestDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "request"
         ]
       },
       "ContractFormDto": {
@@ -14105,13 +14220,14 @@
             "$ref": "#/components/schemas/AssignShiftDto"
           },
           "addDocuments": {
-            "maxItems": 10,
+            "maxItems": 100,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CreateDocumentDto"
             }
           },
           "deleteDocumentIds": {
+            "maxItems": 100,
             "description": "Your own documents.",
             "type": "array",
             "items": {
@@ -14299,7 +14415,8 @@
           "reason": {
             "type": "string",
             "maxLength": 500,
-            "example": "Việc gia đình"
+            "example": "Việc gia đình",
+            "description": "Required when the leave type says so."
           }
         },
         "required": [
@@ -14307,8 +14424,7 @@
           "startDate",
           "startHalf",
           "endDate",
-          "endHalf",
-          "reason"
+          "endHalf"
         ]
       },
       "AttachmentUploadDto": {

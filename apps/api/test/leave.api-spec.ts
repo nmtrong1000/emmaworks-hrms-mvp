@@ -18,6 +18,7 @@ interface LeaveRequest {
   id: string;
   status: string;
   days: string;
+  reason: string;
   canCancel: boolean;
   canDecide: boolean;
   history: {
@@ -372,11 +373,7 @@ describe('AC-7.02 the entitlement follows the official start and gender', () => 
     beforeEach(async () => {
       world.setNow('2027-01-04T09:00:00+07:00');
       binh = await addBinh();
-      const request = await submitOk(binh.actor, {
-        startDate: '2027-02-01',
-        endDate: '2027-02-03',
-      });
-      await decide(request.id, 'approve').expect(200);
+      await submitOk(binh.actor, { startDate: '2027-02-01', endDate: '2027-02-03' });
     });
 
     it('when he resigns on 2027-04-20, then he keeps the days of January to March', async () => {
@@ -404,8 +401,7 @@ describe('AC-7.03 on 1 January the entitlement is recalculated and unused days c
 
     beforeEach(async () => {
       an = await addAn();
-      const used = await submitOk(an.actor, { startDate: '2027-08-10', endDate: '2027-08-11' });
-      await decide(used.id, 'approve').expect(200);
+      await submitOk(an.actor, { startDate: '2027-08-10', endDate: '2027-08-11' });
     });
 
     it('when 2028 begins, then he has 12 days plus 3 carried over', async () => {
@@ -423,9 +419,7 @@ describe('AC-7.03 on 1 January the entitlement is recalculated and unused days c
 
   describe('given Mai has 4.5 unused days of 2027', () => {
     beforeEach(async () => {
-      const hung = await world.addActor('hung@emmaworks.store', 'MANAGER');
-      const used = await submitOk(hr, { startDate: '2027-08-16', endDate: '2027-08-31' });
-      await decide(used.id, 'approve', {}, hung).expect(200);
+      await submitOk(hr, { startDate: '2027-08-16', endDate: '2027-08-31' });
     });
 
     it('when 2028 begins, then the 4.5 days carry over', async () => {
@@ -546,18 +540,18 @@ describe('AC-7.05 a request counts working days by the half and holds them while
       expect(readData(response)).toEqual({ days: '1.5', availableAfterDays: '3.5' });
     });
 
-    it('when An asks for Friday afternoon to Monday, then the request is pending for 1.5 days', async () => {
+    it('when An asks for Friday afternoon to Monday, then the request is for 1.5 days', async () => {
       const request = await submitOk(an.actor, FRIDAY_AFTERNOON_TO_MONDAY);
 
-      expect(request).toMatchObject({ status: 'PENDING', days: '1.5', canCancel: true });
+      expect(request).toMatchObject({ days: '1.5', canCancel: true });
     });
 
-    it('when An asks for 1.5 days, then the days are held from his balance', async () => {
-      await submitOk(an.actor, FRIDAY_AFTERNOON_TO_MONDAY);
+    it('when An asks for last Friday, then the day is held from his balance while it is pending', async () => {
+      await submitOk(an.actor, { startDate: '2027-09-03', endDate: '2027-09-03' });
 
       expect(await getBalance(an.actor)).toMatchObject({
-        pendingDays: '1.5',
-        availableDays: '3.5',
+        pendingDays: '1',
+        availableDays: '4',
       });
     });
   });
@@ -607,11 +601,11 @@ describe('AC-7.06 a request that breaks a rule is refused', () => {
         'LEAVE_PROBATION_ANNUAL',
       ],
       [
-        'An asks for yesterday',
+        'An asks for a day before last month',
         'an',
         'ANNUAL',
-        '2027-09-08',
-        '2027-09-08',
+        '2027-07-30',
+        '2027-07-30',
         'LEAVE_SUBMITTED_TOO_LATE',
       ],
       [
@@ -678,8 +672,13 @@ describe('AC-7.06 a request that breaks a rule is refused', () => {
         '2027-09-20',
       ],
       ['Lan asks for unpaid leave on probation', 'lan', 'UNPAID', '2027-09-14', '2027-09-14'],
-      ['An asks for today', 'an', 'ANNUAL', '2027-09-09', '2027-09-09'],
-      ['An asks for exactly the 5 days left', 'an', 'ANNUAL', '2027-09-13', '2027-09-17'],
+      [
+        'An asks for the first working day of last month',
+        'an',
+        'ANNUAL',
+        '2027-08-02',
+        '2027-08-02',
+      ],
     ] as const)('when %s, then it is pending', async (_case, who, type, startDate, endDate) => {
       const request = await submitOk(staff[who].actor, {
         leaveTypeId: typeId(type),
@@ -688,6 +687,31 @@ describe('AC-7.06 a request that breaks a rule is refused', () => {
       });
 
       expect(request.status).toBe('PENDING');
+    });
+
+    it('when An asks for exactly the 5 days left, then it is accepted', async () => {
+      await submitOk(staff.an.actor, { startDate: '2027-09-13', endDate: '2027-09-17' });
+
+      expect(await getBalance(staff.an.actor)).toMatchObject({ availableDays: '0' });
+    });
+  });
+
+  describe('given An gives no reason', () => {
+    const NO_REASON = { startDate: '2027-09-14', endDate: '2027-09-14', reason: ' ' };
+
+    it.each(['ANNUAL', 'UNPAID'])('when he asks for %s leave, then it is refused', async (type) => {
+      const response = await submit(staff.an.actor, {
+        ...NO_REASON,
+        leaveTypeId: typeId(type),
+      }).expect(422);
+
+      expect(readError(response).code).toBe('LEAVE_REASON_REQUIRED');
+    });
+
+    it('when he asks for sick leave, then it is pending without a reason', async () => {
+      const request = await submitOk(staff.an.actor, { ...NO_REASON, leaveTypeId: typeId('SICK') });
+
+      expect(request).toMatchObject({ status: 'PENDING', reason: '' });
     });
   });
 
@@ -732,14 +756,102 @@ describe('AC-7.06 a request that breaks a rule is refused', () => {
   });
 });
 
+describe('leave of last year is requested in January', () => {
+  describe('given An carried 5 days of 2027 over to 2028', () => {
+    let an: Staff;
+
+    beforeEach(async () => {
+      an = await addAn();
+      world.setNow('2028-01-03T09:00:00+07:00');
+      await grantYear(2028);
+    });
+
+    it('when he asks for 2 days of December, then 3 days stay carried over', async () => {
+      await submitOk(an.actor, { startDate: '2027-12-30', endDate: '2027-12-31' });
+
+      expect(await getBalance(an.actor, 2028)).toMatchObject({
+        carriedOverDays: '3',
+        availableDays: '15',
+      });
+    });
+
+    it('when he used them all in 2028, then a day of December is refused', async () => {
+      await submitOk(an.actor, { startDate: '2028-06-05', endDate: '2028-06-27' });
+
+      const response = await submit(an.actor, {
+        startDate: '2027-12-31',
+        endDate: '2027-12-31',
+      }).expect(422);
+
+      expect(readError(response).code).toBe('LEAVE_BALANCE_INSUFFICIENT');
+      expect(await getBalance(an.actor, 2028)).toMatchObject({ availableDays: '0' });
+    });
+  });
+});
+
+describe('annual leave from today on is approved without an approver', () => {
+  describe('given it is Monday 2027-08-02 and An has annual leave left', () => {
+    let an: Staff;
+
+    beforeEach(async () => {
+      an = await addAn();
+    });
+
+    it.each([
+      ['today', '2027-08-02'],
+      ['tomorrow', '2027-08-03'],
+    ])('when he asks for %s, then the system approves it', async (_day, date) => {
+      const request = await submitOk(an.actor, { startDate: date, endDate: date });
+
+      expect(request.status).toBe('APPROVED');
+      expect(request.history).toEqual([
+        expect.objectContaining({ status: 'APPROVED', byName: null }),
+      ]);
+      expect(await getBalance(an.actor)).toMatchObject({ usedDays: '1', pendingDays: '0' });
+    });
+
+    it('when he asks for today, then the audit log says so and no email is sent', async () => {
+      const request = await submitOk(an.actor, { startDate: '2027-08-02', endDate: '2027-08-02' });
+
+      const entry = await world.prisma.auditLogEntry.findFirstOrThrow({
+        where: { entityId: request.id },
+      });
+      expect(entry.changes).toEqual(
+        expect.arrayContaining([{ field: 'autoApproved', old: null, new: true }]),
+      );
+      expect(world.mail.sent).toEqual([]);
+    });
+
+    it.each([
+      ['a past day', 'ANNUAL', '2027-07-30', '2027-07-30'],
+      ['a past day to tomorrow', 'ANNUAL', '2027-07-30', '2027-08-03'],
+      ['tomorrow as unpaid leave', 'UNPAID', '2027-08-03', '2027-08-03'],
+    ])('when he asks for %s, then it waits for HR', async (_what, type, startDate, endDate) => {
+      const request = await submitOk(an.actor, {
+        leaveTypeId: typeId(type),
+        startDate,
+        endDate,
+      });
+
+      expect(request.status).toBe('PENDING');
+    });
+
+    it('when HR user Mai asks for tomorrow, then hers is approved too', async () => {
+      const request = await submitOk(hr, { startDate: '2027-08-03', endDate: '2027-08-03' });
+
+      expect(request.status).toBe('APPROVED');
+    });
+  });
+});
+
 describe('AC-7.07 HR approves or rejects a request', () => {
-  describe('given An asked for 1 day', () => {
+  describe('given An asked for last Friday', () => {
     let an: Staff;
     let request: LeaveRequest;
 
     beforeEach(async () => {
       an = await addAn();
-      request = await submitOk(an.actor, { startDate: '2027-09-13', endDate: '2027-09-13' });
+      request = await submitOk(an.actor, { startDate: '2027-07-30', endDate: '2027-07-30' });
     });
 
     it('when HR rejects it without a reason, then it is refused', async () => {
@@ -792,7 +904,6 @@ describe('AC-7.08 a request is cancelled and its days return', () => {
       an = await addAn();
       world.setNow('2027-10-04T09:00:00+07:00');
       request = await submitOk(an.actor, { startDate: '2027-10-11', endDate: '2027-10-11' });
-      await decide(request.id, 'approve').expect(200);
     });
 
     it('when An cancels it on the Friday before, then it is cancelled and the day returns', async () => {
@@ -829,11 +940,7 @@ describe('AC-7.08 a request is cancelled and its days return', () => {
 
     beforeEach(async () => {
       binh = await addBinh();
-      const request = await submitOk(binh.actor, {
-        startDate: '2027-10-11',
-        endDate: '2027-10-13',
-      });
-      await decide(request.id, 'approve').expect(200);
+      await submitOk(binh.actor, { startDate: '2027-10-11', endDate: '2027-10-13' });
     });
 
     it('when Admin adds a public holiday on 2027-10-12, then that day returns', async () => {
@@ -855,11 +962,11 @@ describe('AC-7.09 the requester gets the decision in their own language', () => 
     });
   });
 
-  describe('given An asked for 13 September', () => {
+  describe('given An asked for last Friday', () => {
     let request: LeaveRequest;
 
     beforeEach(async () => {
-      request = await submitOk(an.actor, { startDate: '2027-09-13', endDate: '2027-09-13' });
+      request = await submitOk(an.actor, { startDate: '2027-07-30', endDate: '2027-07-30' });
     });
 
     it('when HR approves it, then he gets an email in English', async () => {
@@ -885,7 +992,6 @@ describe('AC-7.10 HR sees the approved leave of a day', () => {
         endDate: '2027-09-10',
         endHalf: 'MORNING',
       });
-      await decide(request.id, 'approve').expect(200);
     });
 
     it('when HR views that day, then An is on leave in the morning', async () => {
@@ -964,7 +1070,17 @@ describe('leave attachments', () => {
       expect(url).toContain('giay-ra-vien.pdf');
     });
 
-    it('when An attaches a file after the last day, then it is refused', async () => {
+    it('when An attaches a file after the last day while it is pending, then it is on the request', async () => {
+      world.setNow('2027-08-04T09:00:00+07:00');
+
+      const result = await attach(an.actor, sick.id, 'giay-kham.pdf');
+
+      expect(result.attachment).toMatchObject({ fileName: 'giay-kham.pdf' });
+      expect(result.canUploadAttachment).toBe(true);
+    });
+
+    it('when An attaches a file after the last day of approved leave, then it is refused', async () => {
+      await decide(sick.id, 'approve').expect(200);
       world.setNow('2027-08-04T09:00:00+07:00');
 
       const response = await requestUpload(an.actor, sick.id, 'a.pdf').expect(422);

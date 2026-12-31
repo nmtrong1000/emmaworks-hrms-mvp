@@ -1,0 +1,88 @@
+<form [formGroup]="form" (ngSubmit)="upload()">
+  <h2 mat-dialog-title>{{ 'employees.documents.uploadTitle' | translate }}</h2>
+  <mat-dialog-content>
+    @if (data.deleteCount > 0) {
+      <p class="delete-count">
+        {{ 'employees.documents.deletesToo' | translate: { count: data.deleteCount } }}
+      </p>
+    }
+    <mat-form-field>
+      <mat-label>{{ 'employees.documents.type' | translate }}</mat-label>
+      <mat-select formControlName="type">
+        @for (type of types; track type) {
+          <mat-option [value]="type">{{ 'enums.DocumentType.' + type | translate }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.type.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+      <mat-error [appServerError]="form.controls.type" />
+    </mat-form-field>
+
+    <app-file-picker
+      [label]="'employees.documents.file' | translate"
+      [hint]="'employees.documents.fileHint' | translate"
+      [accept]="accept"
+      [multiple]="true"
+      [errorKey]="
+        isMissingFile()
+          ? 'validation.required'
+          : hasTooManyFiles()
+            ? 'employees.documents.tooMany'
+            : null
+      "
+      [disabled]="busy()"
+      (fileChosen)="add($event)"
+    />
+
+    <ul class="files">
+      @for (picked of files(); track picked.file) {
+        <li>
+          <span class="file">
+            <span class="name">{{ picked.file.name }}</span>
+            @if (picked.errorKey) {
+              <span class="error" role="alert">{{ picked.errorKey | translate }}</span>
+            } @else {
+              <span class="muted">{{ getSize(picked) }}</span>
+            }
+          </span>
+          @if (files().length > 1 && picked.errorKey === null) {
+            <mat-form-field class="file-type" subscriptSizing="dynamic">
+              <mat-select
+                [value]="picked.type ?? form.controls.type.value"
+                [disabled]="busy()"
+                [aria-label]="('employees.documents.type' | translate) + ': ' + picked.file.name"
+                (valueChange)="setType(picked, $event)"
+              >
+                @for (type of types; track type) {
+                  <mat-option [value]="type">
+                    {{ 'enums.DocumentType.' + type | translate }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          <button
+            mat-icon-button
+            type="button"
+            [disabled]="busy()"
+            [attr.aria-label]="
+              'employees.documents.removeFile' | translate: { name: picked.file.name }
+            "
+            (click)="remove(picked)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
+      {{ 'common.actions.cancel' | translate }}
+    </button>
+    <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
+      {{ data.confirm | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

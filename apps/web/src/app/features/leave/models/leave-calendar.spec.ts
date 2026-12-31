@@ -1,9 +1,16 @@
 import {
+  type CalendarEvent,
   type CalendarLeave,
   type CalendarMonth,
   type CalendarWeek,
   buildWeeks,
-  listLegendTypes,
+  filterByTags,
+  filterByUnit,
+  findLeaveProgress,
+  findRequestObstacle,
+  getWeekday,
+  listEvents,
+  listTags,
 } from './leave-calendar';
 
 const HOLIDAYS: Readonly<Record<string, string>> = {
@@ -32,6 +39,7 @@ function createLeave(
   startDate: string,
   endDate: string,
   leaveType: CalendarLeave['leaveType'] = null,
+  unit: Partial<Pick<CalendarLeave, 'departmentId' | 'positionId'>> = {},
 ): CalendarLeave {
   return {
     leaveRequestId: `${employeeName} ${startDate}`,
@@ -39,6 +47,21 @@ function createLeave(
     startDate,
     endDate,
     leaveType,
+    departmentId: null,
+    positionId: null,
+    ...unit,
+  };
+}
+
+function createMonth(
+  leaves: readonly CalendarLeave[],
+  birthdays: CalendarMonth['birthdays'] = [],
+): CalendarMonth {
+  return {
+    month: '2027-09',
+    days: listSeptemberDays(),
+    leaves: [...leaves],
+    birthdays,
   };
 }
 
@@ -46,12 +69,8 @@ function build(
   leaves: readonly CalendarLeave[],
   birthdays: CalendarMonth['birthdays'] = [],
 ): readonly CalendarWeek[] {
-  return buildWeeks({
-    month: '2027-09',
-    days: listSeptemberDays(),
-    leaves: [...leaves],
-    birthdays,
-  });
+  const month = createMonth(leaves, birthdays);
+  return buildWeeks(month, listEvents(month), []);
 }
 
 function describeBars(week: CalendarWeek): string[] {
@@ -180,7 +199,9 @@ describe('AC-8.07 a day shows two events and counts the others', () => {
 
 describe('AC-8.09 birthdays are on the calendar', () => {
   describe('given Bình has a birthday on Wednesday 2027-09-15', () => {
-    const birthdays = [{ date: '2027-09-15', employeeName: 'Bình' }];
+    const birthdays = [
+      { date: '2027-09-15', employeeName: 'Bình', departmentId: null, positionId: null },
+    ];
 
     it('when An is off that day, then the birthday comes after the leave', () => {
       const weeks = build([createLeave('An', '2027-09-15', '2027-09-15')], birthdays);
@@ -191,35 +212,161 @@ describe('AC-8.09 birthdays are on the calendar', () => {
   });
 });
 
-describe('listLegendTypes', () => {
-  describe('given annual leave and sick leave are in use', () => {
-    const activeTypes = [
-      { name: 'Phép năm', color: '#0b6bcb' },
-      { name: 'Nghỉ ốm', color: '#c25700' },
-    ];
+describe('a holiday marks its days', () => {
+  it.each([
+    ['2027-09-02', 'Quốc khánh'],
+    ['2027-09-11', 'Làm bù Quốc khánh'],
+    ['2027-09-15', undefined],
+  ])('when the weeks are built, then %s is named %s', (date, name) => {
+    expect(findCell(build([]), date)?.namedDay?.name).toBe(name);
+  });
+});
 
-    it('when the month has no leave, then both types are listed', () => {
-      const types = listLegendTypes(activeTypes, {
-        month: '2027-09',
-        days: [],
-        leaves: [],
-        birthdays: [],
-      });
+describe('the filters of the calendar', () => {
+  const annual = { name: 'Phép năm', color: '#0b6bcb' };
+  const sick = { name: 'Nghỉ ốm', color: '#c25700' };
 
-      expect(types).toEqual(activeTypes);
+  describe('given two people on annual leave, one on sick leave and one birthday', () => {
+    const events = listEvents(
+      createMonth(
+        [
+          createLeave('An', '2027-09-15', '2027-09-15', sick, { departmentId: 'sales' }),
+          createLeave('Bình', '2027-09-15', '2027-09-15', annual, { departmentId: 'tech' }),
+          createLeave('Chi', '2027-09-16', '2027-09-16', annual, {
+            departmentId: 'tech',
+            positionId: 'lead',
+          }),
+          createLeave('Dũng', '2027-09-18', '2027-09-19', annual),
+        ],
+        [
+          {
+            date: '2027-09-15',
+            employeeName: 'Hà',
+            departmentId: 'sales',
+            positionId: 'lead',
+          },
+        ],
+      ),
+    );
+    const listNames = (shown: readonly CalendarEvent[]) => shown.map(({ name }) => name);
+
+    it('when the tags are listed, then the most used type is first and birthdays last', () => {
+      const tags = listTags(events, []);
+
+      expect(tags.map(({ kind, leaveTypeName, count }) => [leaveTypeName ?? kind, count])).toEqual([
+        ['Phép năm', 2],
+        ['Nghỉ ốm', 1],
+        ['BIRTHDAY', 1],
+      ]);
     });
 
-    it('when the month has leave of a type no longer in use, then that type is listed too', () => {
-      const oldType = { name: 'Nghỉ bù', color: '#2e7d32' };
+    it('when a picked tag has no event left, then it stays with 0', () => {
+      const picked = listTags(events, []).slice(0, 1);
 
-      const types = listLegendTypes(activeTypes, {
-        month: '2027-09',
-        days: [],
-        leaves: [createLeave('An', '2027-09-15', '2027-09-15', oldType)],
-        birthdays: [],
-      });
-
-      expect(types).toEqual([...activeTypes, oldType]);
+      expect(listTags([], picked)).toEqual([{ ...picked[0], count: 0 }]);
     });
+
+    it('when no tag is picked, then every event shows', () => {
+      expect(filterByTags(events, [])).toEqual(events);
+    });
+
+    it('when sick leave is picked, then only it and the holidays show', () => {
+      const picked = listTags(events, []).filter(
+        ({ leaveTypeName }) => leaveTypeName === 'Nghỉ ốm',
+      );
+
+      expect(listNames(filterByTags(events, picked))).toEqual([
+        'Quốc khánh',
+        'Làm bù Quốc khánh',
+        'An',
+      ]);
+    });
+
+    it.each([
+      [['tech'], [], ['Bình', 'Chi']],
+      [[], ['lead'], ['Chi', 'Hà']],
+      [['tech'], ['lead'], ['Chi']],
+      [['tech', 'sales'], [], ['An', 'Bình', 'Chi', 'Hà']],
+    ])(
+      'when the departments are %j and the positions %j, then %j and the holidays show',
+      (departments, positions, names) => {
+        expect(listNames(filterByUnit(events, departments, positions))).toEqual([
+          'Quốc khánh',
+          'Làm bù Quốc khánh',
+          ...names,
+        ]);
+      },
+    );
+  });
+});
+
+describe('findRequestObstacle', () => {
+  it.each([
+    ['2027-09-08', '2027-09-07', 'yesterday', null],
+    ['2027-09-08', '2027-09-09', 'a working day to come', null],
+    ['2027-09-08', '2027-09-11', 'a make-up day', null],
+    ['2027-09-08', '2027-09-12', 'a Sunday', 'notWorkingDay'],
+    ['2027-09-08', '2027-09-02', 'a holiday', 'notWorkingDay'],
+    ['2027-10-31', '2027-09-01', 'a day of last month', null],
+    ['2027-11-01', '2027-09-30', 'a day before last month', 'tooLate'],
+  ])('when today is %s, then %s (%s) gives %s', (today, date, _what, expected) => {
+    const cell = findCell(build([]), date);
+    if (cell === undefined) throw new Error(`No day ${date}`);
+
+    expect(findRequestObstacle(cell, today)).toBe(expected);
+  });
+
+  const MORNING_8 = ['2027-09-08', 'MORNING', '2027-09-08', 'MORNING'] as const;
+  const AFTERNOON_8 = ['2027-09-08', 'AFTERNOON', '2027-09-08', 'AFTERNOON'] as const;
+  const FROM_AFTERNOON_8_TO_10 = ['2027-09-08', 'AFTERNOON', '2027-09-10', 'AFTERNOON'] as const;
+
+  it.each([
+    ['the whole day', '2027-09-08', [['2027-09-08', 'MORNING', '2027-09-08', 'AFTERNOON']], true],
+    ['its morning', '2027-09-08', [MORNING_8], false],
+    ['its afternoon', '2027-09-08', [AFTERNOON_8], false],
+    ['both halves apart', '2027-09-08', [MORNING_8, AFTERNOON_8], true],
+    ['the afternoon to the 10th', '2027-09-08', [FROM_AFTERNOON_8_TO_10], false],
+    ['days around it', '2027-09-09', [FROM_AFTERNOON_8_TO_10], true],
+    ['another day', '2027-09-13', [FROM_AFTERNOON_8_TO_10], false],
+  ] as const)(
+    'when the user asked for %s, then %s is requested: %s',
+    (_what, date, own, isTaken) => {
+      const month = createMonth([]);
+      const ownLeave = own.map(([startDate, startHalf, endDate, endHalf]) => ({
+        startDate,
+        startHalf,
+        endDate,
+        endHalf,
+      }));
+      const cell = findCell(buildWeeks(month, [], ownLeave), date);
+      if (cell === undefined) throw new Error(`No day ${date}`);
+
+      expect(findRequestObstacle(cell, '2027-09-08')).toBe(isTaken ? 'alreadyRequested' : null);
+    },
+  );
+});
+
+describe('findLeaveProgress', () => {
+  it.each([
+    ['2027-09-08', '2027-09-10', '2027-09-09', { position: 2, total: 3 }],
+    ['2027-09-10', '2027-09-14', '2027-09-13', { position: 3, total: 4 }],
+    ['2027-09-08', '2027-09-08', '2027-09-08', null],
+    ['2027-08-26', '2027-08-31', '2027-08-31', null],
+    ['2027-09-30', '2027-10-05', '2027-09-30', null],
+  ])('when a leave runs from %s to %s, then %s gives %j', (startDate, endDate, date, expected) => {
+    const [event] = listEvents(createMonth([createLeave('Chi', startDate, endDate)])).filter(
+      ({ kind }) => kind === 'LEAVE',
+    );
+
+    expect(findLeaveProgress(event, date, '2027-08-30', '2027-10-03')).toEqual(expected);
+  });
+});
+
+describe('getWeekday', () => {
+  it.each([
+    ['2027-09-06', 'MON'],
+    ['2027-09-12', 'SUN'],
+  ])('when the date is %s, then it is %s', (date, expected) => {
+    expect(getWeekday(date)).toBe(expected);
   });
 });

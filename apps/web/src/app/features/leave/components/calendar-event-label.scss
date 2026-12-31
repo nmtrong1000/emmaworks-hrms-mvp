@@ -1,32 +1,70 @@
+// One line each; the card of the day shows the whole text.
 :host {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px;
+  --avatar-size: 24px;
+  --avatar-font-size: 10px;
+  --avatar-background: var(--event-color);
+  --avatar-color: var(--mat-sys-surface);
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  padding: 3px 8px;
+  padding: 4px 8px 4px 6px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--event-color) 14%, var(--mat-sys-surface));
+  background: color-mix(in srgb, var(--event-color) 16%, var(--mat-sys-surface));
 }
-// A strip as tall as the two lines.
-app-color-dot {
-  width: 4px;
-  height: auto;
-  border-radius: 2px;
+.start {
+  flex: none;
 }
-.kind,
-.name {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 .kind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-label-small);
   font-weight: 400;
+
+  mat-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--event-color);
+    font-size: 14px;
+  }
 }
 .name {
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-small);
   font-weight: 600;
+}
+.kind span,
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The day itself is marked, so its name needs no bar.
+:host(.named-day) {
+  padding-left: 8px;
+  background: none;
+
+  .kind,
+  .name {
+    color: var(--event-color);
+  }
+}
+
+// The name needs the room of the avatar in a narrow day.
+@media (max-width: 1099px) {
+  :host {
+    padding-left: 8px;
+  }
+  .start {
+    display: none;
+  }
 }

@@ -451,8 +451,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Invite the employee as Employee, HR or Manager */
+        /** Invite the employee as Employee, HR or Manager; HR and Managers only as Employee */
         post: operations["EmployeesController_inviteEmployee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{id}/account/resend-invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the invitation again with a new temporary password */
+        post: operations["EmployeesController_resendInvitation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1549,7 +1566,7 @@ export interface paths {
         /** List your own profile change requests */
         get: operations["MeController_listOwnRequests"];
         put?: never;
-        /** Ask to change your profile; HR and Managers also their shift, documents and contracts */
+        /** Save your contact details at once and ask to change the rest of your profile; HR and Managers also their shift, documents and contracts */
         post: operations["MeController_submitRequest"];
         delete?: never;
         options?: never;
@@ -2298,6 +2315,8 @@ export interface components {
             canEdit: boolean;
             /** @description True when the logged-in user may set the employee to resigned. */
             canResign: boolean;
+            /** @description True when the logged-in user may send the invitation again: the employee has not set their own password. */
+            canResendInvitation: boolean;
         };
         CreateEmployeeDto: {
             /** Format: date */
@@ -3014,6 +3033,8 @@ export interface components {
             sortOrder: number;
             /** @example #c25700 */
             color: string;
+            /** @description True when a request of this type needs a reason. */
+            reasonRequired: boolean;
             /** @description Set for annual leave only: the type with a balance, which cannot be deactivated. Null: no balance. */
             balanceRule: components["schemas"]["BalanceRuleDto"] | null;
         };
@@ -3093,6 +3114,7 @@ export interface components {
              * @example 1.5
              */
             days: string;
+            /** @description Empty when none was given. */
             reason: string;
             status: components["schemas"]["LeaveRequestStatus"];
             rejectionReason: string | null;
@@ -3153,6 +3175,16 @@ export interface components {
             /** Format: uuid */
             leaveRequestId: string;
             employeeName: string;
+            /**
+             * Format: uuid
+             * @description Null when an Employee asks.
+             */
+            departmentId: string | null;
+            /**
+             * Format: uuid
+             * @description Null when an Employee asks.
+             */
+            positionId: string | null;
             /** Format: date */
             startDate: string;
             /** Format: date */
@@ -3167,6 +3199,16 @@ export interface components {
              */
             date: string;
             employeeName: string;
+            /**
+             * Format: uuid
+             * @description Null when an Employee asks.
+             */
+            departmentId: string | null;
+            /**
+             * Format: uuid
+             * @description Null when an Employee asks.
+             */
+            positionId: string | null;
         };
         LeaveCalendarMonthDto: {
             /** @example 2027-09 */
@@ -3239,6 +3281,10 @@ export interface components {
              */
             id: string;
             role: components["schemas"]["Role"];
+        };
+        ProfileChangeResultDto: {
+            /** @description Null when every change was saved at once. */
+            request: components["schemas"]["ProfileChangeRequestDto"] | null;
         };
         ContractFormDto: {
             /** @example Nhân viên kinh doanh */
@@ -3396,8 +3442,11 @@ export interface components {
             endDate: string;
             /** @description MORNING: until the end of the morning of the end date. */
             endHalf: components["schemas"]["DayHalf"];
-            /** @example Việc gia đình */
-            reason: string;
+            /**
+             * @description Required when the leave type says so.
+             * @example Việc gia đình
+             */
+            reason?: string;
         };
         AttachmentUploadDto: {
             /** @example uploads/2f1c0f8e-4a52-4d0e-9b8a-1c5f5f1a2b3c */
@@ -4740,6 +4789,39 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["EmployeeListItemDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    EmployeesController_resendInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserAccountDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };
@@ -7296,7 +7378,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["ProfileChangeRequestDto"];
+                        data: components["schemas"]["ProfileChangeResultDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

@@ -1,7 +1,7 @@
 ---
-version: 15
+version: 19
 status: active
-date: 2026-12-25
+date: 2026-12-30
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -54,7 +54,8 @@ Rules:
   - An HR user's request is approved by a Manager only. No HR user approves a request of their own or of another HR user.
   - A Manager approves any request, their own included; only a Manager approves the request of a Manager. The audit log marks a Manager's approval of their own request as self-approved.
   - The approver sees the same request details whatever their role.
-- **Own data:** an HR user or a Manager never changes their own data directly. Every change is a request with the new values: employee record, shift, documents, attendance, contracts and appendices, number of dependants, insurance salary, added items and other deductions.
+  - Annual leave that starts today or later needs no approver, whatever the role of the requester (5.4).
+- **Own data:** an HR user or a Manager never changes their own data directly, except their phone and address. Every other change is a request with the new values: employee record, shift, documents, attendance, contracts and appendices, number of dependants, insurance salary, added items and other deductions.
   - The change applies when the request is approved, by the approval rules above: an HR user's by a Manager, a Manager's by any Manager, themselves included.
   - **Data of others:** an HR user changes directly only the data of Employees, never that of another HR user or of a Manager. A Manager changes the data of Employees and HR users directly.
 - **Opening leave balance and started leave:** these are never requests. An HR user enters the opening leave balance and cancels approved leave after its start date only for Employees; a Manager does it for anyone, themselves included. The audit log records who did it.
@@ -77,7 +78,12 @@ Rules:
 - **Scan from file:** HR fills the employee form from the national ID card or a degree instead of typing each field (5.10).
 - Departments and positions, set by Admin.
 - Upload documents to the profile (ID copy, degrees). Signed copies of contracts belong to Contracts. The employee can view and download their own documents but cannot change them.
-- Profile change request: the employee proposes new values for some fields. HR approves (the change is applied at once) or rejects it with a reason. An HR user or a Manager can propose every field of their own profile, their shift and their documents.
+- **Changing one's own profile:**
+  - Phone and address are saved at once, without approval, also while a request waits. The audit log records the change.
+  - Date of birth, gender and the national ID (number, issue date, issue place) change through a profile change request with a picture of both sides of the card.
+  - The bank account changes through a profile change request, without a file.
+  - Employee code, full name, work email, department, position, shift and start date: an Employee cannot ask to change them. An HR user or a Manager can, and can also ask to change their documents; no picture is needed.
+- **Profile change request:** HR compares the new values with the files, then approves (the change is applied at once and the files are kept in the employee's documents) or rejects it with a reason (the files are deleted). An employee has one waiting request at a time; one request can add and delete many documents.
 
 ### 4.2 Attendance
 - Check in / check out from the web, from any location.
@@ -90,7 +96,7 @@ Rules:
 
 ### 4.3 Leave
 - Every type of leave the company grants, set by Admin (for example annual, sick, unpaid). Each type has its policy: maximum days per request (or none), a paid / unpaid flag, whether it accepts attachments and a color for the leave calendar. Only annual leave has yearly days and a balance; how they are earned (entitlement and carry-over) is set by Admin too. Paid personal leave (Labour Code Art. 115) is one type per event.
-- The employee submits a leave request for themselves only, with a reason; HR approves or rejects it. A request shows the requester, the leave type, the dates, the reason and its status.
+- The employee submits a leave request for themselves only, with a reason; HR approves or rejects it, except annual leave that is approved automatically (5.4). A request shows the requester, the leave type, the dates, the reason and its status.
 - Each request keeps its decision and its history: who changed its status and when.
 - The leave balance updates automatically. Emails follow 5.5.
 - Leave calendar: a month with who is off, the public holidays, the make-up working days and the birthdays of employees.
@@ -108,7 +114,7 @@ Rules:
 - Payslip: after the lock, each employee sees their own in the app and gets it by email as a PDF.
 
 ### 4.6 Administration
-- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Manager / Employee) and deactivates.
+- User accounts: every employee profile with its account. Admin invites an active profile without one, or another Admin by email, assigns the role (Admin / HR / Manager / Employee) and deactivates. HR also invites a person when creating their profile, or later from the profile, always as Employee, and sends the invitation again until the person has logged in.
 - Company settings: company details (name, tax code, address, legal representative and their title), departments, positions, shifts, public holidays and make-up working days.
 - Audit log: who changed what and when.
 
@@ -117,6 +123,7 @@ Rules:
 | Feature | Admin | HR | Manager | Employee |
 | --- | :---: | :---: | :---: | :---: |
 | Manage user accounts and roles | ✓ | – | – | – |
+| Invite an employee, as Employee only | ✓ | ✓² | ✓³ | – |
 | Manage company settings (company details, departments, positions, shifts, holidays, leave types, leave policy, allowance types) | ✓ | – | – | – |
 | View company settings | ✓ | ✓ | ✓ | – |
 | Assign shifts to employees | – | ✓² | ✓³ | – |
@@ -190,14 +197,15 @@ Rules:
 - **Within the balance:** an annual leave request cannot be larger than the remaining balance; pending requests count as used. A half day counts as 0.5 day. The employee sends the extra days as a separate unpaid leave request.
 - **Carry-over:** on 1 January, up to **6 days** of unused annual leave move to the new year; the rest is lost. Carried-over days **do not expire**, and the total carried never exceeds the cap. A request still pending on 1 January counts as used; if it is later rejected or cancelled, the carry-over is recalculated.
 - **Next year:** a request for next year sent before 1 January uses next year's entitlement calculated ahead; the 1 January recalculation confirms it.
-- **Submission time:** a request is sent on its start date at the latest. For sudden leave, it can be sent during the leave day. A request is never accepted after the leave day.
+- **Automatic approval:** an annual leave request that starts today or later is approved as soon as it is sent, when it passes the checks of this section. Its history shows that the system approved it. Annual leave that starts on a past day and every other type of leave wait for approval. *Example:* on Monday 2027-08-02 An asks for annual leave on 2027-08-03: approved at once. He asks for 2027-07-30: HR decides.
+- **Submission time:** a request can be sent before, during or after the leave. For sudden leave, it can start as far back as the first day of last month; an earlier day is refused. A late request for annual leave of last year takes days off the carry-over, and is refused when they are already used this year.
 - **Validation:** the dates of a request are checked before it is accepted: it starts and ends on a working day, does not overlap another pending or approved request and, for annual leave, stays within one calendar year.
 - **Public holiday added later:** the days of a request are recalculated, and a new holiday inside it returns to the balance.
 - **Resignation:** the remaining balance is settled as the Labour Code requires. Emmaworks shows HR the balance on the last working day, from the full months worked that year. HR works out the pay for it and enters it as an added item of the last payroll.
 - **Policy change:** a change applies to entitlements calculated afterwards (new joiners, the next 1 January); entitlements already granted stay. A change to an employee's official contract start date or gender recalculates the current year's entitlement at once.
 - **Changes:** a pending request cannot be edited; the employee cancels it and sends a new one. The requester can attach one file, and replace it, until the last day of the request.
 - **Cancellation:** the employee can cancel a pending request at any time. They can cancel an approved request **before its start date**, and the days are refunded. After the start date, only HR can cancel; the leave of an HR user or a Manager, only a Manager (3).
-- **Sick leave:** an attachment (medical certificate) is allowed but not required.
+- **Sick leave:** an attachment (medical certificate) is allowed but not required. It can be added while the request is pending, and until the last day of the leave once approved.
 - **Leave calendar:** every employee sees names and dates; HR also sees the leave type. It has only approved leave, and a resigned employee is not on it, past leave included. It runs from January of last year to December of next year.
 - **Birthdays:** the leave calendar shows the birthday of every active employee to everyone, never the year of birth or the age. A birthday on 29 February shows on 28 February in a year without that day.
 
@@ -207,7 +215,7 @@ Rules:
   - Requests of Employees go to the HR users, or to the Managers when no HR user is active.
   - Requests of HR users and Managers go to the Managers, their own included.
   - *Example:* An sends 100 requests on Friday 2027-03-05: HR users Lan and Mai get one email each on Monday 2027-03-08 at 08:00, Manager Hùng none.
-- Decision on a leave or profile change request → the requester.
+- Decision on a leave or profile change request → the requester. No email when leave is approved automatically.
 - Daily reminder for a missing check-out.
 - Payslip, as a PDF with a password → the employee, after HR locks the pay period.
 
@@ -314,6 +322,25 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 19 — 2026-12-30
+
+- **Annual leave:** a request that starts today or later is approved automatically, for HR users and Managers too. A past day still needs approval. Reason: a request sent afterwards must not remove an absence without HR.
+
+### Version 18 — 2026-12-29
+
+- **Own profile:** phone and address are saved at once, without approval, for HR users and Managers too. A change of the ID card details needs pictures of both sides of the card.
+- **Bank account:** a change needs approval but no file. Reason: any picture can be uploaded, so it proves nothing.
+- **Documents:** one request can add and delete many documents.
+
+### Version 17 — 2026-12-29
+
+- **Late leave requests:** an employee can ask for leave after the leave day, back to the first day of last month, not only until the start date. HR still approves it.
+- **Attachments:** a file can be added to a request as long as it is pending, also after the leave has ended.
+
+### Version 16 — 2026-12-28
+
+- **User accounts:** HR invites the employees they add, always as Employee, without waiting for Admin. Admin still invites, and alone gives the role HR or Manager.
 
 ### Version 15 — 2026-12-25
 

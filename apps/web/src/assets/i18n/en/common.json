@@ -93,6 +93,16 @@
         "overtime": "Overtime",
         "leave": "Leave"
       }
+    },
+    "leaveBalance": {
+      "available": "Available",
+      "ofTotal": "/ {days} days",
+      "pending": "Pending",
+      "used": "Taken",
+      "entitled": "Granted {days}",
+      "opening": "Opening balance {days}",
+      "carriedOver": "+ carried over {days}",
+      "asOf": "From the full months worked up to the last working day, {date}."
     }
   },
   "enums": {
@@ -342,7 +352,7 @@
     "LEAVE_BALANCE_INSUFFICIENT": "The request is larger than your remaining annual leave.",
     "LEAVE_ENTITLEMENT_NOT_CALCULATED": "Your annual leave cannot be calculated: your profile has no gender or official contract date. Please contact HR.",
     "LEAVE_PROBATION_ANNUAL": "Annual leave cannot be used on probation.",
-    "LEAVE_SUBMITTED_TOO_LATE": "Send a request on its start date at the latest.",
+    "LEAVE_SUBMITTED_TOO_LATE": "Leave can be requested from the first day of last month on.",
     "LEAVE_OVERLAP": "The dates overlap another pending or approved request.",
     "LEAVE_CROSSES_YEAR": "An annual leave request stays within one year. Split it into two requests.",
     "LEAVE_YEAR_NOT_OPEN": "Annual leave can be requested for this year and the next only.",
@@ -350,6 +360,7 @@
     "LEAVE_INVALID_PERIOD": "The dates are not valid: the end must be on or after the start.",
     "LEAVE_NOT_EMPLOYED": "The dates are outside your employment.",
     "LEAVE_MAX_DAYS_EXCEEDED": "The request is longer than this leave type allows.",
+    "LEAVE_REASON_REQUIRED": "Enter the reason for the leave.",
     "LEAVE_TYPE_INACTIVE": "This leave type is no longer in use.",
     "LEAVE_NOT_PENDING": "This request has already been handled.",
     "LEAVE_NOT_CANCELLABLE": "It cannot be cancelled: the request has started or been handled. Please contact HR.",
@@ -358,13 +369,14 @@
     "LEAVE_OPENING_BALANCE_ON_PROBATION": "The employee is on probation and has no annual leave to enter an opening balance for.",
     "LEAVE_ATTACHMENTS_NOT_ALLOWED": "This leave type does not accept attachments.",
     "LEAVE_ATTACHMENT_INVALID": "The file is not valid: PDF, JPG or PNG only, up to 10 MB.",
-    "LEAVE_REQUEST_ENDED": "Files can be added until the last day of an open request.",
+    "LEAVE_REQUEST_ENDED": "Files can be added while the request is pending, or until its last day once approved.",
     "LEAVE_CALENDAR_OUT_OF_RANGE": "The leave calendar runs from last year to next year.",
     "ADMINISTRATION_LAST_MANAGER": "This is the only Manager. Give another user the Manager role first.",
     "EMPLOYEES_NOT_EDITABLE": "You may not change the data of this person.",
     "ATTENDANCE_NOT_EDITABLE": "You may not change the attendance of this person.",
     "LEAVE_NOT_EDITABLE": "You may not change the leave of this person.",
     "EMPLOYEES_CHANGE_REQUEST_FIELD_NOT_ALLOWED": "You can only ask to change your personal details.",
+    "EMPLOYEES_CHANGE_REQUEST_PROOF_MISSING": "The request needs photos of both sides of the ID card.",
     "EMPLOYEES_CHANGE_REQUEST_DOCUMENT_GONE": "The document to delete is no longer on the profile. Reject this request.",
     "CONTRACTS_TEMPLATE_INVALID": "The template cannot be read: the Word file must be a .docx without macros, up to 5 MB, and the .map.json file must come from the template tool.",
     "CONTRACTS_TEMPLATE_MISMATCH": "The two files do not match. Choose the .map.json file made together with this Word file.",

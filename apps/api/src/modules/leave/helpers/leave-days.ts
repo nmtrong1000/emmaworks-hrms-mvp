@@ -1,3 +1,4 @@
+import { addDays } from '@api/common/datetime/date';
 import { LeaveDayPart, type LeavePeriod, getDayPart } from '@api/common/datetime/leave-period';
 
 /**
@@ -27,4 +28,10 @@ export function countHalfDays(period: LeavePeriod, workingDates: ReadonlySet<str
     }
   }
   return halfDays;
+}
+
+/** The first day of last month: the earliest a request can start. */
+export function getFirstRequestDay(today: string): string {
+  const lastDayOfLastMonth = addDays(`${today.slice(0, 7)}-01`, -1);
+  return `${lastDayOfLastMonth.slice(0, 7)}-01`;
 }

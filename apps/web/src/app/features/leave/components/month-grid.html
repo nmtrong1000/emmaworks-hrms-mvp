@@ -9,33 +9,37 @@
     @for (cell of week.cells; track cell.date; let column = $index) {
       <div
         class="cell"
+        cdkOverlayOrigin
+        [class.open]="cell === openCell()"
         [class.outside]="!cell.inMonth"
-        [class.off]="!cell.isWorkingDay"
+        [class.off]="!cell.isWorkingDay && cell.namedDay === null"
         [style.grid-column]="column + 1"
       >
         <time
           class="number"
           [class.today]="cell.date === today()"
+          [class.named-day]="cell.namedDay !== null"
+          [style.--event-color]="cell.namedDay ? getThemedColor(cell.namedDay.color) : null"
           [attr.datetime]="cell.date"
           [attr.aria-current]="cell.date === today() ? 'date' : null"
           >{{ getDayNumber(cell.date) }}</time
         >
-        @if (cell.events.length > 0) {
-          <button
-            type="button"
-            class="day"
-            [attr.aria-label]="
-              'leave.calendar.day' | translate: { date: cell.date, count: cell.events.length }
-            "
-            (click)="dayOpened.emit(cell)"
-          >
-            <span class="dots">
-              @for (event of cell.events.slice(0, maxDots); track event.id) {
-                <app-color-dot [color]="event.color" />
-              }
-            </span>
-          </button>
-        }
+        <button
+          type="button"
+          class="day"
+          [attr.aria-label]="
+            'leave.calendar.day' | translate: { date: cell.date, count: cell.events.length }
+          "
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="cell === openCell()"
+          (click)="open(cell.date)"
+        >
+          <span class="dots">
+            @for (event of listDots(cell); track event.id) {
+              <app-color-dot [color]="event.color" />
+            }
+          </span>
+        </button>
       </div>
     }
 
@@ -51,18 +55,38 @@
 
     @for (cell of week.cells; track cell.date; let column = $index) {
       @if (cell.hiddenCount > 0) {
-        <button
-          type="button"
-          class="more"
-          [style.grid-column]="column + 1"
-          [attr.aria-label]="
-            'leave.calendar.more' | translate: { date: cell.date, count: cell.hiddenCount }
-          "
-          (click)="dayOpened.emit(cell)"
-        >
-          +{{ cell.hiddenCount }}
-        </button>
+        <span class="more" aria-hidden="true" [style.grid-column]="column + 1">{{
+          'leave.calendar.hidden' | translate: { count: cell.hiddenCount }
+        }}</span>
       }
     }
   </div>
+}
+
+@if (openCell(); as cell) {
+  @if (openOrigin(); as origin) {
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="origin"
+      [cdkConnectedOverlayOpen]="true"
+      [cdkConnectedOverlayPositions]="positions()"
+      [cdkConnectedOverlayPush]="!isPhone()"
+      [cdkConnectedOverlayViewportMargin]="isPhone() ? 0 : 8"
+      [cdkConnectedOverlayHasBackdrop]="isPhone()"
+      (backdropClick)="close()"
+      (overlayOutsideClick)="close()"
+      (detach)="close()"
+    >
+      <app-calendar-day-card
+        [day]="cell"
+        [today]="today()"
+        [firstDate]="firstDate()"
+        [lastDate]="lastDate()"
+        [isFiltered]="isFiltered()"
+        (moved)="move($event)"
+        (closed)="close()"
+        (leaveRequested)="requestLeave(cell.date)"
+      />
+    </ng-template>
+  }
 }

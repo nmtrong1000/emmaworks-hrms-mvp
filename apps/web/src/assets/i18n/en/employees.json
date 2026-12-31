@@ -36,6 +36,8 @@
       "newTitle": "Add employee",
       "editTitle": "Employee profile",
       "saved": "Profile saved.",
+      "picturesNotSaved": "The profile is saved but not every ID card picture was uploaded. Upload them again in the documents of this profile.",
+      "savedOnlyProfile": "The profile is saved but the invitation was not sent and not every ID card picture was uploaded. Do both again from this profile.",
       "ownProfile": "This is your own profile. You cannot edit it; send a change request instead.",
       "resignedOn": "Resigned, last working day {day}.",
       "emailIsLogin": "Changing this email also changes the login email.",
@@ -55,6 +57,24 @@
         "other": "Your account may not edit this profile."
       }
     },
+    "invitation": {
+      "group": "Login account",
+      "sendOnSave": "Send the invitation email when saving",
+      "language": "Email language",
+      "action": "Send invitation email",
+      "title": "Send the login invitation",
+      "confirm": "Send",
+      "sent": "Invitation sent.",
+      "savedAndSent": "Profile saved and invitation sent.",
+      "notSent": "The profile is saved but the invitation was not sent. Send it again from this profile.",
+      "resend": {
+        "action": "Resend invitation email",
+        "title": "Send the invitation to {email} again?",
+        "message": "A new temporary password is sent; the old one stops working.",
+        "confirm": "Send again",
+        "done": "Invitation sent again."
+      }
+    },
     "resign": {
       "action": "Set resigned",
       "title": "{fullName} resigns",
@@ -70,15 +90,22 @@
       "emptyOwn": "Documents of the profile appear here.",
       "type": "Document type",
       "file": "File",
-      "chooseFile": "Choose file",
       "fileHint": "PDF, DOC, DOCX, JPG, PNG, up to 10 MB",
       "uploadTitle": "Upload document",
       "uploaded": "Document uploaded.",
       "deleted": "Document deleted.",
-      "deleteTitle": "Delete document {name}?",
-      "deleteConfirm": "The file will be deleted for good.",
+      "deleteTitle": "Delete the selected documents ({count})?",
+      "deleteConfirm": "The files will be deleted for good.",
+      "deleteOwnConfirm": "The files are deleted once the request is approved.",
       "addedOn": "Added on",
-      "size": "Size"
+      "size": "Size",
+      "selectAll": "Select all",
+      "select": "Select {name}",
+      "deleteSelected": "Delete ({count})",
+      "removeFile": "Remove {name}",
+      "deletesToo": "Selected documents to delete: {count}.",
+      "showAll": "Show all ({count})",
+      "tooMany": "One request adds or deletes at most 100 documents."
     },
     "contracts": {
       "title": "Contracts",
@@ -174,9 +201,9 @@
       "noProfile": "Your account is not linked to an employee profile.",
       "requestChange": "Request a change",
       "requestTitle": "Request a change to your details",
-      "requestHint": "Change the details that are wrong. Your profile changes once the request is approved.",
       "submit": "Send request",
       "submitted": "Request sent, waiting for approval.",
+      "savedAndSubmitted": "Profile saved. The other changes are waiting for approval.",
       "pendingNotice": "You have a change request waiting for approval.",
       "pending": "Pending",
       "cancelRequest": "Cancel request",
@@ -188,12 +215,14 @@
       "work": "Work",
       "personal": "Personal details",
       "keepShift": "Keep the current shift",
-      "addDocument": "Add document",
-      "documentsHint": "Tick the documents to delete, or add new ones.",
       "pendingDocuments": "Documents waiting for approval",
-      "shiftFrom": "{name} from {date}",
-      "removeAdded": "Remove {name}",
-      "deleteDocument": "Delete {name}"
+      "shiftFrom": "{name} from {date}"
+    },
+    "proofs": {
+      "idFront": "Front of the ID card",
+      "idBack": "Back of the ID card",
+      "fileHint": "PDF, JPG or PNG, up to 10 MB",
+      "fileType": "PDF, JPG or PNG only."
     },
     "approvals": {
       "empty": "No requests",
@@ -225,17 +254,10 @@
     },
     "leaveBalance": {
       "title": "Annual leave {year}",
-      "entitled": "Granted",
       "opening": "Opening balance",
-      "carriedOver": "Carried over",
-      "used": "Used",
-      "pending": "Pending",
-      "available": "Available",
-      "days": "{days} days",
       "notCalculated": "Annual leave cannot be calculated: the profile has no gender or official contract date.",
       "onProbation": "On probation: annual leave counts from the official contract date.",
       "noContract": "The employee has no contract yet, so there is no annual leave.",
-      "asOf": "From the full months worked up to the last working day, {date}.",
       "daysUnit": "days",
       "openingHint": "Annual leave left when the system goes live, carry-over included. It can change until the employee sends a first leave request.",
       "halfDays": "Use steps of 0.5 day, such as 7 or 7.5.",

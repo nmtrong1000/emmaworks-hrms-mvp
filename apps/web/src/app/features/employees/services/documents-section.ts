@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, Injector, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { filter, map, switchMap } from 'rxjs';
+import { type Observable, Subject, filter, map, switchMap, tap } from 'rxjs';
 import { getErrorKey } from '@app/core/api/api-error';
 import type { ListState } from '@app/core/api/list-state';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
@@ -10,7 +10,10 @@ import {
   DocumentUploadDialog,
   type DocumentUploadDialogData,
 } from '@app/features/employees/components/document-upload-dialog';
-import type { EmployeeDocument } from '@app/features/employees/models/employee-document';
+import {
+  type EmployeeDocument,
+  MAX_REQUEST_DOCUMENTS,
+} from '@app/features/employees/models/employee-document';
 import { type DocumentSource, DocumentsStore } from './documents-store';
 
 @Injectable()
@@ -24,6 +27,8 @@ export class DocumentsSection {
   private readonly request = signal<{ source: DocumentSource; version: number } | null>(null);
   readonly busy = signal(false);
   readonly errorKey = signal<string | null>(null);
+  /** One's own documents change by a request, which the page shows. */
+  readonly requested = new Subject<void>();
 
   readonly state = toSignal(
     this.store.watch(
@@ -39,19 +44,39 @@ export class DocumentsSection {
     this.request.update((current) => ({ source, version: (current?.version ?? 0) + 1 }));
   }
 
-  upload(): void {
-    const employeeId = this.getEmployeeId();
-    if (employeeId === null) {
+  /** One's own documents change by one request, so it also deletes the selected ones. */
+  upload(selected: readonly EmployeeDocument[]): void {
+    const source = this.request()?.source;
+    if (source === undefined) {
       return;
     }
+    const isOwn = source.kind === 'own';
+    if (isOwn && selected.length > MAX_REQUEST_DOCUMENTS) {
+      this.errorKey.set('employees.documents.tooMany');
+      return;
+    }
+    this.errorKey.set(null);
     this.dialog
       .open<DocumentUploadDialog, DocumentUploadDialogData, true>(
         DocumentUploadDialog,
         createDialogConfig(
           {
-            title: 'employees.documents.uploadTitle',
-            confirm: 'common.actions.upload',
-            save: (document) => this.store.upload(employeeId, document),
+            confirm: isOwn ? 'employees.profile.submit' : 'common.actions.upload',
+            deleteCount: isOwn ? selected.length : 0,
+            maxFiles: isOwn ? MAX_REQUEST_DOCUMENTS : null,
+            save: (documents) =>
+              isOwn
+                ? this.store.requestChange(
+                    documents,
+                    selected.map(({ id }) => id),
+                  )
+                : this.store.uploadAll(source.employeeId, documents).pipe(
+                    tap(({ failed }) => {
+                      if (failed.length > 0) {
+                        this.setSource(source);
+                      }
+                    }),
+                  ),
           },
           this.injector,
         ),
@@ -62,8 +87,7 @@ export class DocumentsSection {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => {
-        this.notifier.show('employees.documents.uploaded');
-        this.reload();
+        this.finish(source, 'employees.documents.uploaded');
       });
   }
 
@@ -88,20 +112,28 @@ export class DocumentsSection {
       });
   }
 
-  delete(document: EmployeeDocument): void {
-    const employeeId = this.getEmployeeId();
-    if (employeeId === null) {
+  delete(selected: readonly EmployeeDocument[]): void {
+    const source = this.request()?.source;
+    if (source === undefined) {
       return;
     }
+    const isOwn = source.kind === 'own';
+    if (isOwn && selected.length > MAX_REQUEST_DOCUMENTS) {
+      this.errorKey.set('employees.documents.tooMany');
+      return;
+    }
+    const ids = selected.map(({ id }) => id);
     this.dialog
       .open<ConfirmDialog, ConfirmDialogData, boolean>(
         ConfirmDialog,
         createDialogConfig(
           {
             title: 'employees.documents.deleteTitle',
-            message: 'employees.documents.deleteConfirm',
-            confirm: 'common.actions.delete',
-            parameters: { name: document.fileName },
+            message: isOwn
+              ? 'employees.documents.deleteOwnConfirm'
+              : 'employees.documents.deleteConfirm',
+            confirm: isOwn ? 'employees.profile.submit' : 'common.actions.delete',
+            parameters: { count: String(selected.length) },
           },
           this.injector,
         ),
@@ -109,36 +141,36 @@ export class DocumentsSection {
       .afterClosed()
       .pipe(
         filter((confirmed) => confirmed === true),
-        switchMap(() => {
+        switchMap((): Observable<unknown> => {
           this.busy.set(true);
           this.errorKey.set(null);
-          return this.store.delete(employeeId, document.id);
+          return isOwn
+            ? this.store.requestChange([], ids)
+            : this.store.deleteAll(source.employeeId, ids);
         }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: () => {
           this.busy.set(false);
-          this.notifier.show('employees.documents.deleted');
-          this.reload();
+          this.finish(source, 'employees.documents.deleted');
         },
         error: (error: unknown) => {
           this.busy.set(false);
           this.errorKey.set(getErrorKey(error));
+          // Some may be gone already.
+          this.setSource(source);
         },
       });
   }
 
-  private reload(): void {
-    const request = this.request();
-    if (request !== null) {
-      this.setSource(request.source);
+  private finish(source: DocumentSource, savedKey: string): void {
+    if (source.kind === 'own') {
+      this.notifier.show('employees.profile.submitted');
+      this.requested.next();
+    } else {
+      this.notifier.show(savedKey);
+      this.setSource(source);
     }
-  }
-
-  /** Upload and delete go through the routes of the employee, never through the own ones. */
-  private getEmployeeId(): string | null {
-    const source = this.request()?.source;
-    return source?.kind === 'employee' ? source.employeeId : null;
   }
 }

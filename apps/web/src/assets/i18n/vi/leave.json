@@ -4,34 +4,30 @@
     "days": "{days} ngày",
     "fields": {
       "type": "Loại nghỉ",
-      "date": "Ngày",
-      "startDate": "Từ ngày",
+      "date": "Ngày nghỉ",
+      "startDate": "Nghỉ từ",
       "startHalf": "Buổi bắt đầu",
-      "endDate": "Đến ngày",
+      "endDate": "Đến hết",
       "endHalf": "Buổi kết thúc",
       "reason": "Lý do",
       "employee": "Nhân viên",
       "period": "Thời gian nghỉ",
       "status": "Trạng thái",
       "leaveTypeId": "Loại nghỉ",
-      "history": "Lịch sử"
+      "history": "Lịch sử",
+      "optionalReason": "Lý do (không bắt buộc)"
     },
     "balance": {
       "title": "Phép năm {year}",
-      "available": "Còn lại",
-      "entitled": "Được cấp",
-      "opening": "Số dư đầu kỳ",
-      "carriedOver": "Chuyển từ năm trước",
-      "used": "Đã nghỉ",
-      "pending": "Chờ duyệt",
       "notCalculated": "Chưa có phép năm: phép năm tính từ ngày ký hợp đồng chính thức. Nếu bạn đã ký hợp đồng chính thức mà vẫn thấy dòng này, hãy liên hệ nhân sự.",
-      "asOf": "Tính theo các tháng làm việc trọn vẹn đến ngày làm việc cuối {date}."
+      "year": "Năm xem phép"
     },
     "request": {
       "new": "Gửi yêu cầu nghỉ",
-      "title": "Gửi yêu cầu nghỉ phép",
+      "title": "Gửi yêu cầu nghỉ",
       "send": "Gửi yêu cầu",
       "sent": "Đã gửi yêu cầu nghỉ phép.",
+      "autoApproved": "Yêu cầu nghỉ phép đã được duyệt.",
       "length": "Thời gian nghỉ",
       "lengths": {
         "HALF": "Nửa ngày",
@@ -39,50 +35,109 @@
         "DAYS": "Nhiều ngày"
       },
       "half": "Buổi",
-      "startAfternoon": "Ngày đầu chỉ nghỉ buổi chiều",
-      "endMorning": "Ngày cuối chỉ nghỉ buổi sáng",
       "summary": "Nghỉ {days} ngày làm việc: {period}.",
       "notWorkingDay": "Hãy chọn một ngày làm việc.",
-      "tooLate": "Ngày bắt đầu không được trước hôm nay.",
       "endBeforeStart": "Ngày kết thúc phải sau ngày bắt đầu.",
-      "availableAfter": "Phép năm còn lại sau yêu cầu: {days} ngày.",
-      "attachLater": "Bạn có thể đính kèm giấy tờ sau khi gửi, đến hết ngày nghỉ cuối.",
+      "availableAfter": "Phép năm còn lại {days} ngày.",
       "cancel": "Huỷ yêu cầu",
       "cancelTitle": "Huỷ yêu cầu nghỉ phép?",
       "cancelMessage": "{type}, {period}. Số ngày sẽ được trả lại.",
-      "cancelled": "Đã huỷ yêu cầu nghỉ phép."
+      "cancelled": "Đã huỷ yêu cầu nghỉ phép.",
+      "sentWithoutFile": "Đã gửi yêu cầu nghỉ nhưng chưa lưu được tệp. Hãy thêm lại tệp ở danh sách bên dưới.",
+      "group": "Nghỉ có lương hay không lương",
+      "groups": {
+        "PAID": "Nghỉ có lương",
+        "UNPAID": "Nghỉ không lương"
+      },
+      "spans": {
+        "day": "cả ngày {date}",
+        "half": {
+          "MORNING": "buổi sáng {date}",
+          "AFTERNOON": "buổi chiều {date}"
+        },
+        "start": {
+          "MORNING": "từ sáng {date}",
+          "AFTERNOON": "từ chiều {date}"
+        },
+        "end": {
+          "MORNING": "đến hết buổi sáng {date}",
+          "AFTERNOON": "đến hết ngày {date}"
+        }
+      },
+      "back": {
+        "MORNING": "Đi làm lại từ sáng {date}.",
+        "AFTERNOON": "Đi làm lại từ chiều {date}."
+      },
+      "hints": {
+        "noneLeft": "Đã chọn sẵn vì bạn hết phép năm {year}.",
+        "notCalculated": "Đã chọn sẵn vì bạn chưa có phép năm.",
+        "socialInsurance": "Công ty không trả lương. Bảo hiểm xã hội chi trả nếu bạn đủ điều kiện."
+      },
+      "problems": {
+        "notCalculated": "Bạn chưa có phép năm: phép năm tính từ ngày ký hợp đồng chính thức.",
+        "noneLeft": "Bạn đã hết phép năm {year}, yêu cầu này cần {days} ngày.",
+        "overBalance": "Bạn chỉ còn {left} ngày phép, yêu cầu này cần {days} ngày.",
+        "maxDays": "{type} được nghỉ tối đa {max} ngày mỗi lần, yêu cầu này là {days} ngày."
+      },
+      "switchToUnpaid": "Chuyển sang nghỉ không lương"
     },
     "requests": {
       "mine": "Yêu cầu của tôi",
       "emptyMine": "Bạn chưa có yêu cầu nghỉ phép nào",
       "emptyMineHint": "Yêu cầu bạn gửi sẽ hiện ở đây cùng trạng thái xử lý.",
       "rejectionReason": "Lý do từ chối: {reason}",
+      "autoApproved": "Tự động duyệt",
       "empty": "Không có yêu cầu nghỉ phép nào",
       "emptyReview": "Không có yêu cầu nào đang chờ duyệt.",
       "confirmMessage": "{name}: {type}, {period}.",
       "approved": "Đã duyệt yêu cầu nghỉ phép."
     },
     "attachments": {
-      "chooseFile": "Chọn tệp",
       "fileHint": "PDF, JPG, PNG, tối đa 10 MB",
       "add": "Thêm tệp",
       "added": "Đã lưu tệp đính kèm.",
       "fileType": "Chỉ nhận tệp PDF, JPG, PNG.",
-      "replace": "Thay tệp"
+      "replace": "Thay tệp",
+      "file": "Giấy tờ",
+      "optionalFile": "Giấy tờ (không bắt buộc)"
     },
     "types": {
-      "paid": "Có lương",
       "unpaid": "Không lương",
-      "maxDays": "tối đa {days} ngày mỗi lần"
+      "maxDays": "Tối đa {days} ngày",
+      "left": "Còn {days} ngày",
+      "notCalculated": "Chưa có phép năm"
     },
     "team": {
       "onLeave": "Nghỉ phép"
     },
     "calendar": {
-      "today": "Hôm nay",
       "day": "{date}, {count} sự kiện",
-      "more": "Xem {count} sự kiện nữa ngày {date}",
-      "legend": "Ghi chú màu",
+      "all": "Tất cả",
+      "tags": "Lọc theo loại sự kiện",
+      "otherTypes": "+{count} loại khác",
+      "otherTypesPicked": "Loại khác ({count})",
+      "hidden": "+{count} sự kiện",
+      "today": "hôm nay",
+      "off": "Đang nghỉ",
+      "people": "{count} người",
+      "progress": "Ngày {position}/{total}",
+      "noEvents": "Không có sự kiện nào trong ngày",
+      "noneFiltered": "Không có sự kiện nào theo bộ lọc",
+      "holiday": "Cả công ty nghỉ lễ",
+      "restDay": "Ngày nghỉ cuối tuần",
+      "previousDay": "Ngày trước",
+      "nextDay": "Ngày sau",
+      "weekdayNames": {
+        "MON": "Thứ Hai",
+        "TUE": "Thứ Ba",
+        "WED": "Thứ Tư",
+        "THU": "Thứ Năm",
+        "FRI": "Thứ Sáu",
+        "SAT": "Thứ Bảy",
+        "SUN": "Chủ Nhật"
+      },
+      "period": "{start} đến {end}",
+      "tooLate": "Chỉ xin nghỉ được từ ngày {date} trở đi.",
       "kinds": {
         "LEAVE": "Nghỉ phép",
         "DAY_OFF": "Ngày lễ",

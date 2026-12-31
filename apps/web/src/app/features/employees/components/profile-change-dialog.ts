@@ -3,23 +3,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  Injector,
+  computed,
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import {
-  MAT_DIALOG_DATA,
-  MatDialog,
-  MatDialogModule,
-  MatDialogRef,
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -29,15 +22,14 @@ import { ApiClient } from '@app/core/api/api-client';
 import { FormErrorToast } from '@app/shared/form-error-toast';
 import { ServerError } from '@app/shared/directives/server-error';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
-import { createDialogConfig } from '@app/core/ui/notifier';
 import { email, required } from '@app/shared/validators';
 import type { Department } from '@app/shared/models/department';
 import type { Position } from '@app/shared/models/position';
 import type { Shift } from '@app/shared/models/shift';
 import {
-  DocumentUploadDialog,
-  type DocumentUploadDialogData,
-} from '@app/features/employees/components/document-upload-dialog';
+  ChosenCardPictures,
+  IdCardPictures,
+} from '@app/features/employees/components/id-card-pictures';
 import {
   IdentityBankFields,
   createIdentityBankGroup,
@@ -51,29 +43,35 @@ import {
   PHONE_PATTERN,
   type ProfileChangeInput,
 } from '@app/features/employees/models/employee';
-import type {
-  ChosenDocument,
-  EmployeeDocument,
-} from '@app/features/employees/models/employee-document';
-import type { ProfileChangeRequest } from '@app/features/employees/models/profile-change-request';
+import type { ChosenDocument } from '@app/features/employees/models/employee-document';
 import { DocumentsStore } from '@app/features/employees/services/documents-store';
 
-/** The same limit as CreateProfileChangeRequestDto in the API. */
-const MAX_ADDED_DOCUMENTS = 10;
+const SAVED_AT_ONCE: ReadonlySet<string> = new Set(['phone', 'address']);
+const ID_CARD_FIELDS: ReadonlySet<string> = new Set([
+  'dateOfBirth',
+  'gender',
+  'nationalIdNumber',
+  'nationalIdIssueDate',
+  'nationalIdIssuePlace',
+]);
 
 /** What only HR users and Managers may ask to change. */
 export interface WorkChoices {
   readonly departments: readonly Department[];
   readonly positions: readonly Position[];
   readonly shifts: readonly Shift[];
-  readonly documents: readonly EmployeeDocument[];
   readonly today: string;
 }
 
 export interface ProfileChangeDialogData {
   readonly profile: Employee;
   readonly work: WorkChoices | null;
+  /** Only what is saved at once can change while a request waits. */
+  readonly hasPending: boolean;
 }
+
+/** What was sent: some fields are saved at once, the rest waits for approval. */
+export type ProfileChangeOutcome = 'saved' | 'submitted' | 'savedAndSubmitted';
 
 function toText(value: string): string | null {
   return value.trim() === '' ? null : value.trim();
@@ -84,14 +82,13 @@ function toText(value: string): string | null {
   host: { class: 'dialog-large' },
   imports: [
     Busy,
+    IdCardPictures,
     ServerError,
     IdentityBankFields,
     MatButtonModule,
-    MatCheckboxModule,
     MatDatepickerModule,
     MatDialogModule,
     MatFormFieldModule,
-    MatIconModule,
     MatInputModule,
     MatSelectModule,
     ReactiveFormsModule,
@@ -104,21 +101,18 @@ function toText(value: string): string | null {
 export class ProfileChangeDialog {
   private readonly data = inject<ProfileChangeDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef =
-    inject<MatDialogRef<ProfileChangeDialog, ProfileChangeRequest>>(MatDialogRef);
+    inject<MatDialogRef<ProfileChangeDialog, ProfileChangeOutcome>>(MatDialogRef);
   private readonly api = inject(ApiClient);
   private readonly documents = inject(DocumentsStore);
-  private readonly dialog = inject(MatDialog);
-  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly errorToast = inject(FormErrorToast);
 
   protected readonly genders = Object.values(GENDERS);
-  protected readonly maxAdded = MAX_ADDED_DOCUMENTS;
   protected readonly work = this.data.work;
+  protected readonly hasPending = this.data.hasPending;
   protected readonly minShiftDate = this.work === null ? null : fromDay(this.work.today);
   protected readonly busy = signal(false);
-  protected readonly added = signal<readonly ChosenDocument[]>([]);
-  protected readonly deletedIds = signal<readonly string[]>([]);
+  protected readonly cardPictures = new ChosenCardPictures();
 
   private readonly formBuilder = inject(NonNullableFormBuilder);
   protected readonly form = this.formBuilder.group({
@@ -145,6 +139,23 @@ export class ProfileChangeDialog {
     ),
   });
 
+  private readonly changes = toSignal(this.form.valueChanges.pipe(map(() => this.listChanges())), {
+    initialValue: {},
+  });
+  private readonly changedFields = computed(() => Object.keys(this.changes()));
+  protected readonly needsCardPictures = computed(() =>
+    this.changedFields().some((field) => ID_CARD_FIELDS.has(field)),
+  );
+  private readonly changesAtOnce = computed(() =>
+    this.changedFields().some((field) => SAVED_AT_ONCE.has(field)),
+  );
+  private readonly needsApproval = computed(() =>
+    this.changedFields().some((field) => !SAVED_AT_ONCE.has(field)),
+  );
+  protected readonly savesAtOnce = computed(
+    () => this.hasPending || (this.changesAtOnce() && !this.needsApproval()),
+  );
+
   constructor() {
     this.form.controls.identityBank.setValue(writeIdentityBank(this.data.profile));
     // The date counts only with a new shift.
@@ -155,55 +166,41 @@ export class ProfileChangeDialog {
         this.form.controls.effectiveFrom.enable();
       }
     });
-  }
-
-  protected addDocument(): void {
-    this.dialog.open<DocumentUploadDialog, DocumentUploadDialogData, true>(
-      DocumentUploadDialog,
-      createDialogConfig(
-        {
-          title: 'employees.profile.addDocument',
-          confirm: 'common.actions.add',
-          // Sent with the request, so closing this form leaves no file behind.
-          save: (document) => {
-            this.added.update((added) => [...added, document]);
-            return of(true);
-          },
-        },
-        this.injector,
-      ),
-    );
-  }
-
-  protected removeAdded(document: ChosenDocument): void {
-    this.added.update((added) => added.filter((item) => item !== document));
-  }
-
-  protected markDeleted(documentId: string, isDeleted: boolean): void {
-    this.deletedIds.update((ids) =>
-      isDeleted ? [...ids, documentId] : ids.filter((id) => id !== documentId),
-    );
+    if (this.hasPending) {
+      for (const [field, control] of Object.entries(this.form.controls)) {
+        if (!SAVED_AT_ONCE.has(field)) {
+          control.disable();
+        }
+      }
+    }
   }
 
   protected submit(): void {
-    if (this.form.invalid || this.busy()) {
+    if (this.busy()) {
+      return;
+    }
+    const proofs = this.needsCardPictures() ? this.cardPictures.read('required') : [];
+    if (this.form.invalid || proofs === null) {
       this.form.markAllAsTouched();
       return;
     }
-    const changes = this.listChanges();
-    if (Object.keys(changes).length === 0 && this.added().length === 0) {
+    const needsApproval = this.needsApproval();
+    const changesAtOnce = this.changesAtOnce();
+    if (!needsApproval && !changesAtOnce) {
       this.errorToast.showKey('errors.EMPLOYEES_CHANGE_REQUEST_EMPTY');
       return;
     }
     this.busy.set(true);
-    this.addUploads(changes)
+    this.addUploads(this.listChanges(), proofs)
       .pipe(
         switchMap((body) => this.api.post('/me/profile-change-requests', body)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (request) => {
-          this.dialogRef.close(request);
+        next: () => {
+          this.dialogRef.close(
+            !needsApproval ? 'saved' : changesAtOnce ? 'savedAndSubmitted' : 'submitted',
+          );
         },
         error: (error: unknown) => {
           this.busy.set(false);
@@ -212,11 +209,13 @@ export class ProfileChangeDialog {
       });
   }
 
-  private addUploads(changes: ProfileChangeInput): Observable<ProfileChangeInput> {
-    const added = this.added();
-    return added.length === 0
+  private addUploads(
+    changes: ProfileChangeInput,
+    documents: readonly ChosenDocument[],
+  ): Observable<ProfileChangeInput> {
+    return documents.length === 0
       ? of(changes)
-      : forkJoin(added.map((document) => this.documents.uploadProposed(document))).pipe(
+      : forkJoin(documents.map((document) => this.documents.uploadProposed(document))).pipe(
           map((addDocuments) => ({ ...changes, addDocuments })),
         );
   }
@@ -262,7 +261,6 @@ export class ProfileChangeDialog {
       ...(value.shiftId === '' || value.effectiveFrom === null
         ? {}
         : { shift: { shiftId: value.shiftId, effectiveFrom: toDay(value.effectiveFrom) } }),
-      ...(this.deletedIds().length === 0 ? {} : { deleteDocumentIds: [...this.deletedIds()] }),
     };
   }
 }

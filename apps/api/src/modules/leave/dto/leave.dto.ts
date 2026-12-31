@@ -150,12 +150,16 @@ export class LeavePeriodDto {
 }
 
 export class CreateLeaveRequestDto extends LeavePeriodDto {
-  @ApiProperty({ maxLength: 500, example: 'Việc gia đình' })
+  @ApiPropertyOptional({
+    maxLength: 500,
+    example: 'Việc gia đình',
+    description: 'Required when the leave type says so.',
+  })
   @Transform(trim)
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(500)
-  readonly reason!: string;
+  readonly reason?: string;
 }
 
 export class LeaveDayCountDto {
@@ -246,7 +250,7 @@ export class LeaveRequestDto {
   })
   readonly days!: string;
 
-  @ApiProperty()
+  @ApiProperty({ description: 'Empty when none was given.' })
   readonly reason!: string;
 
   @ApiProperty({ enum: LeaveRequestStatus, enumName: 'LeaveRequestStatus' })

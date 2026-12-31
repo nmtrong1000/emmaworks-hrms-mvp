@@ -7,7 +7,13 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-file-picker',
   imports: [MatIconModule, TranslatePipe],
   template: `
-    <input #picker type="file" [accept]="accept()" (change)="choose(picker)" />
+    <input
+      #picker
+      type="file"
+      [accept]="accept()"
+      [multiple]="multiple()"
+      (change)="choose(picker)"
+    />
     <button
       type="button"
       [class.invalid]="errorKey() !== null"
@@ -39,13 +45,15 @@ export class FilePicker {
   readonly fileName = input<string | null>(null);
   readonly errorKey = input<string | null>(null);
   readonly disabled = input(false);
+  readonly multiple = input(false);
+  /** Once for each file. */
   readonly fileChosen = output<File>();
 
   protected choose(picker: HTMLInputElement): void {
-    const file = picker.files?.item(0) ?? null;
+    const files = [...(picker.files ?? [])];
     // Emptied, so the same file can be chosen again.
     picker.value = '';
-    if (file !== null) {
+    for (const file of files) {
       this.fileChosen.emit(file);
     }
   }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FakeApi } from './support/fake-api';
+import { FakeApi, S3 } from './support/fake-api';
 import { FakeCognito, USERS, logIn } from './support/fake-cognito';
 import { getRecord } from './support/records';
 
@@ -16,6 +16,10 @@ test.beforeEach(async ({ page }) => {
   await logIn(page, USERS.hr);
   await expect(page).toHaveURL('/');
 });
+
+function buildPicture(name: string): { name: string; mimeType: string; buffer: Buffer } {
+  return { name, mimeType: 'image/png', buffer: Buffer.from('png') };
+}
 
 async function fillNewProfile(page: Page, workEmail: string): Promise<void> {
   await page.getByLabel('Mã nhân viên').fill('NV001');
@@ -54,6 +58,47 @@ test.describe('AC-3.02 HR manages employee profiles', () => {
         code: 'NV001',
         gender: 'MALE',
       });
+    });
+
+    test('when HR adds both sides of the ID card, then they are in the documents of the profile', async ({
+      page,
+    }) => {
+      await fillNewProfile(page, 'an@emmaworks.store');
+      const sides = page.locator('app-id-card-pictures input[type=file]');
+      await sides.first().setInputFiles(buildPicture('mat-truoc.png'));
+      await sides.last().setInputFiles(buildPicture('mat-sau.png'));
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText('Đã lưu hồ sơ và gửi email mời.')).toBeVisible();
+      await expect(page.getByText('mat-truoc.png')).toBeVisible();
+      await expect(page.getByText('mat-sau.png')).toBeVisible();
+      expect(api.documents.map(({ type }) => type)).toEqual(['ID_CARD_COPY', 'ID_CARD_COPY']);
+    });
+
+    test('when a picture cannot be uploaded, then the profile opens and HR is told', async ({
+      page,
+    }) => {
+      await page.route(`${S3}/**`, (route) => route.abort());
+      await fillNewProfile(page, 'an@emmaworks.store');
+      const sides = page.locator('app-id-card-pictures input[type=file]');
+      await sides.first().setInputFiles(buildPicture('mat-truoc.png'));
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText(/chưa tải lên được đủ ảnh CCCD/)).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Nguyễn Văn An' })).toBeVisible();
+      expect(api.employees).toHaveLength(1);
+    });
+
+    test('when HR picks a Word file as a side of the card, then nothing is saved', async ({
+      page,
+    }) => {
+      await fillNewProfile(page, 'an@emmaworks.store');
+      const sides = page.locator('app-id-card-pictures input[type=file]');
+      await sides.first().setInputFiles(buildPicture('cccd.docx'));
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText('Chỉ nhận tệp PDF, JPG, PNG.')).toBeVisible();
+      expect(api.employees).toHaveLength(0);
     });
 
     test('when HR saves a wrong email, then the form marks the field', async ({ page }) => {
@@ -171,6 +216,98 @@ test.describe('AC-3.02 HR manages employee profiles', () => {
       await expect(page.getByText('Đây là hồ sơ của bạn.', { exact: false })).toBeVisible();
       await expect(page.getByLabel('Họ và tên')).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Lưu' })).toHaveCount(0);
+    });
+  });
+});
+
+test.describe('HR invites the employees they add', () => {
+  test.describe('given HR filled in a new profile', () => {
+    test.beforeEach(async ({ page }) => {
+      addCompanySetup();
+      await page.goto('/employees/new');
+      await fillNewProfile(page, 'an@emmaworks.store');
+    });
+
+    test('when HR saves it in English, then An is invited as Employee in English', async ({
+      page,
+    }) => {
+      await page.getByRole('combobox', { name: 'Ngôn ngữ email' }).click();
+      await page.getByRole('option', { name: 'English' }).click();
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText('Đã lưu hồ sơ và gửi email mời.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Gửi lại email mời' })).toBeVisible();
+      expect(api.accounts).toMatchObject([
+        { email: 'an@emmaworks.store', role: 'EMPLOYEE', language: 'EN' },
+      ]);
+    });
+
+    test('when HR unticks the invitation and saves, then An is not invited', async ({ page }) => {
+      await page.getByRole('checkbox', { name: 'Gửi email mời khi lưu' }).uncheck();
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByRole('button', { name: 'Gửi email mời', exact: true })).toBeVisible();
+      expect(api.accounts).toHaveLength(0);
+    });
+
+    test('when the email fails, then the profile opens with the invitation to send again', async ({
+      page,
+    }) => {
+      api.failNextInvitation = true;
+      await page.getByRole('button', { name: 'Lưu' }).click();
+
+      await expect(page.getByText(/Đã lưu hồ sơ nhưng chưa gửi được email mời/)).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Gửi lại email mời' })).toBeVisible();
+      expect(api.employees).toHaveLength(1);
+    });
+  });
+
+  test.describe('given An has a profile and no account', () => {
+    let anId: string;
+
+    test.beforeEach(async ({ page }) => {
+      anId = api.addEmployee({
+        code: 'NV001',
+        fullName: 'Nguyễn Văn An',
+        workEmail: 'an@emmaworks.store',
+      }).id;
+      await page.goto(`/employees/${anId}`);
+    });
+
+    test('when HR invites him from the profile, then unsaved changes stay', async ({ page }) => {
+      await page.getByLabel('Điện thoại').fill('0901234567');
+      await page.getByRole('button', { name: 'Gửi email mời', exact: true }).click();
+      await page.getByRole('button', { name: 'Gửi', exact: true }).click();
+
+      await expect(page.getByText('Đã gửi email mời.')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Gửi lại email mời' })).toBeVisible();
+      await expect(page.getByLabel('Điện thoại')).toHaveValue('0901234567');
+      expect(api.accounts).toMatchObject([{ role: 'EMPLOYEE', language: 'VI' }]);
+    });
+
+    test('when HR sends the invitation again, then it is sent', async ({ page }) => {
+      await page.getByRole('button', { name: 'Gửi email mời', exact: true }).click();
+      await page.getByRole('button', { name: 'Gửi', exact: true }).click();
+      await page.getByRole('button', { name: 'Gửi lại email mời' }).click();
+      await page.getByRole('button', { name: 'Gửi lại', exact: true }).click();
+
+      await expect(page.getByText('Đã gửi lại email mời.')).toBeVisible();
+      expect(api.calls).toContain(`POST /employees/${anId}/account/resend-invitation`);
+    });
+  });
+
+  test.describe('given An has logged in', () => {
+    test('when HR opens his profile, then there is no invitation to send', async ({ page }) => {
+      const an = api.addEmployee({
+        code: 'NV001',
+        fullName: 'Nguyễn Văn An',
+        workEmail: 'an@emmaworks.store',
+      });
+      api.addAccount(an.workEmail, 'EMPLOYEE', an.id);
+      await page.goto(`/employees/${an.id}`);
+
+      await expect(page.getByRole('button', { name: 'Cho nghỉ việc' })).toBeVisible();
+      await expect(page.getByRole('button', { name: /mời/i })).toHaveCount(0);
     });
   });
 });

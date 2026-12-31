@@ -59,7 +59,9 @@ import { MonthPickerHeader } from './month-picker-header';
     .month {
       --mat-button-text-horizontal-padding: 8px;
       --mat-button-text-label-text-color: var(--mat-sys-on-surface);
-      font: var(--mat-sys-title-medium);
+      // The page can make the month larger.
+      font: var(--month-font, var(--mat-sys-title-medium));
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
     }
     .month-panel {

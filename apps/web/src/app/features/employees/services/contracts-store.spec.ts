@@ -101,7 +101,7 @@ describe('AC-14.13 HR asks to change their own contracts', () => {
       );
       acceptUpload();
 
-      expect(answer('POST', '/me/profile-change-requests', { id: 'r1' })).toEqual({
+      expect(answer('POST', '/me/profile-change-requests', { request: { id: 'r1' } })).toEqual({
         ...HISTORY,
         contractChange: {
           action: 'ADD_CONTRACT',
@@ -109,7 +109,7 @@ describe('AC-14.13 HR asks to change their own contracts', () => {
           signedCopy: { uploadKey: 'uploads/1', fileName: 'hd.pdf' },
         },
       });
-      await expect(result).resolves.toEqual({ id: 'r1' });
+      await expect(result).resolves.toEqual({ request: { id: 'r1' } });
     });
   });
 });

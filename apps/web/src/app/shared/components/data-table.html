@@ -19,46 +19,13 @@
   }
   <div class="buttons">
     @if (table().filters.length > 0) {
-      <button
-        mat-stroked-button
-        type="button"
-        cdkOverlayOrigin
-        #filterOrigin="cdkOverlayOrigin"
-        aria-haspopup="dialog"
-        [attr.aria-expanded]="openPanel() === 'filters'"
-        (click)="openPanel.set('filters')"
-      >
-        <mat-icon>filter_list</mat-icon>
-        {{ 'common.table.filter' | translate }}
-        @if (table().activeFilters().length > 0) {
-          <span class="count">{{ table().activeFilters().length }}</span>
-        }
-      </button>
-      <ng-template
-        cdkConnectedOverlay
-        cdkConnectedOverlayHasBackdrop
-        cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-        [cdkConnectedOverlayOrigin]="filterOrigin"
-        [cdkConnectedOverlayOpen]="openPanel() === 'filters'"
-        [cdkConnectedOverlayPositions]="positions"
-        [cdkConnectedOverlayPanelClass]="isPhone() ? 'table-panel-full' : 'table-panel'"
-        [cdkConnectedOverlayPush]="true"
-        [cdkConnectedOverlayViewportMargin]="isPhone() ? 0 : 8"
-        (backdropClick)="openPanel.set(null)"
-        (detach)="openPanel.set(null)"
-      >
-        <app-table-filters
-          role="dialog"
-          cdkTrapFocus
-          cdkTrapFocusAutoCapture
-          [attr.aria-label]="'common.table.filter' | translate"
-          [filters]="table().filters"
-          [values]="view.filters"
-          (applied)="applyFilters($event)"
-          (cleared)="resetFilters()"
-          (closed)="openPanel.set(null)"
-        />
-      </ng-template>
+      <app-filter-button
+        [filters]="table().filters"
+        [values]="view.filters"
+        [activeCount]="table().activeFilters().length"
+        (applied)="table().setFilters($event)"
+        (cleared)="table().resetFilters()"
+      />
     }
     @if (isPhone() && sortableColumns().length > 0) {
       <button
@@ -109,9 +76,9 @@
         cdkOverlayOrigin
         #settingsOrigin="cdkOverlayOrigin"
         aria-haspopup="dialog"
-        [attr.aria-expanded]="openPanel() === 'settings'"
+        [attr.aria-expanded]="isSettingsOpen()"
         [attr.aria-label]="'common.table.settings' | translate"
-        (click)="openPanel.set('settings')"
+        (click)="isSettingsOpen.set(true)"
       >
         <mat-icon>settings</mat-icon>
       </button>
@@ -121,12 +88,12 @@
         cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
         cdkConnectedOverlayPanelClass="table-panel"
         [cdkConnectedOverlayOrigin]="settingsOrigin"
-        [cdkConnectedOverlayOpen]="openPanel() === 'settings'"
+        [cdkConnectedOverlayOpen]="isSettingsOpen()"
         [cdkConnectedOverlayPositions]="positions"
         [cdkConnectedOverlayPush]="true"
         [cdkConnectedOverlayViewportMargin]="8"
-        (backdropClick)="openPanel.set(null)"
-        (detach)="openPanel.set(null)"
+        (backdropClick)="isSettingsOpen.set(false)"
+        (detach)="isSettingsOpen.set(false)"
       >
         <app-table-columns
           role="dialog"

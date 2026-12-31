@@ -5,7 +5,7 @@
     <button
       mat-flat-button
       type="button"
-      [disabled]="busy() || pending() !== null"
+      [disabled]="busy()"
       (click)="requestChange(current.profile)"
     >
       <mat-icon>edit_note</mat-icon>
@@ -292,8 +292,11 @@
     <app-employee-documents
       class="section-gap"
       [state]="documents.state()"
+      [canManage]="isHr && pending() === null"
       [busy]="documents.busy()"
       [errorKey]="documents.errorKey()"
+      (uploadClick)="documents.upload($event)"
+      (deleteClick)="documents.delete($event)"
       (downloadClick)="documents.download($event)"
     />
   }

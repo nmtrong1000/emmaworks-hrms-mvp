@@ -97,6 +97,7 @@ describe('AC-3.02 HR manages employee profiles', () => {
         isOwnProfile: false,
         canEdit: true,
         canResign: true,
+        canResendInvitation: false,
       });
     });
 

@@ -115,6 +115,9 @@ export class LeaveTypeDto {
   @ApiProperty({ example: '#c25700' })
   readonly color!: string;
 
+  @ApiProperty({ description: 'True when a request of this type needs a reason.' })
+  readonly reasonRequired!: boolean;
+
   @ApiProperty({
     type: BalanceRuleDto,
     nullable: true,

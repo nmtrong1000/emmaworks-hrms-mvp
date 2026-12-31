@@ -61,7 +61,7 @@ Status colors are fixed and do not follow the primary or tertiary color. A statu
 
 ### Event colors
 
-An event on the calendar has its color (`app-color-dot`) at its start, as a strip in a bar or a list and as a dot in a phone cell and the legend; the kind is always written, never shown by color alone. Every color is a hex code; the dark theme mixes it with white (`getThemedColor`).
+An event on the calendar has its color in its bar and its avatar, and as a dot (`app-color-dot`) in a phone cell and a filter tag; the kind is always written, never shown by color alone. Every color is a hex code; the dark theme mixes it with white (`getThemedColor`).
 
 - Admin picks the color of a leave type in a select that opens 20 preset swatches, never a free color; the list is `LEAVE_TYPE_COLORS`. A type starts gray, `#5f6368`.
 - Fixed colors: public holidays `#c62828`, make-up working days `#8a6d00`, birthdays `#4355b9`, and every leave `#0b6bcb` when an employee looks at it. They are not among the presets, except the last one.
@@ -141,16 +141,21 @@ These rules hold for the rows of a table and for its cards alike.
 
 ### Calendar
 
-- A month is a grid of whole weeks, Monday to Sunday, in a `.table-card`. Days that are not working days have a darker background, days of other months a lighter number, and today a filled circle.
-- The month is chosen at the right of the title: "Hôm nay", then the month (`yyyy-MM`) between the previous and next buttons. The month is a text button that opens a picker of the twelve months, with buttons for the year.
-- An event is a light bar over its days, tinted with its color (14% on the surface), with a strip of the color at the start and two lines: the kind in light text, then the name in bold. It does not open anything.
-- A day shows two bars, then "+n", which opens a dialog with every event of the day.
-- Below 600px a day shows up to three dots instead of bars, and a tap on a day with events opens the same dialog. A day without events cannot be tapped.
+- A month is a grid of whole weeks, Monday to Sunday, in a `.table-card`, with lines between the weeks only. Days that are not working days have a darker background, days of other months a lighter number, and today a filled circle.
+- A public holiday or make-up working day has the number in a filled circle of its color and its name below, on a plain background. It always shows; no filter hides it. When it is today, the circle has the color of today.
+- The month is chosen at the right of the title: the month (`yyyy-MM`, `title-large`) between the previous and next buttons. The month is a text button that opens a picker of the twelve months, with buttons for the year.
+- An event is a light bar over its days, tinted with its color (16% on the surface), with the avatar of the employee (24px, filled with that color) at the start and two lines: the kind (the leave type for HR and Manager) in light text, then the name in bold. A birthday has a cake icon before its kind. Each line that is too long is cut with "…"; the card of the day shows it whole.
+- Above the calendar, at the left, is a row of tags: "Tất cả", up to three leave types with the most leave in the month, then birthdays, each with its color and count. The other types are in a list under "+n loại khác". A tag filters at once, and several can be picked. An employee has one tag for all leave.
+- At the right of the tags, HR and Manager have the filter button of the tables (`app-filter-button`), with department and position.
+- A day shows two events, then "+n sự kiện". A click anywhere in a day, with or without events, opens the card of the day and outlines the day.
+- The card of a day (360px) is beside the day, over a calendar that is not dimmed; below 600px it is a sheet at the bottom, over a dimmed one. Its header is tinted with the color of the holiday or make-up day, or else the main color, and has the day as a large number, the weekday, the date and buttons to the day before and after. Then come who is off (40px avatar, leave type, dates, and which day of the leave it is), and the birthdays. An empty day has an icon and one line that says why. At the bottom is a button that opens the leave request form with that day, or, on a day too long ago, a line with the first day that can be requested. A day that is not a working day has neither.
+- Below 1100px an event has no avatar. Below 600px a day shows up to three dots instead of events, and the tags are one row that scrolls sideways.
 
 ### Values
 
 - A person is shown with an avatar of their initials, then their name, and a detail line under it when needed.
 - A status is shown with `app-status-chip`, in the colors of "Status colors".
+- A card of figures has one large number (`.key-figure`) with its total beside it and a bar of its parts (`.share-bar`) below. The other figures are small text next to it, grouped by what they say, and zeros are left out. What needs attention is in the error color.
 - A missing value is shown as a muted text that says so ("None", "Not set"), never as an empty cell or a dash.
 
 ### Empty lists
@@ -170,6 +175,7 @@ These rules hold for the rows of a table and for its cards alike.
   - Under each field one line is kept for its hint or error, even when it has none, so fields side by side stay aligned. A longer hint or error pushes what is below it down; it never overlaps the next field.
   - After that line comes a 16px gap (`--form-field-gap`) to the next field, row or text.
   - So two fields one under the other are 32px apart, border to border, with or without a message.
+- A choice between two or three short options is a switch (`mat-button-toggle-group`), set once in `src/styles.scss`: as high as a field, choices equally wide, no tick, the chosen one filled inside the border. Next to a field it stays on the same row; below 600px it takes the full width.
 - Dates are typed with a date picker.
 - Times are typed, or picked from a column of hours and a column of minutes (`appTimeInput` with `app-time-picker`), in 24 hours whatever the computer is set to: `8`, `830` and `8:30` all become `HH:mm`.
 - A page form is a `.form-card`: groups with a heading, each a grid of three columns, two below 1100px, one below 600px. The actions are at the bottom right, under a line: the main action as a filled button, then the others; an action that ends the record (such as delete) is at the left.
@@ -180,7 +186,7 @@ These rules hold for the rows of a table and for its cards alike.
 - Three widths, each at most 96% of the screen, set by a class on the dialog component's host:
   - `dialog-small`, 400px: one or two fields, or a message, such as a confirmation or a reason to reject.
   - `dialog-medium`, 560px: one column of fields; a from–to pair (dates, times) side by side.
-  - `dialog-large`, 760px: groups with a heading, laid out as a page form.
+  - `dialog-large`, 760px: groups with a heading, laid out as a page form, or a long form such as a leave request.
 - The content of every dialog shows its fields and texts one under the other with the gap of "Fields"; a dialog does not set its own spacing. A 760px dialog laid out as a page form (`.form-card`) uses the page form's spacing.
 - Below 600px every dialog has one column.
 

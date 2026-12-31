@@ -23,7 +23,7 @@ import {
   type AccountContact,
   AdministrationQueries,
 } from '@api/modules/administration/administration.queries';
-import { countHalfDays } from './helpers/leave-days';
+import { countHalfDays, getFirstRequestDay } from './helpers/leave-days';
 import {
   LeaveDayPart,
   type LeavePeriod,
@@ -54,6 +54,7 @@ import {
   getExpiry,
   getAttachmentFolder,
   getAttachmentKey,
+  isOpenForAttachment,
 } from './leave-request.queries';
 import { EntitlementQueries } from './entitlement.queries';
 import { LockArea, takeLock } from '@api/common/database/advisory-lock';
@@ -104,6 +105,13 @@ export class LeaveRequestService {
     const period: LeavePeriod = input;
     const today = getToday();
     this.refuseInvalidRequest(profile, type, period, today);
+    const reason = input.reason ?? '';
+    if (type.reasonRequired && reason === '') {
+      throw new BusinessException(
+        LeaveErrorCode.REASON_REQUIRED,
+        'A request of this leave type needs a reason',
+      );
+    }
     const workingDates = await this.entitlementQueries.getWorkingDates(
       period.startDate,
       period.endDate,
@@ -122,6 +130,8 @@ export class LeaveRequestService {
       );
     }
     const approver = await getApprover(this.prisma, user);
+    // A past day waits for HR, so a request sent afterwards does not remove an absence by itself.
+    const autoApproved = type.isAnnual && period.startDate >= today;
     const saved = await this.prisma.transaction(async () => {
       // One leave change per employee at a time, so two cannot both pass the balance check.
       await takeLock(this.prisma, LockArea.LEAVE, profile.id);
@@ -152,9 +162,21 @@ export class LeaveRequestService {
           startHalf: period.startHalf,
           endDate: parseDay(period.endDate),
           endHalf: period.endHalf,
-          reason: input.reason,
+          reason,
+          ...(autoApproved ? { status: LeaveRequestStatus.APPROVED, decidedAt: new Date() } : {}),
         },
       });
+      const thisYear = getYear(today);
+      if (type.isAnnual && getYear(period.startDate) < thisYear) {
+        // Days left last year were carried over, so they can be used already this year.
+        const balance = await this.entitlementQueries.getBalance(profile, thisYear);
+        if (balance.available < 0) {
+          throw new BusinessException(
+            LeaveErrorCode.BALANCE_INSUFFICIENT,
+            'The days of last year were carried over and are used',
+          );
+        }
+      }
       await this.auditLog.record({
         actorAccountId: approver.accountId,
         action: AuditAction.CREATE,
@@ -169,6 +191,7 @@ export class LeaveRequestService {
           { field: 'endDate', old: null, new: period.endDate },
           { field: 'endHalf', old: null, new: period.endHalf },
           { field: 'reason', old: null, new: request.reason },
+          ...(autoApproved ? [{ field: 'autoApproved', old: null, new: true }] : []),
         ],
       });
       return request;
@@ -427,10 +450,10 @@ export class LeaveRequestService {
       throw new BusinessException(LeaveErrorCode.TYPE_INACTIVE, 'The leave type is deactivated');
     }
     this.leaveRequestQueries.refuseInvalidPeriod(period);
-    if (period.startDate < today) {
+    if (period.startDate < getFirstRequestDay(today)) {
       throw new BusinessException(
         LeaveErrorCode.SUBMITTED_TOO_LATE,
-        'A request is sent on its start date at the latest',
+        'A request starts on the first day of last month at the earliest',
       );
     }
     if (period.startDate < profile.startDate || profile.status !== EmployeeStatus.ACTIVE) {
@@ -508,11 +531,10 @@ export class LeaveRequestService {
         'The leave type does not accept attachments',
       );
     }
-    const open = OPEN_STATUSES.some((status) => status === request.status);
-    if (!open || getToday() > formatDay(request.endDate)) {
+    if (!isOpenForAttachment(request, getToday())) {
       throw new BusinessException(
         LeaveErrorCode.REQUEST_ENDED,
-        'Attachments are added until the last day of an open request',
+        'Attachments are added while the request is pending, or until its last day once approved',
       );
     }
     return request;

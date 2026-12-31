@@ -23,17 +23,44 @@ export function readMonth(value: string | undefined): string {
     : getMonthRange().last;
 }
 
-/** Every total of one employee: the days first, then leave and overtime. */
+/** The totals of one employee next to the days worked, by what they say. */
 export const TOTAL_GROUPS = [
-  ['workedDays', 'workingDays', 'publicHolidays', 'absentDays', 'incompleteDays', 'lateArrivals'],
-  [
-    'paidLeaveDays',
-    'unpaidLeaveDays',
-    'weekdayOvertimeHours',
-    'restDayOvertimeHours',
-    'publicHolidayOvertimeHours',
-  ],
-] as const satisfies readonly (readonly (keyof Timesheet)[])[];
+  {
+    key: 'leave',
+    icon: 'event_busy',
+    unit: 'days',
+    totals: ['paidLeaveDays', 'unpaidLeaveDays', 'publicHolidays'],
+  },
+  {
+    key: 'overtime',
+    icon: 'more_time',
+    unit: 'hours',
+    totals: ['weekdayOvertimeHours', 'restDayOvertimeHours', 'publicHolidayOvertimeHours'],
+  },
+  {
+    key: 'attention',
+    icon: 'warning',
+    unit: null,
+    totals: ['absentDays', 'incompleteDays', 'lateArrivals'],
+  },
+] as const satisfies readonly {
+  readonly key: string;
+  readonly icon: string;
+  readonly unit: 'days' | 'hours' | null;
+  readonly totals: readonly (keyof Timesheet)[];
+}[];
+
+export function isZero(total: string | number): boolean {
+  return Number(total) === 0;
+}
+
+/** The share of the counted working days that were worked, from 0 to 100. */
+export function getWorkedPercent({
+  workedDays,
+  workingDays,
+}: Pick<Timesheet, 'workedDays' | 'workingDays'>): number {
+  return workingDays === 0 ? 0 : Math.min(100, (Number(workedDays) / workingDays) * 100);
+}
 
 /** A weekend says something only when the employee worked on it. */
 export function isWorthShowing(day: TimesheetDay): boolean {

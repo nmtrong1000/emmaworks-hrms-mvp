@@ -8,6 +8,7 @@ export type EmployeeListItem = Schemas['EmployeeListItemDto'];
 export type EmployeeStatus = Schemas['EmployeeStatus'];
 export type ContractType = Schemas['ContractType'];
 export type Gender = Schemas['Gender'];
+export type AccountLanguage = Schemas['Language'];
 export type AccountStatus = Schemas['AccountStatus'];
 export type SaveEmployee = Schemas['CreateEmployeeDto'];
 export type ProfileChangeField = Schemas['ProfileChangeField'];

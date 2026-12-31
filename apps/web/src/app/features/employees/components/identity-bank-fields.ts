@@ -119,6 +119,7 @@ export function writeIdentityBank(details: {
           <mat-error [appServerError]="group().controls.nationalIdIssuePlace" />
         </mat-form-field>
       </div>
+      <ng-content select="[identityProof]" />
 
       <h3 class="form-group">{{ 'employees.form.bank' | translate }}</h3>
       <div class="form-grid">

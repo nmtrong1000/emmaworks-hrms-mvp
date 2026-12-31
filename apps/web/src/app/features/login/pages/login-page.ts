@@ -29,7 +29,6 @@ import { getSafeReturnUrl } from '@app/features/login/models/return-url';
     TranslatePipe,
   ],
   templateUrl: './login-page.html',
-  styleUrl: './login-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginPage {
