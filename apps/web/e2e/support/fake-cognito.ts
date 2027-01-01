@@ -93,6 +93,24 @@ export async function logIn(page: Page, user: FakeUser, password = 'Abc12345'): 
   await page.getByRole('button', { name: /^(Đăng nhập|Log in)$/ }).click();
 }
 
+/**
+ * The browser ends cookies by the real clock, but the app dates them by the clock of the test: a
+ * test set a month back would lose its login at once.
+ */
+function keepCookiesByTestClock(): void {
+  const cookie = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
+  Object.defineProperty(document, 'cookie', {
+    configurable: true,
+    get: () => cookie?.get?.call(document) as string,
+    set: (text: string) => {
+      const dated = text.replace(/; expires=([^;]+)/i, (_match, expires: string) =>
+        Date.parse(expires) > Date.now() ? '' : '; expires=Thu, 01 Jan 1970 00:00:00 GMT',
+      );
+      cookie?.set?.call(document, dated);
+    },
+  });
+}
+
 export class FakeCognito {
   readonly calls: string[] = [];
   private readonly users = new Map<string, FakeUser>();
@@ -106,6 +124,7 @@ export class FakeCognito {
   }
 
   async install(page: Page): Promise<void> {
+    await page.addInitScript(keepCookiesByTestClock);
     await page.route('https://cognito-idp.ap-southeast-1.amazonaws.com/**', (route) =>
       this.handle(route),
     );
