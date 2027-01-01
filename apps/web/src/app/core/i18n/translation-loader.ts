@@ -15,6 +15,7 @@ export const TRANSLATION_MODULES = [
   'employees',
   'attendance',
   'leave',
+  'payroll',
   'administration',
 ] as const;
 

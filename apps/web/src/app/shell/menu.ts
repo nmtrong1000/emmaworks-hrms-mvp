@@ -87,6 +87,13 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     group: 'manage',
   },
   {
+    path: 'payroll-settings',
+    label: 'shell.menu.payrollSettings',
+    icon: 'price_change',
+    roles: [ROLES.HR, ROLES.MANAGER],
+    group: 'manage',
+  },
+  {
     path: 'accounts',
     label: 'shell.menu.accounts',
     icon: 'manage_accounts',

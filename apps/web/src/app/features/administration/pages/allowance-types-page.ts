@@ -16,6 +16,7 @@ import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { AuthService } from '@app/core/auth/auth.service';
 import { ROLES } from '@app/core/auth/role';
+import { MoneyPipe } from '@app/core/i18n/money';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { DataTable } from '@app/shared/components/data-table';
 import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
@@ -25,9 +26,9 @@ import type { AllowanceType } from '@app/shared/models/allowance-type';
 import { AllowanceTypesStore } from '@app/shared/services/allowance-types-store';
 import { createTable } from '@app/shared/table-state';
 import {
-  NameDialog,
-  type NameDialogData,
-} from '@app/features/administration/components/name-dialog';
+  AllowanceTypeDialog,
+  type AllowanceTypeDialogData,
+} from '@app/features/administration/components/allowance-type-dialog';
 
 @Component({
   selector: 'app-allowance-types-page',
@@ -35,6 +36,7 @@ import {
     DataTable,
     MatButtonModule,
     MatIconModule,
+    MoneyPipe,
     PageTabs,
     StatusChip,
     TableCell,
@@ -59,6 +61,8 @@ export class AllowanceTypesPage {
     name: 'allowance-types',
     columns: [
       { key: 'name', label: 'administration.allowanceTypes.name', sort: 'name' },
+      { key: 'tax', label: 'administration.allowanceTypes.tax' },
+      { key: 'insurance', label: 'administration.allowanceTypes.insurance' },
       { key: 'status', label: 'administration.allowanceTypes.status' },
       ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
     ],
@@ -79,14 +83,14 @@ export class AllowanceTypesPage {
   });
 
   protected add(): void {
-    this.askName('administration.allowanceTypes.add', '', (name) =>
-      this.api.post('/contracts/allowance-types', { name }),
+    this.askType('administration.allowanceTypes.add', null, (type) =>
+      this.api.post('/contracts/allowance-types', type),
     );
   }
 
-  protected rename(type: AllowanceType): void {
-    this.askName('administration.allowanceTypes.rename', type.name, (name) =>
-      this.api.patch('/contracts/allowance-types/{id}', { name }, { path: { id: type.id } }),
+  protected edit(type: AllowanceType): void {
+    this.askType('administration.allowanceTypes.edit', type, (changed) =>
+      this.api.patch('/contracts/allowance-types/{id}', changed, { path: { id: type.id } }),
     );
   }
 
@@ -100,15 +104,16 @@ export class AllowanceTypesPage {
     );
   }
 
-  private askName(title: string, name: string, save: NameDialogData['save']): void {
+  private askType(
+    title: string,
+    type: AllowanceType | null,
+    save: AllowanceTypeDialogData['save'],
+  ): void {
     this.finish(
       this.dialog
-        .open<NameDialog, NameDialogData, true>(
-          NameDialog,
-          createDialogConfig(
-            { title, label: 'administration.allowanceTypes.name', name, save },
-            this.injector,
-          ),
+        .open<AllowanceTypeDialog, AllowanceTypeDialogData, true>(
+          AllowanceTypeDialog,
+          createDialogConfig({ title, type, save }, this.injector),
         )
         .afterClosed()
         .pipe(filter((saved) => saved === true)),

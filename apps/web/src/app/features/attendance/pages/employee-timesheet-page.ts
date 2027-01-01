@@ -72,17 +72,18 @@ export class EmployeeTimesheetPage {
   private readonly corrector = inject(AttendanceCorrector);
 
   readonly employeeId = input.required<string>();
-  readonly month = input<string, string | undefined>(readMonth(undefined), {
-    transform: readMonth,
-  });
+  readonly month = input<string | null, string | undefined>(null, { transform: readMonth });
+  /** From the route. */
+  readonly currentMonth = input.required<string>();
 
-  protected readonly range = getMonthRange();
+  protected readonly shownMonth = computed(() => this.month() ?? this.currentMonth());
+  protected readonly range = computed(() => getMonthRange(this.currentMonth()));
   private readonly version = signal(0);
 
   protected readonly state = toSignal(
     toObservable(
       computed(() => ({
-        path: { employeeId: this.employeeId(), month: this.month() },
+        path: { employeeId: this.employeeId(), month: this.shownMonth() },
         version: this.version(),
       })),
     ).pipe(

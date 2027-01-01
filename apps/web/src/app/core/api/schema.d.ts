@@ -611,8 +611,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Rename an allowance type */
-        patch: operations["ContractsController_renameAllowanceType"];
+        /** Change the name and the tax and insurance marks of an allowance type */
+        patch: operations["ContractsController_updateAllowanceType"];
         trace?: never;
     };
     "/contracts/allowance-types/{id}/deactivate": {
@@ -991,6 +991,112 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/payroll/pay-periods/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the pay period of today */
+        get: operations["PayrollController_getCurrentPeriod"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/cut-off-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the cut-off days with the first period of each, newest first */
+        get: operations["PayrollController_listCutOffDays"];
+        put?: never;
+        /** Set the cut-off day from a period on, in place of later changes */
+        post: operations["PayrollController_saveCutOffDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/cut-off-days/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get the first two periods of a cut-off day before saving it */
+        post: operations["PayrollController_previewCutOffDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/rate-sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the sets of legal rates and limits, newest first */
+        get: operations["PayrollController_listRateSets"];
+        put?: never;
+        /** Add a set of rates and limits from a day on */
+        post: operations["PayrollController_createRateSet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/rate-sets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a set of rates and limits, except the earliest */
+        delete: operations["PayrollController_deleteRateSet"];
+        options?: never;
+        head?: never;
+        /** Change a set of rates and limits */
+        patch: operations["PayrollController_updateRateSet"];
+        trace?: never;
+    };
+    "/payroll/tax-insurance/{employeeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the dependants and insurance salary of an employee */
+        get: operations["PayrollController_getTaxInsurance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set the dependants and insurance salary of an employee from a period */
+        patch: operations["PayrollController_saveTaxInsurance"];
         trace?: never;
     };
     "/attendance/days": {
@@ -1780,6 +1886,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/tax-insurance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get your dependants and insurance salary */
+        get: operations["MeController_getOwnTaxInsurance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/leave-balance": {
         parameters: {
             query?: never;
@@ -2085,7 +2208,7 @@ export interface components {
         /** @enum {string} */
         AuditAction: "CREATE" | "UPDATE" | "DELETE";
         /** @enum {string} */
-        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY" | "ATTENDANCE_RECORD" | "CORRECTION_REQUEST" | "OVERTIME_REQUEST" | "LEAVE_TYPE" | "LEAVE_ENTITLEMENT" | "LEAVE_REQUEST" | "ALLOWANCE_TYPE" | "CONTRACT" | "CONTRACT_APPENDIX" | "COMPANY_DETAILS" | "CONTRACT_TEMPLATE";
+        AuditEntityType: "DEPARTMENT" | "POSITION" | "EMPLOYEE" | "USER_ACCOUNT" | "EMPLOYEE_DOCUMENT" | "PROFILE_CHANGE_REQUEST" | "SHIFT" | "SHIFT_ASSIGNMENT" | "WORKING_CALENDAR_ENTRY" | "ATTENDANCE_RECORD" | "CORRECTION_REQUEST" | "OVERTIME_REQUEST" | "LEAVE_TYPE" | "LEAVE_ENTITLEMENT" | "LEAVE_REQUEST" | "ALLOWANCE_TYPE" | "CONTRACT" | "CONTRACT_APPENDIX" | "COMPANY_DETAILS" | "CONTRACT_TEMPLATE" | "PAY_PERIOD_CUT_OFF" | "PAYROLL_RATE_SET" | "EMPLOYEE_TAX_INSURANCE";
         AuditChangeDto: {
             /** @example positionId */
             field: string;
@@ -2199,6 +2322,23 @@ export interface components {
             /** @description The signed copy that comes with the request. */
             signedCopy: components["schemas"]["ProposedSignedCopyDto"] | null;
         };
+        ProposedTaxInsuranceDto: {
+            /**
+             * @description The first pay period it applies to; a past one is allowed.
+             * @example 2027-04
+             */
+            fromMonth: string;
+            dependants: number;
+            /**
+             * @description VND per month; null takes it from the contract.
+             * @example 20000000
+             */
+            insuranceSalary: string | null;
+            /** @description Null when the request is no longer pending. */
+            currentDependants: number | null;
+            /** @description Null: taken from the contract, or the request is no longer pending. */
+            currentInsuranceSalary: string | null;
+        };
         ProfileChangeRequestDto: {
             /** Format: uuid */
             id: string;
@@ -2210,6 +2350,7 @@ export interface components {
             changes: components["schemas"]["ProfileChangeDto"][];
             documents: components["schemas"]["ProfileChangeDocumentDto"][];
             contractChange: components["schemas"]["ProfileContractChangeDto"] | null;
+            taxInsuranceChange: components["schemas"]["ProposedTaxInsuranceDto"] | null;
             rejectionReason: string | null;
             /** Format: date-time */
             createdAt: string;
@@ -2470,10 +2611,23 @@ export interface components {
             name: string;
             /** @description False: it stays on old contracts and is not offered on new ones. */
             active: boolean;
+            taxable: boolean;
+            /** @description VND per month. */
+            taxFreeLimit: string | null;
+            inInsuranceSalary: boolean;
         };
         SaveAllowanceTypeDto: {
             /** @example Ăn trưa */
             name: string;
+            /** @description False: tax-free, up to `taxFreeLimit`. */
+            taxable: boolean;
+            /**
+             * @description VND per month; null is no limit, and always null when taxable.
+             * @example 730000
+             */
+            taxFreeLimit: string | null;
+            /** @description Counts towards the insurance salary. */
+            inInsuranceSalary: boolean;
         };
         /** @enum {string} */
         ContractTemplateKind: "PROBATION" | "DEFINITE_TERM" | "INDEFINITE_TERM" | "APPENDIX";
@@ -2712,6 +2866,253 @@ export interface components {
             effectiveFrom: string;
             otherTerms: string | null;
         };
+        PayPeriodDto: {
+            /**
+             * @description The month that names the period.
+             * @example 2027-03
+             */
+            month: string;
+            /**
+             * Format: date
+             * @example 2027-02-26
+             */
+            from: string;
+            /**
+             * Format: date
+             * @example 2027-03-25
+             */
+            to: string;
+        };
+        CutOffDayDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 2027-04 */
+            fromMonth: string;
+            /** @description Null is the end of the month. */
+            cutOffDay: number | null;
+        };
+        /**
+         * @description The first period next to a usual one with this cut-off day.
+         * @enum {string}
+         */
+        PeriodLength: "SHORTER" | "SAME" | "LONGER";
+        CutOffPreviewDto: {
+            firstPeriod: components["schemas"]["PayPeriodDto"];
+            nextPeriod: components["schemas"]["PayPeriodDto"];
+            /** @description The first period next to a usual one with this cut-off day. */
+            firstPeriodLength: components["schemas"]["PeriodLength"];
+        };
+        SaveCutOffDayDto: {
+            /**
+             * @description The first pay period it applies to: the current one or a later one.
+             * @example 2027-04
+             */
+            fromMonth: string;
+            /** @description Null is the end of the month. */
+            cutOffDay: number | null;
+        };
+        TaxBracketDto: {
+            /**
+             * @description Highest taxable pay of the bracket; null for the last one.
+             * @example 10000000
+             */
+            upTo: string | null;
+            /**
+             * @description Percent. Tax on the part of the pay in this bracket.
+             * @example 1.5
+             */
+            rate: string;
+        };
+        RateSetDto: {
+            /**
+             * Format: date
+             * @example 2027-07-01
+             */
+            effectiveFrom: string;
+            /**
+             * @description Percent. Social insurance the employee pays.
+             * @example 1.5
+             */
+            employeeSocialRate: string;
+            /**
+             * @description Percent. Health insurance the employee pays.
+             * @example 1.5
+             */
+            employeeHealthRate: string;
+            /**
+             * @description Percent. Unemployment insurance the employee pays.
+             * @example 1.5
+             */
+            employeeUnemploymentRate: string;
+            /**
+             * @description Percent. Social insurance the company pays.
+             * @example 1.5
+             */
+            employerSocialRate: string;
+            /**
+             * @description Percent. Health insurance the company pays.
+             * @example 1.5
+             */
+            employerHealthRate: string;
+            /**
+             * @description Percent. Unemployment insurance the company pays.
+             * @example 1.5
+             */
+            employerUnemploymentRate: string;
+            /**
+             * @description Percent. Union fee the company pays.
+             * @example 1.5
+             */
+            unionFeeRate: string;
+            /**
+             * @description VND per month. Highest insurance salary for social and health insurance.
+             * @example 15500000
+             */
+            socialHealthCap: string;
+            /**
+             * @description VND per month. Highest insurance salary for unemployment insurance.
+             * @example 15500000
+             */
+            unemploymentCap: string;
+            /**
+             * @description VND per month. Taken off taxable pay for the employee.
+             * @example 15500000
+             */
+            personalDeduction: string;
+            /**
+             * @description VND per month. Taken off taxable pay for each dependant.
+             * @example 15500000
+             */
+            dependantDeduction: string;
+            /** @description Lowest first. */
+            taxBrackets: components["schemas"]["TaxBracketDto"][];
+            /**
+             * @description Percent. Flat tax of a probation contract under 3 months.
+             * @example 1.5
+             */
+            flatTaxRate: string;
+            /**
+             * @description VND per month. Lowest payment the flat tax applies to.
+             * @example 15500000
+             */
+            flatTaxThreshold: string;
+            /** Format: uuid */
+            id: string;
+            /** @description The first pay period that uses it; null when a later set replaces it before. */
+            firstPeriod: components["schemas"]["PayPeriodDto"] | null;
+        };
+        SaveRateSetDto: {
+            /**
+             * Format: date
+             * @example 2027-07-01
+             */
+            effectiveFrom: string;
+            /**
+             * @description Percent. Social insurance the employee pays.
+             * @example 1.5
+             */
+            employeeSocialRate: string;
+            /**
+             * @description Percent. Health insurance the employee pays.
+             * @example 1.5
+             */
+            employeeHealthRate: string;
+            /**
+             * @description Percent. Unemployment insurance the employee pays.
+             * @example 1.5
+             */
+            employeeUnemploymentRate: string;
+            /**
+             * @description Percent. Social insurance the company pays.
+             * @example 1.5
+             */
+            employerSocialRate: string;
+            /**
+             * @description Percent. Health insurance the company pays.
+             * @example 1.5
+             */
+            employerHealthRate: string;
+            /**
+             * @description Percent. Unemployment insurance the company pays.
+             * @example 1.5
+             */
+            employerUnemploymentRate: string;
+            /**
+             * @description Percent. Union fee the company pays.
+             * @example 1.5
+             */
+            unionFeeRate: string;
+            /**
+             * @description VND per month. Highest insurance salary for social and health insurance.
+             * @example 15500000
+             */
+            socialHealthCap: string;
+            /**
+             * @description VND per month. Highest insurance salary for unemployment insurance.
+             * @example 15500000
+             */
+            unemploymentCap: string;
+            /**
+             * @description VND per month. Taken off taxable pay for the employee.
+             * @example 15500000
+             */
+            personalDeduction: string;
+            /**
+             * @description VND per month. Taken off taxable pay for each dependant.
+             * @example 15500000
+             */
+            dependantDeduction: string;
+            /** @description Lowest first. */
+            taxBrackets: components["schemas"]["TaxBracketDto"][];
+            /**
+             * @description Percent. Flat tax of a probation contract under 3 months.
+             * @example 1.5
+             */
+            flatTaxRate: string;
+            /**
+             * @description VND per month. Lowest payment the flat tax applies to.
+             * @example 15500000
+             */
+            flatTaxThreshold: string;
+        };
+        TaxInsuranceEntryDto: {
+            /** @example 2027-04 */
+            fromMonth: string;
+            dependants: number;
+            /** @description Null: taken from the contract. */
+            insuranceSalary: string | null;
+        };
+        EmployeeTaxInsuranceDto: {
+            /** @description Of the current pay period. */
+            dependants: number;
+            /** @description The one that counts: entered by HR, or of the contract; null without either. */
+            insuranceSalary: string | null;
+            enteredInsuranceSalary: string | null;
+            /** @description Contract salary and the allowances marked for insurance, today. */
+            contractInsuranceSalary: string | null;
+            /** @description Newest first. */
+            entries: components["schemas"]["TaxInsuranceEntryDto"][];
+            /**
+             * @description The pay period the employee started in: no entry may be earlier.
+             * @example 2027-03
+             */
+            firstMonth: string;
+            /** @description False for your own and for a role above yours. */
+            canEdit: boolean;
+        };
+        SaveTaxInsuranceDto: {
+            /**
+             * @description The first pay period it applies to; a past one is allowed.
+             * @example 2027-04
+             */
+            fromMonth: string;
+            dependants: number;
+            /**
+             * @description VND per month; null takes it from the contract.
+             * @example 20000000
+             */
+            insuranceSalary: string | null;
+        };
         /** @enum {string} */
         CalendarDayType: "WORKING_DAY" | "REST_DAY" | "DAY_OFF";
         /** @enum {string} */
@@ -2863,13 +3264,23 @@ export interface components {
             month: string;
             /**
              * Format: date
-             * @description The last day counted; null on the first day of the current month.
+             * @description The first day of the pay period.
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description The last day of the pay period.
+             */
+            to: string;
+            /**
+             * Format: date
+             * @description The last day counted; null on the first day of the current period.
              */
             countedTo: string | null;
-            /** @description True for the current month, which counts up to yesterday. */
+            /** @description True for the current period, which counts up to yesterday. */
             provisional: boolean;
             /**
-             * @description Working days of the whole month.
+             * @description Working days of the whole period.
              * @example 23
              */
             monthWorkingDays: number;
@@ -2919,13 +3330,23 @@ export interface components {
             month: string;
             /**
              * Format: date
-             * @description The last day counted; null on the first day of the current month.
+             * @description The first day of the pay period.
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description The last day of the pay period.
+             */
+            to: string;
+            /**
+             * Format: date
+             * @description The last day counted; null on the first day of the current period.
              */
             countedTo: string | null;
-            /** @description True for the current month, which counts up to yesterday. */
+            /** @description True for the current period, which counts up to yesterday. */
             provisional: boolean;
             /**
-             * @description Working days of the whole month.
+             * @description Working days of the whole period.
              * @example 23
              */
             monthWorkingDays: number;
@@ -3374,6 +3795,8 @@ export interface components {
             deleteDocumentIds?: string[];
             /** @description One change of your own contracts. HR and Managers only. */
             contractChange?: components["schemas"]["ContractChangeInputDto"];
+            /** @description Your own dependants and insurance salary. HR and Managers only. */
+            taxInsuranceChange?: components["schemas"]["SaveTaxInsuranceDto"];
         };
         AttendanceMonthDto: {
             /** @example 2027-03 */
@@ -5182,7 +5605,7 @@ export interface operations {
             };
         };
     };
-    ContractsController_renameAllowanceType: {
+    ContractsController_updateAllowanceType: {
         parameters: {
             query?: never;
             header?: never;
@@ -6068,6 +6491,340 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PayrollController_getCurrentPeriod: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PayPeriodDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PayrollController_listCutOffDays: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description A field, `-` first for descending. */
+                sort?: "fromMonth" | "-fromMonth";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CutOffDayDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PayrollController_saveCutOffDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCutOffDayDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CutOffDayDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PayrollController_previewCutOffDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCutOffDayDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CutOffPreviewDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PayrollController_listRateSets: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description A field, `-` first for descending. */
+                sort?: "effectiveFrom" | "-effectiveFrom";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RateSetDto"][];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PayrollController_createRateSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveRateSetDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RateSetDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PayrollController_deleteRateSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PayrollController_updateRateSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveRateSetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RateSetDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PayrollController_getTaxInsurance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeTaxInsuranceDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PayrollController_saveTaxInsurance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employeeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTaxInsuranceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeTaxInsuranceDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
             };
         };
     };
@@ -7856,6 +8613,37 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["TimesheetDto"];
+                        meta: components["schemas"]["ResponseMetaDto"];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    MeController_getOwnTaxInsurance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EmployeeTaxInsuranceDto"];
                         meta: components["schemas"]["ResponseMetaDto"];
                     };
                 };

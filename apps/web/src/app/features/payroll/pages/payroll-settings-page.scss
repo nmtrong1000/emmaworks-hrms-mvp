@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+.cut-off {
+  p {
+    margin: 0;
+  }
+  .form-group {
+    margin-top: 16px;
+  }
+  ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+.day {
+  font: var(--mat-sys-body-large);
+}
+.table-title {
+  margin: 0 0 12px;
+  font: var(--mat-sys-title-medium);
+}

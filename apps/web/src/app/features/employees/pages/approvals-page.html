@@ -43,6 +43,9 @@
         (downloadClick)="downloadSignedCopy(row)"
       />
     }
+    @if (row.taxInsuranceChange; as change) {
+      <app-proposed-tax-insurance class="documents" [change]="change" />
+    }
     @if (row.documents.length > 0) {
       <app-proposed-documents
         class="documents"

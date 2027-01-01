@@ -137,7 +137,6 @@
       "appendixFrom": "Phụ lục từ {date}",
       "addAllowance": "Thêm phụ cấp",
       "removeAllowance": "Bỏ phụ cấp",
-      "amount": "Nhập số tiền lớn hơn 0, chỉ gồm chữ số.",
       "endsBeforeStart": "Ngày kết thúc phải từ ngày bắt đầu trở đi.",
       "history": "Trước khi dùng hệ thống",
       "historyHint": "Chỉ nhập một lần, cùng hợp đồng đầu tiên trên hệ thống.",
@@ -264,6 +263,23 @@
       "saved": "Đã lưu số dư đầu kỳ.",
       "enterOpening": "Nhập số dư đầu kỳ",
       "editOpening": "Sửa số dư đầu kỳ"
+    },
+    "taxInsurance": {
+      "title": "Thuế và bảo hiểm",
+      "pending": "Thay đổi thuế và bảo hiểm",
+      "fromMonth": "Áp dụng từ kỳ",
+      "dependants": "Số người phụ thuộc",
+      "insuranceSalary": "Lương đóng bảo hiểm",
+      "dependantsRange": "Nhập số từ 0 đến {max}.",
+      "emptyIsContract": "Để trống để lấy theo hợp đồng: {amount}.",
+      "emptyWithoutContract": "Để trống để lấy theo hợp đồng.",
+      "contractAmount": "Theo hợp đồng: {amount}",
+      "fromContract": "Theo hợp đồng",
+      "entries": "Các lần thay đổi",
+      "entry": "Từ kỳ {fromMonth}: {dependants} người phụ thuộc, lương đóng bảo hiểm:",
+      "sendRequest": "Gửi yêu cầu",
+      "saved": "Đã lưu.",
+      "none": "Chưa có"
     }
   }
 }

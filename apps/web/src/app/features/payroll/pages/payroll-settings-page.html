@@ -1,0 +1,86 @@
+<div class="page-head">
+  <h1>{{ 'shell.menu.payrollSettings' | translate }}</h1>
+  @let current = settings();
+  @if (current.kind === 'loaded') {
+    <button mat-stroked-button type="button" (click)="changeCutOffDay(current.value)">
+      <mat-icon>event</mat-icon>
+      {{ 'payroll.cutOff.change' | translate }}
+    </button>
+  }
+  <button mat-flat-button type="button" [disabled]="busy()" (click)="add()">
+    <mat-icon>add</mat-icon>
+    {{ 'payroll.rateSets.add' | translate }}
+  </button>
+</div>
+
+<section class="form-card cut-off" aria-labelledby="cut-off-title">
+  <h2 class="form-title" id="cut-off-title">{{ 'payroll.cutOff.title' | translate }}</h2>
+  @if (current.kind === 'failed') {
+    <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+  } @else if (current.kind === 'loading') {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    @let day = current.value.cutOffDay;
+    <p class="day">
+      {{
+        day === null
+          ? ('payroll.cutOff.endOfMonth' | translate)
+          : ('payroll.cutOff.day' | translate: { day })
+      }}
+    </p>
+    <p class="muted">{{ 'payroll.currentPeriod' | translate: current.value.period }}</p>
+    @if (current.value.cutOffs.length > 0) {
+      <h3 class="form-group">{{ 'payroll.cutOff.changes' | translate }}</h3>
+      <ul>
+        @for (cutOff of current.value.cutOffs; track cutOff.id) {
+          <li>
+            {{ 'payroll.fromPeriod' | translate: { month: cutOff.fromMonth } }}:
+            {{
+              cutOff.cutOffDay === null
+                ? ('payroll.cutOff.endOfMonth' | translate)
+                : ('payroll.cutOff.day' | translate: { day: cutOff.cutOffDay })
+            }}
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+<section class="section-gap" aria-labelledby="rate-sets-title">
+  <h2 class="table-title" id="rate-sets-title">{{ 'payroll.rateSets.title' | translate }}</h2>
+  <app-data-table
+    [table]="table"
+    [isClickable]="true"
+    emptyIcon="price_change"
+    [emptyTitle]="'payroll.rateSets.empty' | translate"
+    [emptyMessage]="'payroll.rateSets.emptyAll' | translate"
+  >
+    <span *appCell="'effectiveFrom' of table; let set" class="row-name">
+      <button
+        type="button"
+        class="row-link"
+        [attr.aria-label]="('common.actions.edit' | translate) + ': ' + set.effectiveFrom"
+        (click)="edit(set)"
+      >
+        {{ set.effectiveFrom }}
+      </button>
+    </span>
+    <ng-container *appCell="'firstPeriod' of table; let set">
+      @if (set.firstPeriod; as period) {
+        {{ period.month }}
+      } @else {
+        <span class="muted">{{ 'payroll.rateSets.notUsed' | translate }}</span>
+      }
+    </ng-container>
+    <button
+      *appCell="'actions' of table; let set"
+      mat-button
+      type="button"
+      [disabled]="busy()"
+      (click)="remove(set)"
+    >
+      {{ 'common.actions.delete' | translate }}
+    </button>
+  </app-data-table>
+</section>

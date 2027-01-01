@@ -24,7 +24,7 @@
       @if (group().controls.salary.hasError('required')) {
         <mat-error>{{ 'validation.required' | translate }}</mat-error>
       } @else if (group().controls.salary.hasError('amount')) {
-        <mat-error>{{ 'employees.contracts.amount' | translate }}</mat-error>
+        <mat-error>{{ 'validation.amount' | translate }}</mat-error>
       }
       <mat-error [appServerError]="group().controls.salary" />
     </mat-form-field>
@@ -58,7 +58,7 @@
           @if (row.controls.amount.hasError('required')) {
             <mat-error>{{ 'validation.required' | translate }}</mat-error>
           } @else if (row.controls.amount.hasError('amount')) {
-            <mat-error>{{ 'employees.contracts.amount' | translate }}</mat-error>
+            <mat-error>{{ 'validation.amount' | translate }}</mat-error>
           }
           <mat-error [appServerError]="row.controls.amount" />
         </mat-form-field>

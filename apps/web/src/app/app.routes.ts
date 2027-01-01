@@ -45,6 +45,11 @@ const FEATURE_ROUTES: Routes = [
       import('./features/attendance/attendance.routes').then((m) => m.TIMESHEETS_ROUTES),
   },
   {
+    path: 'payroll-settings',
+    loadChildren: () =>
+      import('./features/payroll/payroll.routes').then((m) => m.PAYROLL_SETTINGS_ROUTES),
+  },
+  {
     path: 'profile',
     loadChildren: () =>
       import('./features/employees/employees.routes').then((m) => m.PROFILE_ROUTES),

@@ -1,0 +1,68 @@
+{
+  "payroll": {
+    "saved": "Saved.",
+    "fromMonth": "From pay period",
+    "fromPeriod": "From period {month}",
+    "period": "Period {month}: {from} to {to}",
+    "currentPeriod": "Current period {month}: {from} to {to}",
+    "cutOff": {
+      "title": "Cut-off day",
+      "change": "Change the cut-off day",
+      "endOfMonth": "End of the month",
+      "day": "Day {day}",
+      "changes": "Changes",
+      "replaces": "The changes planned from period {months} will be removed.",
+      "firstPeriod": {
+        "SHORTER": "The first period is shorter than usual.",
+        "LONGER": "The first period is longer than usual."
+      }
+    },
+    "rateSets": {
+      "title": "Tax and insurance rates",
+      "add": "Add new rates",
+      "edit": "Edit tax and insurance rates",
+      "delete": "Delete tax and insurance rates",
+      "deleteConfirm": "Delete the rates that apply from {date}? The periods that use them will use the rates before them.",
+      "deleted": "Deleted.",
+      "empty": "No rates yet",
+      "emptyAll": "Add the first rates with Add new rates.",
+      "firstPeriod": "First period",
+      "notUsed": "Used by no period",
+      "socialHealthCapHeader": "Cap for social and health",
+      "personalDeductionHeader": "Personal deduction",
+      "dependantDeductionHeader": "Dependant deduction",
+      "employeeRates": "Insurance the employee pays",
+      "employerRates": "Insurance and union fee the company pays",
+      "caps": "Highest insurance salary per month",
+      "deductions": "Tax deductions per month",
+      "flatTax": "Tax on probation under 3 months",
+      "upTo": "Up to",
+      "aboveLast": "Above the last amount",
+      "everyAmount": "Every amount",
+      "bracketRate": "Tax rate",
+      "addBracket": "Add bracket",
+      "removeBracket": "Remove bracket",
+      "bracketOrder": "Each bracket must end above the one before.",
+      "rate": "Enter 0 to 100, with up to 2 decimals.",
+      "amountOrZero": "Enter an amount, digits only.",
+      "fields": {
+        "effectiveFrom": "Applies from",
+        "employeeSocialRate": "Social",
+        "employeeHealthRate": "Health",
+        "employeeUnemploymentRate": "Unemployment",
+        "employerSocialRate": "Social",
+        "employerHealthRate": "Health",
+        "employerUnemploymentRate": "Unemployment",
+        "unionFeeRate": "Union fee",
+        "socialHealthCap": "Social and health",
+        "unemploymentCap": "Unemployment",
+        "personalDeduction": "Employee",
+        "dependantDeduction": "Each dependant",
+        "taxBrackets": "Tax brackets per month",
+        "flatTaxRate": "Tax rate",
+        "flatTaxThreshold": "For payments from"
+      },
+      "insuranceRates": "Employee / company pays"
+    }
+  }
+}

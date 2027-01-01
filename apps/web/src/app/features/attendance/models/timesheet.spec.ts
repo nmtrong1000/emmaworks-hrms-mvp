@@ -9,25 +9,19 @@ import {
 } from './timesheet';
 
 describe('the month of the timesheet pages', () => {
-  // 2027-03-01 in Vietnam, still 2027-02-28 in UTC.
-  beforeEach(() => {
-    jest.useFakeTimers({ now: new Date('2027-02-28T18:00:00Z') });
-  });
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
-  describe('given it is already March 2027 in Vietnam', () => {
+  describe('given the current period is March 2027', () => {
     it('when the range is read, then it ends at March and starts five years back', () => {
-      expect(getMonthRange()).toEqual({ first: '2022-01', last: '2027-03' });
+      expect(getMonthRange('2027-03')).toEqual({ first: '2022-01', last: '2027-03' });
     });
+  });
 
+  describe('given a month in the address', () => {
     it.each([
       ['2026-12', '2026-12'],
-      ['2026-13', '2027-03'],
-      ['abc', '2027-03'],
-      [undefined, '2027-03'],
-    ])('when the address has the month %s, then %s opens', (value, expected) => {
+      ['2026-13', null],
+      ['abc', null],
+      [undefined, null],
+    ])('when it is %s, then %s is read', (value, expected) => {
       expect(readMonth(value)).toBe(expected);
     });
   });

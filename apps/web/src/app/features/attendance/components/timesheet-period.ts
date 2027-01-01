@@ -16,6 +16,7 @@ import type { TimesheetMonth } from '@app/features/attendance/models/timesheet';
         [label]="'attendance.timesheet.provisional' | translate: { date: current.countedTo }"
       />
     }
+    <span>{{ 'attendance.timesheet.period' | translate: current }}</span>
     <span>{{
       'attendance.timesheet.monthWorkingDays' | translate: { count: current.monthWorkingDays }
     }}</span>
@@ -34,5 +35,7 @@ import type { TimesheetMonth } from '@app/features/attendance/models/timesheet';
 })
 export class TimesheetPeriod {
   readonly period =
-    input.required<Pick<TimesheetMonth, 'countedTo' | 'monthWorkingDays' | 'provisional'>>();
+    input.required<
+      Pick<TimesheetMonth, 'countedTo' | 'from' | 'monthWorkingDays' | 'provisional' | 'to'>
+    >();
 }

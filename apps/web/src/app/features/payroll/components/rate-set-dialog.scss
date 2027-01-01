@@ -1,0 +1,42 @@
+.group {
+  display: grid;
+  gap: var(--form-field-gap);
+  margin-top: 8px;
+
+  h3 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--form-field-gap) 16px;
+  align-items: start;
+}
+.bracket {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 0 16px;
+  align-items: start;
+
+  button {
+    margin-top: 8px;
+  }
+}
+.open-bracket {
+  margin: 16px 0;
+}
+.add-bracket {
+  justify-self: start;
+}
+@media (max-width: 599px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bracket {
+    // The label of the rate needs this width.
+    grid-template-columns: minmax(0, 1fr) 112px auto;
+    gap: 0 8px;
+  }
+}

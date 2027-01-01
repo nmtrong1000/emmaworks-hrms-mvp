@@ -27,7 +27,9 @@ import { PositionsStore } from '@app/shared/services/positions-store';
 import { ShiftsStore } from '@app/shared/services/shifts-store';
 import { EmployeeContracts } from '@app/features/employees/components/employee-contracts';
 import { ProposedContract } from '@app/features/employees/components/proposed-contract';
+import { ProposedTaxInsurance } from '@app/features/employees/components/proposed-tax-insurance';
 import { ProposedDocuments } from '@app/features/employees/components/proposed-documents';
+import { EmployeeTaxInsurance } from '@app/features/employees/components/employee-tax-insurance';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
 import {
   ProfileChangeDialog,
@@ -62,12 +64,14 @@ type ProfileState =
   imports: [
     EmployeeContracts,
     EmployeeDocuments,
+    EmployeeTaxInsurance,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
     ProfileValue,
     ProposedContract,
     ProposedDocuments,
+    ProposedTaxInsurance,
     TranslatePipe,
   ],
   templateUrl: './profile-page.html',
@@ -224,7 +228,7 @@ export class ProfilePage {
     );
   }
 
-  private reload(): void {
+  protected reload(): void {
     this.version.update((version) => version + 1);
   }
 

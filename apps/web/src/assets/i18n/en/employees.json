@@ -137,7 +137,6 @@
       "appendixFrom": "Appendix from {date}",
       "addAllowance": "Add allowance",
       "removeAllowance": "Remove allowance",
-      "amount": "Enter an amount above 0, digits only.",
       "endsBeforeStart": "The end date must be on or after the start date.",
       "history": "Before this system",
       "historyHint": "Entered once, with the first contract in the system.",
@@ -264,6 +263,23 @@
       "saved": "Opening balance saved.",
       "enterOpening": "Enter opening balance",
       "editOpening": "Correct opening balance"
+    },
+    "taxInsurance": {
+      "title": "Tax and insurance",
+      "pending": "Tax and insurance change",
+      "fromMonth": "From pay period",
+      "dependants": "Dependants",
+      "insuranceSalary": "Insurance salary",
+      "dependantsRange": "Enter a number from 0 to {max}.",
+      "emptyIsContract": "Leave empty to use the contract: {amount}.",
+      "emptyWithoutContract": "Leave empty to use the contract.",
+      "contractAmount": "From the contract: {amount}",
+      "fromContract": "From the contract",
+      "entries": "Changes",
+      "entry": "From period {fromMonth}: dependants: {dependants}, insurance salary:",
+      "sendRequest": "Send request",
+      "saved": "Saved.",
+      "none": "None yet"
     }
   }
 }

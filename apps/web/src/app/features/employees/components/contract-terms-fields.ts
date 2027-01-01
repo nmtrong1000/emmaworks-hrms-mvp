@@ -6,16 +6,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { MoneyPipe } from '@app/core/i18n/money';
+import { MoneyPipe, readAmount, readShownAmount } from '@app/core/i18n/money';
 import { ServerError } from '@app/shared/directives/server-error';
 import type { AllowanceType } from '@app/shared/models/allowance-type';
 import { PositionsStore } from '@app/shared/services/positions-store';
-import { required } from '@app/shared/validators';
+import { required, validateAmount } from '@app/shared/validators';
 import {
   type ContractTerms,
   type SaveContractTerms,
-  readAmount,
-  validateAmount,
 } from '@app/features/employees/models/contract';
 
 function createAllowanceGroup(formBuilder: NonNullableFormBuilder, typeId = '', amount = '') {
@@ -96,8 +94,5 @@ export class ContractTermsFields {
     );
   }
 
-  protected readShownAmount(text: string): string | null {
-    const amount = readAmount(text);
-    return /^\d+$/.test(amount) ? amount : null;
-  }
+  protected readonly readShownAmount = readShownAmount;
 }

@@ -105,3 +105,16 @@ describe('AC-18.02 a Manager has every screen of HR and none of Admin', () => {
     });
   });
 });
+
+describe('AC-16.01 HR opens the payroll settings from the menu', () => {
+  describe('given the screens of the whole app', () => {
+    it.each([
+      ['HR', true],
+      ['MANAGER', true],
+      ['EMPLOYEE', false],
+      ['ADMIN', false],
+    ] as const)('when %s opens the menu, then the payroll settings show: %s', (role, shown) => {
+      expect(getLabels(role).includes('shell.menu.payrollSettings')).toBe(shown);
+    });
+  });
+});

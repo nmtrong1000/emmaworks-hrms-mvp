@@ -36,6 +36,7 @@ import { ServerError } from '@app/shared/directives/server-error';
 import { email, required } from '@app/shared/validators';
 import { EmployeeContracts } from '@app/features/employees/components/employee-contracts';
 import { EmployeeDocuments } from '@app/features/employees/components/employee-documents';
+import { EmployeeTaxInsurance } from '@app/features/employees/components/employee-tax-insurance';
 import { EmployeeLeaveBalance } from '@app/features/employees/components/employee-leave-balance';
 import { EmployeeShifts } from '@app/features/employees/components/employee-shifts';
 import {
@@ -78,6 +79,7 @@ import { ShiftsStore } from '@app/shared/services/shifts-store';
   imports: [
     Breadcrumb,
     EmployeeLeaveBalance,
+    EmployeeTaxInsurance,
     EmployeeShifts,
     Busy,
     ServerError,

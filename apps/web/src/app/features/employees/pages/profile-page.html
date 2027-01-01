@@ -273,6 +273,14 @@
           />
         </section>
       }
+      @if (request.taxInsuranceChange; as change) {
+        <section class="form-card section-gap" aria-labelledby="pending-tax-insurance">
+          <h2 class="form-title" id="pending-tax-insurance">
+            {{ 'employees.taxInsurance.pending' | translate }}
+          </h2>
+          <app-proposed-tax-insurance [change]="change" />
+        </section>
+      }
       @if (request.documents.length > 0) {
         <section class="form-card section-gap" aria-labelledby="pending-documents">
           <h2 class="form-title" id="pending-documents">
@@ -289,6 +297,11 @@
     }
 
     <app-employee-contracts class="section-gap" [source]="{ kind: 'own' }" />
+    <app-employee-tax-insurance
+      class="section-gap"
+      [source]="{ kind: 'own', canRequest: isHr && pending() === null }"
+      (requested)="reload()"
+    />
     <app-employee-documents
       class="section-gap"
       [state]="documents.state()"

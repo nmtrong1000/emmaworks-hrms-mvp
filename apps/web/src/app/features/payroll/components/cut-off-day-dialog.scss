@@ -1,0 +1,12 @@
+.preview {
+  display: grid;
+  gap: 8px;
+  // Two periods and a notice of one line, so a choice moves nothing.
+  min-height: 112px;
+  align-content: start;
+  font-variant-numeric: tabular-nums;
+
+  p {
+    margin: 0;
+  }
+}

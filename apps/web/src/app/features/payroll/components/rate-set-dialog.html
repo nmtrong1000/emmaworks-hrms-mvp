@@ -1,0 +1,206 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <h2 mat-dialog-title>{{ data.title | translate }}</h2>
+  <mat-dialog-content>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'payroll.rateSets.fields.effectiveFrom' | translate }}</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="effectiveFrom" />
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-datepicker #picker />
+      <mat-hint>yyyy-MM-dd</mat-hint>
+      @if (form.controls.effectiveFrom.hasError('matDatepickerParse')) {
+        <mat-error>{{ 'validation.date' | translate }}</mat-error>
+      } @else if (form.controls.effectiveFrom.hasError('required')) {
+        <mat-error>{{ 'validation.required' | translate }}</mat-error>
+      }
+      <mat-error [appServerError]="form.controls.effectiveFrom" />
+    </mat-form-field>
+
+    <section class="group" role="group" aria-labelledby="rates-employee">
+      <h3 id="rates-employee">{{ 'payroll.rateSets.employeeRates' | translate }}</h3>
+      <div class="fields">
+        @for (field of employeeRates; track field) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'payroll.rateSets.fields.' + field | translate }}</mat-label>
+            <input matInput inputmode="decimal" autocomplete="off" [formControlName]="field" />
+            <span matTextSuffix>%</span>
+            @if (form.controls[field].hasError('required')) {
+              <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            } @else if (form.controls[field].hasError('rate')) {
+              <mat-error>{{ 'payroll.rateSets.rate' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="form.controls[field]" />
+          </mat-form-field>
+        }
+      </div>
+    </section>
+    <section class="group" role="group" aria-labelledby="rates-employer">
+      <h3 id="rates-employer">{{ 'payroll.rateSets.employerRates' | translate }}</h3>
+      <div class="fields">
+        @for (field of employerRates; track field) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'payroll.rateSets.fields.' + field | translate }}</mat-label>
+            <input matInput inputmode="decimal" autocomplete="off" [formControlName]="field" />
+            <span matTextSuffix>%</span>
+            @if (form.controls[field].hasError('required')) {
+              <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            } @else if (form.controls[field].hasError('rate')) {
+              <mat-error>{{ 'payroll.rateSets.rate' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="form.controls[field]" />
+          </mat-form-field>
+        }
+      </div>
+    </section>
+    <section class="group" role="group" aria-labelledby="caps">
+      <h3 id="caps">{{ 'payroll.rateSets.caps' | translate }}</h3>
+      <div class="fields">
+        @for (field of caps; track field) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'payroll.rateSets.fields.' + field | translate }}</mat-label>
+            <input matInput inputmode="numeric" autocomplete="off" [formControlName]="field" />
+            <span matTextSuffix>₫</span>
+            @if (readShownAmount(form.controls[field].value); as amount) {
+              <mat-hint>{{ amount | money }}</mat-hint>
+            }
+            @if (form.controls[field].hasError('required')) {
+              <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            } @else if (form.controls[field].hasError('amount')) {
+              <mat-error>{{ 'payroll.rateSets.amountOrZero' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="form.controls[field]" />
+          </mat-form-field>
+        }
+      </div>
+    </section>
+    <section class="group" role="group" aria-labelledby="deductions">
+      <h3 id="deductions">{{ 'payroll.rateSets.deductions' | translate }}</h3>
+      <div class="fields">
+        @for (field of deductions; track field) {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'payroll.rateSets.fields.' + field | translate }}</mat-label>
+            <input matInput inputmode="numeric" autocomplete="off" [formControlName]="field" />
+            <span matTextSuffix>₫</span>
+            @if (readShownAmount(form.controls[field].value); as amount) {
+              <mat-hint>{{ amount | money }}</mat-hint>
+            }
+            @if (form.controls[field].hasError('required')) {
+              <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            } @else if (form.controls[field].hasError('amount')) {
+              <mat-error>{{ 'payroll.rateSets.amountOrZero' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="form.controls[field]" />
+          </mat-form-field>
+        }
+      </div>
+    </section>
+    <section class="group" role="group" aria-labelledby="brackets" formArrayName="taxBrackets">
+      <h3 id="brackets">{{ 'payroll.rateSets.fields.taxBrackets' | translate }}</h3>
+      @for (bracket of brackets.controls; track bracket; let index = $index, isLast = $last) {
+        <div class="bracket" [formGroupName]="index">
+          @if (isLast) {
+            <p class="muted open-bracket">
+              {{
+                (brackets.length === 1
+                  ? 'payroll.rateSets.everyAmount'
+                  : 'payroll.rateSets.aboveLast'
+                ) | translate
+              }}
+            </p>
+          } @else {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ 'payroll.rateSets.upTo' | translate }}</mat-label>
+              <input matInput inputmode="numeric" autocomplete="off" formControlName="upTo" />
+              <span matTextSuffix>₫</span>
+              @if (readShownAmount(bracket.controls.upTo.value); as amount) {
+                <mat-hint>{{ amount | money }}</mat-hint>
+              }
+              @if (bracket.controls.upTo.hasError('required')) {
+                <mat-error>{{ 'validation.required' | translate }}</mat-error>
+              } @else if (bracket.controls.upTo.hasError('amount')) {
+                <mat-error>{{ 'payroll.rateSets.amountOrZero' | translate }}</mat-error>
+              }
+              @if (bracket.controls.upTo.hasError('order')) {
+                <mat-error>{{ 'payroll.rateSets.bracketOrder' | translate }}</mat-error>
+              }
+              <mat-error [appServerError]="bracket.controls.upTo" />
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'payroll.rateSets.bracketRate' | translate }}</mat-label>
+            <input matInput inputmode="decimal" autocomplete="off" formControlName="rate" />
+            <span matTextSuffix>%</span>
+            @if (bracket.controls.rate.hasError('required')) {
+              <mat-error>{{ 'validation.required' | translate }}</mat-error>
+            } @else if (bracket.controls.rate.hasError('rate')) {
+              <mat-error>{{ 'payroll.rateSets.rate' | translate }}</mat-error>
+            }
+            <mat-error [appServerError]="bracket.controls.rate" />
+          </mat-form-field>
+          <button
+            mat-icon-button
+            type="button"
+            [disabled]="isLast"
+            [attr.aria-label]="'payroll.rateSets.removeBracket' | translate"
+            (click)="removeBracket(index)"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+      <button
+        class="add-bracket"
+        mat-stroked-button
+        type="button"
+        [disabled]="brackets.length >= maxBrackets"
+        (click)="addBracket()"
+      >
+        <mat-icon>add</mat-icon>
+        {{ 'payroll.rateSets.addBracket' | translate }}
+      </button>
+    </section>
+
+    <section class="group" role="group" aria-labelledby="flat-tax">
+      <h3 id="flat-tax">{{ 'payroll.rateSets.flatTax' | translate }}</h3>
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'payroll.rateSets.fields.flatTaxRate' | translate }}</mat-label>
+          <input matInput inputmode="decimal" autocomplete="off" formControlName="flatTaxRate" />
+          <span matTextSuffix>%</span>
+          @if (form.controls.flatTaxRate.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          } @else if (form.controls.flatTaxRate.hasError('rate')) {
+            <mat-error>{{ 'payroll.rateSets.rate' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="form.controls.flatTaxRate" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'payroll.rateSets.fields.flatTaxThreshold' | translate }}</mat-label>
+          <input
+            matInput
+            inputmode="numeric"
+            autocomplete="off"
+            formControlName="flatTaxThreshold"
+          />
+          <span matTextSuffix>₫</span>
+          @if (readShownAmount(form.controls.flatTaxThreshold.value); as amount) {
+            <mat-hint>{{ amount | money }}</mat-hint>
+          }
+          @if (form.controls.flatTaxThreshold.hasError('required')) {
+            <mat-error>{{ 'validation.required' | translate }}</mat-error>
+          } @else if (form.controls.flatTaxThreshold.hasError('amount')) {
+            <mat-error>{{ 'payroll.rateSets.amountOrZero' | translate }}</mat-error>
+          }
+          <mat-error [appServerError]="form.controls.flatTaxThreshold" />
+        </mat-form-field>
+      </div>
+    </section>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="busy()">
+      {{ 'common.actions.cancel' | translate }}
+    </button>
+    <button mat-flat-button type="submit" [appBusy]="busy()" [disabled]="busy()">
+      {{ 'common.actions.save' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

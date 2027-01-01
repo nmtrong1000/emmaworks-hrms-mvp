@@ -1,6 +1,5 @@
 import { CALENDAR_DAY_TYPES } from '@app/core/api/enums';
 import type { components } from '@app/core/api/schema';
-import { getCompanyToday } from '@app/core/i18n/date-format';
 
 type Schemas = components['schemas'];
 
@@ -11,16 +10,14 @@ export type EmployeeTimesheet = Schemas['EmployeeTimesheetDto'];
 
 const YEARS_BACK = 5;
 
-export function getMonthRange(): { readonly first: string; readonly last: string } {
-  const last = getCompanyToday().slice(0, 7);
+/** `last` is the month of the current pay period. */
+export function getMonthRange(last: string): { readonly first: string; readonly last: string } {
   return { first: `${String(Number(last.slice(0, 4)) - YEARS_BACK)}-01`, last };
 }
 
-/** The month of the address, or the current one when it is missing or not a month. */
-export function readMonth(value: string | undefined): string {
-  return value !== undefined && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
-    ? value
-    : getMonthRange().last;
+/** The month of the address; null when it is missing or not a month. */
+export function readMonth(value: string | undefined): string | null {
+  return value !== undefined && /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : null;
 }
 
 /** The totals of one employee next to the days worked, by what they say. */
