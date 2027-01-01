@@ -41,6 +41,8 @@ function buildLeave(part: Leave['part'], paid = true): Leave {
 function buildEmployee(fullName: string, fields: Partial<EmployeeMonth['timesheet']> = {}) {
   return {
     month: '2027-03',
+    from: '2027-03-01',
+    to: '2027-03-31',
     countedTo: '2027-03-31',
     provisional: false,
     monthWorkingDays: 23,
@@ -132,6 +134,8 @@ describe('AC-10.06 the summary sheet has one row per employee', () => {
   describe('given An with annual leave and Bình with sick leave in March 2027', () => {
     const data: TimesheetExportData = {
       month: '2027-03',
+      from: '2027-03-01',
+      to: '2027-03-31',
       countedTo: '2027-03-31',
       provisional: false,
       employees: [
@@ -143,7 +147,7 @@ describe('AC-10.06 the summary sheet has one row per employee', () => {
     it('when it is built, then each leave type has a column and numbers are numbers', () => {
       const [title, note, header, ...rows] = buildSummaryRows(data, EXPORTED_AT);
 
-      expect(title).toEqual(['Bảng công tháng 2027-03']);
+      expect(title).toEqual(['Bảng công tháng 2027-03 (2027-03-01 đến 2027-03-31)']);
       expect(note).toEqual(['Xuất lúc 2027-04-01 09:30:00']);
       expect(header).toEqual([
         'Mã nhân viên',
@@ -174,6 +178,8 @@ describe('AC-10.06 the summary sheet has one row per employee', () => {
   describe('given the current month counted up to 2027-03-16', () => {
     const data: TimesheetExportData = {
       month: '2027-03',
+      from: '2027-03-01',
+      to: '2027-03-31',
       countedTo: '2027-03-16',
       provisional: true,
       employees: [],
@@ -194,6 +200,8 @@ describe('AC-10.06 the daily sheet has one row per employee and one column per d
   describe('given An was absent on 2027-03-09 and worked on 2027-03-10', () => {
     const data: TimesheetExportData = {
       month: '2027-03',
+      from: '2027-03-01',
+      to: '2027-03-31',
       countedTo: '2027-03-31',
       provisional: false,
       employees: [
@@ -243,6 +251,37 @@ describe('AC-10.06 the daily sheet has one row per employee and one column per d
       for (const code of ['X: ', 'M: ', 'V: ', 'P: ', 'KL: ', 'L: ', 'TC: ', 'Ô trống: ']) {
         expect(text).toContain(code);
       }
+    });
+  });
+});
+
+describe('AC-16.02 the export covers the pay period', () => {
+  describe('given the period of March 2027 runs from 2027-02-26 to 2027-03-25', () => {
+    const data: TimesheetExportData = {
+      month: '2027-03',
+      from: '2027-02-26',
+      to: '2027-03-25',
+      countedTo: '2027-03-25',
+      provisional: false,
+      employees: [
+        {
+          timesheet: buildEmployee('An'),
+          days: [
+            buildDay('2027-02-26', buildWorkedFields('07:55', '17:20')),
+            buildDay('2027-03-25'),
+          ],
+        },
+      ],
+    };
+
+    it('when it is built, then both sheets name the dates and the days of February have a column', () => {
+      const [title, , header] = buildDaysRows(data, EXPORTED_AT);
+
+      expect(title).toEqual(['Chi tiết công tháng 2027-03 (2027-02-26 đến 2027-03-25)']);
+      expect(header.slice(3)).toEqual(['2027-02-26', '2027-03-25']);
+      expect(buildSummaryRows(data, EXPORTED_AT)[0]).toEqual([
+        'Bảng công tháng 2027-03 (2027-02-26 đến 2027-03-25)',
+      ]);
     });
   });
 });

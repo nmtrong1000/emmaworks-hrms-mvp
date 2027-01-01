@@ -4,10 +4,23 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { AuditLogService, listChanges } from '@api/common/audit-log/audit-log.service';
 import { isUniqueViolation } from '@api/common/database/prisma-errors';
 import { PrismaService } from '@api/common/database/prisma.service';
-import type { Prisma } from '@api/generated/prisma/client';
+import { RequestValidationException } from '@api/common/http/validation';
+import type { AllowanceType, Prisma } from '@api/generated/prisma/client';
 import { AuditAction, AuditEntityType } from '@api/generated/prisma/enums';
 import { toAllowanceTypeDto } from './allowance-type.queries';
-import type { AllowanceTypeDto } from './dto/allowance-type.dto';
+import type { AllowanceTypeDto, SaveAllowanceTypeDto } from './dto/allowance-type.dto';
+
+function toColumns({ name, taxable, taxFreeLimit, inInsuranceSalary }: SaveAllowanceTypeDto) {
+  if (taxable && taxFreeLimit !== null) {
+    throw new RequestValidationException([{ field: 'taxFreeLimit', code: 'isEmpty' }]);
+  }
+  return { name, taxable, taxFreeLimit, inInsuranceSalary };
+}
+
+function toSnapshot(type: AllowanceType) {
+  const { name, active, taxable, taxFreeLimit, inInsuranceSalary } = toAllowanceTypeDto(type);
+  return { name, active, taxable, taxFreeLimit, inInsuranceSalary };
+}
 
 @Injectable()
 export class AllowanceTypeService {
@@ -16,17 +29,18 @@ export class AllowanceTypeService {
     private readonly auditLog: AuditLogService,
   ) {}
 
-  async create(name: string, actor: CurrentUser): Promise<AllowanceTypeDto> {
+  async create(input: SaveAllowanceTypeDto, actor: CurrentUser): Promise<AllowanceTypeDto> {
+    const data = toColumns(input);
     const actorAccountId = await findAccountId(this.prisma, actor);
     try {
       return await this.prisma.transaction(async () => {
-        const created = await this.prisma.allowanceType.create({ data: { name } });
+        const created = await this.prisma.allowanceType.create({ data });
         await this.auditLog.record({
           actorAccountId,
           action: AuditAction.CREATE,
           entityType: AuditEntityType.ALLOWANCE_TYPE,
           entityId: created.id,
-          changes: listChanges(null, { name: created.name, active: created.active }),
+          changes: listChanges(null, toSnapshot(created)),
         });
         return toAllowanceTypeDto(created);
       });
@@ -38,9 +52,13 @@ export class AllowanceTypeService {
     }
   }
 
-  async rename(id: string, name: string, actor: CurrentUser): Promise<AllowanceTypeDto> {
+  async update(
+    id: string,
+    input: SaveAllowanceTypeDto,
+    actor: CurrentUser,
+  ): Promise<AllowanceTypeDto> {
     try {
-      return await this.save(id, { name }, actor);
+      return await this.save(id, toColumns(input), actor);
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException('An allowance type with this name exists');
@@ -65,10 +83,7 @@ export class AllowanceTypeService {
         throw new NotFoundException('No such allowance type');
       }
       const after = await this.prisma.allowanceType.update({ where: { id }, data });
-      const changes = listChanges(
-        { name: before.name, active: before.active },
-        { name: after.name, active: after.active },
-      );
+      const changes = listChanges(toSnapshot(before), toSnapshot(after));
       if (changes.length > 0) {
         await this.auditLog.record({
           actorAccountId,

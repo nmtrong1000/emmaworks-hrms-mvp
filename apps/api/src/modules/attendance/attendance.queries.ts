@@ -3,7 +3,7 @@ import { canEdit } from '@api/common/auth/approver';
 import { findOwnEmployeeId, getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { PrismaService } from '@api/common/database/prisma.service';
-import { formatDay, getLastDayOfMonth, getToday, parseDay } from '@api/common/datetime/date';
+import { formatDay, getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type SortReaders, sortItems } from '@api/common/http/list-query';
 import { Paged } from '@api/common/http/paged';
@@ -42,14 +42,17 @@ export class AttendanceQueries {
   async getOwnMonth(user: CurrentUser, month: string): Promise<AttendanceMonthDto> {
     const employeeId = await this.requireOwnEmployeeId(user);
     const today = getToday(new Date());
-    const history = await this.workScheduleQueries.getStaffHistory(employeeId);
-    const ends = [getLastDayOfMonth(month), today, history.lastWorkingDay].filter(
+    const [history, period] = await Promise.all([
+      this.workScheduleQueries.getStaffHistory(employeeId),
+      this.workScheduleQueries.getPayPeriod(month),
+    ]);
+    const ends = [period.to, today, history.lastWorkingDay].filter(
       (day): day is string => day !== null,
     );
-    const from = [`${month}-01`, history.startDate].sort().at(-1) ?? `${month}-01`;
+    const from = history.startDate > period.from ? history.startDate : period.from;
     const to = ends.sort()[0];
     if (to < from) {
-      return { month, days: [] };
+      return { ...period, days: [] };
     }
     const [days, leaves, records] = await Promise.all([
       this.workScheduleQueries.listCalendarDays(from, to),
@@ -60,7 +63,7 @@ export class AttendanceQueries {
     ]);
     const recordByDay = new Map(records.map((record) => [formatDay(record.workDate), record]));
     return {
-      month,
+      ...period,
       days: days.map((day) =>
         toAttendanceDayDto(
           {

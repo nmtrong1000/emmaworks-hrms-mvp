@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Matches } from 'class-validator';
-
-const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+import { MONTH_PATTERN } from '@api/common/datetime/date';
 
 export class ExportMonthParamDto {
   @ApiProperty({ example: '2027-03', pattern: MONTH_PATTERN.source })

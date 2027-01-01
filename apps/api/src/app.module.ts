@@ -19,6 +19,7 @@ import { EmployeesModule } from './modules/employees/employees.module';
 import { AttendanceModule } from './modules/attendance/attendance.module';
 import { LeaveModule } from './modules/leave/leave.module';
 import { ContractsModule } from './modules/contracts/contracts.module';
+import { PayrollModule } from './modules/payroll/payroll.module';
 import { MeModule } from './modules/me/me.module';
 import { ReportsModule } from './modules/reports/reports.module';
 
@@ -38,6 +39,7 @@ import { ReportsModule } from './modules/reports/reports.module';
     AttendanceModule,
     LeaveModule,
     ContractsModule,
+    PayrollModule,
     ReportsModule,
     MeModule,
   ],

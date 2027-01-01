@@ -94,19 +94,19 @@ export class ContractsController {
     @Body() body: SaveAllowanceTypeDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<AllowanceTypeDto> {
-    return this.allowanceTypes.create(body.name, user);
+    return this.allowanceTypes.create(body, user);
   }
 
   @Patch('allowance-types/:id')
   @Roles(ROLES.ADMIN)
-  @ApiOperation({ summary: 'Rename an allowance type' })
+  @ApiOperation({ summary: 'Change the name and the tax and insurance marks of an allowance type' })
   @ApiOkEnvelope(AllowanceTypeDto)
-  renameAllowanceType(
+  updateAllowanceType(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: SaveAllowanceTypeDto,
     @LoggedInUser() user: CurrentUser,
   ): Promise<AllowanceTypeDto> {
-    return this.allowanceTypes.rename(id, body.name, user);
+    return this.allowanceTypes.update(id, body, user);
   }
 
   @Post('allowance-types/:id/deactivate')

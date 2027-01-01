@@ -11,9 +11,8 @@ import {
 } from 'class-validator';
 import { FilterIds, FilterValues, buildSearchQuery } from '@api/common/http/list-query';
 import { CalendarDayType } from '@api/common/datetime/calendar-day';
+import { MONTH_PATTERN } from '@api/common/datetime/date';
 import { AttendanceStatus } from '@api/modules/attendance/helpers/day-status';
-
-export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export class AttendanceDayDto {
   @ApiProperty({ format: 'date' })

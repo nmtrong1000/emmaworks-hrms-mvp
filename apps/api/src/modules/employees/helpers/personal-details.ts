@@ -38,6 +38,7 @@ export type ProfileChangeField = (typeof PROFILE_CHANGE_FIELDS)[number];
 
 /** Where `proposedValues` holds the contract change; not a field of the profile. */
 export const CONTRACT_CHANGE_KEY = 'contractChange';
+export const TAX_INSURANCE_CHANGE_KEY = 'taxInsuranceChange';
 
 export const ENCRYPTED_FIELDS: ReadonlySet<string> = new Set<PersonalField>([
   'nationalIdNumber',

@@ -1,5 +1,7 @@
 export const COMPANY_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 
+export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
 /** A calendar day `YYYY-MM-DD` as Prisma stores a `@db.Date`: midnight UTC of that day. */
 export function parseDay(day: string): Date {
   return new Date(`${day}T00:00:00.000Z`);
@@ -84,6 +86,14 @@ export function getLastDayOfMonth(month: string): string {
   const [year, number] = month.split('-').map(Number);
   // Day 0 of the next month is the last day of this one.
   return formatDay(new Date(Date.UTC(year, number, 0)));
+}
+
+export function getMonthBefore(month: string): string {
+  return addDays(`${month}-01`, -1).slice(0, 7);
+}
+
+export function getMonthAfter(month: string): string {
+  return addDays(getLastDayOfMonth(month), 1).slice(0, 7);
 }
 
 /** Half days as days, such as 39 as `19.5`. */

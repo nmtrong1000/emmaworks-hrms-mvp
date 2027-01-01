@@ -4,6 +4,8 @@ import { type Actor, TestWorld, readData, readError, readMeta } from './support/
 
 interface Timesheet {
   month: string;
+  from: string;
+  to: string;
   countedTo: string | null;
   provisional: boolean;
   monthWorkingDays: number;
@@ -25,6 +27,8 @@ interface Timesheet {
 }
 
 interface TimesheetMonth {
+  from: string;
+  to: string;
   monthWorkingDays: number;
   pendingCorrections: number;
   pendingOvertime: number;
@@ -707,6 +711,96 @@ describe('AC-10.13 approved morning leave is not a late arrival in the attendanc
       );
 
       expect(data.days?.at(-1)?.late ?? data.late).toBe(false);
+    });
+  });
+});
+
+describe('AC-16.02 the monthly timesheet covers the pay period', () => {
+  describe('given the cut-off day is 25 from January 2027', () => {
+    beforeEach(async () => {
+      await world.prisma.payPeriodCutOff.create({ data: { fromMonth: '2027-01', cutOffDay: 25 } });
+      // An started before the period, so all its days count.
+      await world.prisma.employee.update({
+        where: { id: anId },
+        data: { startDate: toDate('2027-01-04') },
+      });
+    });
+
+    it('when HR opens March 2027, then it runs from 26 February to 25 March with 20 working days', async () => {
+      expect(await getMonth()).toMatchObject({
+        from: '2027-02-26',
+        to: '2027-03-25',
+        monthWorkingDays: 20,
+      });
+      expect(await getOf('NV001')).toMatchObject({
+        from: '2027-02-26',
+        to: '2027-03-25',
+        countedTo: '2027-03-25',
+        provisional: false,
+        monthWorkingDays: 20,
+        workingDays: 20,
+      });
+    });
+
+    it('when An worked on the days around both ends, then only those inside count', async () => {
+      await addAttendance(anId, ['2027-02-25', '2027-02-26', '2027-03-25', '2027-03-26']);
+
+      expect(await getOf('NV001')).toMatchObject({ workedDays: '2', absentDays: '18' });
+      expect((await getOf('NV001', '2027-02'))?.workedDays).toBe('1');
+    });
+
+    it('when HR opens the days of An, then the first is 26 February and the last 25 March', async () => {
+      const { days } = await getDays(anId);
+
+      expect(days[0].date).toBe('2027-02-26');
+      expect(days.at(-1)?.date).toBe('2027-03-25');
+    });
+
+    it('when a check-out is missing on 26 March, then March can still be exported', async () => {
+      await addAttendance(anId, ['2027-03-26'], '07:55', null);
+
+      expect((await getMonth()).canExport).toBe(true);
+    });
+
+    it('when today is 26 March, then April is the current period and counts no day yet', async () => {
+      world.setNow('2027-03-26T09:00:00+07:00');
+
+      expect(await getOf('NV001', '2027-04')).toMatchObject({
+        from: '2027-03-26',
+        to: '2027-04-25',
+        countedTo: null,
+        provisional: true,
+      });
+    });
+
+    it('when HR opens May on 26 March, then it is refused, as that period has not started', async () => {
+      world.setNow('2027-03-26T09:00:00+07:00');
+
+      await get(hr, '/attendance/timesheets?month=2027-05').expect(422);
+    });
+
+    it('when An opens their totals, then they cover the pay period', async () => {
+      const response = await get(an, '/me/timesheets/2027-03').expect(200);
+
+      expect(readData(response)).toMatchObject({ from: '2027-02-26', to: '2027-03-25' });
+    });
+
+    it('when An opens their days, then they cover the pay period', async () => {
+      const month = await get(an, '/me/attendance-months/2027-03').expect(200);
+
+      const { days, ...period } = readData<{ days: { date: string }[] }>(month);
+      expect(period).toEqual({ month: '2027-03', from: '2027-02-26', to: '2027-03-25' });
+      expect(days).toHaveLength(28);
+    });
+  });
+
+  describe('given no cut-off day was ever set', () => {
+    it('when HR opens March 2027, then it is the calendar month as before', async () => {
+      expect(await getMonth()).toMatchObject({
+        from: '2027-03-01',
+        to: '2027-03-31',
+        monthWorkingDays: 23,
+      });
     });
   });
 });

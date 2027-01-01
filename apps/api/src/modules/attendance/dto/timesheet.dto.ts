@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsUUID, Matches } from 'class-validator';
 import { FilterIds, buildSearchQuery } from '@api/common/http/list-query';
-import { AttendanceDayDto, MONTH_PATTERN } from './attendance.dto';
+import { MONTH_PATTERN } from '@api/common/datetime/date';
+import { AttendanceDayDto } from './attendance.dto';
 
 const LEAVE_DAY_PARTS = ['FULL_DAY', 'MORNING', 'AFTERNOON'] as const;
 
@@ -55,18 +56,24 @@ class TimesheetPeriodDto {
   @ApiProperty({ example: '2027-03' })
   readonly month!: string;
 
+  @ApiProperty({ format: 'date', description: 'The first day of the pay period.' })
+  readonly from!: string;
+
+  @ApiProperty({ format: 'date', description: 'The last day of the pay period.' })
+  readonly to!: string;
+
   @ApiProperty({
     format: 'date',
     nullable: true,
     type: String,
-    description: 'The last day counted; null on the first day of the current month.',
+    description: 'The last day counted; null on the first day of the current period.',
   })
   readonly countedTo!: string | null;
 
-  @ApiProperty({ description: 'True for the current month, which counts up to yesterday.' })
+  @ApiProperty({ description: 'True for the current period, which counts up to yesterday.' })
   readonly provisional!: boolean;
 
-  @ApiProperty({ example: 23, description: 'Working days of the whole month.' })
+  @ApiProperty({ example: 23, description: 'Working days of the whole period.' })
   readonly monthWorkingDays!: number;
 }
 
