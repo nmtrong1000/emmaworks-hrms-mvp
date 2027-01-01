@@ -6,7 +6,7 @@ Emmaworks is a small **HRMS (Human Resource Management System)** for companies w
 
 ---
 
-Business requirements (problem, scope, roles, modules, permissions and business rules) are in [docs/BRD.md](docs/BRD.md). The architecture (C1–C3 diagrams, containers, components and trade-offs) is in [docs/HLD.html](docs/HLD.html). This document covers the tech stack and cost.
+Business requirements (problem, scope, roles, modules, permissions and business rules) are in [docs/BRD.md](docs/BRD.md). The architecture (C1–C3 diagrams, containers and components) is in [docs/HLD.html](docs/HLD.html). This document covers the tech stack and cost.
 
 ## 1. Tech stack
 
