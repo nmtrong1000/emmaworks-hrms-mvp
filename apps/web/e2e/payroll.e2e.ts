@@ -70,25 +70,34 @@ test.describe('AC-16.01 HR sets the cut-off day', () => {
       isMobile,
     }) => {
       if (isMobile) await page.getByRole('button', { name: 'Mở menu' }).click();
-      await page.getByRole('link', { name: 'Cài đặt lương' }).click();
+      await page.getByRole('link', { name: 'Quy định công ty' }).click();
+      const tab = page.getByRole('tab', { name: 'Cài đặt lương' });
+      // The last tab is past the edge: focus brings it in first.
+      await tab.focus();
+      await tab.click();
       const section = page.getByRole('region', { name: 'Ngày chốt công' });
-      await expect(section).toContainText('Cuối tháng');
+      await expect(section.getByRole('heading')).toHaveText('Ngày chốt công: cuối tháng');
       await expect(section).toContainText('2027-04-01 đến 2027-04-30');
 
       await page.getByRole('button', { name: 'Đổi ngày chốt công' }).click();
       const dialog = page.getByRole('dialog');
       await pick(page, dialog.getByRole('combobox', { name: 'Ngày chốt công' }), 'Ngày 25');
-      await expect(dialog).toContainText('Kỳ 2027-04: 2027-04-01 đến 2027-04-25');
-      await expect(dialog).toContainText('Kỳ 2027-05: 2027-04-26 đến 2027-05-25');
-      await expect(dialog).toContainText('Kỳ đầu tiên ngắn hơn bình thường');
+      await expect(dialog).toContainText(
+        'Lương tháng 2027-04 tính công từ 2027-04-01 đến 2027-04-25 (25 ngày). Từ 2027-04-26 tính vào lương tháng 2027-05.',
+      );
       await dialog.getByRole('button', { name: 'Lưu' }).click();
 
-      await expect(section).toContainText('Ngày 25');
-      await expect(section).toContainText('2027-04-01 đến 2027-04-25');
+      await expect(section.getByRole('heading')).toHaveText('Ngày chốt công: ngày 25');
+      const periods = section.getByRole('list').first().getByRole('listitem');
+      await expect(periods.nth(0)).toContainText('2027-03-01 đến 2027-03-31');
+      await expect(periods.nth(1)).toContainText('2027-04-01 đến 2027-04-25');
+      await expect(periods.nth(1)).toContainText('Còn 15 ngày đến ngày chốt');
+      await expect(periods.nth(2)).toContainText('2027-04-26 đến 2027-05-25');
+      await expect(section).toContainText('Đang áp dụng');
     });
 
     test('when HR picks the first period, then March is not offered', async ({ page }) => {
-      await page.goto('/payroll-settings');
+      await page.goto('/policies/payroll-settings');
       await page.getByRole('button', { name: 'Đổi ngày chốt công' }).click();
       await page.getByRole('combobox', { name: 'Áp dụng từ kỳ' }).click();
 
@@ -97,7 +106,7 @@ test.describe('AC-16.01 HR sets the cut-off day', () => {
   });
 
   test.describe('given the cut-off day is 25 and day 20 is planned from September', () => {
-    test('when HR goes back to the end of the month from April, then both warnings show', async ({
+    test('when HR goes back to the end of the month from April, then the longer period and the warning show', async ({
       page,
     }) => {
       await start(page, 'HR');
@@ -105,13 +114,14 @@ test.describe('AC-16.01 HR sets the cut-off day', () => {
         { id: 'later', fromMonth: '2027-09', cutOffDay: 20 },
         { id: 'first', fromMonth: '2027-01', cutOffDay: 25 },
       ];
-      await page.goto('/payroll-settings');
+      await page.goto('/policies/payroll-settings');
       await page.getByRole('button', { name: 'Đổi ngày chốt công' }).click();
       const dialog = page.getByRole('dialog');
       await pick(page, dialog.getByRole('combobox', { name: 'Ngày chốt công' }), 'Cuối tháng');
 
-      await expect(dialog).toContainText('Kỳ 2027-04: 2027-03-26 đến 2027-04-30');
-      await expect(dialog).toContainText('Kỳ đầu tiên dài hơn bình thường');
+      await expect(dialog).toContainText(
+        'Lương tháng 2027-04 tính công từ 2027-03-26 đến 2027-04-30 (36 ngày)',
+      );
       await expect(dialog).toContainText('Thay đổi đã đặt từ kỳ 2027-09 sẽ bị bỏ');
     });
   });
@@ -121,7 +131,7 @@ test.describe('AC-16.03 HR sets rates and limits', () => {
   test.describe('given one set from 2027-01-01', () => {
     test.beforeEach(async ({ page }) => {
       await start(page, 'HR');
-      await page.goto('/payroll-settings');
+      await page.goto('/policies/payroll-settings');
     });
 
     test('when HR adds one from 2027-07-01 with a new cap, then it is listed with its first period', async ({

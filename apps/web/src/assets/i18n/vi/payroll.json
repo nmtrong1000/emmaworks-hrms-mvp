@@ -3,19 +3,30 @@
     "saved": "Đã lưu.",
     "fromMonth": "Áp dụng từ kỳ",
     "fromPeriod": "Từ kỳ {month}",
-    "period": "Kỳ {month}: {from} đến {to}",
-    "currentPeriod": "Kỳ hiện tại {month}: {from} đến {to}",
+    "periodKind": {
+      "PREVIOUS": "Kỳ trước",
+      "CURRENT": "Kỳ hiện tại",
+      "NEXT": "Kỳ sau"
+    },
+    "periodDates": "{from} đến {to}",
+    "periodDays": "{count} ngày",
     "cutOff": {
       "title": "Ngày chốt công",
       "change": "Đổi ngày chốt công",
       "endOfMonth": "Cuối tháng",
       "day": "Ngày {day}",
+      "currentDay": "Ngày chốt công: ngày {day}",
+      "currentEndOfMonth": "Ngày chốt công: cuối tháng",
+      "daysLeft": "Còn {count} ngày đến ngày chốt",
+      "today": "Hôm nay là ngày chốt",
+      "state": {
+        "ENDED": "Hết áp dụng",
+        "CURRENT": "Đang áp dụng",
+        "PLANNED": "Sắp áp dụng"
+      },
       "changes": "Các lần thay đổi",
       "replaces": "Thay đổi đã đặt từ kỳ {months} sẽ bị bỏ.",
-      "firstPeriod": {
-        "SHORTER": "Kỳ đầu tiên ngắn hơn bình thường.",
-        "LONGER": "Kỳ đầu tiên dài hơn bình thường."
-      }
+      "result": "Lương tháng {month} tính công từ {from} đến {to} ({count} ngày). Từ {nextFrom} tính vào lương tháng {nextMonth}."
     },
     "rateSets": {
       "title": "Mức thuế và bảo hiểm",

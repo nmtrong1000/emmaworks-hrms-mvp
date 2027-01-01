@@ -30,6 +30,17 @@ export function listMonths(first: string, last: string): string[] {
   return months;
 }
 
+export function shiftDay(day: string, by: number): string {
+  const date = new Date(day);
+  date.setUTCDate(date.getUTCDate() + by);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Both days are included. */
+export function countDays(first: string, last: string): number {
+  return Math.round((Date.parse(last) - Date.parse(first)) / 86_400_000) + 1;
+}
+
 const TIME = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Ho_Chi_Minh',
   hour: '2-digit',

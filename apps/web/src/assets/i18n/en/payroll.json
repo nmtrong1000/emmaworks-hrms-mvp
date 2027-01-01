@@ -3,19 +3,30 @@
     "saved": "Saved.",
     "fromMonth": "From pay period",
     "fromPeriod": "From period {month}",
-    "period": "Period {month}: {from} to {to}",
-    "currentPeriod": "Current period {month}: {from} to {to}",
+    "periodKind": {
+      "PREVIOUS": "Previous period",
+      "CURRENT": "Current period",
+      "NEXT": "Next period"
+    },
+    "periodDates": "{from} to {to}",
+    "periodDays": "{count} days",
     "cutOff": {
       "title": "Cut-off day",
       "change": "Change the cut-off day",
       "endOfMonth": "End of the month",
       "day": "Day {day}",
+      "currentDay": "Cut-off day: day {day}",
+      "currentEndOfMonth": "Cut-off day: end of the month",
+      "daysLeft": "Days left to the cut-off day: {count}",
+      "today": "Today is the cut-off day",
+      "state": {
+        "ENDED": "Ended",
+        "CURRENT": "In effect",
+        "PLANNED": "Planned"
+      },
       "changes": "Changes",
       "replaces": "The changes planned from period {months} will be removed.",
-      "firstPeriod": {
-        "SHORTER": "The first period is shorter than usual.",
-        "LONGER": "The first period is longer than usual."
-      }
+      "result": "Pay for {month} counts work from {from} to {to} (days: {count}). From {nextFrom} on, work counts for {nextMonth}."
     },
     "rateSets": {
       "title": "Tax and insurance rates",

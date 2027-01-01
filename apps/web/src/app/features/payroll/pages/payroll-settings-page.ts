@@ -16,11 +16,14 @@ import { type Observable, filter, forkJoin, map, switchMap } from 'rxjs';
 import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
 import { type LoadState, keepValueWhileLoading, loadValue } from '@app/core/api/load-state';
+import { countDays, getCompanyToday } from '@app/core/i18n/date-format';
 import { LanguageService } from '@app/core/i18n/language';
 import { formatMoney } from '@app/core/i18n/money';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { ConfirmDialog, type ConfirmDialogData } from '@app/shared/components/confirm-dialog';
 import { DataTable } from '@app/shared/components/data-table';
+import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
+import { StatusChip } from '@app/shared/components/status-chip';
 import { TableCell } from '@app/shared/components/table-cell';
 import type { PayPeriod } from '@app/shared/models/pay-period';
 import { createTable } from '@app/shared/table-state';
@@ -32,17 +35,42 @@ import {
   RateSetDialog,
   type RateSetDialogData,
 } from '@app/features/payroll/components/rate-set-dialog';
-import { type CutOffDay, findCutOffDay } from '@app/features/payroll/models/cut-off-day';
+import {
+  CUT_OFF_STATE_TONE,
+  findCutOffDay,
+  getPeriodAfter,
+  getPeriodBefore,
+  listCutOffStates,
+} from '@app/features/payroll/models/cut-off-day';
 import { type RateSet, formatRate, sumRates } from '@app/features/payroll/models/rate-set';
 
+interface ShownPeriod extends PayPeriod {
+  readonly kind: 'PREVIOUS' | 'CURRENT' | 'NEXT';
+  readonly days: number;
+  /** Until its last day; 0 on that day. */
+  readonly daysLeft: number;
+}
+
 interface CutOffSettings {
-  readonly period: PayPeriod;
+  /** The month of the current period. */
+  readonly currentMonth: string;
+  /** The previous, the current and the next one. */
+  readonly periods: readonly ShownPeriod[];
   /** Of the current period; null is the end of the month. */
   readonly cutOffDay: number | null;
-  readonly cutOffs: readonly CutOffDay[];
+  readonly cutOffs: ReturnType<typeof listCutOffStates>;
 }
 
 const CUT_OFF_PAGE_SIZE = 100;
+
+function toShownPeriod(period: PayPeriod, kind: ShownPeriod['kind']): ShownPeriod {
+  return {
+    ...period,
+    kind,
+    days: countDays(period.from, period.to),
+    daysLeft: countDays(getCompanyToday(), period.to) - 1,
+  };
+}
 
 @Component({
   selector: 'app-payroll-settings-page',
@@ -51,6 +79,8 @@ const CUT_OFF_PAGE_SIZE = 100;
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,
+    PageTabs,
+    StatusChip,
     TableCell,
     TranslatePipe,
   ],
@@ -66,6 +96,8 @@ export class PayrollSettingsPage {
   private readonly notifier = inject(Notifier);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly policyTabs = POLICY_TABS;
+  protected readonly stateTone = CUT_OFF_STATE_TONE;
   protected readonly busy = signal(false);
   private readonly version = signal(0);
 
@@ -128,13 +160,13 @@ export class PayrollSettingsPage {
       this.api.getPage('/payroll/rate-sets', { query }),
   });
 
-  protected changeCutOffDay({ period, cutOffs }: CutOffSettings): void {
+  protected changeCutOffDay({ currentMonth, cutOffs }: CutOffSettings): void {
     this.dialog
       .open<CutOffDayDialog, CutOffDayDialogData, true>(
         CutOffDayDialog,
         createDialogConfig<CutOffDayDialogData>(
           {
-            currentMonth: period.month,
+            currentMonth,
             cutOffs,
             preview: (change) => this.api.post('/payroll/cut-off-days/preview', change),
             save: (change) => this.api.post('/payroll/cut-off-days', change),
@@ -259,10 +291,15 @@ export class PayrollSettingsPage {
         query: { page: 1, pageSize: CUT_OFF_PAGE_SIZE },
       }),
     ]).pipe(
-      map(([period, { items: cutOffs }]) => ({
-        period,
-        cutOffs,
-        cutOffDay: findCutOffDay(cutOffs, period.month),
+      map(([current, { items }]) => ({
+        currentMonth: current.month,
+        periods: [
+          toShownPeriod(getPeriodBefore(current, items), 'PREVIOUS'),
+          toShownPeriod(current, 'CURRENT'),
+          toShownPeriod(getPeriodAfter(current, items), 'NEXT'),
+        ],
+        cutOffDay: findCutOffDay(items, current.month),
+        cutOffs: listCutOffStates(items, current.month),
       })),
     );
   }

@@ -45,11 +45,6 @@ const FEATURE_ROUTES: Routes = [
       import('./features/attendance/attendance.routes').then((m) => m.TIMESHEETS_ROUTES),
   },
   {
-    path: 'payroll-settings',
-    loadChildren: () =>
-      import('./features/payroll/payroll.routes').then((m) => m.PAYROLL_SETTINGS_ROUTES),
-  },
-  {
     path: 'profile',
     loadChildren: () =>
       import('./features/employees/employees.routes').then((m) => m.PROFILE_ROUTES),
@@ -167,6 +162,13 @@ const FEATURE_ROUTES: Routes = [
         loadComponent: () =>
           import('./features/administration/pages/allowance-types-page').then(
             (m) => m.AllowanceTypesPage,
+          ),
+      },
+      {
+        path: 'payroll-settings',
+        loadComponent: () =>
+          import('./features/payroll/pages/payroll-settings-page').then(
+            (m) => m.PayrollSettingsPage,
           ),
       },
     ],

@@ -1,8 +1,8 @@
 .preview {
   display: grid;
   gap: 8px;
-  // Two periods and a notice of one line, so a choice moves nothing.
-  min-height: 112px;
+  // Two lines of text, so a choice moves nothing.
+  min-height: 48px;
   align-content: start;
   font-variant-numeric: tabular-nums;
 

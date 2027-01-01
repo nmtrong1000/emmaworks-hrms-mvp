@@ -11,9 +11,3 @@ export const ENTRY_TYPE_TONE: Readonly<Record<WorkingCalendarEntryType, StatusTo
   DAY_OFF: 'cancelled',
   WORKING_DAY: 'approved',
 };
-
-export function countDays(entry: Pick<WorkingCalendarEntry, 'startDate' | 'endDate'>): number {
-  const start = Date.parse(`${entry.startDate}T00:00:00Z`);
-  const end = Date.parse(`${entry.endDate}T00:00:00Z`);
-  return Math.round((end - start) / 86_400_000) + 1;
-}

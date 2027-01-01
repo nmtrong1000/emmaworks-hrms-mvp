@@ -23,6 +23,7 @@ export const POLICY_TABS: readonly PageTab[] = [
   { path: '/policies/calendar', label: 'shell.menu.calendar' },
   { path: '/policies/leave-types', label: 'shell.menu.leaveSettings' },
   { path: '/policies/allowance-types', label: 'shell.menu.allowanceTypes' },
+  { path: '/policies/payroll-settings', label: 'shell.menu.payrollSettings' },
 ];
 
 @Component({

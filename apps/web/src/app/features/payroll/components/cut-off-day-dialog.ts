@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { type Observable, map, startWith, switchMap } from 'rxjs';
 import { type LoadState, keepValueWhileLoading, loadValue } from '@app/core/api/load-state';
+import { countDays } from '@app/core/i18n/date-format';
 import { Busy } from '@app/shared/directives/busy';
 import { ServerError } from '@app/shared/directives/server-error';
 import { FormErrorToast } from '@app/shared/form-error-toast';
@@ -71,13 +72,22 @@ export interface CutOffDayDialogData {
           @if (shown.kind === 'failed') {
             <p class="page-notice error">{{ shown.errorKey | translate }}</p>
           } @else if (shown.kind === 'loaded') {
-            <p>{{ 'payroll.period' | translate: shown.value.firstPeriod }}</p>
-            <p>{{ 'payroll.period' | translate: shown.value.nextPeriod }}</p>
-            @if (shown.value.firstPeriodLength !== 'SAME') {
-              <p class="page-notice">
-                {{ 'payroll.cutOff.firstPeriod.' + shown.value.firstPeriodLength | translate }}
-              </p>
-            }
+            @let first = shown.value.firstPeriod;
+            @let next = shown.value.nextPeriod;
+            <p>
+              {{
+                'payroll.cutOff.result'
+                  | translate
+                    : {
+                        month: first.month,
+                        from: first.from,
+                        to: first.to,
+                        count: countDays(first.from, first.to),
+                        nextFrom: next.from,
+                        nextMonth: next.month,
+                      }
+              }}
+            </p>
           }
           @if (replacedMonths(); as replaced) {
             <p class="page-notice">
@@ -106,6 +116,7 @@ export class CutOffDayDialog {
   private readonly errorToast = inject(FormErrorToast);
   protected readonly busy = signal(false);
 
+  protected readonly countDays = countDays;
   protected readonly days = CUT_OFF_DAYS;
   protected readonly months = listStartPeriods(this.data.currentMonth, this.data.currentMonth);
   protected readonly form = inject(NonNullableFormBuilder).group({

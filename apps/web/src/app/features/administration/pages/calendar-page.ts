@@ -18,7 +18,7 @@ import { POLICY_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { filter, switchMap } from 'rxjs';
 import { ApiClient, type QueryParams } from '@app/core/api/api-client';
 import { getErrorKey } from '@app/core/api/api-error';
-import { getCompanyToday } from '@app/core/i18n/date-format';
+import { countDays, getCompanyToday } from '@app/core/i18n/date-format';
 import { Notifier, createDialogConfig } from '@app/core/ui/notifier';
 import { DataTable } from '@app/shared/components/data-table';
 import { TableCell } from '@app/shared/components/table-cell';
@@ -32,7 +32,6 @@ import {
 import {
   ENTRY_TYPE_TONE,
   type WorkingCalendarEntry,
-  countDays,
 } from '@app/features/administration/models/working-calendar';
 
 @Component({
@@ -80,7 +79,7 @@ export class CalendarPage {
         label: 'administration.calendar.days',
         sort: 'days',
         numeric: true,
-        text: countDays,
+        text: ({ startDate, endDate }: WorkingCalendarEntry) => countDays(startDate, endDate),
       },
       ...(this.canEdit ? [{ key: 'actions', label: 'common.actions.label' }] : []),
     ],
