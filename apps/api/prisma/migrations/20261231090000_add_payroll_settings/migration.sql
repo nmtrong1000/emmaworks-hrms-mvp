@@ -67,17 +67,3 @@ CREATE UNIQUE INDEX "employee_tax_insurance_employee_id_from_month_key" ON "hrms
 
 -- AddForeignKey
 ALTER TABLE "hrms"."employee_tax_insurance" ADD CONSTRAINT "employee_tax_insurance_employee_id_fkey" FOREIGN KEY ("employee_id") REFERENCES "hrms"."employees"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- The legal values of 2027 for region I, so payroll has rates from the start. HR changes them in the
--- app. The company's share of social insurance is 0.2 lower from February, for work accidents.
-INSERT INTO "hrms"."payroll_rate_sets" (
-  "id", "effective_from", "employee_social_rate", "employee_health_rate",
-  "employee_unemployment_rate", "employer_social_rate", "employer_health_rate",
-  "employer_unemployment_rate", "union_fee_rate", "social_health_cap", "unemployment_cap",
-  "personal_deduction", "dependant_deduction", "tax_brackets", "flat_tax_rate",
-  "flat_tax_threshold", "updated_at"
-) VALUES
-  (gen_random_uuid(), '2027-01-01', 8, 1.5, 1, 17.5, 3, 1, 2, 50600000, 114000000, 15500000, 6200000,
-   '[{"upTo": "10000000", "rate": "5"}, {"upTo": "30000000", "rate": "10"}, {"upTo": "60000000", "rate": "20"}, {"upTo": "100000000", "rate": "30"}, {"upTo": null, "rate": "35"}]', 10, 5000000, CURRENT_TIMESTAMP),
-  (gen_random_uuid(), '2027-02-01', 8, 1.5, 1, 17.3, 3, 1, 2, 50600000, 114000000, 15500000, 6200000,
-   '[{"upTo": "10000000", "rate": "5"}, {"upTo": "30000000", "rate": "10"}, {"upTo": "60000000", "rate": "20"}, {"upTo": "100000000", "rate": "30"}, {"upTo": null, "rate": "35"}]', 10, 5000000, CURRENT_TIMESTAMP);

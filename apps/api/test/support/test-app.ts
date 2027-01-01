@@ -149,11 +149,4 @@ export async function clearDatabase(app: { get: INestApplication['get'] }): Prom
   await prisma.$executeRawUnsafe(
     `UPDATE hrms.leave_types SET balance_rule = '${JSON.stringify(ANNUAL_BALANCE_RULE)}' WHERE code = 'ANNUAL'`,
   );
-  // As in the migration.
-  await prisma.payrollRateSet.createMany({
-    data: [
-      { ...RATES_OF_2027, effectiveFrom: new Date('2027-01-01'), employerSocialRate: '17.5' },
-      { ...RATES_OF_2027, effectiveFrom: new Date('2027-02-01'), employerSocialRate: '17.3' },
-    ],
-  });
 }

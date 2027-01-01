@@ -165,7 +165,24 @@ describe('AC-16.01 HR sets the cut-off day', () => {
 });
 
 describe('AC-16.03 HR sets rates and limits with the date they apply from', () => {
-  describe('given the sets of 2027 from the start', () => {
+  describe('given no set', () => {
+    it('when HR adds the first one, then it is the only one', async () => {
+      await post(RATE_SETS, FROM_JULY).expect(201);
+
+      expect(await listRateSets()).toMatchObject([{ effectiveFrom: '2027-07-01' }]);
+    });
+  });
+
+  describe('given one set from January and one from February 2027', () => {
+    beforeEach(async () => {
+      await world.prisma.payrollRateSet.createMany({
+        data: [
+          { ...RATES_OF_2027, effectiveFrom: new Date('2027-01-01'), employerSocialRate: '17.5' },
+          { ...RATES_OF_2027, effectiveFrom: new Date('2027-02-01'), employerSocialRate: '17.3' },
+        ],
+      });
+    });
+
     it('when HR lists them, then the newest is first, each with its first period', async () => {
       expect(await listRateSets()).toMatchObject([
         {
