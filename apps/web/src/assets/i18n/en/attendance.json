@@ -13,7 +13,7 @@
     "month": {
       "previous": "Previous month",
       "next": "Next month",
-      "empty": "No days in this month."
+      "empty": "No days in this period."
     },
     "team": {
       "title": "Team attendance",
@@ -24,8 +24,8 @@
     "timesheet": {
       "title": "Timesheet {month}",
       "export": "Export to Excel",
-      "empty": "No employees work in this month.",
-      "monthWorkingDays": "Whole month: {count} working days",
+      "empty": "No employees work in this period.",
+      "monthWorkingDays": "Whole period: {count} working days",
       "provisional": "Provisional up to {date}",
       "nothingCounted": "No day is counted yet",
       "blocked": "Left to settle before the export: {count}",
@@ -70,7 +70,8 @@
         "paidLeaveDays": "Paid leave",
         "unpaidLeaveDays": "Unpaid leave",
         "overtimeHours": "Overtime (hours)"
-      }
+      },
+      "period": "Period {from} to {to}"
     },
     "fields": {
       "date": "Date",

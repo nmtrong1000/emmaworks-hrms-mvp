@@ -1,9 +1,9 @@
 <div class="page-head">
   <h1>{{ 'shell.menu.timesheets' | translate }}</h1>
   <app-month-nav
-    [month]="month()"
-    [firstMonth]="range.first"
-    [lastMonth]="range.last"
+    [month]="shownMonth()"
+    [firstMonth]="range().first"
+    [lastMonth]="range().last"
     (picked)="openMonth($event)"
   />
   <button
@@ -38,7 +38,7 @@
     *appCell="'person' of table; let sheet"
     class="row-link"
     [routerLink]="['/timesheets', sheet.employeeId]"
-    [queryParams]="{ month: month() }"
+    [queryParams]="{ month: shownMonth() }"
   >
     <span class="person-cell">
       <app-person

@@ -189,7 +189,10 @@
       "CONTRACT": "contract",
       "CONTRACT_APPENDIX": "contract appendix",
       "COMPANY_DETAILS": "company details",
-      "CONTRACT_TEMPLATE": "contract template"
+      "CONTRACT_TEMPLATE": "contract template",
+      "PAY_PERIOD_CUT_OFF": "cut-off day",
+      "PAYROLL_RATE_SET": "tax and insurance rates",
+      "EMPLOYEE_TAX_INSURANCE": "employee tax and insurance"
     },
     "DocumentType": {
       "ID_CARD_COPY": "ID card copy",
@@ -318,7 +321,7 @@
     "ATTENDANCE_REQUEST_INVALID_TIME": "The end time must follow the start time, and neither may be in the future.",
     "ATTENDANCE_REQUEST_OVERLAP": "This overtime interval overlaps another request.",
     "ATTENDANCE_REQUEST_NO_SHIFT": "The employee has no shift on this date.",
-    "ATTENDANCE_MONTH_IN_FUTURE": "Choose this month or an earlier one.",
+    "ATTENDANCE_MONTH_IN_FUTURE": "Choose the current pay period or an earlier one.",
     "ATTENDANCE_TIMESHEET_NOT_READY": "Cannot export yet: the month has pending requests, days without a check-out or no counted day.",
     "ADMINISTRATION_CALENDAR_ENTRY_OVERLAP": "These dates overlap another calendar entry.",
     "ADMINISTRATION_CALENDAR_ENTRY_ENDS_BEFORE_START": "The end date must be on or after the start date.",
@@ -381,7 +384,11 @@
     "CONTRACTS_TEMPLATE_INVALID": "The template cannot be read: the Word file must be a .docx without macros, up to 5 MB, and the .map.json file must come from the template tool.",
     "CONTRACTS_TEMPLATE_MISMATCH": "The two files do not match. Choose the .map.json file made together with this Word file.",
     "CONTRACTS_TEMPLATE_FIELD_UNKNOWN": "The template has fields the system has no data for: {names}",
-    "CONTRACTS_TEMPLATE_MISSING": "There is no template for this contract type yet. Ask Admin to upload one."
+    "CONTRACTS_TEMPLATE_MISSING": "There is no template for this contract type yet. Ask Admin to upload one.",
+    "PAYROLL_CUT_OFF_IN_PAST": "The cut-off day can change only from the current pay period on.",
+    "PAYROLL_LAST_RATE_SET": "The first set cannot be deleted or moved later: the first pay periods need rates.",
+    "PAYROLL_BEFORE_START_DATE": "This pay period ends before the employee starts.",
+    "PAYROLL_NOT_EDITABLE": "You cannot change the tax and insurance of this person."
   },
   "validation": {
     "invalid": "Invalid value.",
@@ -394,6 +401,7 @@
     "nationalId": "A national ID number has exactly 12 digits.",
     "bankAccountNumber": "An account number has 6 to 20 digits.",
     "fileType": "Only PDF, DOC, DOCX, JPG and PNG files.",
-    "fileSize": "The file is larger than 10 MB."
+    "fileSize": "The file is larger than 10 MB.",
+    "amount": "Enter an amount above 0, digits only."
   }
 }

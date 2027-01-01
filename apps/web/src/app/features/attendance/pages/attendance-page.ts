@@ -6,6 +6,8 @@ import {
   Injector,
   computed,
   inject,
+  input,
+  linkedSignal,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -73,8 +75,9 @@ export class AttendancePage {
   private readonly errorToast = inject(FormErrorToast);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly currentMonth = getCompanyToday().slice(0, 7);
-  protected readonly month = signal(this.currentMonth);
+  /** The month of the current pay period, from the route. */
+  readonly currentMonth = input.required<string>();
+  protected readonly month = linkedSignal(() => this.currentMonth());
   protected readonly busy = signal(false);
   protected readonly requestsVersion = signal(0);
   private readonly version = signal(0);
@@ -162,7 +165,7 @@ export class AttendancePage {
     this.loadToday();
   }
 
-  protected readonly isCurrentMonth = computed(() => this.month() === this.currentMonth);
+  protected readonly isCurrentMonth = computed(() => this.month() === this.currentMonth());
 
   protected previousMonth(): void {
     this.month.update((month) => shiftMonth(month, -1));

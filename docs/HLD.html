@@ -144,8 +144,9 @@
         Emmaworks is a small HRMS for companies with <strong>fewer than 100 employees</strong>:
         four roles (<strong>Admin</strong>, <strong>HR</strong>, <strong>Manager</strong>,
         <strong>Employee</strong>) and
-        five modules (<strong>Employees</strong>, <strong>Attendance</strong>,
-        <strong>Leave</strong>, <strong>Contracts</strong>, <strong>Administration</strong>). It runs
+        six modules (<strong>Employees</strong>, <strong>Attendance</strong>,
+        <strong>Leave</strong>, <strong>Contracts</strong>, <strong>Payroll</strong>,
+        <strong>Administration</strong>). It runs
         <strong>serverless</strong>: the API runs on AWS Lambda behind Amazon API Gateway, and the
         database is managed PostgreSQL on <strong>Supabase</strong>, the only fixed cost.
       </p>
@@ -534,11 +535,11 @@
       <!-- ============================ C3 Web App ============================ -->
       <h2>C3 · Components — Web App</h2>
       <svg
-        viewBox="0 0 1760 780"
+        viewBox="0 0 1760 910"
         role="img"
-        aria-label="The user's browser loads the Web App files from S3 through CloudFront. Inside the Web App: the user opens the App Shell; the Router and role guards read the role from the Auth Service and open only the features the role allows: Employees, Attendance, Leave and Administration. Auth Service logs in with Cognito. Features call the API Client; its requests pass through the HTTP Interceptor, which adds the JWT from the Auth Service and sends them to API Gateway. Any feature may use File Transfer, which gets a pre-signed URL through the API Client and uploads or downloads the file directly in S3. Unhandled errors go to the Error Reporter, which sends them to CloudWatch RUM."
+        aria-label="The user's browser loads the Web App files from S3 through CloudFront. Inside the Web App: the user opens the App Shell; the Router and role guards read the role from the Auth Service and open only the features the role allows: Employees, Attendance, Leave, Payroll and Administration. Auth Service logs in with Cognito. Features call the API Client; its requests pass through the HTTP Interceptor, which adds the JWT from the Auth Service and sends them to API Gateway. Any feature may use File Transfer, which gets a pre-signed URL through the API Client and uploads or downloads the file directly in S3. Unhandled errors go to the Error Reporter, which sends them to CloudWatch RUM."
       >
-        <rect class="bd" x="230" y="30" width="1270" height="570" rx="12" />
+        <rect class="bd" x="230" y="30" width="1270" height="700" rx="12" />
         <text class="bl" x="248" y="54">Web App [Angular SPA · S3 + CloudFront]</text>
 
         <!-- row 1 -->
@@ -597,7 +598,7 @@
         <text class="l" x="628" y="214">the role may use</text>
 
         <!-- features -->
-        <rect class="bd" x="260" y="230" width="720" height="170" rx="10" />
+        <rect class="bd" x="260" y="230" width="720" height="300" rx="10" />
         <text class="bl" x="278" y="252">Features [Angular · Reactive Forms]</text>
 
         <rect class="b" x="280" y="266" width="155" height="110" rx="8" />
@@ -628,6 +629,13 @@
         <text class="s" x="819" y="346">settings; shows</text>
         <text class="s" x="819" y="362">audit log</text>
 
+        <rect class="b" x="280" y="396" width="155" height="110" rx="8" />
+        <text class="t" x="294" y="422">Payroll</text>
+        <text class="k" x="294" y="440">[Component: Angular]</text>
+        <text class="s" x="294" y="460">Manages the</text>
+        <text class="s" x="294" y="476">cut-off day and</text>
+        <text class="s" x="294" y="492">legal rates</text>
+
         <!-- errors -->
         <rect class="b" x="1260" y="272" width="200" height="96" rx="8" />
         <text class="t" x="1274" y="298">Error Reporter</text>
@@ -650,57 +658,57 @@
         <text class="l" x="1504" y="340" text-anchor="middle">[HTTPS]</text>
 
         <!-- row 3 -->
-        <rect class="b" x="280" y="470" width="200" height="96" rx="8" />
-        <text class="t" x="294" y="496">File Transfer</text>
-        <text class="k" x="294" y="514">[Component: Angular service]</text>
-        <text class="s" x="294" y="534">Moves files between</text>
-        <text class="s" x="294" y="552">the browser and S3</text>
+        <rect class="b" x="280" y="600" width="200" height="96" rx="8" />
+        <text class="t" x="294" y="626">File Transfer</text>
+        <text class="k" x="294" y="644">[Component: Angular service]</text>
+        <text class="s" x="294" y="664">Moves files between</text>
+        <text class="s" x="294" y="682">the browser and S3</text>
 
-        <rect class="b" x="620" y="470" width="200" height="96" rx="8" />
-        <text class="t" x="634" y="496">API Client</text>
-        <text class="k" x="634" y="514">[Component: HttpClient, RxJS]</text>
-        <text class="s" x="634" y="534">Sends requests</text>
-        <text class="s" x="634" y="552">to the API</text>
+        <rect class="b" x="620" y="600" width="200" height="96" rx="8" />
+        <text class="t" x="634" y="626">API Client</text>
+        <text class="k" x="634" y="644">[Component: HttpClient, RxJS]</text>
+        <text class="s" x="634" y="664">Sends requests</text>
+        <text class="s" x="634" y="682">to the API</text>
 
-        <rect class="b" x="1000" y="470" width="200" height="96" rx="8" />
-        <text class="t" x="1014" y="496">HTTP Interceptor</text>
-        <text class="k" x="1014" y="514">[Component: Angular interceptor]</text>
-        <text class="s" x="1014" y="534">Adds the JWT to</text>
-        <text class="s" x="1014" y="552">every API request</text>
+        <rect class="b" x="1000" y="600" width="200" height="96" rx="8" />
+        <text class="t" x="1014" y="626">HTTP Interceptor</text>
+        <text class="k" x="1014" y="644">[Component: Angular interceptor]</text>
+        <text class="s" x="1014" y="664">Adds the JWT to</text>
+        <text class="s" x="1014" y="682">every API request</text>
 
-        <line class="e" x1="380" y1="400" x2="380" y2="468" />
-        <text class="l" x="388" y="430">Uploads and</text>
-        <text class="l" x="388" y="444">downloads files with</text>
-        <line class="e" x1="720" y1="400" x2="720" y2="468" />
-        <text class="l" x="728" y="438">Calls the API through</text>
+        <line class="e" x1="380" y1="530" x2="380" y2="598" />
+        <text class="l" x="388" y="560">Uploads and</text>
+        <text class="l" x="388" y="574">downloads files with</text>
+        <line class="e" x1="720" y1="530" x2="720" y2="598" />
+        <text class="l" x="728" y="568">Calls the API through</text>
 
-        <line class="e" x1="480" y1="518" x2="618" y2="518" />
-        <text class="l" x="549" y="496" text-anchor="middle">Gets pre-signed URLs</text>
-        <text class="l" x="549" y="510" text-anchor="middle">through</text>
-        <line class="e" x1="820" y1="518" x2="998" y2="518" />
-        <text class="l" x="909" y="508" text-anchor="middle">Sends requests through</text>
-        <line class="e" x1="1100" y1="468" x2="1100" y2="178" />
-        <text class="l" x="1108" y="430">Gets the JWT from</text>
+        <line class="e" x1="480" y1="648" x2="618" y2="648" />
+        <text class="l" x="549" y="626" text-anchor="middle">Gets pre-signed URLs</text>
+        <text class="l" x="549" y="640" text-anchor="middle">through</text>
+        <line class="e" x1="820" y1="648" x2="998" y2="648" />
+        <text class="l" x="909" y="638" text-anchor="middle">Sends requests through</text>
+        <line class="e" x1="1100" y1="598" x2="1100" y2="178" />
+        <text class="l" x="1108" y="560">Gets the JWT from</text>
 
         <!-- outside -->
-        <rect class="x" x="280" y="650" width="200" height="96" rx="8" />
-        <text class="t" x="294" y="676">File Storage</text>
-        <text class="k" x="294" y="694">[Container: Amazon S3]</text>
-        <text class="s" x="294" y="714">Keeps uploaded</text>
-        <text class="s" x="294" y="732">documents and exports</text>
+        <rect class="x" x="280" y="780" width="200" height="96" rx="8" />
+        <text class="t" x="294" y="806">File Storage</text>
+        <text class="k" x="294" y="824">[Container: Amazon S3]</text>
+        <text class="s" x="294" y="844">Keeps uploaded</text>
+        <text class="s" x="294" y="862">documents and exports</text>
 
-        <rect class="x" x="1000" y="650" width="200" height="96" rx="8" />
-        <text class="t" x="1014" y="676">API Gateway</text>
-        <text class="k" x="1014" y="694">[Container: API Gateway]</text>
-        <text class="s" x="1014" y="714">Lets in only requests</text>
-        <text class="s" x="1014" y="732">with a valid token</text>
+        <rect class="x" x="1000" y="780" width="200" height="96" rx="8" />
+        <text class="t" x="1014" y="806">API Gateway</text>
+        <text class="k" x="1014" y="824">[Container: API Gateway]</text>
+        <text class="s" x="1014" y="844">Lets in only requests</text>
+        <text class="s" x="1014" y="862">with a valid token</text>
 
-        <line class="e" x1="380" y1="566" x2="380" y2="648" />
-        <text class="l" x="388" y="600">Uploads and downloads files</text>
-        <text class="l" x="388" y="615">[HTTPS, pre-signed URL]</text>
-        <line class="e" x1="1100" y1="566" x2="1100" y2="648" />
-        <text class="l" x="1108" y="600">Sends API requests to</text>
-        <text class="l" x="1108" y="615">[JSON/HTTPS + JWT]</text>
+        <line class="e" x1="380" y1="696" x2="380" y2="778" />
+        <text class="l" x="388" y="730">Uploads and downloads files</text>
+        <text class="l" x="388" y="745">[HTTPS, pre-signed URL]</text>
+        <line class="e" x1="1100" y1="696" x2="1100" y2="778" />
+        <text class="l" x="1108" y="730">Sends API requests to</text>
+        <text class="l" x="1108" y="745">[JSON/HTTPS + JWT]</text>
       </svg>
 
       <table>
@@ -743,6 +751,11 @@
             <td>Handles leave requests and approval; shows the balance and the leave calendar</td>
           </tr>
           <tr>
+            <td>Payroll</td>
+            <td>Angular, Reactive Forms</td>
+            <td>Manages the payroll settings: the cut-off day, and the legal rates and limits</td>
+          </tr>
+          <tr>
             <td>Administration</td>
             <td>Angular, Reactive Forms</td>
             <td>Manages user accounts, roles and company settings (company details, departments, positions, shifts, public holidays, leave types, allowance types) and the Word templates of contracts; shows the audit log</td>
@@ -780,11 +793,11 @@
       <!-- ============================ C3 ============================ -->
       <h2>C3 · Components — API Function</h2>
       <svg
-        viewBox="0 0 1575 1040"
+        viewBox="0 0 1575 1176"
         role="img"
-        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Me, Employees, Attendance, Reports, Leave, Contracts and Administration modules. Me holds the routes of the user's own data and calls Attendance, Leave, Contracts and Employees. Employees calls Contracts to apply approved contract changes and to delete signed copies. Reports uses Attendance; Leave gets the email addresses of approvers and employees from Administration; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports and Me uses the database, where it reads the data of other modules directly. Audit Log writes to the database, File Service to S3, Mail Service to SES."
+        aria-label="API Gateway invokes the Lambda Handler, which passes requests to the Role Guard, then to the Me, Employees, Attendance, Reports, Leave, Contracts, Payroll and Administration modules. Me holds the routes of the user's own data and calls Attendance, Leave, Contracts, Payroll and Employees. Employees calls Payroll to apply approved tax and insurance changes, and Contracts to apply approved contract changes and to delete signed copies. Reports uses Attendance; Leave gets the email addresses of approvers and employees from Administration; Employees asks Administration to disable the account of an employee who resigns. Administration creates users and sets their groups in Amazon Cognito. Any module may use the shared File Service, Audit Log and Mail Service; every module except Reports and Me uses the database, where it reads the data of other modules directly. Audit Log writes to the database, File Service to S3, Mail Service to SES."
       >
-        <rect class="bd" x="230" y="30" width="1095" height="830" rx="12" />
+        <rect class="bd" x="230" y="30" width="1095" height="966" rx="12" />
         <text class="bl" x="248" y="54">API Function [AWS Lambda, Node.js / NestJS]</text>
 
         <!-- row 1 -->
@@ -815,150 +828,165 @@
         <line class="e" x1="640" y1="176" x2="640" y2="228" />
         <text class="l" x="648" y="206">Passes allowed requests to</text>
 
-        <!-- modules: 2 rows of 4 slots -->
-        <rect class="bd" x="265" y="230" width="1030" height="430" rx="10" />
+        <!-- modules: placed so that no arrow crosses another -->
+        <rect class="bd" x="265" y="230" width="1030" height="566" rx="10" />
         <text class="bl" x="283" y="252">Modules [NestJS]</text>
 
+        <rect class="b" x="687" y="270" width="180" height="110" rx="8" />
+        <text class="t" x="701" y="296">Me</text>
+        <text class="k" x="701" y="314">[Component: NestJS module]</text>
+        <text class="s" x="701" y="334">Takes requests about</text>
+        <text class="s" x="701" y="350">the user's own data</text>
+
         <!-- modules, row 1 -->
-        <rect class="b" x="305" y="300" width="180" height="110" rx="8" />
-        <text class="t" x="319" y="326">Attendance</text>
-        <text class="k" x="319" y="344">[Component: NestJS module]</text>
-        <text class="s" x="319" y="364">Records check-in/out,</text>
-        <text class="s" x="319" y="380">corrections, overtime;</text>
-        <text class="s" x="319" y="396">builds timesheets</text>
+        <rect class="b" x="305" y="460" width="180" height="110" rx="8" />
+        <text class="t" x="319" y="486">Attendance</text>
+        <text class="k" x="319" y="504">[Component: NestJS module]</text>
+        <text class="s" x="319" y="524">Records check-in/out,</text>
+        <text class="s" x="319" y="540">corrections, overtime;</text>
+        <text class="s" x="319" y="556">builds timesheets</text>
 
-        <rect class="b" x="560" y="300" width="180" height="110" rx="8" />
-        <text class="t" x="574" y="326">Reports</text>
-        <text class="k" x="574" y="344">[Component: NestJS module]</text>
-        <text class="s" x="574" y="364">Builds the monthly</text>
-        <text class="s" x="574" y="382">Excel export</text>
+        <rect class="b" x="560" y="460" width="180" height="110" rx="8" />
+        <text class="t" x="574" y="486">Contracts</text>
+        <text class="k" x="574" y="504">[Component: NestJS module]</text>
+        <text class="s" x="574" y="524">Keeps contracts,</text>
+        <text class="s" x="574" y="540">appendices and</text>
+        <text class="s" x="574" y="556">allowance types</text>
 
-        <rect class="b" x="815" y="300" width="180" height="110" rx="8" />
-        <text class="t" x="829" y="326">Leave</text>
-        <text class="k" x="829" y="344">[Component: NestJS module]</text>
-        <text class="s" x="829" y="364">Handles leave</text>
-        <text class="s" x="829" y="380">requests; keeps</text>
-        <text class="s" x="829" y="396">balances</text>
+        <rect class="b" x="815" y="460" width="180" height="110" rx="8" />
+        <text class="t" x="829" y="486">Employees</text>
+        <text class="k" x="829" y="504">[Component: NestJS module]</text>
+        <text class="s" x="829" y="524">Keeps profiles, shifts</text>
+        <text class="s" x="829" y="540">and documents; handles</text>
+        <text class="s" x="829" y="556">change requests</text>
 
-        <rect class="b" x="1070" y="300" width="180" height="110" rx="8" />
-        <text class="t" x="1084" y="326">Administration</text>
-        <text class="k" x="1084" y="344">[Component: NestJS module]</text>
-        <text class="s" x="1084" y="364">Manages accounts,</text>
-        <text class="s" x="1084" y="380">roles and company</text>
-        <text class="s" x="1084" y="396">settings</text>
+        <rect class="b" x="1070" y="460" width="180" height="110" rx="8" />
+        <text class="t" x="1084" y="486">Leave</text>
+        <text class="k" x="1084" y="504">[Component: NestJS module]</text>
+        <text class="s" x="1084" y="524">Handles leave</text>
+        <text class="s" x="1084" y="540">requests; keeps</text>
+        <text class="s" x="1084" y="556">balances</text>
 
         <!-- modules, row 2 -->
-        <rect class="b" x="1070" y="480" width="180" height="110" rx="8" />
-        <text class="t" x="1084" y="506">Employees</text>
-        <text class="k" x="1084" y="524">[Component: NestJS module]</text>
-        <text class="s" x="1084" y="544">Keeps profiles, shifts</text>
-        <text class="s" x="1084" y="560">and documents; handles</text>
-        <text class="s" x="1084" y="576">change requests</text>
+        <rect class="b" x="305" y="656" width="180" height="110" rx="8" />
+        <text class="t" x="319" y="682">Reports</text>
+        <text class="k" x="319" y="700">[Component: NestJS module]</text>
+        <text class="s" x="319" y="720">Builds the monthly</text>
+        <text class="s" x="319" y="736">Excel export</text>
 
-        <line class="e" x1="560" y1="355" x2="487" y2="355" />
-        <text class="l" x="523" y="333" text-anchor="middle">Reads</text>
-        <text class="l" x="523" y="347" text-anchor="middle">timesheets</text>
-        <line class="e" x1="995" y1="355" x2="1068" y2="355" />
-        <text class="l" x="1032" y="333" text-anchor="middle">Gets email</text>
-        <text class="l" x="1032" y="347" text-anchor="middle">addresses</text>
-        <line class="e" x1="1160" y1="480" x2="1160" y2="412" />
-        <text class="l" x="1168" y="434">Asks to disable the</text>
-        <text class="l" x="1168" y="448">account of a resigned</text>
-        <text class="l" x="1168" y="462">employee</text>
+        <rect class="b" x="815" y="656" width="180" height="110" rx="8" />
+        <text class="t" x="829" y="682">Payroll</text>
+        <text class="k" x="829" y="700">[Component: NestJS module]</text>
+        <text class="s" x="829" y="720">Keeps pay periods,</text>
+        <text class="s" x="829" y="736">legal rates, tax and</text>
+        <text class="s" x="829" y="752">insurance data</text>
 
-        <rect class="b" x="560" y="480" width="180" height="110" rx="8" />
-        <text class="t" x="574" y="506">Me</text>
-        <text class="k" x="574" y="524">[Component: NestJS module]</text>
-        <text class="s" x="574" y="544">Takes requests about</text>
-        <text class="s" x="574" y="560">the user's own data</text>
+        <rect class="b" x="1070" y="656" width="180" height="110" rx="8" />
+        <text class="t" x="1084" y="682">Administration</text>
+        <text class="k" x="1084" y="700">[Component: NestJS module]</text>
+        <text class="s" x="1084" y="720">Manages accounts,</text>
+        <text class="s" x="1084" y="736">roles and company</text>
+        <text class="s" x="1084" y="752">settings</text>
 
-        <path class="e" d="M560,535 H395 V412" />
-        <text class="l" x="477" y="513" text-anchor="middle">Passes attendance</text>
-        <text class="l" x="477" y="527" text-anchor="middle">requests to</text>
-        <path class="e" d="M650,480 V455 H890 V412" />
-        <text class="l" x="770" y="449" text-anchor="middle">Passes leave requests to</text>
-        <path class="e" d="M650,590 V625 H1160 V592" />
-        <text class="l" x="904" y="619" text-anchor="middle">Passes profile requests to</text>
+        <!-- arrows from Me: they share one line, then split -->
+        <path class="e" d="M777,380 V400 H395 V458" />
+        <path class="e" d="M777,380 V400 H650 V458" />
+        <path class="e" d="M777,380 V400 H905 V458" />
+        <path class="e" d="M777,380 V400 H1160 V458" />
+        <path class="e" d="M777,380 V400 H522 V711 H813" />
+        <text class="l" x="403" y="426">Passes attendance</text>
+        <text class="l" x="403" y="440">requests to</text>
+        <text class="l" x="658" y="426">Reads own</text>
+        <text class="l" x="658" y="440">contracts from</text>
+        <text class="l" x="913" y="426">Passes profile</text>
+        <text class="l" x="913" y="440">requests to</text>
+        <text class="l" x="1168" y="426">Passes leave</text>
+        <text class="l" x="1168" y="440">requests to</text>
+        <text class="l" x="668" y="703" text-anchor="middle">Reads own tax and insurance data from</text>
 
-        <rect class="b" x="815" y="480" width="180" height="110" rx="8" />
-        <text class="t" x="829" y="506">Contracts</text>
-        <text class="k" x="829" y="524">[Component: NestJS module]</text>
-        <text class="s" x="829" y="544">Keeps contracts,</text>
-        <text class="s" x="829" y="560">appendices and</text>
-        <text class="s" x="829" y="576">allowance types</text>
-        <line class="e" x1="740" y1="535" x2="813" y2="535" />
-        <text class="l" x="777" y="513" text-anchor="middle">Reads own</text>
-        <text class="l" x="777" y="527" text-anchor="middle">contracts</text>
-        <line class="e" x1="1070" y1="535" x2="997" y2="535" />
-        <text class="l" x="1032" y="513" text-anchor="middle">Changes</text>
-        <text class="l" x="1032" y="527" text-anchor="middle">contracts</text>
+        <!-- arrows between the other modules -->
+        <line class="e" x1="395" y1="656" x2="395" y2="572" />
+        <text class="l" x="403" y="610">Reads</text>
+        <text class="l" x="403" y="624">timesheets from</text>
+        <line class="e" x1="815" y1="515" x2="742" y2="515" />
+        <text class="l" x="777" y="493" text-anchor="middle">Changes</text>
+        <text class="l" x="777" y="507" text-anchor="middle">contracts in</text>
+        <line class="e" x1="870" y1="570" x2="870" y2="654" />
+        <text class="l" x="862" y="610" text-anchor="end">Passes approved</text>
+        <text class="l" x="862" y="624" text-anchor="end">changes to</text>
+        <path class="e" d="M950,570 V618 H1110 V654" />
+        <text class="l" x="1030" y="596" text-anchor="middle">Asks to disable</text>
+        <text class="l" x="1030" y="610" text-anchor="middle">ex-staff accounts</text>
+        <line class="e" x1="1200" y1="570" x2="1200" y2="654" />
+        <text class="l" x="1208" y="610">Gets email</text>
+        <text class="l" x="1208" y="624">addresses from</text>
 
         <!-- shared components -->
-        <rect class="b" x="283" y="730" width="170" height="96" rx="8" />
-        <text class="t" x="297" y="756">File Service</text>
-        <text class="k" x="297" y="774">[Component: NestJS, S3]</text>
-        <text class="s" x="297" y="794">Issues short-lived</text>
-        <text class="s" x="297" y="812">file links</text>
+        <rect class="b" x="283" y="866" width="170" height="96" rx="8" />
+        <text class="t" x="297" y="892">File Service</text>
+        <text class="k" x="297" y="910">[Component: NestJS, S3]</text>
+        <text class="s" x="297" y="930">Issues short-lived</text>
+        <text class="s" x="297" y="948">file links</text>
 
-        <rect class="b" x="592" y="730" width="170" height="96" rx="8" />
-        <text class="t" x="606" y="756">Audit Log</text>
-        <text class="k" x="606" y="774">[Component: Prisma]</text>
-        <text class="s" x="606" y="794">Records who changed</text>
-        <text class="s" x="606" y="812">what and when</text>
+        <rect class="b" x="592" y="866" width="170" height="96" rx="8" />
+        <text class="t" x="606" y="892">Audit Log</text>
+        <text class="k" x="606" y="910">[Component: Prisma]</text>
+        <text class="s" x="606" y="930">Records who changed</text>
+        <text class="s" x="606" y="948">what and when</text>
 
-        <rect class="b" x="1004" y="730" width="170" height="96" rx="8" />
-        <text class="t" x="1018" y="756">Mail Service</text>
-        <text class="k" x="1018" y="774">[Component: NestJS, SES]</text>
-        <text class="s" x="1018" y="794">Sends emails in the</text>
-        <text class="s" x="1018" y="812">recipient's language</text>
+        <rect class="b" x="1004" y="866" width="170" height="96" rx="8" />
+        <text class="t" x="1018" y="892">Mail Service</text>
+        <text class="k" x="1018" y="910">[Component: NestJS, SES]</text>
+        <text class="s" x="1018" y="930">Sends emails in the</text>
+        <text class="s" x="1018" y="948">recipient's language</text>
 
-        <line class="e" x1="368" y1="660" x2="368" y2="728" />
-        <text class="l" x="376" y="698">Gets file links from</text>
-        <line class="e" x1="677" y1="660" x2="677" y2="728" />
-        <text class="l" x="685" y="698">Records changes in</text>
-        <line class="e" x1="883" y1="660" x2="883" y2="912" />
-        <text class="l" x="891" y="698">Reads and writes</text>
-        <text class="l" x="891" y="713">data in [SQL/TLS]</text>
-        <line class="e" x1="1089" y1="660" x2="1089" y2="728" />
-        <text class="l" x="1097" y="698">Sends email with</text>
-        <line class="e" x1="742" y1="826" x2="818" y2="912" />
-        <text class="l" x="750" y="866" text-anchor="end">Writes entries to</text>
-        <text class="l" x="750" y="880" text-anchor="end">[SQL/TLS]</text>
+        <line class="e" x1="368" y1="796" x2="368" y2="864" />
+        <text class="l" x="376" y="834">Gets file links from</text>
+        <line class="e" x1="677" y1="796" x2="677" y2="864" />
+        <text class="l" x="685" y="834">Records changes in</text>
+        <line class="e" x1="883" y1="796" x2="883" y2="1048" />
+        <text class="l" x="891" y="834">Reads and writes</text>
+        <text class="l" x="891" y="849">data in [SQL/TLS]</text>
+        <line class="e" x1="1089" y1="796" x2="1089" y2="864" />
+        <text class="l" x="1097" y="834">Sends email with</text>
+        <line class="e" x1="742" y1="962" x2="818" y2="1048" />
+        <text class="l" x="750" y="1002" text-anchor="end">Writes entries to</text>
+        <text class="l" x="750" y="1016" text-anchor="end">[SQL/TLS]</text>
 
         <!-- outside -->
-        <rect class="x" x="283" y="914" width="170" height="96" rx="8" />
-        <text class="t" x="297" y="940">Amazon S3</text>
-        <text class="k" x="297" y="958">[Container: Amazon S3]</text>
-        <text class="s" x="297" y="978">Keeps uploaded</text>
-        <text class="s" x="297" y="996">documents and exports</text>
+        <rect class="x" x="283" y="1050" width="170" height="96" rx="8" />
+        <text class="t" x="297" y="1076">Amazon S3</text>
+        <text class="k" x="297" y="1094">[Container: Amazon S3]</text>
+        <text class="s" x="297" y="1114">Keeps uploaded</text>
+        <text class="s" x="297" y="1132">documents and exports</text>
 
-        <rect class="x" x="798" y="914" width="170" height="96" rx="8" />
-        <text class="t" x="812" y="940">Database</text>
-        <text class="k" x="812" y="958">[Container: PostgreSQL]</text>
-        <text class="s" x="812" y="978">Keeps all HR data</text>
+        <rect class="x" x="798" y="1050" width="170" height="96" rx="8" />
+        <text class="t" x="812" y="1076">Database</text>
+        <text class="k" x="812" y="1094">[Container: PostgreSQL]</text>
+        <text class="s" x="812" y="1114">Keeps all HR data</text>
 
-        <rect class="x" x="1004" y="914" width="170" height="96" rx="8" />
-        <text class="t" x="1018" y="940">Amazon SES</text>
-        <text class="k" x="1018" y="958">[Software System]</text>
-        <text class="s" x="1018" y="978">Delivers the app's</text>
-        <text class="s" x="1018" y="996">emails</text>
+        <rect class="x" x="1004" y="1050" width="170" height="96" rx="8" />
+        <text class="t" x="1018" y="1076">Amazon SES</text>
+        <text class="k" x="1018" y="1094">[Software System]</text>
+        <text class="s" x="1018" y="1114">Delivers the app's</text>
+        <text class="s" x="1018" y="1132">emails</text>
 
-        <rect class="x" x="1385" y="307" width="170" height="96" rx="8" />
-        <text class="t" x="1399" y="333">Amazon Cognito</text>
-        <text class="k" x="1399" y="351">[Container: Cognito]</text>
-        <text class="s" x="1399" y="371">Keeps user accounts</text>
-        <text class="s" x="1399" y="389">and role groups</text>
+        <rect class="x" x="1385" y="663" width="170" height="96" rx="8" />
+        <text class="t" x="1399" y="689">Amazon Cognito</text>
+        <text class="k" x="1399" y="707">[Container: Cognito]</text>
+        <text class="s" x="1399" y="727">Keeps user accounts</text>
+        <text class="s" x="1399" y="745">and role groups</text>
 
-        <line class="e" x1="368" y1="826" x2="368" y2="912" />
-        <text class="l" x="376" y="862">Moves and deletes</text>
-        <text class="l" x="376" y="876">files in [HTTPS]</text>
-        <line class="e" x1="1089" y1="826" x2="1089" y2="912" />
-        <text class="l" x="1097" y="862">Sends email through</text>
-        <text class="l" x="1097" y="876">[HTTPS]</text>
-        <line class="e" x1="1250" y1="355" x2="1383" y2="355" />
-        <text class="l" x="1316" y="331" text-anchor="middle">Manages users</text>
-        <text class="l" x="1316" y="345" text-anchor="middle">and groups in</text>
-        <text class="l" x="1316" y="372" text-anchor="middle">[HTTPS]</text>
+        <line class="e" x1="368" y1="962" x2="368" y2="1048" />
+        <text class="l" x="376" y="998">Moves and deletes</text>
+        <text class="l" x="376" y="1012">files in [HTTPS]</text>
+        <line class="e" x1="1089" y1="962" x2="1089" y2="1048" />
+        <text class="l" x="1097" y="998">Sends email through</text>
+        <text class="l" x="1097" y="1012">[HTTPS]</text>
+        <line class="e" x1="1250" y1="711" x2="1383" y2="711" />
+        <text class="l" x="1316" y="687" text-anchor="middle">Manages users</text>
+        <text class="l" x="1316" y="701" text-anchor="middle">and groups in</text>
+        <text class="l" x="1316" y="728" text-anchor="middle">[HTTPS]</text>
       </svg>
 
       <table>
@@ -983,7 +1011,7 @@
           <tr>
             <td>Employees</td>
             <td>NestJS module, Prisma</td>
-            <td>Keeps profiles, each employee's shift from a date, and documents; handles profile change requests; encrypts national ID numbers and bank accounts; asks the Administration module to disable the account when an employee resigns; asks the Contracts module to apply approved contract changes and to delete signed copies</td>
+            <td>Keeps profiles, each employee's shift from a date, and documents; handles profile change requests; encrypts national ID numbers and bank accounts; asks the Administration module to disable the account when an employee resigns; asks the Contracts module to apply approved contract changes and to delete signed copies, and the Payroll module to apply approved tax and insurance changes</td>
           </tr>
           <tr>
             <td>Contracts</td>
@@ -991,9 +1019,14 @@
             <td>Keeps contracts, appendices, signed copies and allowance types; checks the legal limits; encrypts salaries and allowances; keeps the Word templates and fills them in to make contract files</td>
           </tr>
           <tr>
+            <td>Payroll</td>
+            <td>NestJS module, Prisma</td>
+            <td>Keeps the cut-off day of the pay periods, the legal rates and limits, and the dependants and insurance salary of each employee; encrypts insurance salaries</td>
+          </tr>
+          <tr>
             <td>Attendance</td>
             <td>NestJS module, Prisma</td>
-            <td>Keeps check-ins and check-outs; handles correction requests and overtime; builds the monthly timesheet from check-ins, shifts, leave and the working calendar</td>
+            <td>Keeps check-ins and check-outs; handles correction requests and overtime; builds the timesheet of each pay period from check-ins, shifts, leave and the working calendar</td>
           </tr>
           <tr>
             <td>Leave</td>
@@ -1013,7 +1046,7 @@
           <tr>
             <td>Me</td>
             <td>NestJS module</td>
-            <td>Takes every request about the logged-in user's own data and passes it to the Employees, Attendance, Leave or Contracts module, which keeps the rules</td>
+            <td>Takes every request about the logged-in user's own data and passes it to the Employees, Attendance, Leave, Contracts or Payroll module, which keeps the rules</td>
           </tr>
           <tr>
             <td>Audit Log</td>
@@ -1037,67 +1070,6 @@
         Arrows between modules show the only calls one module makes to another. Reports and Me do
         not touch the database directly; they go through the modules they call.
       </p>
-
-      <!-- ============================ Trade-offs ============================ -->
-      <h2>Trade-offs</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Area</th>
-            <th>What we gain</th>
-            <th>What it costs</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Serverless</td>
-            <td>
-              No server running all day; pay per request. Ten times more requests would add only
-              about 2–3 USD / month.
-            </td>
-            <td>
-              Cold start: after a quiet period the first request can take 1–2 s while Lambda starts
-              NestJS. The bundle is kept small with esbuild.
-            </td>
-          </tr>
-          <tr>
-            <td>Database outside AWS</td>
-            <td>No VPC, no NAT Gateway, no VPC endpoints.</td>
-            <td>
-              Reached over the internet; protected by TLS and a strong password in Parameter Store.
-              No IP allow-listing, because Lambda has no fixed IP address.
-            </td>
-          </tr>
-          <tr>
-            <td>Third-party data processor</td>
-            <td>Managed PostgreSQL; only the database is used from Supabase.</td>
-            <td>Employee data is stored at Supabase; its data processing agreement must be accepted before go-live.</td>
-          </tr>
-          <tr>
-            <td>Cost</td>
-            <td>About 31 USD / month in production; the Supabase spend cap keeps the bill at the plan price.</td>
-            <td>About 80% of the bill is the flat Supabase Pro plan, paid even with no usage.</td>
-          </tr>
-          <tr>
-            <td>Backups</td>
-            <td>The Pro plan keeps daily backups for 7 days.</td>
-            <td>Point-in-time recovery is a paid add-on and is not included.</td>
-          </tr>
-          <tr>
-            <td>Request limits</td>
-            <td>
-              Files go straight to S3, and the monthly Excel export is built once and downloaded from
-              S3.
-            </td>
-            <td>API Gateway times out after 30 s and Lambda accepts up to 6 MB per request.</td>
-          </tr>
-          <tr>
-            <td>Staging on Supabase Free</td>
-            <td>Staging costs about 0.40 USD / month.</td>
-            <td>The Free project pauses after 7 days without activity and must be resumed from the dashboard.</td>
-          </tr>
-        </tbody>
-      </table>
     </main>
   </body>
 </html>

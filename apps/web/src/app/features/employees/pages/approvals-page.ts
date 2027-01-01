@@ -25,6 +25,7 @@ import { APPROVAL_TABS, PageTabs } from '@app/shared/components/page-tabs';
 import { Person } from '@app/shared/components/person';
 import { StatusChip } from '@app/shared/components/status-chip';
 import { ProposedContract } from '@app/features/employees/components/proposed-contract';
+import { ProposedTaxInsurance } from '@app/features/employees/components/proposed-tax-insurance';
 import { ProposedDocuments } from '@app/features/employees/components/proposed-documents';
 import { ContractsStore } from '@app/features/employees/services/contracts-store';
 import { DocumentsStore } from '@app/features/employees/services/documents-store';
@@ -48,6 +49,7 @@ import {
     Person,
     ProposedContract,
     ProposedDocuments,
+    ProposedTaxInsurance,
     StatusChip,
     TranslatePipe,
   ],

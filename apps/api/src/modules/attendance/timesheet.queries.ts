@@ -3,17 +3,11 @@ import { canEdit } from '@api/common/auth/approver';
 import { getApprover } from '@api/common/auth/current-account';
 import type { CurrentUser } from '@api/common/auth/current-user';
 import { PrismaService } from '@api/common/database/prisma.service';
-import {
-  addDays,
-  formatDay,
-  formatHalfDays,
-  getLastDayOfMonth,
-  getToday,
-  parseDay,
-} from '@api/common/datetime/date';
+import { addDays, formatDay, formatHalfDays, getToday, parseDay } from '@api/common/datetime/date';
 import { BusinessException } from '@api/common/http/http-exception.filter';
 import { type SortReaders, type SortValue, sortItems } from '@api/common/http/list-query';
 import { Paged } from '@api/common/http/paged';
+import type { PayPeriod } from '@api/common/pay-periods/pay-period';
 import type { AttendanceRecord } from '@api/generated/prisma/client';
 import {
   CorrectionRequestStatus,
@@ -82,17 +76,13 @@ export interface EmployeeMonth {
   readonly days: readonly TimesheetDayDto[];
 }
 
-export interface TimesheetExportData {
-  readonly month: string;
+export interface TimesheetExportData extends PayPeriod {
   readonly countedTo: string;
   readonly provisional: boolean;
   readonly employees: readonly EmployeeMonth[];
 }
 
-interface Period {
-  readonly month: string;
-  readonly from: string;
-  readonly monthEnd: string;
+interface CountedPeriod extends PayPeriod {
   readonly countedTo: string | null;
   readonly provisional: boolean;
 }
@@ -123,22 +113,6 @@ function groupByKey<T>(items: readonly T[], getItemKey: (item: T) => string): Ma
   return groups;
 }
 
-/** The current month counts up to yesterday, as today is not over. */
-function getPeriod(month: string): Period {
-  const today = getToday();
-  const from = `${month}-01`;
-  if (from > today) {
-    throw new BusinessException(
-      AttendanceErrorCode.MONTH_IN_FUTURE,
-      'A timesheet shows this month and earlier months',
-    );
-  }
-  const monthEnd = getLastDayOfMonth(month);
-  const provisional = today <= monthEnd;
-  const lastDay = provisional ? addDays(today, -1) : monthEnd;
-  return { month, from, monthEnd, countedTo: lastDay < from ? null : lastDay, provisional };
-}
-
 function countWorkingDays(calendar: readonly CalendarDay[]): number {
   return calendar.filter((day) => day.type === CalendarDayType.WORKING_DAY).length;
 }
@@ -149,7 +123,7 @@ function sumHalfDays(totals: readonly { readonly halfDays: number }[]): string {
 
 function toTimesheetDto(
   { member, days }: StaffMonth,
-  period: Period,
+  period: CountedPeriod,
   monthWorkingDays: number,
 ): TimesheetDto {
   const counts = countDays(
@@ -164,6 +138,8 @@ function toTimesheetDto(
   const overtime = sumOvertime(days);
   return {
     month: period.month,
+    from: period.from,
+    to: period.to,
     countedTo: period.countedTo,
     provisional: period.provisional,
     monthWorkingDays,
@@ -220,7 +196,7 @@ export class TimesheetQueries {
    */
   async list(query: ListTimesheetsQueryDto): Promise<Paged<TimesheetDto>> {
     const { sort } = query;
-    const period = getPeriod(query.month);
+    const period = await this.getPeriod(query.month);
     const staff = await this.workScheduleQueries.listStaffHistories(
       period.from,
       period.countedTo ?? period.from,
@@ -235,7 +211,7 @@ export class TimesheetQueries {
   }
 
   private async buildTimesheets(
-    period: Period,
+    period: CountedPeriod,
     staff: readonly StaffHistory[],
   ): Promise<TimesheetDto[]> {
     const { calendar, months } = await this.build(period, staff);
@@ -244,14 +220,16 @@ export class TimesheetQueries {
   }
 
   async getMonth(month: string): Promise<TimesheetMonthDto> {
-    const period = getPeriod(month);
-    const calendar = await this.workScheduleQueries.listCalendarDays(period.from, period.monthEnd);
+    const period = await this.getPeriod(month);
+    const calendar = await this.workScheduleQueries.listCalendarDays(period.from, period.to);
     const blockers =
       period.countedTo === null
         ? { pendingCorrections: 0, pendingOvertime: 0, pendingLeave: 0, missingCheckOuts: [] }
         : await this.findBlockers(period.from, period.countedTo, calendar);
     return {
       month,
+      from: period.from,
+      to: period.to,
       countedTo: period.countedTo,
       provisional: period.provisional,
       monthWorkingDays: countWorkingDays(calendar),
@@ -268,7 +246,7 @@ export class TimesheetQueries {
     month: string,
     user: CurrentUser,
   ): Promise<EmployeeTimesheetDto> {
-    const period = getPeriod(month);
+    const period = await this.getPeriod(month);
     const [member, approver] = await Promise.all([
       this.workScheduleQueries.getStaffHistory(employeeId),
       getApprover(this.prisma, user),
@@ -282,7 +260,7 @@ export class TimesheetQueries {
   }
 
   async getOwn(user: CurrentUser, month: string): Promise<TimesheetDto> {
-    const period = getPeriod(month);
+    const period = await this.getPeriod(month);
     const employeeId = await this.attendanceQueries.requireOwnEmployeeId(user);
     const member = await this.workScheduleQueries.getStaffHistory(employeeId);
     const { calendar, months } = await this.build(period, [member]);
@@ -292,7 +270,7 @@ export class TimesheetQueries {
   /** The whole company, as the accountant needs everyone. */
   async getExportData(month: string): Promise<TimesheetExportData> {
     const { canExport } = await this.getMonth(month);
-    const period = getPeriod(month);
+    const period = await this.getPeriod(month);
     if (!canExport || period.countedTo === null) {
       throw new BusinessException(
         AttendanceErrorCode.TIMESHEET_NOT_READY,
@@ -308,6 +286,8 @@ export class TimesheetQueries {
     const monthWorkingDays = countWorkingDays(calendar);
     return {
       month,
+      from: period.from,
+      to: period.to,
       countedTo: period.countedTo,
       provisional: period.provisional,
       employees: months.map((staffMonth) => ({
@@ -317,13 +297,28 @@ export class TimesheetQueries {
     };
   }
 
+  /** The current period counts up to yesterday, as today is not over. */
+  private async getPeriod(month: string): Promise<CountedPeriod> {
+    const today = getToday();
+    const { from, to } = await this.workScheduleQueries.getPayPeriod(month);
+    if (from > today) {
+      throw new BusinessException(
+        AttendanceErrorCode.MONTH_IN_FUTURE,
+        'A timesheet shows the current pay period and earlier ones',
+      );
+    }
+    const provisional = today <= to;
+    const lastDay = provisional ? addDays(today, -1) : to;
+    return { month, from, to, countedTo: lastDay < from ? null : lastDay, provisional };
+  }
+
   private async build(
-    period: Period,
+    period: CountedPeriod,
     staff: readonly StaffHistory[],
   ): Promise<{ calendar: CalendarDay[]; months: StaffMonth[] }> {
-    const { from, monthEnd, countedTo } = period;
+    const { from, to, countedTo } = period;
     if (countedTo === null) {
-      const calendar = await this.workScheduleQueries.listCalendarDays(from, monthEnd);
+      const calendar = await this.workScheduleQueries.listCalendarDays(from, to);
       return { calendar, months: staff.map((member) => ({ member, days: [] })) };
     }
     const where = {
@@ -331,7 +326,7 @@ export class TimesheetQueries {
       workDate: { gte: parseDay(from), lte: parseDay(countedTo) },
     };
     const [calendar, records, overtime, leaves] = await Promise.all([
-      this.workScheduleQueries.listCalendarDays(from, monthEnd),
+      this.workScheduleQueries.listCalendarDays(from, to),
       this.prisma.attendanceRecord.findMany({ where }),
       this.prisma.overtimeRequest.findMany({
         where: { ...where, status: OvertimeRequestStatus.APPROVED },

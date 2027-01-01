@@ -13,7 +13,7 @@
     "month": {
       "previous": "Tháng trước",
       "next": "Tháng sau",
-      "empty": "Không có ngày nào trong tháng này."
+      "empty": "Không có ngày nào trong kỳ này."
     },
     "team": {
       "title": "Chấm công nhân viên",
@@ -24,8 +24,8 @@
     "timesheet": {
       "title": "Bảng công {month}",
       "export": "Xuất Excel",
-      "empty": "Không có nhân viên nào làm việc trong tháng này.",
-      "monthWorkingDays": "Cả tháng: {count} ngày công",
+      "empty": "Không có nhân viên nào làm việc trong kỳ này.",
+      "monthWorkingDays": "Cả kỳ: {count} ngày công",
       "provisional": "Tạm tính đến hết {date}",
       "nothingCounted": "Chưa có ngày nào được tính",
       "blocked": "Còn {count} việc cần xử lý trước khi xuất Excel",
@@ -70,7 +70,8 @@
         "paidLeaveDays": "Nghỉ có lương",
         "unpaidLeaveDays": "Nghỉ không lương",
         "overtimeHours": "Tăng ca (giờ)"
-      }
+      },
+      "period": "Kỳ {from} đến {to}"
     },
     "fields": {
       "date": "Ngày",

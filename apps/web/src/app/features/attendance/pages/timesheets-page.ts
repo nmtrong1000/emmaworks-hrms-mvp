@@ -65,12 +65,13 @@ export class TimesheetsPage {
   private readonly destroyRef = inject(DestroyRef);
 
   /** From the address, so going back from an employee shows the same month. */
-  readonly month = input<string, string | undefined>(readMonth(undefined), {
-    transform: readMonth,
-  });
+  readonly month = input<string | null, string | undefined>(null, { transform: readMonth });
+  /** From the route. */
+  readonly currentMonth = input.required<string>();
 
   protected readonly totals = LIST_TOTALS;
-  protected readonly range = getMonthRange();
+  protected readonly shownMonth = computed(() => this.month() ?? this.currentMonth());
+  protected readonly range = computed(() => getMonthRange(this.currentMonth()));
   protected readonly exporting = signal(false);
   private readonly monthVersion = signal(0);
   // Without departments the filter has nothing to pick; the list itself still loads.
@@ -85,7 +86,7 @@ export class TimesheetsPage {
   );
 
   protected readonly monthState = toSignal(
-    toObservable(computed(() => ({ month: this.month(), version: this.monthVersion() }))).pipe(
+    toObservable(computed(() => ({ month: this.shownMonth(), version: this.monthVersion() }))).pipe(
       switchMap(({ month }) =>
         loadValue<TimesheetMonth>(
           this.api.get('/attendance/timesheet-months/{month}', { path: { month } }),
@@ -122,10 +123,10 @@ export class TimesheetsPage {
         options: this.departments,
       },
     ],
-    reloadOn: this.month,
+    reloadOn: this.shownMonth,
     load: (query: Omit<QueryParams<'/attendance/timesheets'>, 'month'>) =>
       this.api
-        .getPage('/attendance/timesheets', { query: { ...query, month: this.month() } })
+        .getPage('/attendance/timesheets', { query: { ...query, month: this.shownMonth() } })
         .pipe(map((page) => ({ ...page, items: page.items.map(toTimesheetRow) }))),
   });
 
@@ -139,7 +140,9 @@ export class TimesheetsPage {
   protected exportMonth(): void {
     this.exporting.set(true);
     this.api
-      .post('/reports/timesheet-months/{month}/export', null, { path: { month: this.month() } })
+      .post('/reports/timesheet-months/{month}/export', null, {
+        path: { month: this.shownMonth() },
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ url }) => {

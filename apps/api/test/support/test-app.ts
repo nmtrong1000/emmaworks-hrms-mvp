@@ -112,10 +112,32 @@ const ANNUAL_BALANCE_RULE = {
   ],
 };
 
+export const RATES_OF_2027 = {
+  employeeSocialRate: '8',
+  employeeHealthRate: '1.5',
+  employeeUnemploymentRate: '1',
+  employerHealthRate: '3',
+  employerUnemploymentRate: '1',
+  unionFeeRate: '2',
+  socialHealthCap: '50600000',
+  unemploymentCap: '114000000',
+  personalDeduction: '15500000',
+  dependantDeduction: '6200000',
+  taxBrackets: [
+    { upTo: '10000000', rate: '5' },
+    { upTo: '30000000', rate: '10' },
+    { upTo: '60000000', rate: '20' },
+    { upTo: '100000000', rate: '30' },
+    { upTo: null, rate: '35' },
+  ],
+  flatTaxRate: '10',
+  flatTaxThreshold: '5000000',
+};
+
 export async function clearDatabase(app: { get: INestApplication['get'] }): Promise<void> {
   const prisma = app.get(PrismaService);
   await prisma.$executeRawUnsafe(
-    'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.attendance_records, hrms.shift_assignments, hrms.employees, hrms.departments, hrms.positions, hrms.shifts, hrms.working_calendar_entries, hrms.allowance_types, hrms.company_details, hrms.contract_templates CASCADE',
+    'TRUNCATE hrms.audit_log_entries, hrms.user_accounts, hrms.profile_change_requests, hrms.employee_documents, hrms.attendance_records, hrms.shift_assignments, hrms.employees, hrms.departments, hrms.positions, hrms.shifts, hrms.working_calendar_entries, hrms.allowance_types, hrms.company_details, hrms.contract_templates, hrms.pay_period_cut_offs, hrms.payroll_rate_sets CASCADE',
   );
   // Leave types and the balance rule of annual leave are reference data of the migration: tests
   // put them back.

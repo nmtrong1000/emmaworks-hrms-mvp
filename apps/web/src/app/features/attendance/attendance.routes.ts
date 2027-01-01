@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { allowRoles, roleGuard } from '@app/core/auth/auth.guards';
 import { ROLES } from '@app/core/auth/role';
+import { resolveCurrentMonth } from './services/current-month';
 
 export const ATTENDANCE_ROUTES: Routes = [
   {
@@ -8,6 +9,7 @@ export const ATTENDANCE_ROUTES: Routes = [
     title: 'shell.menu.attendance',
     canActivate: [roleGuard],
     data: allowRoles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE),
+    resolve: { currentMonth: resolveCurrentMonth },
     loadComponent: () => import('./pages/attendance-page').then((m) => m.AttendancePage),
   },
 ];
@@ -28,6 +30,7 @@ export const TIMESHEETS_ROUTES: Routes = [
     title: 'shell.menu.timesheets',
     canActivate: [roleGuard],
     data: allowRoles(ROLES.HR, ROLES.MANAGER),
+    resolve: { currentMonth: resolveCurrentMonth },
     loadComponent: () => import('./pages/timesheets-page').then((m) => m.TimesheetsPage),
   },
   {
@@ -35,6 +38,7 @@ export const TIMESHEETS_ROUTES: Routes = [
     title: 'shell.menu.timesheets',
     canActivate: [roleGuard],
     data: allowRoles(ROLES.HR, ROLES.MANAGER),
+    resolve: { currentMonth: resolveCurrentMonth },
     loadComponent: () =>
       import('./pages/employee-timesheet-page').then((m) => m.EmployeeTimesheetPage),
   },

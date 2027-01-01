@@ -16,6 +16,9 @@ const FIELD_OF_CODE: ReadonlyMap<string, string> = new Map([
   ['CONTRACTS_PROBATION_TOO_LONG', 'endDate'],
   ['CONTRACTS_OFFICIAL_START_REQUIRED', 'officialStartDate'],
   ['CONTRACTS_APPENDIX_DATE', 'effectiveFrom'],
+  ['PAYROLL_CUT_OFF_IN_PAST', 'fromMonth'],
+  ['PAYROLL_LAST_RATE_SET', 'effectiveFrom'],
+  ['PAYROLL_BEFORE_START_DATE', 'fromMonth'],
 ]);
 
 const MESSAGE_OF_RULE: ReadonlyMap<string, string> = new Map([

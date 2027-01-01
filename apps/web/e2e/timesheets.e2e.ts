@@ -76,7 +76,7 @@ test.describe('AC-10.01 HR sees the totals of each employee of a month', () => {
       await page.getByRole('button', { name: 'Tháng trước' }).click();
 
       await expect(page).toHaveURL('/timesheets?month=2027-03');
-      await expect(page.getByText('Cả tháng: 23 ngày công')).toBeVisible();
+      await expect(page.getByText('Cả kỳ: 23 ngày công')).toBeVisible();
       await expect(getRecord(page, isMobile, 'Nguyễn Văn An')).toContainText('20 / 23');
     });
 
@@ -379,6 +379,50 @@ test.describe('AC-10.05 an employee sees their own timesheet', () => {
 
       await expect(page).toHaveURL('/');
       expect(api.calls).not.toContain('GET /attendance/timesheets');
+    });
+  });
+});
+
+test.describe('AC-16.02 the monthly timesheet covers the pay period', () => {
+  test.describe('given the cut-off day is 25 and today is 2027-03-26', () => {
+    test.beforeEach(async ({ page }) => {
+      await start(page, USERS.hr, 'HR', '2027-03-26T09:00:00+07:00');
+      api.cutOffDays = [{ id: 'cut-off', fromMonth: '2027-01', cutOffDay: 25 }];
+      Object.assign(api.timesheetMonth, { monthWorkingDays: 20 });
+      addAn();
+    });
+
+    test('when HR opens the page, then it is the period of April, the last one', async ({
+      page,
+    }) => {
+      await page.goto('/timesheets');
+
+      await expect(page.getByText('Kỳ 2027-03-26 đến 2027-04-25')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Tháng sau' })).toBeDisabled();
+    });
+
+    test('when HR opens March, then it shows 2027-02-26 to 2027-03-25 with 20 days', async ({
+      page,
+    }) => {
+      await page.goto('/timesheets?month=2027-03');
+
+      await expect(page.getByText('Kỳ 2027-02-26 đến 2027-03-25')).toBeVisible();
+      await expect(page.getByText('Cả kỳ: 20 ngày công')).toBeVisible();
+    });
+
+    test('when HR opens An without a month, then the dates of the current period show', async ({
+      page,
+    }) => {
+      await page.goto(`/timesheets/${anId}`);
+
+      await expect(page.getByText('Kỳ 2027-03-26 đến 2027-04-25')).toBeVisible();
+    });
+
+    test('when they open their own attendance, then it is the current period', async ({ page }) => {
+      await page.goto('/attendance');
+
+      await expect(page.getByRole('heading', { name: '2027-04' })).toBeVisible();
+      await expect(page.getByText('Kỳ 2027-03-26 đến 2027-04-25')).toBeVisible();
     });
   });
 });

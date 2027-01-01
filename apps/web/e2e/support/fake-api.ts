@@ -37,6 +37,40 @@ type LeaveCalendarMonth = Schemas['LeaveCalendarMonthDto'];
 type Timesheet = Schemas['TimesheetDto'];
 type TimesheetDay = Schemas['TimesheetDayDto'];
 type TimesheetMonth = Schemas['TimesheetMonthDto'];
+type PayPeriod = Schemas['PayPeriodDto'];
+type CutOffDay = Schemas['CutOffDayDto'];
+type RateSet = Schemas['RateSetDto'];
+type TaxInsurance = Schemas['EmployeeTaxInsuranceDto'];
+type SaveTaxInsurance = Schemas['SaveTaxInsuranceDto'];
+
+function addDays(date: string, days: number): string {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
+function getPeriodEnd(month: string, cutOffs: readonly Omit<CutOffDay, 'id'>[]): string {
+  const latest = cutOffs
+    .filter(({ fromMonth }) => fromMonth <= month)
+    .sort((a, b) => b.fromMonth.localeCompare(a.fromMonth))
+    .at(0);
+  const [year, number] = month.split('-').map(Number);
+  const day = latest?.cutOffDay ?? new Date(Date.UTC(year, number, 0)).getUTCDate();
+  return `${month}-${String(day).padStart(2, '0')}`;
+}
+
+function getPayPeriod(month: string, cutOffs: readonly Omit<CutOffDay, 'id'>[]): PayPeriod {
+  const before = addDays(`${month}-01`, -1).slice(0, 7);
+  return {
+    month,
+    from: addDays(getPeriodEnd(before, cutOffs), 1),
+    to: getPeriodEnd(month, cutOffs),
+  };
+}
+
+function getMonthAfter(month: string): string {
+  return addDays(`${month}-28`, 4).slice(0, 7);
+}
 
 function getCalendarMonth(month: string) {
   const [year, number] = month.split('-').map(Number);
@@ -240,7 +274,37 @@ export class FakeApi {
   readonly birthdays: LeaveCalendarMonth['birthdays'] = [];
   readonly timesheets: Timesheet[] = [];
   readonly timesheetDays: TimesheetDay[] = [];
-  readonly timesheetMonth: Omit<TimesheetMonth, 'month'> = {
+  /** The day in the browser when the test began. */
+  private browserToday = '2027-04-01';
+  cutOffDays: CutOffDay[] = [];
+  readonly rateSets: RateSet[] = [
+    {
+      id: randomUUID(),
+      effectiveFrom: '2027-01-01',
+      employeeSocialRate: '8',
+      employeeHealthRate: '1.5',
+      employeeUnemploymentRate: '1',
+      employerSocialRate: '17.5',
+      employerHealthRate: '3',
+      employerUnemploymentRate: '1',
+      unionFeeRate: '2',
+      socialHealthCap: '50600000',
+      unemploymentCap: '114000000',
+      personalDeduction: '15500000',
+      dependantDeduction: '6200000',
+      taxBrackets: [
+        { upTo: '10000000', rate: '5' },
+        { upTo: '30000000', rate: '10' },
+        { upTo: null, rate: '20' },
+      ],
+      flatTaxRate: '10',
+      flatTaxThreshold: '5000000',
+      firstPeriod: { month: '2027-01', from: '2027-01-01', to: '2027-01-31' },
+    },
+  ];
+  /** By employee id; one without a contract and without entries when missing. */
+  readonly taxInsurance = new Map<string, TaxInsurance>();
+  readonly timesheetMonth: Omit<TimesheetMonth, 'month' | 'from' | 'to'> = {
     countedTo: '2027-03-31',
     provisional: false,
     monthWorkingDays: 23,
@@ -405,8 +469,20 @@ export class FakeApi {
     return document;
   }
 
-  addAllowanceType(name: string, active = true): AllowanceType {
-    const type = { id: randomUUID(), name, active };
+  addAllowanceType(
+    name: string,
+    active = true,
+    marks: Partial<Pick<AllowanceType, 'taxable' | 'taxFreeLimit' | 'inInsuranceSalary'>> = {},
+  ): AllowanceType {
+    const type = {
+      id: randomUUID(),
+      name,
+      active,
+      taxable: true,
+      taxFreeLimit: null,
+      inInsuranceSalary: false,
+      ...marks,
+    };
     this.allowanceTypes.push(type);
     return type;
   }
@@ -703,17 +779,20 @@ export class FakeApi {
       return page(route, this.allowanceTypes);
     }
     const name = String(body['name']);
-    if (action === undefined && this.allowanceTypes.some((item) => item.name === name)) {
+    if (
+      action === undefined &&
+      this.allowanceTypes.some((item) => item.id !== id && item.name === name)
+    ) {
       return fail(route, 409, 'CONFLICT');
     }
     if (id === undefined) {
-      return ok(route, this.addAllowanceType(name), 201);
+      return ok(route, this.addAllowanceType(name, true, body), 201);
     }
     const type = this.allowanceTypes.find((item) => item.id === id);
     if (type === undefined) {
       return fail(route, 404, 'NOT_FOUND');
     }
-    Object.assign(type, action === undefined ? { name } : { active: action === 'activate' });
+    Object.assign(type, action === undefined ? body : { active: action === 'activate' });
     return ok(route, type);
   }
 
@@ -755,6 +834,7 @@ export class FakeApi {
     changes: Partial<Record<ProfileChangeField, string | null>>,
     documents: ChangeRequest['documents'] = [],
     contractChange: ChangeRequest['contractChange'] = null,
+    taxInsuranceChange: SaveTaxInsurance | null = null,
   ): ChangeRequest {
     const request: ChangeRequest = {
       id: randomUUID(),
@@ -769,6 +849,14 @@ export class FakeApi {
       })),
       documents,
       contractChange,
+      taxInsuranceChange:
+        taxInsuranceChange === null
+          ? null
+          : {
+              ...taxInsuranceChange,
+              currentDependants: this.getTaxInsurance(employee.id).dependants,
+              currentInsuranceSalary: this.getTaxInsurance(employee.id).enteredInsuranceSalary,
+            },
       rejectionReason: null,
       createdAt: new Date().toISOString(),
       decidedAt: null,
@@ -796,6 +884,7 @@ export class FakeApi {
       addDocuments = [],
       deleteDocumentIds = [],
       contractChange,
+      taxInsuranceChange,
       priorDefiniteTerms,
       ...fields
     } = body as Schemas['CreateProfileChangeRequestDto'];
@@ -829,6 +918,7 @@ export class FakeApi {
           })),
       ],
       contractChange === undefined ? null : this.toContractChange(contractChange),
+      taxInsuranceChange,
     );
   }
 
@@ -860,7 +950,7 @@ export class FakeApi {
 
   addTimesheet(employee: Employee, fields: Partial<Timesheet> = {}): Timesheet {
     const timesheet: Timesheet = {
-      month: '2027-03',
+      ...getPayPeriod('2027-03', this.cutOffDays),
       countedTo: this.timesheetMonth.countedTo,
       provisional: this.timesheetMonth.provisional,
       monthWorkingDays: this.timesheetMonth.monthWorkingDays,
@@ -888,6 +978,9 @@ export class FakeApi {
   }
 
   async install(page: Page): Promise<void> {
+    this.browserToday = await page.evaluate(() =>
+      new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date()),
+    );
     await page.route(`${API}/**`, (route) => this.handle(route));
     await page.route(`${S3}/**`, (route) => this.handleS3(route));
   }
@@ -950,6 +1043,8 @@ export class FakeApi {
         return this.handleAdministration(route, method, url, rest, body);
       case 'attendance':
         return this.handleAttendance(route, method, url, rest, body);
+      case 'payroll':
+        return this.handlePayroll(route, method, rest, body);
       case 'leave':
         return this.handleLeave(route, method, url, rest, body);
       case 'reports':
@@ -1033,7 +1128,7 @@ export class FakeApi {
         // timesheets/:employeeId/:month
         if (parts.length === 3) {
           return ok(route, {
-            timesheet: { ...this.findTimesheet(id), month: action },
+            timesheet: { ...this.findTimesheet(id), ...getPayPeriod(action, this.cutOffDays) },
             canCorrect: this.canEdit(id),
             days: this.timesheetDays,
           });
@@ -1044,6 +1139,128 @@ export class FakeApi {
       default:
         return fail(route, 404, 'NOT_FOUND');
     }
+  }
+
+  getTaxInsurance(employeeId: string): TaxInsurance {
+    return (
+      this.taxInsurance.get(employeeId) ?? {
+        dependants: 0,
+        insuranceSalary: null,
+        enteredInsuranceSalary: null,
+        contractInsuranceSalary: null,
+        entries: [],
+        firstMonth: '2027-01',
+        canEdit: true,
+      }
+    );
+  }
+
+  private saveTaxInsurance(employeeId: string, change: SaveTaxInsurance): void {
+    const before = this.getTaxInsurance(employeeId);
+    this.taxInsurance.set(employeeId, {
+      ...before,
+      dependants: change.dependants,
+      enteredInsuranceSalary: change.insuranceSalary,
+      insuranceSalary: change.insuranceSalary ?? before.contractInsuranceSalary,
+      entries: [
+        change,
+        ...before.entries.filter(({ fromMonth }) => fromMonth !== change.fromMonth),
+      ],
+    });
+  }
+
+  private getCurrentPeriod(): PayPeriod {
+    const period = getPayPeriod(this.browserToday.slice(0, 7), this.cutOffDays);
+    return this.browserToday <= period.to
+      ? period
+      : getPayPeriod(getMonthAfter(period.month), this.cutOffDays);
+  }
+
+  private handlePayroll(
+    route: Route,
+    method: string,
+    [resource, id]: string[],
+    body: Record<string, unknown>,
+  ): Promise<void> {
+    switch (resource) {
+      case 'pay-periods':
+        return ok(route, this.getCurrentPeriod());
+      case 'cut-off-days':
+        return this.handleCutOffDays(route, method, id, body as Schemas['SaveCutOffDayDto']);
+      case 'rate-sets':
+        return this.handleRateSets(route, method, id, body as Schemas['SaveRateSetDto']);
+      case 'tax-insurance':
+        if (method === 'PATCH') {
+          this.saveTaxInsurance(id, body as SaveTaxInsurance);
+        }
+        return ok(route, { ...this.getTaxInsurance(id), canEdit: this.canEdit(id) });
+      default:
+        return fail(route, 404, 'NOT_FOUND');
+    }
+  }
+
+  private handleCutOffDays(
+    route: Route,
+    method: string,
+    action: string | undefined,
+    change: Schemas['SaveCutOffDayDto'],
+  ): Promise<void> {
+    if (method === 'GET') {
+      return page(route, this.cutOffDays);
+    }
+    const kept = this.cutOffDays.filter(({ fromMonth }) => fromMonth < change.fromMonth);
+    const saved: CutOffDay = { id: randomUUID(), ...change };
+    if (action !== 'preview') {
+      this.cutOffDays = [saved, ...kept];
+      return ok(route, saved, 201);
+    }
+    const firstPeriod = getPayPeriod(change.fromMonth, [saved, ...kept]);
+    const usual = getPayPeriod(change.fromMonth, [{ ...change, fromMonth: '2000-01' }]);
+    return ok(route, {
+      firstPeriod,
+      nextPeriod: getPayPeriod(getMonthAfter(change.fromMonth), [saved, ...kept]),
+      firstPeriodLength:
+        firstPeriod.from === usual.from
+          ? 'SAME'
+          : firstPeriod.from > usual.from
+            ? 'SHORTER'
+            : 'LONGER',
+    });
+  }
+
+  private handleRateSets(
+    route: Route,
+    method: string,
+    id: string | undefined,
+    values: Schemas['SaveRateSetDto'],
+  ): Promise<void> {
+    if (method === 'GET') {
+      return page(route, this.rateSets);
+    }
+    const index = this.rateSets.findIndex((item) => item.id === id);
+    if (method === 'DELETE') {
+      if (index === this.rateSets.length - 1) {
+        return fail(route, 422, 'PAYROLL_LAST_RATE_SET');
+      }
+      this.rateSets.splice(index, 1);
+      return route.fulfill({ status: 204, headers: CORS });
+    }
+    if (
+      this.rateSets.some((item) => item.id !== id && item.effectiveFrom === values.effectiveFrom)
+    ) {
+      return fail(route, 409, 'CONFLICT');
+    }
+    const saved: RateSet = {
+      id: id ?? randomUUID(),
+      ...values,
+      firstPeriod: getPayPeriod(values.effectiveFrom.slice(0, 7), this.cutOffDays),
+    };
+    if (index === -1) {
+      this.rateSets.unshift(saved);
+    } else {
+      this.rateSets[index] = saved;
+    }
+    return ok(route, saved, index === -1 ? 201 : 200);
   }
 
   private handleLeave(
@@ -1361,11 +1578,20 @@ export class FakeApi {
     if (resource === 'leave-requests') {
       return this.handleLeaveRequests(route, method, url, id, action, body, own);
     }
+    if (resource === 'tax-insurance') {
+      return ok(route, { ...this.getTaxInsurance(own.id), canEdit: false });
+    }
     if (resource === 'timesheets') {
-      return ok(route, { ...this.findTimesheet(own.id), month: id });
+      return ok(route, {
+        ...this.findTimesheet(own.id),
+        ...getPayPeriod(id ?? '', this.cutOffDays),
+      });
     }
     if (resource === 'attendance-months') {
-      return ok(route, { month: id, days: this.today === null ? [] : [this.today] });
+      return ok(route, {
+        ...getPayPeriod(id ?? '', this.cutOffDays),
+        days: this.today === null ? [] : [this.today],
+      });
     }
     if (resource === 'document-uploads') {
       return this.createUpload(route, body);
@@ -1428,7 +1654,7 @@ export class FakeApi {
 
   private handleTimesheetMonth(route: Route, method: string, month: string): Promise<void> {
     if (method === 'GET') {
-      return ok(route, { ...this.timesheetMonth, month });
+      return ok(route, { ...this.timesheetMonth, ...getPayPeriod(month, this.cutOffDays) });
     }
     if (!this.timesheetMonth.canExport) {
       return fail(route, 422, 'ATTENDANCE_TIMESHEET_NOT_READY');
@@ -1665,6 +1891,10 @@ export class FakeApi {
         if (employee !== undefined) {
           Object.assign(employee, { [change.field]: change.proposedValue });
         }
+      }
+      if (request.taxInsuranceChange !== null) {
+        const { fromMonth, dependants, insuranceSalary } = request.taxInsuranceChange;
+        this.saveTaxInsurance(request.employeeId, { fromMonth, dependants, insuranceSalary });
       }
     } else {
       request.status = 'REJECTED';

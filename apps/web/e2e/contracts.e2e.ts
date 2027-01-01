@@ -194,7 +194,7 @@ test.describe('AC-14.02 Admin keeps the allowance types', () => {
     });
 
     test('when Admin renames it, then the new name is listed', async ({ page, isMobile }) => {
-      await page.getByRole('button', { name: 'Đổi tên: Xăng xe' }).click();
+      await page.getByRole('button', { name: 'Sửa: Xăng xe' }).click();
       await page.getByRole('dialog').getByRole('textbox', { name: 'Tên' }).fill('Đi lại');
       await page.getByRole('button', { name: 'Lưu' }).click();
 

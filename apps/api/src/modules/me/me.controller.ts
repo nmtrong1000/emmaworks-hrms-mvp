@@ -74,6 +74,8 @@ import {
   SignedCopyDownloadLinkDto,
 } from '@api/modules/contracts/dto/contract.dto';
 import { LeaveRequestService } from '@api/modules/leave/leave-request.service';
+import { EmployeeTaxInsuranceDto } from '@api/modules/payroll/dto/tax-insurance.dto';
+import { TaxInsuranceQueries } from '@api/modules/payroll/tax-insurance.queries';
 import { MeDto } from './dto/me.dto';
 import { EmployeesQueries } from '@api/modules/employees/employees.queries';
 import { EmployeeDocumentQueries } from '@api/modules/employees/employee-document.queries';
@@ -106,6 +108,7 @@ export class MeController {
     private readonly leaveRequestQueries: LeaveRequestQueries,
     private readonly entitlementQueries: EntitlementQueries,
     private readonly contractQueries: ContractQueries,
+    private readonly taxInsuranceQueries: TaxInsuranceQueries,
   ) {}
 
   @Get()
@@ -376,6 +379,14 @@ export class MeController {
     @LoggedInUser() user: CurrentUser,
   ): Promise<TimesheetDto> {
     return this.timesheetQueries.getOwn(user, params.month);
+  }
+
+  @Get('tax-insurance')
+  @Roles(ROLES.HR, ROLES.MANAGER, ROLES.EMPLOYEE)
+  @ApiOperation({ summary: 'Get your dependants and insurance salary' })
+  @ApiOkEnvelope(EmployeeTaxInsuranceDto)
+  getOwnTaxInsurance(@LoggedInUser() user: CurrentUser): Promise<EmployeeTaxInsuranceDto> {
+    return this.taxInsuranceQueries.getOwn(user);
   }
 
   @Get('leave-balance')

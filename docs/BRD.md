@@ -1,7 +1,7 @@
 ---
-version: 19
+version: 20
 status: active
-date: 2026-12-30
+date: 2026-12-31
 ---
 
 # Emmaworks — Business Requirements (BRD)
@@ -73,7 +73,7 @@ Rules:
 | **Administration** | — (supports the other five) | Roles need accounts; Attendance needs working days to find absences; Leave needs public holidays to count days; sensitive HR data needs an audit log |
 
 ### 4.1 Employees
-- Employee profile: personal info, contact, gender (male or female, as on the national ID), national ID with its issue date and issue place, place of birth registration and place of residence as on the national ID, degrees, department, position, shift, start date, status (active / resigned), last working day.
+- Employee profile: personal info, contact, gender (male or female, as on the national ID), national ID with its issue date and issue place, place of birth registration and place of residence as on the national ID, degrees, department, position, shift, start date, status (active / resigned), last working day, number of dependants and insurance salary (5.9).
 - **Degrees:** an employee can have several, each with its name, school and graduation year. HR edits them; the employee sees their own and asks to change them through a profile change request.
 - **Scan from file:** HR fills the employee form from the national ID card or a degree instead of typing each field (5.10).
 - Departments and positions, set by Admin.
@@ -175,7 +175,7 @@ Rules:
 - **Absence:** a working day with no check-in and no approved leave. With an approved half-day leave, only the other half counts as worked or absent.
 - **Leave and check-in:** a day with approved full-day leave and a check-in counts as leave, not as worked, and the timesheet flags it. HR cancels the leave if the employee really worked.
 - **Rest days and public holidays:** work on them counts only as overtime, never as a day worked.
-- **Monthly timesheet:** the employee's working days run from their start date to their last working day. It covers the pay period (5.9), not the calendar month. The current period counts up to yesterday and is marked provisional. A timesheet is not locked: later corrections change it, but not a locked payroll.
+- **Monthly timesheet:** the employee's working days run from their start date to their last working day. It covers the pay period (5.9), not the calendar month. The employee's own daily list covers the same period. The current period counts up to yesterday and is marked provisional. A timesheet is not locked: later corrections change it, but not a locked payroll.
 - Every correction keeps the original values, who corrected it and the note (audit log).
 
 ### 5.3 Overtime
@@ -268,22 +268,24 @@ Rules:
 - **After the end date:** the system never changes the contract type on its own, even though the law does after 30 days of work without a new contract (Art. 20).
 
 ### 5.9 Payroll
-- **Pay period:** HR sets the cut-off day; the end of the month is the default. Cut-off day 25 means the 26th of last month to the 25th of this month.
+- **Pay period:** HR sets the cut-off day; the end of the month is the default. Cut-off day 25 means the 26th of last month to the 25th of this month. The cut-off day is 1 to 28 or the end of the month.
+- **Change of the cut-off day:** it applies from the current period or a later one; earlier periods keep their dates. The first period after the change starts the day after the one before it ends, so it can be shorter or longer than a month. HR sees its dates before saving. For example, from the end of the month to day 25 from April 2027: April is 1 to 25 April, May is 26 April to 25 May.
 - **Who is paid:** every employee with a contract in effect during the period. HR sees a list of the active employees without one.
 - **Standard days:** the working days of the period, plus the public holidays on a Monday to Friday.
 - **Paid days:** days worked, public holidays on a Monday to Friday, and leave of a type marked as paid, sick leave included. A type marked as unpaid is not paid.
 - **Gross pay:** contract salary × paid days / standard days, plus allowances, overtime pay, night pay and added items.
 - **Salary change inside a period:** the old salary pays the days before the change and the new salary the days from it.
-- **Allowances:** always paid in full, also with unpaid leave or when the employee joins or leaves inside the period. Admin marks each allowance type as taxable or tax-free, with its tax-free limit if any, and as part of the insurance salary or not.
+- **Allowances:** always paid in full, also with unpaid leave or when the employee joins or leaves inside the period. Admin marks each allowance type as taxable or tax-free, with its tax-free limit if any (the part above it is taxable), and as part of the insurance salary or not.
 - **Overtime pay:** counted OT (5.3) at 150% on weekdays, 200% on rest days and 300% on public holidays (Labour Code 2019, Art. 98). Hourly pay is the contract salary / standard days / 8 hours.
 - **Night pay:** hours worked between 22:00 and 06:00 get 30% more; overtime in those hours gets a further 20% of the daytime rate (Art. 98).
 - **Added items and other deductions:** HR enters them for an employee in a period, with a name and an amount: for example a bonus, a 13th-month salary, unused annual leave or a salary advance. HR marks an added item as taxable or tax-free.
-- **Insurance:** the employee pays social, health and unemployment insurance (8%, 1.5% and 1%) on the insurance salary, each up to its legal cap. The insurance salary is the contract salary plus the allowances marked as part of it; HR can enter another amount for an employee.
+- **Insurance:** the employee pays social, health and unemployment insurance (8%, 1.5% and 1%) on the insurance salary, each up to its legal cap. The insurance salary is the contract salary plus the allowances marked as part of it; HR can enter another amount for an employee, which stays when the contract changes.
 - **No insurance:** an employee on a probation contract, or without pay for 14 or more working days in the period, pays none (Social Insurance Law 2024, Art. 33).
 - **Personal income tax:** the progressive scale on taxable pay after insurance, the personal deduction and the deduction for each dependant. HR enters the number of dependants of each employee. A probation contract under 3 months pays a flat 10% instead, without deductions, when the payment reaches the legal threshold. Overtime pay and night pay within the legal hours are tax-free (Personal Income Tax Law 2025, Art. 4).
 - **Net pay:** gross pay minus insurance, personal income tax and other deductions.
 - **Employer's share:** the payroll report also shows the employer's insurance and the union fee.
-- **Rates and limits:** insurance rates and caps, the union fee, tax brackets, the flat rate and its threshold, and the deductions change with the law. HR sets them with the date they apply from; they are not fixed in code.
+- **Rates and limits:** insurance rates and caps, the union fee, tax brackets, the flat rate and its threshold, and the deductions change with the law. HR sets them with the date they apply from; they are not fixed in code. A period uses those in force on its last day.
+- **Dependants and insurance salary of an employee:** HR picks the first period a change applies to, a past one included; it counts for that whole period. The employee sees both but cannot change them.
 - **Fixing a result:** HR corrects the source (attendance, leave, contract, settings) and calculates again, or enters an added item or a deduction. Nobody types over a calculated amount.
 - **Lock:** HR locks a period after it ends. The system refuses while a day of the period has a pending correction, overtime or leave request, or a missing check-out, and lists them.
 - **Reopen:** HR can reopen a locked period to fix an error and lock it again. The audit log records it, and the corrected payslips are sent again.
@@ -322,6 +324,12 @@ Rules:
 - Inform employees how their personal data is processed, including that the AI assistant's answers pass through the AI app they connect.
 
 ## Changelog
+
+### Version 20 — 2026-12-31
+
+- **Pay period:** the allowed cut-off days, and the first period after a change. Reason: no day is missed or paid twice.
+- **Rates and limits:** a period uses those in force on its last day.
+- **Dependants and insurance salary:** each change applies from a period HR picks. The employee sees their own.
 
 ### Version 19 — 2026-12-30
 

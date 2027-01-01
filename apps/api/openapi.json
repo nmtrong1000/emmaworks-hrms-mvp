@@ -3556,7 +3556,7 @@
     },
     "/contracts/allowance-types/{id}": {
       "patch": {
-        "operationId": "ContractsController_renameAllowanceType",
+        "operationId": "ContractsController_updateAllowanceType",
         "parameters": [
           {
             "name": "id",
@@ -3616,7 +3616,7 @@
             "bearer": []
           }
         ],
-        "summary": "Rename an allowance type",
+        "summary": "Change the name and the tax and insurance marks of an allowance type",
         "tags": [
           "contracts"
         ]
@@ -5246,6 +5246,621 @@
         "summary": "Delete a wrong signed copy of an appendix, which unlocks it",
         "tags": [
           "contracts"
+        ]
+      }
+    },
+    "/payroll/pay-periods/current": {
+      "get": {
+        "operationId": "PayrollController_getCurrentPeriod",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PayPeriodDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the pay period of today",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/payroll/cut-off-days": {
+      "get": {
+        "operationId": "PayrollController_listCutOffDays",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fromMonth",
+                "-fromMonth"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CutOffDayDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the cut-off days with the first period of each, newest first",
+        "tags": [
+          "payroll"
+        ]
+      },
+      "post": {
+        "operationId": "PayrollController_saveCutOffDay",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCutOffDayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CutOffDayDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the cut-off day from a period on, in place of later changes",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/payroll/cut-off-days/preview": {
+      "post": {
+        "operationId": "PayrollController_previewCutOffDay",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCutOffDayDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CutOffPreviewDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the first two periods of a cut-off day before saving it",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/payroll/rate-sets": {
+      "get": {
+        "operationId": "PayrollController_listRateSets",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "A field, `-` first for descending.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "effectiveFrom",
+                "-effectiveFrom"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RateSetDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the sets of legal rates and limits, newest first",
+        "tags": [
+          "payroll"
+        ]
+      },
+      "post": {
+        "operationId": "PayrollController_createRateSet",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRateSetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RateSetDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a set of rates and limits from a day on",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/payroll/rate-sets/{id}": {
+      "patch": {
+        "operationId": "PayrollController_updateRateSet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRateSetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RateSetDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a set of rates and limits",
+        "tags": [
+          "payroll"
+        ]
+      },
+      "delete": {
+        "operationId": "PayrollController_deleteRateSet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a set of rates and limits, except the earliest",
+        "tags": [
+          "payroll"
+        ]
+      }
+    },
+    "/payroll/tax-insurance/{employeeId}": {
+      "get": {
+        "operationId": "PayrollController_getTaxInsurance",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EmployeeTaxInsuranceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the dependants and insurance salary of an employee",
+        "tags": [
+          "payroll"
+        ]
+      },
+      "patch": {
+        "operationId": "PayrollController_saveTaxInsurance",
+        "parameters": [
+          {
+            "name": "employeeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveTaxInsuranceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EmployeeTaxInsuranceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the dependants and insurance salary of an employee from a period",
+        "tags": [
+          "payroll"
         ]
       }
     },
@@ -9113,6 +9728,55 @@
         ]
       }
     },
+    "/me/tax-insurance": {
+      "get": {
+        "operationId": "MeController_getOwnTaxInsurance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EmployeeTaxInsuranceDto"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get your dependants and insurance salary",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/me/leave-balance": {
       "get": {
         "operationId": "MeController_getOwnBalance",
@@ -10313,7 +10977,10 @@
           "CONTRACT",
           "CONTRACT_APPENDIX",
           "COMPANY_DETAILS",
-          "CONTRACT_TEMPLATE"
+          "CONTRACT_TEMPLATE",
+          "PAY_PERIOD_CUT_OFF",
+          "PAYROLL_RATE_SET",
+          "EMPLOYEE_TAX_INSURANCE"
         ]
       },
       "AuditChangeDto": {
@@ -10794,6 +11461,46 @@
           "signedCopy"
         ]
       },
+      "ProposedTaxInsuranceDto": {
+        "type": "object",
+        "properties": {
+          "fromMonth": {
+            "type": "string",
+            "example": "2027-04",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "The first pay period it applies to; a past one is allowed."
+          },
+          "dependants": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "insuranceSalary": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "example": "20000000",
+            "description": "VND per month; null takes it from the contract."
+          },
+          "currentDependants": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null when the request is no longer pending."
+          },
+          "currentInsuranceSalary": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null: taken from the contract, or the request is no longer pending."
+          }
+        },
+        "required": [
+          "fromMonth",
+          "dependants",
+          "insuranceSalary",
+          "currentDependants",
+          "currentInsuranceSalary"
+        ]
+      },
       "ProfileChangeRequestDto": {
         "type": "object",
         "properties": {
@@ -10839,6 +11546,15 @@
               }
             ]
           },
+          "taxInsuranceChange": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProposedTaxInsuranceDto"
+              }
+            ]
+          },
           "rejectionReason": {
             "type": "string",
             "nullable": true
@@ -10870,6 +11586,7 @@
           "changes",
           "documents",
           "contractChange",
+          "taxInsuranceChange",
           "rejectionReason",
           "createdAt",
           "decidedAt",
@@ -11624,12 +12341,26 @@
           "active": {
             "type": "boolean",
             "description": "False: it stays on old contracts and is not offered on new ones."
+          },
+          "taxable": {
+            "type": "boolean"
+          },
+          "taxFreeLimit": {
+            "type": "string",
+            "nullable": true,
+            "description": "VND per month."
+          },
+          "inInsuranceSalary": {
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "name",
-          "active"
+          "active",
+          "taxable",
+          "taxFreeLimit",
+          "inInsuranceSalary"
         ]
       },
       "SaveAllowanceTypeDto": {
@@ -11639,10 +12370,28 @@
             "type": "string",
             "maxLength": 100,
             "example": "Ăn trưa"
+          },
+          "taxable": {
+            "type": "boolean",
+            "description": "False: tax-free, up to `taxFreeLimit`."
+          },
+          "taxFreeLimit": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "example": "730000",
+            "description": "VND per month; null is no limit, and always null when taxable."
+          },
+          "inInsuranceSalary": {
+            "type": "boolean",
+            "description": "Counts towards the insurance salary."
           }
         },
         "required": [
-          "name"
+          "name",
+          "taxable",
+          "taxFreeLimit",
+          "inInsuranceSalary"
         ]
       },
       "ContractTemplateKind": {
@@ -12404,6 +13153,471 @@
           "otherTerms"
         ]
       },
+      "PayPeriodDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2027-03",
+            "description": "The month that names the period."
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-02-26"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-03-25"
+          }
+        },
+        "required": [
+          "month",
+          "from",
+          "to"
+        ]
+      },
+      "CutOffDayDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromMonth": {
+            "type": "string",
+            "example": "2027-04"
+          },
+          "cutOffDay": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null is the end of the month."
+          }
+        },
+        "required": [
+          "id",
+          "fromMonth",
+          "cutOffDay"
+        ]
+      },
+      "PeriodLength": {
+        "type": "string",
+        "enum": [
+          "SHORTER",
+          "SAME",
+          "LONGER"
+        ],
+        "description": "The first period next to a usual one with this cut-off day."
+      },
+      "CutOffPreviewDto": {
+        "type": "object",
+        "properties": {
+          "firstPeriod": {
+            "$ref": "#/components/schemas/PayPeriodDto"
+          },
+          "nextPeriod": {
+            "$ref": "#/components/schemas/PayPeriodDto"
+          },
+          "firstPeriodLength": {
+            "description": "The first period next to a usual one with this cut-off day.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PeriodLength"
+              }
+            ]
+          }
+        },
+        "required": [
+          "firstPeriod",
+          "nextPeriod",
+          "firstPeriodLength"
+        ]
+      },
+      "SaveCutOffDayDto": {
+        "type": "object",
+        "properties": {
+          "fromMonth": {
+            "type": "string",
+            "example": "2027-04",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "The first pay period it applies to: the current one or a later one."
+          },
+          "cutOffDay": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 28,
+            "description": "Null is the end of the month."
+          }
+        },
+        "required": [
+          "fromMonth",
+          "cutOffDay"
+        ]
+      },
+      "TaxBracketDto": {
+        "type": "object",
+        "properties": {
+          "upTo": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "10000000",
+            "description": "Highest taxable pay of the bracket; null for the last one."
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Tax on the part of the pay in this bracket."
+          }
+        },
+        "required": [
+          "upTo",
+          "rate"
+        ]
+      },
+      "RateSetDto": {
+        "type": "object",
+        "properties": {
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-07-01"
+          },
+          "employeeSocialRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Social insurance the employee pays."
+          },
+          "employeeHealthRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Health insurance the employee pays."
+          },
+          "employeeUnemploymentRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Unemployment insurance the employee pays."
+          },
+          "employerSocialRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Social insurance the company pays."
+          },
+          "employerHealthRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Health insurance the company pays."
+          },
+          "employerUnemploymentRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Unemployment insurance the company pays."
+          },
+          "unionFeeRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Union fee the company pays."
+          },
+          "socialHealthCap": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Highest insurance salary for social and health insurance."
+          },
+          "unemploymentCap": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Highest insurance salary for unemployment insurance."
+          },
+          "personalDeduction": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Taken off taxable pay for the employee."
+          },
+          "dependantDeduction": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Taken off taxable pay for each dependant."
+          },
+          "taxBrackets": {
+            "maxItems": 10,
+            "description": "Lowest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxBracketDto"
+            }
+          },
+          "flatTaxRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Flat tax of a probation contract under 3 months."
+          },
+          "flatTaxThreshold": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Lowest payment the flat tax applies to."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstPeriod": {
+            "nullable": true,
+            "description": "The first pay period that uses it; null when a later set replaces it before.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PayPeriodDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "effectiveFrom",
+          "employeeSocialRate",
+          "employeeHealthRate",
+          "employeeUnemploymentRate",
+          "employerSocialRate",
+          "employerHealthRate",
+          "employerUnemploymentRate",
+          "unionFeeRate",
+          "socialHealthCap",
+          "unemploymentCap",
+          "personalDeduction",
+          "dependantDeduction",
+          "taxBrackets",
+          "flatTaxRate",
+          "flatTaxThreshold",
+          "id",
+          "firstPeriod"
+        ]
+      },
+      "SaveRateSetDto": {
+        "type": "object",
+        "properties": {
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-07-01"
+          },
+          "employeeSocialRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Social insurance the employee pays."
+          },
+          "employeeHealthRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Health insurance the employee pays."
+          },
+          "employeeUnemploymentRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Unemployment insurance the employee pays."
+          },
+          "employerSocialRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Social insurance the company pays."
+          },
+          "employerHealthRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Health insurance the company pays."
+          },
+          "employerUnemploymentRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Unemployment insurance the company pays."
+          },
+          "unionFeeRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Union fee the company pays."
+          },
+          "socialHealthCap": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Highest insurance salary for social and health insurance."
+          },
+          "unemploymentCap": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Highest insurance salary for unemployment insurance."
+          },
+          "personalDeduction": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Taken off taxable pay for the employee."
+          },
+          "dependantDeduction": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Taken off taxable pay for each dependant."
+          },
+          "taxBrackets": {
+            "maxItems": 10,
+            "description": "Lowest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxBracketDto"
+            }
+          },
+          "flatTaxRate": {
+            "type": "string",
+            "pattern": "^(100|[1-9]?[0-9](\\.[0-9]{1,2})?)$",
+            "example": "1.5",
+            "description": "Percent. Flat tax of a probation contract under 3 months."
+          },
+          "flatTaxThreshold": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,11})$",
+            "example": "15500000",
+            "description": "VND per month. Lowest payment the flat tax applies to."
+          }
+        },
+        "required": [
+          "effectiveFrom",
+          "employeeSocialRate",
+          "employeeHealthRate",
+          "employeeUnemploymentRate",
+          "employerSocialRate",
+          "employerHealthRate",
+          "employerUnemploymentRate",
+          "unionFeeRate",
+          "socialHealthCap",
+          "unemploymentCap",
+          "personalDeduction",
+          "dependantDeduction",
+          "taxBrackets",
+          "flatTaxRate",
+          "flatTaxThreshold"
+        ]
+      },
+      "TaxInsuranceEntryDto": {
+        "type": "object",
+        "properties": {
+          "fromMonth": {
+            "type": "string",
+            "example": "2027-04"
+          },
+          "dependants": {
+            "type": "number"
+          },
+          "insuranceSalary": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null: taken from the contract."
+          }
+        },
+        "required": [
+          "fromMonth",
+          "dependants",
+          "insuranceSalary"
+        ]
+      },
+      "EmployeeTaxInsuranceDto": {
+        "type": "object",
+        "properties": {
+          "dependants": {
+            "type": "number",
+            "description": "Of the current pay period."
+          },
+          "insuranceSalary": {
+            "type": "string",
+            "nullable": true,
+            "description": "The one that counts: entered by HR, or of the contract; null without either."
+          },
+          "enteredInsuranceSalary": {
+            "type": "string",
+            "nullable": true
+          },
+          "contractInsuranceSalary": {
+            "type": "string",
+            "nullable": true,
+            "description": "Contract salary and the allowances marked for insurance, today."
+          },
+          "entries": {
+            "description": "Newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxInsuranceEntryDto"
+            }
+          },
+          "firstMonth": {
+            "type": "string",
+            "example": "2027-03",
+            "description": "The pay period the employee started in: no entry may be earlier."
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "False for your own and for a role above yours."
+          }
+        },
+        "required": [
+          "dependants",
+          "insuranceSalary",
+          "enteredInsuranceSalary",
+          "contractInsuranceSalary",
+          "entries",
+          "firstMonth",
+          "canEdit"
+        ]
+      },
+      "SaveTaxInsuranceDto": {
+        "type": "object",
+        "properties": {
+          "fromMonth": {
+            "type": "string",
+            "example": "2027-04",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "The first pay period it applies to; a past one is allowed."
+          },
+          "dependants": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "insuranceSalary": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9][0-9]{0,11}$",
+            "example": "20000000",
+            "description": "VND per month; null takes it from the contract."
+          }
+        },
+        "required": [
+          "fromMonth",
+          "dependants",
+          "insuranceSalary"
+        ]
+      },
       "CalendarDayType": {
         "type": "string",
         "enum": [
@@ -12849,20 +14063,30 @@
             "type": "string",
             "example": "2027-03"
           },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the pay period."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the pay period."
+          },
           "countedTo": {
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "The last day counted; null on the first day of the current month."
+            "description": "The last day counted; null on the first day of the current period."
           },
           "provisional": {
             "type": "boolean",
-            "description": "True for the current month, which counts up to yesterday."
+            "description": "True for the current period, which counts up to yesterday."
           },
           "monthWorkingDays": {
             "type": "number",
             "example": 23,
-            "description": "Working days of the whole month."
+            "description": "Working days of the whole period."
           },
           "employeeId": {
             "type": "string",
@@ -12939,6 +14163,8 @@
         },
         "required": [
           "month",
+          "from",
+          "to",
           "countedTo",
           "provisional",
           "monthWorkingDays",
@@ -12989,20 +14215,30 @@
             "type": "string",
             "example": "2027-03"
           },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the pay period."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the pay period."
+          },
           "countedTo": {
             "type": "string",
             "format": "date",
             "nullable": true,
-            "description": "The last day counted; null on the first day of the current month."
+            "description": "The last day counted; null on the first day of the current period."
           },
           "provisional": {
             "type": "boolean",
-            "description": "True for the current month, which counts up to yesterday."
+            "description": "True for the current period, which counts up to yesterday."
           },
           "monthWorkingDays": {
             "type": "number",
             "example": 23,
-            "description": "Working days of the whole month."
+            "description": "Working days of the whole period."
           },
           "pendingCorrections": {
             "type": "number",
@@ -13029,6 +14265,8 @@
         },
         "required": [
           "month",
+          "from",
+          "to",
           "countedTo",
           "provisional",
           "monthWorkingDays",
@@ -14240,6 +15478,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ContractChangeInputDto"
+              }
+            ]
+          },
+          "taxInsuranceChange": {
+            "description": "Your own dependants and insurance salary. HR and Managers only.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveTaxInsuranceDto"
               }
             ]
           }

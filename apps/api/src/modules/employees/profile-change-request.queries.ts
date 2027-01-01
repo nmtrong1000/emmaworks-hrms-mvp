@@ -26,6 +26,7 @@ import {
   getProposedSignedCopy,
   readContractChange,
 } from '@api/modules/employees/helpers/contract-change';
+import type { ProposedTaxInsuranceDto } from '@api/modules/payroll/dto/tax-insurance.dto';
 import type { DownloadLinkDto } from './dto/employee-document.dto';
 import type {
   ListProfileChangeRequestsQueryDto,
@@ -44,6 +45,7 @@ import {
   pickPersonalDetails,
   readPersonalDetails,
 } from '@api/modules/employees/helpers/personal-details';
+import { readTaxInsuranceChange } from '@api/modules/employees/helpers/tax-insurance-change';
 import { getDocumentKey, getExpiry } from './employee-document.queries';
 
 export const WITH_DETAILS = {
@@ -56,6 +58,10 @@ export const WITH_DETAILS = {
         orderBy: { effectiveFrom: 'desc' },
       },
       contracts: { select: CONTRACT_SUMMARY_FIELDS, orderBy: { startDate: 'asc' } },
+      taxInsurance: {
+        select: { fromMonth: true, dependants: true, insuranceSalary: true },
+        orderBy: { fromMonth: 'desc' },
+      },
     },
   },
   documents: { orderBy: [{ action: 'asc' }, { fileName: 'asc' }] },
@@ -319,6 +325,7 @@ export class ProfileChangeRequestQueries {
     return requests.map((request, index) => ({
       ...this.toDto(request, proposals[index], names, approver),
       contractChange: this.toContractChangeDto(request, changes[index], references),
+      taxInsuranceChange: this.toTaxInsuranceChangeDto(request),
     }));
   }
 
@@ -369,6 +376,25 @@ export class ProfileChangeRequestQueries {
     return {
       contracts: new Map(contracts.map((contract) => [contract.id, contract])),
       allowanceTypeNames: new Map(types.map(({ id, name }) => [id, name])),
+    };
+  }
+
+  private toTaxInsuranceChangeDto(request: RequestWithDetails): ProposedTaxInsuranceDto | null {
+    const change = readTaxInsuranceChange(request.proposedValues, this.cipher);
+    if (change === null) {
+      return null;
+    }
+    const isPending = request.status === ProfileChangeRequestStatus.PENDING;
+    const current = request.employee.taxInsurance.find(
+      ({ fromMonth }) => fromMonth <= change.fromMonth,
+    );
+    const salary = current?.insuranceSalary ?? null;
+    return {
+      fromMonth: change.fromMonth,
+      dependants: change.dependants,
+      insuranceSalary: change.insuranceSalary,
+      currentDependants: isPending ? (current?.dependants ?? 0) : null,
+      currentInsuranceSalary: isPending && salary !== null ? this.cipher.decrypt(salary) : null,
     };
   }
 
@@ -457,7 +483,7 @@ export class ProfileChangeRequestQueries {
     proposed: ProfileChange,
     names: NameById,
     approver: Approver | false,
-  ): Omit<ProfileChangeRequestDto, 'contractChange'> {
+  ): Omit<ProfileChangeRequestDto, 'contractChange' | 'taxInsuranceChange'> {
     const { employee } = request;
     const current: ProfileChangeValues = {
       ...this.readCurrent(employee),

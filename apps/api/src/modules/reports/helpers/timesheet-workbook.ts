@@ -1,4 +1,4 @@
-import { getLastDayOfMonth, getToday, listDays } from '@api/common/datetime/date';
+import { getToday, listDays } from '@api/common/datetime/date';
 import { getMinuteOfDay, toTimeOfDay } from '@api/common/datetime/time';
 import type { EmployeeMonth, TimesheetExportData } from '@api/modules/attendance/timesheet.queries';
 
@@ -72,7 +72,7 @@ function formatMoment(moment: Date): string {
 function buildHeading(title: string, data: TimesheetExportData, exportedAt: Date): SheetCell[][] {
   const note = `Xuất lúc ${formatMoment(exportedAt)}`;
   return [
-    [`${title} ${data.month}`],
+    [`${title} ${data.month} (${data.from} đến ${data.to})`],
     [data.provisional ? `${note}. Số liệu tạm tính đến hết ngày ${data.countedTo}.` : note],
   ];
 }
@@ -136,7 +136,7 @@ export function buildDaysRows(data: TimesheetExportData, exportedAt: Date): Shee
     cells: new Map(employee.days.map((day) => [day.date, formatDayCell(day)])),
   }));
   // A day that is empty for everyone, such as a normal weekend, has no column.
-  const dates = listDays(`${data.month}-01`, getLastDayOfMonth(data.month)).filter((date) =>
+  const dates = listDays(data.from, data.to).filter((date) =>
     people.some(({ cells }) => (cells.get(date) ?? '') !== ''),
   );
   const rows = people.map(({ person, cells }): SheetCell[] => [

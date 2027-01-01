@@ -14,3 +14,4 @@ Rules for writing `apps/api/prisma/schema.prisma` and migrations. Names are in [
 - One migration per change.
 - Renaming or dropping a column that deployed code uses takes two migrations in two releases: add and copy first, drop later.
 - Hand-written SQL in a migration has a comment saying why.
+- A migration changes the schema only. It never adds data.

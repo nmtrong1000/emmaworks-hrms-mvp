@@ -766,6 +766,72 @@ export const API_ROUTES: readonly ApiRoute[] = [
     path: '/contracts/:id/appendices/:appendixId/make-file',
     roles: ['HR', 'MANAGER'],
   },
+  {
+    module: 'me',
+    method: 'GET',
+    path: '/me/tax-insurance',
+    roles: ['HR', 'MANAGER', 'EMPLOYEE'],
+  },
+  {
+    module: 'payroll',
+    method: 'GET',
+    path: '/payroll/pay-periods/current',
+    roles: ['HR', 'MANAGER', 'EMPLOYEE'],
+  },
+  {
+    module: 'payroll',
+    method: 'GET',
+    path: '/payroll/cut-off-days',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'payroll',
+    method: 'POST',
+    path: '/payroll/cut-off-days',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'payroll',
+    method: 'POST',
+    path: '/payroll/cut-off-days/preview',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'payroll',
+    method: 'GET',
+    path: '/payroll/rate-sets',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'payroll',
+    method: 'POST',
+    path: '/payroll/rate-sets',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'payroll',
+    method: 'PATCH',
+    path: '/payroll/rate-sets/:id',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'payroll',
+    method: 'DELETE',
+    path: '/payroll/rate-sets/:id',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'payroll',
+    method: 'GET',
+    path: '/payroll/tax-insurance/:employeeId',
+    roles: ['HR', 'MANAGER'],
+  },
+  {
+    module: 'payroll',
+    method: 'PATCH',
+    path: '/payroll/tax-insurance/:employeeId',
+    roles: ['HR', 'MANAGER'],
+  },
 ];
 
 export const API_MODULES = [...new Set(API_ROUTES.map(({ module }) => module))];

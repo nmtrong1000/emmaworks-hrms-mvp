@@ -1,0 +1,109 @@
+<div class="page-head">
+  <h1>{{ 'shell.menu.policies' | translate }}</h1>
+  @let current = settings();
+  @if (current.kind === 'loaded') {
+    <button mat-stroked-button type="button" (click)="changeCutOffDay(current.value)">
+      <mat-icon>event</mat-icon>
+      {{ 'payroll.cutOff.change' | translate }}
+    </button>
+  }
+  <button mat-flat-button type="button" [disabled]="busy()" (click)="add()">
+    <mat-icon>add</mat-icon>
+    {{ 'payroll.rateSets.add' | translate }}
+  </button>
+</div>
+
+<app-page-tabs [tabs]="policyTabs" />
+
+<section class="form-card" aria-labelledby="cut-off-title">
+  @if (current.kind === 'loaded') {
+    @let day = current.value.cutOffDay;
+    <h2 class="form-title" id="cut-off-title">
+      {{
+        day === null
+          ? ('payroll.cutOff.currentEndOfMonth' | translate)
+          : ('payroll.cutOff.currentDay' | translate: { day })
+      }}
+    </h2>
+    <ul class="periods">
+      @for (period of current.value.periods; track period.month) {
+        <li class="period" [class.current]="period.kind === 'CURRENT'">
+          <span class="detail">{{ 'payroll.periodKind.' + period.kind | translate }}</span>
+          <span class="month">{{ period.month }}</span>
+          <span class="detail">{{ 'payroll.periodDates' | translate: period }}</span>
+          <span class="detail">{{ 'payroll.periodDays' | translate: { count: period.days } }}</span>
+          @if (period.kind === 'CURRENT') {
+            <span class="left">{{
+              period.daysLeft === 0
+                ? ('payroll.cutOff.today' | translate)
+                : ('payroll.cutOff.daysLeft' | translate: { count: period.daysLeft })
+            }}</span>
+          }
+        </li>
+      }
+    </ul>
+    @if (current.value.cutOffs.length > 0) {
+      <ul class="changes" [attr.aria-label]="'payroll.cutOff.changes' | translate">
+        @for (cutOff of current.value.cutOffs; track cutOff.id) {
+          <li>
+            {{ 'payroll.fromPeriod' | translate: { month: cutOff.fromMonth } }}:
+            <strong>{{
+              cutOff.cutOffDay === null
+                ? ('payroll.cutOff.endOfMonth' | translate)
+                : ('payroll.cutOff.day' | translate: { day: cutOff.cutOffDay })
+            }}</strong>
+            <app-status-chip
+              [tone]="stateTone[cutOff.state]"
+              [label]="'payroll.cutOff.state.' + cutOff.state | translate"
+            />
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <h2 class="form-title" id="cut-off-title">{{ 'payroll.cutOff.title' | translate }}</h2>
+    @if (current.kind === 'failed') {
+      <p class="page-notice error" role="alert">{{ current.errorKey | translate }}</p>
+    } @else {
+      <mat-progress-bar mode="indeterminate" />
+    }
+  }
+</section>
+
+<section class="section-gap" aria-labelledby="rate-sets-title">
+  <h2 class="table-title" id="rate-sets-title">{{ 'payroll.rateSets.title' | translate }}</h2>
+  <app-data-table
+    [table]="table"
+    [isClickable]="true"
+    emptyIcon="price_change"
+    [emptyTitle]="'payroll.rateSets.empty' | translate"
+    [emptyMessage]="'payroll.rateSets.emptyAll' | translate"
+  >
+    <span *appCell="'effectiveFrom' of table; let set" class="row-name">
+      <button
+        type="button"
+        class="row-link"
+        [attr.aria-label]="('common.actions.edit' | translate) + ': ' + set.effectiveFrom"
+        (click)="edit(set)"
+      >
+        {{ set.effectiveFrom }}
+      </button>
+    </span>
+    <ng-container *appCell="'firstPeriod' of table; let set">
+      @if (set.firstPeriod; as period) {
+        {{ period.month }}
+      } @else {
+        <span class="muted">{{ 'payroll.rateSets.notUsed' | translate }}</span>
+      }
+    </ng-container>
+    <button
+      *appCell="'actions' of table; let set"
+      mat-button
+      type="button"
+      [disabled]="busy()"
+      (click)="remove(set)"
+    >
+      {{ 'common.actions.delete' | translate }}
+    </button>
+  </app-data-table>
+</section>

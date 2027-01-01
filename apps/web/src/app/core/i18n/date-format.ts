@@ -15,10 +15,30 @@ export function getCompanyToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(now);
 }
 
-export function shiftMonth(month: string, by: -1 | 1): string {
+export function shiftMonth(month: string, by: number): string {
   const [year, number] = month.split('-').map(Number);
   const date = new Date(Date.UTC(year, number - 1 + by, 1));
   return `${String(date.getUTCFullYear())}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/** Both months are included. */
+export function listMonths(first: string, last: string): string[] {
+  const months: string[] = [];
+  for (let month = first; month <= last; month = shiftMonth(month, 1)) {
+    months.push(month);
+  }
+  return months;
+}
+
+export function shiftDay(day: string, by: number): string {
+  const date = new Date(day);
+  date.setUTCDate(date.getUTCDate() + by);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Both days are included. */
+export function countDays(first: string, last: string): number {
+  return Math.round((Date.parse(last) - Date.parse(first)) / 86_400_000) + 1;
 }
 
 const TIME = new Intl.DateTimeFormat('en-GB', {

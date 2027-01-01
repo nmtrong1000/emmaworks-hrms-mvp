@@ -1,6 +1,8 @@
 import {
   addDays,
   getLastDayOfMonth,
+  getMonthAfter,
+  getMonthBefore,
   getStartOfDay,
   getStartOfNextDay,
   getToday,
@@ -113,6 +115,32 @@ describe('getLastDayOfMonth', () => {
       const result = getLastDayOfMonth(month);
 
       expect(result).toBe(day);
+    });
+  });
+});
+
+describe('getMonthBefore', () => {
+  describe('given a month in yyyy-MM', () => {
+    it.each([
+      ['2027-03', '2027-02'],
+      ['2027-01', '2026-12'],
+    ])('when the month is %s, then the one before it is %s', (month, expected) => {
+      const before = getMonthBefore(month);
+
+      expect(before).toBe(expected);
+    });
+  });
+});
+
+describe('getMonthAfter', () => {
+  describe('given a month in yyyy-MM', () => {
+    it.each([
+      ['2027-01', '2027-02'],
+      ['2027-12', '2028-01'],
+    ])('when the month is %s, then the one after it is %s', (month, expected) => {
+      const after = getMonthAfter(month);
+
+      expect(after).toBe(expected);
     });
   });
 });

@@ -26,8 +26,8 @@
       <button
         type="button"
         class="row-link"
-        (click)="rename(type)"
-        [attr.aria-label]="('common.actions.rename' | translate) + ': ' + type.name"
+        (click)="edit(type)"
+        [attr.aria-label]="('common.actions.edit' | translate) + ': ' + type.name"
       >
         {{ type.name }}
       </button>
@@ -35,6 +35,26 @@
       {{ type.name }}
     }
   </span>
+  <ng-container *appCell="'tax' of table; let type">
+    @if (type.taxable) {
+      {{ 'administration.allowanceTypes.taxable' | translate }}
+    } @else if (type.taxFreeLimit === null) {
+      {{ 'administration.allowanceTypes.taxFree' | translate }}
+    } @else {
+      {{
+        'administration.allowanceTypes.taxFreeUpTo'
+          | translate: { amount: (type.taxFreeLimit | money) }
+      }}
+    }
+  </ng-container>
+  <ng-container *appCell="'insurance' of table; let type">
+    {{
+      (type.inInsuranceSalary
+        ? 'administration.allowanceTypes.counted'
+        : 'administration.allowanceTypes.notCounted'
+      ) | translate
+    }}
+  </ng-container>
   <app-status-chip
     *appCell="'status' of table; let type"
     [tone]="type.active ? 'approved' : 'cancelled'"

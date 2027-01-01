@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@api/common/database/prisma.service';
+import { type PayPeriod, getPayPeriod } from '@api/common/pay-periods/pay-period';
 import { findIdsByText } from '@api/common/database/text-search';
 import {
   type CalendarDay,
@@ -91,6 +92,13 @@ function toShiftTimes(shift: ShiftTimes): ShiftTimes {
 @Injectable()
 export class WorkScheduleQueries {
   constructor(private readonly prisma: PrismaService) {}
+
+  async getPayPeriod(month: string): Promise<PayPeriod> {
+    const cutOffs = await this.prisma.payPeriodCutOff.findMany({
+      select: { fromMonth: true, cutOffDay: true },
+    });
+    return getPayPeriod(month, cutOffs);
+  }
 
   async listCalendarDays(from: string, to: string): Promise<CalendarDay[]> {
     const entries = await this.prisma.workingCalendarEntry.findMany({

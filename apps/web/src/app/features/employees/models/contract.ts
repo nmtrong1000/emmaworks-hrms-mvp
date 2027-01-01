@@ -1,4 +1,3 @@
-import type { ValidatorFn } from '@angular/forms';
 import { CONTRACT_CHANGE_ACTIONS } from '@app/core/api/enums';
 import type { components } from '@app/core/api/schema';
 import { fromDay, toDay } from '@app/core/ui/day-date-adapter';
@@ -90,9 +89,6 @@ export const SIGNED_COPY_ACCEPT = Object.keys(SIGNED_COPY_CONTENT_TYPES)
   .map((extension) => `.${extension}`)
   .join(',');
 
-/** The same rule as SaveContractTermsDto in the API. */
-const AMOUNT_PATTERN = /^[1-9]\d{0,11}$/;
-
 export function selectSignedCopy(file: File | null): SignedCopySelection {
   if (file === null) {
     return { kind: 'none' };
@@ -106,18 +102,6 @@ export function selectSignedCopy(file: File | null): SignedCopySelection {
     ? { kind: 'refused', errorKey: 'validation.fileSize' }
     : { kind: 'chosen', signedCopy: { file, contentType } };
 }
-
-/** Accepts thousands separators: "12.000.000" is 12000000. */
-export function readAmount(text: string): string {
-  return text.replace(/[.,\s]/g, '');
-}
-
-export const validateAmount: ValidatorFn = (control) => {
-  const value: unknown = control.value;
-  return typeof value !== 'string' || value === '' || AMOUNT_PATTERN.test(readAmount(value))
-    ? null
-    : { amount: true };
-};
 
 /** The day after the latest contract, or the first day of work; null when neither tells. */
 export function suggestStartDate(

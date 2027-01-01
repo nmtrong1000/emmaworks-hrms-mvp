@@ -32,7 +32,8 @@
       "allowanceTypes": "Allowance types",
       "auditLog": "Audit log",
       "companyDetails": "Company details",
-      "contractTemplates": "Contract templates"
+      "contractTemplates": "Contract templates",
+      "payrollSettings": "Payroll settings"
     },
     "footer": {
       "copyright": "© {year} Emmaworks HRMS",

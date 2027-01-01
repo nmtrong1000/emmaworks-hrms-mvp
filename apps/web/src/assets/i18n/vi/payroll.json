@@ -1,0 +1,79 @@
+{
+  "payroll": {
+    "saved": "Đã lưu.",
+    "fromMonth": "Áp dụng từ kỳ",
+    "fromPeriod": "Từ kỳ {month}",
+    "periodKind": {
+      "PREVIOUS": "Kỳ trước",
+      "CURRENT": "Kỳ hiện tại",
+      "NEXT": "Kỳ sau"
+    },
+    "periodDates": "{from} đến {to}",
+    "periodDays": "{count} ngày",
+    "cutOff": {
+      "title": "Ngày chốt công",
+      "change": "Đổi ngày chốt công",
+      "endOfMonth": "Cuối tháng",
+      "day": "Ngày {day}",
+      "currentDay": "Ngày chốt công: ngày {day}",
+      "currentEndOfMonth": "Ngày chốt công: cuối tháng",
+      "daysLeft": "Còn {count} ngày đến ngày chốt",
+      "today": "Hôm nay là ngày chốt",
+      "state": {
+        "ENDED": "Hết áp dụng",
+        "CURRENT": "Đang áp dụng",
+        "PLANNED": "Sắp áp dụng"
+      },
+      "changes": "Các lần thay đổi",
+      "replaces": "Thay đổi đã đặt từ kỳ {months} sẽ bị bỏ.",
+      "result": "Lương tháng {month} tính công từ {from} đến {to} ({count} ngày). Từ {nextFrom} tính vào lương tháng {nextMonth}."
+    },
+    "rateSets": {
+      "title": "Mức thuế và bảo hiểm",
+      "add": "Thêm mức mới",
+      "edit": "Sửa mức thuế và bảo hiểm",
+      "delete": "Xoá mức thuế và bảo hiểm",
+      "deleteConfirm": "Xoá bộ mức áp dụng từ {date}? Các kỳ đang dùng nó sẽ dùng bộ mức trước đó.",
+      "deleted": "Đã xoá.",
+      "empty": "Chưa có mức nào",
+      "emptyAll": "Thêm bộ mức đầu tiên bằng nút Thêm mức mới.",
+      "firstPeriod": "Kỳ đầu tiên",
+      "notUsed": "Không kỳ nào dùng",
+      "socialHealthCapHeader": "Trần BHXH, BHYT",
+      "personalDeductionHeader": "Giảm trừ bản thân",
+      "dependantDeductionHeader": "Giảm trừ phụ thuộc",
+      "employeeRates": "Bảo hiểm nhân viên đóng",
+      "employerRates": "Bảo hiểm và phí công đoàn công ty đóng",
+      "caps": "Lương đóng bảo hiểm cao nhất mỗi tháng",
+      "deductions": "Giảm trừ thuế mỗi tháng",
+      "flatTax": "Thuế khi thử việc dưới 3 tháng",
+      "upTo": "Đến mức",
+      "aboveLast": "Phần vượt mức trên",
+      "everyAmount": "Mọi mức",
+      "bracketRate": "Thuế suất",
+      "addBracket": "Thêm bậc",
+      "removeBracket": "Xoá bậc",
+      "bracketOrder": "Mức của bậc sau phải cao hơn bậc trước.",
+      "rate": "Nhập từ 0 đến 100, tối đa 2 số lẻ.",
+      "amountOrZero": "Nhập số tiền, chỉ gồm chữ số.",
+      "fields": {
+        "effectiveFrom": "Áp dụng từ ngày",
+        "employeeSocialRate": "BHXH",
+        "employeeHealthRate": "BHYT",
+        "employeeUnemploymentRate": "BHTN",
+        "employerSocialRate": "BHXH",
+        "employerHealthRate": "BHYT",
+        "employerUnemploymentRate": "BHTN",
+        "unionFeeRate": "Kinh phí công đoàn",
+        "socialHealthCap": "BHXH, BHYT",
+        "unemploymentCap": "BHTN",
+        "personalDeduction": "Bản thân",
+        "dependantDeduction": "Mỗi người phụ thuộc",
+        "taxBrackets": "Các bậc thuế mỗi tháng",
+        "flatTaxRate": "Thuế suất",
+        "flatTaxThreshold": "Áp dụng khi trả từ"
+      },
+      "insuranceRates": "Nhân viên / công ty đóng"
+    }
+  }
+}

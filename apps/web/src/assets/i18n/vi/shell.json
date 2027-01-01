@@ -32,7 +32,8 @@
       "allowanceTypes": "Loại phụ cấp",
       "auditLog": "Nhật ký",
       "companyDetails": "Thông tin công ty",
-      "contractTemplates": "Mẫu hợp đồng"
+      "contractTemplates": "Mẫu hợp đồng",
+      "payrollSettings": "Cài đặt lương"
     },
     "footer": {
       "copyright": "© {year} Emmaworks HRMS",

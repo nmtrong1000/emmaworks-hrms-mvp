@@ -156,6 +156,7 @@ These rules hold for the rows of a table and for its cards alike.
 - A person is shown with an avatar of their initials, then their name, and a detail line under it when needed.
 - A status is shown with `app-status-chip`, in the colors of "Status colors".
 - A card of figures has one large number (`.key-figure`) with its total beside it and a bar of its parts (`.share-bar`) below. The other figures are small text next to it, grouped by what they say, and zeros are left out. What needs attention is in the error color.
+- Pay periods next to each other are one outlined card each, one under the other below 900px. The current one is filled with the primary container color.
 - A missing value is shown as a muted text that says so ("None", "Not set"), never as an empty cell or a dash.
 
 ### Empty lists

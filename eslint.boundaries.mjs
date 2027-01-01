@@ -52,10 +52,10 @@ const elements = [
 ];
 
 const moduleArrows = {
-  employees: ['administration', 'contracts'],
+  employees: ['administration', 'contracts', 'payroll'],
   leave: ['administration'],
   reports: ['attendance'],
-  me: ['employees', 'attendance', 'leave', 'contracts'],
+  me: ['employees', 'attendance', 'leave', 'contracts', 'payroll'],
 };
 
 // The module that writes each Prisma model; only its services do. Queries of any module read any.
@@ -84,6 +84,7 @@ const modelOwners = {
     'contractAllowance',
     'contractTemplate',
   ],
+  payroll: ['payPeriodCutOff', 'payrollRateSet', 'employeeTaxInsurance'],
   common: ['auditLogEntry'],
 };
 
@@ -128,6 +129,7 @@ const apiModules = [
   'attendance',
   'leave',
   'contracts',
+  'payroll',
   'reports',
   'me',
 ];
@@ -255,8 +257,8 @@ const importChecks = {
             allow: {
               to: {
                 element: { type: 'api-module', captured: targets.map((name) => ({ name })) },
-                // Me takes the requests of the modules it calls, and Employees takes contract
-                // changes inside its own, so they also use the DTOs.
+                // Me takes the requests of the modules it calls, and Employees takes changes of
+                // contracts, tax and insurance inside its own, so they also use the DTOs.
                 file: {
                   path:
                     from === 'me' || from === 'employees'

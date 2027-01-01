@@ -164,6 +164,13 @@ const FEATURE_ROUTES: Routes = [
             (m) => m.AllowanceTypesPage,
           ),
       },
+      {
+        path: 'payroll-settings',
+        loadComponent: () =>
+          import('./features/payroll/pages/payroll-settings-page').then(
+            (m) => m.PayrollSettingsPage,
+          ),
+      },
     ],
   },
   {

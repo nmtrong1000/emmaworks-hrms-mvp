@@ -14,7 +14,7 @@ emmaworks-hrms/
 │   │       │   └── api/schema.d.ts         # generated from apps/api/openapi.json, do not edit
 │   │       ├── shell/                      # App Shell: layout, menu by role
 │   │       ├── features/
-│   │       │   └── <module-name>/          # dashboard, employees, attendance, leave, administration
+│   │       │   └── <module-name>/          # dashboard, employees, attendance, leave, payroll, administration
 │   │       │       ├── <module-name>.routes.ts   # routes and role guards of the module
 │   │       │       ├── pages/              # screens opened by a route
 │   │       │       ├── components/         # UI parts used by the pages
@@ -32,7 +32,7 @@ emmaworks-hrms/
 │           ├── lambda.ts                   # Lambda Handler
 │           ├── jobs/                       # Scheduled Jobs Lambda: leave grant, reminders, data clean-up
 │           ├── modules/
-│           │   └── <module-name>/          # employees, contracts, attendance, leave, administration, reports, me
+│           │   └── <module-name>/          # employees, contracts, attendance, leave, payroll, administration, reports, me
 │           │       ├── <module-name>.module.ts
 │           │       ├── <module-name>.controller.ts   # the module's only controller: routes, roles allowed per route
 │           │       ├── <topic>.service.ts            # changes: writes only this module's tables

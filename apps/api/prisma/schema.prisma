@@ -98,6 +98,7 @@ model Employee {
   overtimeRequests   OvertimeRequest[]
   leaveEntitlements  LeaveEntitlement[]
   leaveRequests      LeaveRequest[]
+  taxInsurance       EmployeeTaxInsurance[]
   createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -504,12 +505,16 @@ model LeaveRequest {
 }
 
 model AllowanceType {
-  id         String              @id @default(uuid()) @db.Uuid
-  name       String              @unique
-  active     Boolean             @default(true)
-  allowances ContractAllowance[]
-  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                String              @id @default(uuid()) @db.Uuid
+  name              String              @unique
+  active            Boolean             @default(true)
+  taxable           Boolean             @default(true)
+  // Per month, for a type that is not taxable: the part above it is. Null: no limit.
+  taxFreeLimit      Decimal?            @map("tax_free_limit") @db.Decimal(15, 2)
+  inInsuranceSalary Boolean             @default(false) @map("in_insurance_salary")
+  allowances        ContractAllowance[]
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("allowance_types")
   @@schema("hrms")
@@ -639,6 +644,67 @@ model ContractTemplate {
   @@schema("hrms")
 }
 
+// The day the pay periods end on, from one period on. No row: every period is a calendar month.
+model PayPeriodCutOff {
+  id        String   @id @default(uuid()) @db.Uuid
+  // The month that names the first period it applies to, `2027-04`.
+  fromMonth String   @unique @map("from_month") @db.Char(7)
+  // 1 to 28; null is the end of the month.
+  cutOffDay Int?     @map("cut_off_day")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("pay_period_cut_offs")
+  @@schema("hrms")
+}
+
+// The rates and limits set by law. A pay period uses the set in force on its last day. Rates are
+// percentages; amounts are per month.
+model PayrollRateSet {
+  id                       String   @id @default(uuid()) @db.Uuid
+  effectiveFrom            DateTime @unique @map("effective_from") @db.Date
+  employeeSocialRate       Decimal  @map("employee_social_rate") @db.Decimal(5, 2)
+  employeeHealthRate       Decimal  @map("employee_health_rate") @db.Decimal(5, 2)
+  employeeUnemploymentRate Decimal  @map("employee_unemployment_rate") @db.Decimal(5, 2)
+  employerSocialRate       Decimal  @map("employer_social_rate") @db.Decimal(5, 2)
+  employerHealthRate       Decimal  @map("employer_health_rate") @db.Decimal(5, 2)
+  employerUnemploymentRate Decimal  @map("employer_unemployment_rate") @db.Decimal(5, 2)
+  unionFeeRate             Decimal  @map("union_fee_rate") @db.Decimal(5, 2)
+  // The highest insurance salary that counts.
+  socialHealthCap          Decimal  @map("social_health_cap") @db.Decimal(15, 2)
+  unemploymentCap          Decimal  @map("unemployment_cap") @db.Decimal(15, 2)
+  personalDeduction        Decimal  @map("personal_deduction") @db.Decimal(15, 2)
+  dependantDeduction       Decimal  @map("dependant_deduction") @db.Decimal(15, 2)
+  // [{ upTo, rate }] as text, lowest first; `upTo` of the last is null. The API checks the JSON.
+  taxBrackets              Json     @map("tax_brackets")
+  // For a probation contract under 3 months.
+  flatTaxRate              Decimal  @map("flat_tax_rate") @db.Decimal(5, 2)
+  flatTaxThreshold         Decimal  @map("flat_tax_threshold") @db.Decimal(15, 2)
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("payroll_rate_sets")
+  @@schema("hrms")
+}
+
+// A period uses the row with the latest fromMonth on or before it. No row: no dependants, and the
+// insurance salary of the contract.
+model EmployeeTaxInsurance {
+  id              String   @id @default(uuid()) @db.Uuid
+  employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId      String   @map("employee_id") @db.Uuid
+  fromMonth       String   @map("from_month") @db.Char(7)
+  dependants      Int      @default(0)
+  // Encrypted by the API, never stored in clear. Null: taken from the contract.
+  insuranceSalary String?  @map("insurance_salary")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([employeeId, fromMonth])
+  @@map("employee_tax_insurance")
+  @@schema("hrms")
+}
+
 enum AuditAction {
   CREATE
   UPDATE
@@ -669,6 +735,9 @@ enum AuditEntityType {
   CONTRACT_APPENDIX
   COMPANY_DETAILS
   CONTRACT_TEMPLATE
+  PAY_PERIOD_CUT_OFF
+  PAYROLL_RATE_SET
+  EMPLOYEE_TAX_INSURANCE
 
   @@map("audit_entity_type")
   @@schema("hrms")

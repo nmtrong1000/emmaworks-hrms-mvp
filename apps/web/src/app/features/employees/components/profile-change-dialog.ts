@@ -229,6 +229,7 @@ export class ProfileChangeDialog {
       | 'addDocuments'
       | 'deleteDocumentIds'
       | 'contractChange'
+      | 'taxInsuranceChange'
       | 'officialStartDate'
       | 'priorDefiniteTerms'
     > = {

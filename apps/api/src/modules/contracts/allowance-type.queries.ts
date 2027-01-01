@@ -18,8 +18,15 @@ const SORT_COLUMNS: SortColumns<
   active: (direction) => ({ active: direction }),
 };
 
-export function toAllowanceTypeDto({ id, name, active }: AllowanceType): AllowanceTypeDto {
-  return { id, name, active };
+export function toAllowanceTypeDto(type: AllowanceType): AllowanceTypeDto {
+  return {
+    id: type.id,
+    name: type.name,
+    active: type.active,
+    taxable: type.taxable,
+    taxFreeLimit: type.taxFreeLimit?.toFixed(0) ?? null,
+    inInsuranceSalary: type.inInsuranceSalary,
+  };
 }
 
 @Injectable()

@@ -1,13 +1,10 @@
-import { FormControl } from '@angular/forms';
 import {
   type Contract,
   type ContractAppendix,
   findPaperInEffect,
   listPaperActions,
-  readAmount,
   selectSignedCopy,
   suggestStartDate,
-  validateAmount,
 } from './contract';
 
 const TERMS = { jobTitle: 'Kế toán', salary: '12000000', allowances: [] };
@@ -128,24 +125,6 @@ describe('AC-14.07 the paper in effect', () => {
 
     it('when the contract has ended, then there is none', () => {
       expect(findPaperInEffect(createContract({ status: 'ENDED' }), '2029-01-01')).toBeNull();
-    });
-  });
-});
-
-describe('AC-14.01 HR types an amount', () => {
-  describe('given the amount field', () => {
-    it('when HR writes separators, then they are left out', () => {
-      expect(readAmount('12.000 000')).toBe('12000000');
-    });
-
-    it.each([
-      ['12,000,000', true],
-      ['0', false],
-      ['-5', false],
-      ['12tr', false],
-      ['1000000000000', false],
-    ])('when HR types %s, then valid is %s', (text, isValid) => {
-      expect(new FormControl(text, validateAmount).valid).toBe(isValid);
     });
   });
 });

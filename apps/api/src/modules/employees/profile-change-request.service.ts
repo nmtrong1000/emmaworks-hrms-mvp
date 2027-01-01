@@ -5,7 +5,7 @@ import type { CurrentUser } from '@api/common/auth/current-user';
 import { hasHrPermissions } from '@api/common/auth/role';
 import { type AuditChange, AuditLogService } from '@api/common/audit-log/audit-log.service';
 import { ColumnCipher } from '@api/common/crypto/column-cipher';
-import { formatOptionalDay, getToday, parseDay } from '@api/common/datetime/date';
+import { formatDay, formatOptionalDay, getToday, parseDay } from '@api/common/datetime/date';
 import { PrismaService } from '@api/common/database/prisma.service';
 import {
   isForeignKeyViolation,
@@ -51,9 +51,16 @@ import {
   readContractChange,
   toContractChange,
 } from '@api/modules/employees/helpers/contract-change';
+import {
+  encryptTaxInsuranceChange,
+  readTaxInsuranceChange,
+} from '@api/modules/employees/helpers/tax-insurance-change';
+import type { SaveTaxInsuranceDto } from '@api/modules/payroll/dto/tax-insurance.dto';
+import { TaxInsuranceService } from '@api/modules/payroll/tax-insurance.service';
 import { checkContractHistory } from '@api/modules/employees/helpers/contract-history';
 import {
   CONTRACT_CHANGE_KEY,
+  TAX_INSURANCE_CHANGE_KEY,
   ENCRYPTED_FIELDS,
   type ProfileChange,
   type ProfileChangeValues,
@@ -88,6 +95,7 @@ export class ProfileChangeRequestService {
     private readonly profileChangeRequestQueries: ProfileChangeRequestQueries,
     private readonly employeesQueries: EmployeesQueries,
     private readonly contracts: ContractService,
+    private readonly taxInsurance: TaxInsuranceService,
   ) {}
 
   async submitRequest(
@@ -100,7 +108,13 @@ export class ProfileChangeRequestService {
       include: WITH_DETAILS.employee.include,
     });
     const current = this.profileChangeRequestQueries.readCurrent(employee);
-    const { shift, addDocuments = [], deleteDocumentIds = [], contractChange } = input;
+    const {
+      shift,
+      addDocuments = [],
+      deleteDocumentIds = [],
+      contractChange,
+      taxInsuranceChange,
+    } = input;
     const { priorDefiniteTerms, ...given } = input;
     const { atOnce, toApprove: change } = splitByApproval(
       keepChangedDetails(current, {
@@ -118,6 +132,7 @@ export class ProfileChangeRequestService {
       !hasHrPermissions(user.role) &&
       (deleteDocumentIds.length > 0 ||
         contractChange !== undefined ||
+        taxInsuranceChange !== undefined ||
         !isAllowedForEmployee(change, addDocuments))
     ) {
       throw new BusinessException(
@@ -128,7 +143,8 @@ export class ProfileChangeRequestService {
     const savesAtOnce = Object.keys(atOnce).length > 0;
     const needsApproval =
       Object.keys(change).length + addDocuments.length + deleteDocumentIds.length > 0 ||
-      contractChange !== undefined;
+      contractChange !== undefined ||
+      taxInsuranceChange !== undefined;
     if (!needsApproval && !savesAtOnce) {
       throw new BusinessException(
         EmployeesErrorCode.CHANGE_REQUEST_EMPTY,
@@ -147,6 +163,12 @@ export class ProfileChangeRequestService {
     this.toHistoryColumns(employee, current, change);
     if (change.shiftEffectiveFrom !== undefined && change.shiftEffectiveFrom !== null) {
       refusePastShiftDate(change.shiftEffectiveFrom);
+    }
+    if (taxInsuranceChange !== undefined) {
+      await this.taxInsurance.refuseBeforeStart(
+        taxInsuranceChange,
+        change.startDate ?? formatDay(employee.startDate),
+      );
     }
     const pending = await this.prisma.profileChangeRequest.findFirst({
       where: { employeeId, status: ProfileChangeRequestStatus.PENDING },
@@ -174,7 +196,7 @@ export class ProfileChangeRequestService {
         const created = await this.prisma.profileChangeRequest.create({
           data: {
             employeeId,
-            proposedValues: this.toStoredValues(change, ownChange),
+            proposedValues: this.toStoredValues(change, ownChange, taxInsuranceChange),
             documents: {
               createMany: {
                 data: [
@@ -205,6 +227,15 @@ export class ProfileChangeRequestService {
             ...(ownChange === null
               ? []
               : [{ field: CONTRACT_CHANGE_KEY, old: null, new: ownChange.action }]),
+            ...(taxInsuranceChange === undefined
+              ? []
+              : [
+                  {
+                    field: TAX_INSURANCE_CHANGE_KEY,
+                    old: null,
+                    new: taxInsuranceChange.fromMonth,
+                  },
+                ]),
             ...added.map(({ fileName }) => ({ field: 'document', old: null, new: fileName })),
             ...deleted.map(({ fileName }) => ({ field: 'document', old: fileName, new: null })),
           ],
@@ -274,6 +305,13 @@ export class ProfileChangeRequestService {
             contractChange,
             this.toProposedProfile(change),
           );
+    const taxInsuranceChange = readTaxInsuranceChange(request.proposedValues, this.cipher);
+    if (taxInsuranceChange !== null) {
+      await this.taxInsurance.refuseBeforeStart(
+        taxInsuranceChange,
+        change.startDate ?? formatDay(request.employee.startDate),
+      );
+    }
     const deleted = await this.findDocumentsToDelete(request);
     // Last of all checks: a refused approval must leave the login email as it was.
     if (change.workEmail !== undefined) {
@@ -302,6 +340,13 @@ export class ProfileChangeRequestService {
         // After the profile, whose new values the contract is checked against.
         if (contractChange !== null) {
           await this.contracts.applyChange(request.employeeId, contractChange, approver.accountId);
+        }
+        if (taxInsuranceChange !== null) {
+          await this.taxInsurance.applyChange(
+            request.employeeId,
+            taxInsuranceChange,
+            approver.accountId,
+          );
         }
         await this.documents.createDocumentRecords(
           request.employeeId,
@@ -613,6 +658,7 @@ export class ProfileChangeRequestService {
   private toStoredValues(
     change: ProfileChange,
     contractChange: ContractChange | null,
+    taxInsuranceChange: SaveTaxInsuranceDto | undefined,
   ): Prisma.InputJsonObject {
     const stored: Record<string, string | null> = {};
     for (const field of listGivenFields(change)) {
@@ -622,6 +668,9 @@ export class ProfileChangeRequestService {
     }
     if (contractChange !== null) {
       stored[CONTRACT_CHANGE_KEY] = encryptContractChange(contractChange, this.cipher);
+    }
+    if (taxInsuranceChange !== undefined) {
+      stored[TAX_INSURANCE_CHANGE_KEY] = encryptTaxInsuranceChange(taxInsuranceChange, this.cipher);
     }
     return stored;
   }

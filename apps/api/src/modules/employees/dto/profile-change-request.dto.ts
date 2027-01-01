@@ -31,6 +31,10 @@ import {
   PROFILE_CHANGE_FIELDS,
   type ProfileChangeField,
 } from '@api/modules/employees/helpers/personal-details';
+import {
+  ProposedTaxInsuranceDto,
+  SaveTaxInsuranceDto,
+} from '@api/modules/payroll/dto/tax-insurance.dto';
 import { CreateDocumentDto } from './employee-document.dto';
 import { ContractHistoryDto, CreateEmployeeDto, PersonalDetailsDto } from './employee.dto';
 import { AssignShiftDto } from './shift-assignment.dto';
@@ -96,6 +100,16 @@ export class CreateProfileChangeRequestDto extends IntersectionType(
   @ValidateNested()
   @Type(() => ContractChangeInputDto)
   readonly contractChange?: ContractChangeInputDto;
+
+  @ApiPropertyOptional({
+    type: SaveTaxInsuranceDto,
+    description: 'Your own dependants and insurance salary. HR and Managers only.',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsNotEmpty()
+  @ValidateNested()
+  @Type(() => SaveTaxInsuranceDto)
+  readonly taxInsuranceChange?: SaveTaxInsuranceDto;
 }
 
 export class RejectProfileChangeRequestDto {
@@ -175,6 +189,9 @@ export class ProfileChangeRequestDto {
 
   @ApiProperty({ type: ProfileContractChangeDto, nullable: true })
   readonly contractChange!: ProfileContractChangeDto | null;
+
+  @ApiProperty({ type: ProposedTaxInsuranceDto, nullable: true })
+  readonly taxInsuranceChange!: ProposedTaxInsuranceDto | null;
 
   @ApiProperty({ nullable: true, type: String })
   readonly rejectionReason!: string | null;
