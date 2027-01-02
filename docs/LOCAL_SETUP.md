@@ -25,6 +25,12 @@ Apply the migrations the local database does not have yet, after the first run a
 
 Without them, the API fails with "The column … does not exist in the current database".
 
+Delete all local data and load new mock data:
+
+```sh
+pnpm --filter @emmaworks/api db:reset
+```
+
 Then, in two terminals:
 
 ```sh
@@ -40,7 +46,7 @@ There is no local user pool: the web app logs in to the **staging** user pool, a
 
 1. In `apps/api/.env`, set `COGNITO_USER_POOL_ID` and `COGNITO_CLIENT_ID` to the stack outputs `UserPoolId` and `UserPoolClientId` of staging ([DEPLOY_RUNBOOK.md B5](DEPLOY_RUNBOOK.md#b5-get-the-outputs)). `environment.ts` already holds the same two values.
 2. Log in at http://localhost:4200 with a staging user. The first users are created with [DEPLOY_RUNBOOK.md H](DEPLOY_RUNBOOK.md#h-create-the-first-users); that Admin invites the others in the app.
-3. To give the user an account in the local database, insert it as in [DEPLOY_RUNBOOK.md H2](DEPLOY_RUNBOOK.md#h2-create-the-admin-account) for an Admin, or [H3](DEPLOY_RUNBOOK.md#h3-create-the-manager-and-the-hr-user) for a Manager and an HR user, with `psql postgresql://emmaworks:emmaworks@localhost:5432/emmaworks`.
+3. Add the users to `SEED_ACCOUNTS` in `apps/api/.env`, then run `db:reset`.
 
 Inviting, deactivating and changing roles from the local API change the **staging** user pool and send email through the **staging** SES; downloading and deleting documents and exporting the monthly timesheet use the **staging** documents bucket (`DOCUMENTS_BUCKET`). Uploading does not work locally: the bucket accepts uploads only from the staging web app. They need the developer's AWS profile in the environment of the API: `AWS_PROFILE=<profile name> AWS_REGION=ap-southeast-1`. The profile needs the Cognito, SES and S3 actions of the API function (`infra/lib/api-function.ts`).
 
